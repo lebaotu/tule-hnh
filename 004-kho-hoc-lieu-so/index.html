@@ -452,5 +452,20 @@ renderGrades=function(t,n){_renderGrades2(t,n);var a=subjectOf(t);var h2=mainWra
 
 
 </script>
+<!-- lien-ket-mo-bai v1 -->
+<script>
+/* Liên kết mở thẳng bài, chỉ đọc tham số trên địa chỉ (không ghi dữ liệu, không đổi cách dùng cũ).
+   Ví dụ: ?mon=tin-hoc&lop=4&bai=5  (hoặc #mon=tin-hoc&lop=4&bai=5). Không có tham số thì app chạy như trước. */
+function __dlParams(){var q={};try{var s=new URLSearchParams(location.search);s.forEach(function(v,k){q[k]=v});var h=String(location.hash||"").replace(/^#/,"");if(h.indexOf("=")>0){new URLSearchParams(h).forEach(function(v,k){if(q[k]==null)q[k]=v})}}catch(e){}var m=String(q.mon||"").toLowerCase();var MON={"tin":"tin-hoc","tinhoc":"tin-hoc","tin-hoc":"tin-hoc","toan":"toan","tieng-viet":"tieng-viet","tv":"tieng-viet","tieng-anh":"tieng-anh","ta":"tieng-anh","khoa-hoc":"khoa-hoc","kh":"khoa-hoc","cong-nghe":"cong-nghe","cn":"cong-nghe","ls-dl":"ls-dl","lsdl":"ls-dl"};q.mon=MON[m]||"";q.lop=parseInt(q.lop,10)||0;q.bai=String(q.bai||"").trim().toUpperCase().replace(/^BAI\s*/,"");return q}
+var __DL_TEN={"tin-hoc":"Tin học","toan":"Toán","tieng-viet":"Tiếng Việt","tieng-anh":"Tiếng Anh","khoa-hoc":"Khoa học","cong-nghe":"Công nghệ","ls-dl":"Lịch sử & Địa lí"};
+(function(){try{var q=__dlParams();if(!q.mon||!q.lop||!q.bai)return;if(typeof lessonObj!=="function"||!lessonObj(q.mon,q.lop,q.bai))return;
+var sp=document.getElementById("scr-splash"),sh=document.getElementById("appShell");if(sp)sp.classList.add("hidden");if(sh)sh.classList.remove("hidden");
+var su=subjectOf(q.mon);navStack=[];goHome();
+go(function(){renderGrades(q.mon,"browse")},su.ten,"Chọn khối lớp");
+go(function(){renderLessons(q.mon,q.lop,"browse")},su.ten+" · Lớp "+q.lop,"Chọn bài học theo chủ đề");
+if(q.xem==="choi")go(function(){renderGameChoice(q.mon,q.lop,q.bai)},"Chơi trò chơi theo bài","Chọn trò chơi");
+else go(function(){renderLessonProfile(q.mon,q.lop,q.bai)},"Hồ sơ bài học",su.ten+" · Lớp "+q.lop);
+}catch(e){try{console.warn("deep link 004",e)}catch(_){}}})();
+</script>
 </body>
 </html>
