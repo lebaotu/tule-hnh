@@ -327,6 +327,28 @@ input[type=range]{flex:1; accent-color:var(--acc); height:36px; min-width:120px}
   .ans.wrong,.ans.right{animation:none}
   #wheelRot{transition:none}
 }
+
+/* ===== v1.3.0: banner bìa vỏ game + dòng bài học gọn + hiệu ứng trả lời ===== */
+.lesson-banner{position:relative; overflow:hidden; padding:0; height:62px; display:block; background:#20303c}
+.pb-imgwrap{position:absolute; inset:0; overflow:hidden}
+.pb-img{width:100%; height:100%; object-fit:cover; object-position:center 38%; display:block; animation:kenburns 16s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1.02)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
+.lesson-banner::after{content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(90deg, rgba(10,18,24,.55), rgba(10,18,24,.12) 55%, rgba(10,18,24,0))}
+.pb-name{position:absolute; z-index:2; left:14px; bottom:8px; color:#fff; font-family:"Baloo 2",cursive; font-weight:800; font-size:19px; letter-spacing:.2px; text-shadow:0 2px 6px rgba(0,0,0,.55)}
+.lesson-line{font-size:13.5px; color:var(--ink2); margin:-2px 2px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.stage{position:relative}
+@keyframes fxGlow{0%{box-shadow:0 0 0 0 rgba(46,158,87,0)}30%{box-shadow:0 0 0 5px rgba(46,158,87,.55), 0 0 36px rgba(46,158,87,.45)}100%{box-shadow:0 0 0 0 rgba(46,158,87,0)}}
+.stage.fx-good{animation:fxGlow 1s ease}
+.lesson-banner.fx-good{animation:fxGlow 1s ease}
+@keyframes fxBad{0%{box-shadow:inset 0 0 0 0 rgba(214,60,47,0)}30%{box-shadow:inset 0 0 0 5px rgba(214,60,47,.5)}100%{box-shadow:inset 0 0 0 0 rgba(214,60,47,0)}}
+.stage.fx-bad{animation:fxBad .75s ease}
+.qcard.shake{animation:shake .45s ease}
+.spark{position:absolute; width:9px; height:9px; border-radius:2px; pointer-events:none; z-index:5; opacity:1; animation:sparkFly .85s ease-out forwards}
+@keyframes sparkFly{0%{transform:translate(0,0) rotate(0deg) scale(1); opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(160deg) scale(.25); opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  .pb-img{animation:none}
+  .stage.fx-good,.stage.fx-bad,.lesson-banner.fx-good{animation:none}
+}
 </style>
 </head>
 <body>
@@ -447,6 +469,7 @@ input[type=range]{flex:1; accent-color:var(--acc); height:36px; min-width:120px}
     <div class="timer-chip" id="timer-chip" style="display:none">--</div>
     <button class="icon-btn" id="btn-mute-2" title="Bật / tắt âm thanh"><span class="ic"><svg><use href="#i-vol"/></svg></span></button>
   </div>
+  <div class="lesson-line" id="lesson-line"></div>
   <div class="q-progress" id="q-progress"></div>
   <div style="height:10px"></div>
   <div class="stage" id="stage"></div>
@@ -500,8 +523,8 @@ input[type=range]{flex:1; accent-color:var(--acc); height:36px; min-width:120px}
     </div>
     <h2 style="margin-top:20px"><span class="ic" style="color:var(--acc)"><svg><use href="#i-info"/></svg></span> Thông tin</h2>
     <div class="info-box">
-      <p><b>Xưởng Game Tri Thức</b> — phiên bản 1.2.0<br>
-      Nền tảng trò chơi học tập dùng kho câu hỏi bám chương trình GDPT 2018 (TT32), sách Kết nối tri thức; tổng kết phiên theo mức độ TT27. v1.2.0 — Cập nhật dữ liệu khối 3 theo Kế hoạch môn học 2026–2027 (căn tuần 25 bài/mục, thêm 10 mục mới với 90 câu), đồng bộ từ 004 v1.4.0.</p>
+      <p><b>Xưởng Game Tri Thức</b> — phiên bản 1.3.0<br>
+      Nền tảng trò chơi học tập dùng kho câu hỏi bám chương trình GDPT 2018 (TT32), sách Kết nối tri thức; tổng kết phiên theo mức độ TT27. v1.3.0 — Nhạc nền theo ngữ cảnh: một bản nhạc riêng cho sảnh Xưởng, mỗi vỏ game một nhạc chủ đề riêng và chuyển nhạc mờ dần khi vào/ra ván; đầu màn chơi là banner tranh bìa của chính vỏ game (thông tin bài học gọn còn một dòng); thêm hiệu ứng trả lời đúng/sai và nhạc kết phiên chúc mừng khi đạt tốt, động viên nhẹ khi chưa đạt. Dữ liệu giữ nguyên như v1.2.0.</p>
       <p>Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học<br>
       Trường Tiểu học Huỳnh Ngọc Huệ, phường Thanh Khê, Đà Nẵng.</p>
       <p>Kho câu hỏi: 7 môn · 1.044 bài · 11.184 câu (dùng chung kho với sản phẩm 004).</p>
@@ -585,17 +608,39 @@ function currentWeek(){
 var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* =============== Âm thanh (WebAudio, tổng hợp trong app) =============== */
-var AC = null, masterGain = null, bgmTimer = null, bgmStep = 0, bgmTheme = "home";
-var BGM = {
-  home:     {tempo:340, notes:[261.6,329.6,392,329.6, 293.9,349.2,440,349.2, 261.6,329.6,392,329.6, 246.9,293.9,392,293.9], type:"sine"},
-  keoco:    {tempo:215, notes:[392,392,523.3,392, 440,440,587.3,440, 392,392,523.3,659.3, 587.3,523.3,440,392], type:"square"},
-  leonui:   {tempo:430, notes:[220,261.6,329.6,261.6, 196,246.9,293.9,246.9, 220,261.6,329.6,392, 329.6,293.9,261.6,246.9], type:"sine"},
-  duathuyen:{tempo:185, notes:[523.3,587.3,659.3,587.3, 698.5,659.3,587.3,523.3, 523.3,587.3,659.3,783.9, 659.3,587.3,523.3,440], type:"triangle"},
-  vongquay: {tempo:265, notes:[349.2,440,523.3,440, 392,493.9,587.3,493.9, 349.2,440,523.3,659.3, 587.3,523.3,493.9,440], type:"triangle"},
-  khobau:   {tempo:300, notes:[329.6,392,440,392, 349.2,440,523.3,440, 329.6,392,440,587.3, 523.3,440,392,349.2], type:"sine"},
-  bingo:    {tempo:200, notes:[523.3,659.3,523.3,659.3, 587.3,783.9,587.3,783.9, 523.3,659.3,783.9,659.3, 587.3,523.3,440,392], type:"triangle"},
-  trieuphu: {tempo:520, notes:[196,196,233.1,196, 174.6,174.6,220,174.6, 196,196,233.1,261.6, 246.9,233.1,220,196], type:"sine"},
-  duadiem:  {tempo:170, notes:[440,440,523.3,440, 523.3,587.3,659.3,587.3, 659.3,587.3,523.3,440, 392,440,523.3,587.3], type:"square"}
+var AC = null, masterGain = null, bgmTimer = null, bgmTheme = "home", bgmDecks = [];
+function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+/* ===== Nhạc nền theo ngữ cảnh (v1.3.0) =====
+   Khóa theo id vỏ trong SHELLS: "home" = nhạc sảnh Xưởng; mỗi vỏ game một
+   chủ đề riêng (nhịp, tông, sóng, trống). Thêm vỏ mới: thêm một mục ở đây. */
+var BGM_THEMES = {
+  home:     {bpm:132, wave:"triangle", shim:true,  melVol:0.15, bassVol:0.16, kickVol:0.20, hatVol:0.028,
+             mel:[76,0,79,0,81,0,79,0, 76,0,74,0,76,0,0,0, 77,0,81,0,84,0,81,0, 77,0,76,0,77,0,0,0, 79,0,83,0,86,0,83,0, 79,0,74,0,79,0,0,0, 76,0,79,0,81,0,79,0, 76,0,0,0,72,0,0,0],
+             bass:[48,53,55,48], bassPat:[[0,0],[8,7]], kick:[0,8], hat:[2,6,10,14]},
+  keoco:    {bpm:140, wave:"triangle", melVol:0.16, bassVol:0.18, kickVol:0.22, rimVol:0.09, hatVol:0.03, dur:0.16,
+             mel:[72,0,72,0,67,0,72,0, 74,0,72,0,67,0,64,0, 72,0,72,0,67,0,72,0, 76,0,79,0,76,0,74,0],
+             bass:[36,41], bassPat:[[0,0],[4,0],[8,0],[12,0]], kick:[0,4,8,12], rim:[4,12], hat:[2,6,10,14]},
+  leonui:   {bpm:104, wave:"sine", shim:true, melVol:0.13, bassVol:0.13, kickVol:0.10, hatVol:0.015,
+             mel:[57,0,60,0,64,0,69,0, 64,0,60,0,57,0,60,0, 62,0,65,0,69,0,72,0, 69,0,65,0,62,0,60,0],
+             bass:[45,41], bassPat:[[0,0]], kick:[0,8], hat:[8]},
+  duathuyen:{bpm:152, wave:"triangle", melVol:0.14, bassVol:0.16, kickVol:0.22, rimVol:0.11, hatVol:0.035, dur:0.15,
+             mel:[74,0,74,74,0,76,0,79, 0,76,74,0,69,0,71,0, 74,0,74,74,0,76,0,79, 0,81,79,76,74,0,0,0],
+             bass:[38,43], bassPat:[[0,0],[8,0]], kick:[0,4,8,12,14], rim:[0,4,7,8,12], hat:[2,6,10,14]},
+  vongquay: {bpm:122, wave:"triangle", melVol:0.14, bassVol:0.15, kickVol:0.18, rimVol:0.08, hatVol:0.03,
+             mel:[72,0,76,0,79,0,76,0, 81,0,79,0,76,0,74,0, 72,0,76,0,79,0,84,0, 79,0,76,0,74,0,71,0],
+             bass:[48,53], bassPat:[[0,0],[8,7]], kick:[0,8], rim:[4,12], hat:[2,6,10,14]},
+  khobau:   {bpm:92, wave:"sine", shim:true, melVol:0.13, bassVol:0.14, kickVol:0.09,
+             mel:[64,0,0,0,67,0,0,62, 0,0,64,0,0,0,0,0, 65,0,0,0,64,0,0,62, 0,0,0,0,59,0,0,0],
+             bass:[40,43], bassPat:[[0,0]], kick:[0]},
+  bingo:    {bpm:126, wave:"triangle", melVol:0.13, bassVol:0.14, kickVol:0.16, hatVol:0.03,
+             mel:[72,0,0,76,0,79,0,0, 81,0,79,0,76,0,74,0, 74,0,0,77,0,81,0,0, 79,0,76,0,74,0,72,0],
+             bass:[48,53], bassPat:[[0,0],[8,7]], kick:[0,8], hat:[4,12]},
+  trieuphu: {bpm:76, wave:"sine", melVol:0.11, bassVol:0.16, kickVol:0.12,
+             mel:[57,0,0,0,0,0,56,0, 0,0,0,0,57,0,0,0, 55,0,0,0,0,0,53,0, 0,0,0,0,52,0,0,0],
+             bass:[33,33], bassPat:[[0,0],[4,0],[8,0],[12,0]], kick:[0,8]},
+  duadiem:  {bpm:144, wave:"triangle", melVol:0.13, bassVol:0.15, kickVol:0.20, rimVol:0.08, hatVol:0.03, dur:0.15,
+             mel:[72,0,72,76,79,0,76,0, 81,0,79,76,79,0,0,0, 74,0,74,77,81,0,77,0, 84,0,81,0,79,0,76,0],
+             bass:[48,55], bassPat:[[0,0],[4,0],[8,0],[12,0]], kick:[0,4,8,12], rim:[4,12], hat:[2,6,10,14]}
 };
 function audioInit(){
   if(AC) { if(AC.state === "suspended") AC.resume(); return; }
@@ -606,7 +651,7 @@ function audioInit(){
     masterGain.connect(AC.destination);
   }catch(e){ AC = null; }
 }
-function tone(freq, t0, dur, type, vol, slideTo){
+function tone(freq, t0, dur, type, vol, slideTo, dest){
   if(!AC) return;
   var o = AC.createOscillator(), g = AC.createGain();
   o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
@@ -614,44 +659,110 @@ function tone(freq, t0, dur, type, vol, slideTo){
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.exponentialRampToValueAtTime(vol || 0.16, t0 + 0.02);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  o.connect(g); g.connect(masterGain);
+  o.connect(g); g.connect(dest || masterGain);
   o.start(t0); o.stop(t0 + dur + 0.05);
 }
-function noiseBurst(t0, dur, vol, freq){
+function noiseBurst(t0, dur, vol, freq, dest){
   if(!AC) return;
   var len = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, len, AC.sampleRate), ch = buf.getChannelData(0);
   for(var i=0;i<len;i++) ch[i] = (Math.random()*2-1) * (1 - i/len);
   var src = AC.createBufferSource(); src.buffer = buf;
   var f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq || 900;
   var g = AC.createGain(); g.gain.value = vol || 0.2;
-  src.connect(f); f.connect(g); g.connect(masterGain); src.start(t0);
+  src.connect(f); f.connect(g); g.connect(dest || masterGain); src.start(t0);
+}
+function bgmPlayStep(deck, step, t0){
+  var cfg = deck.cfg;
+  var bar = Math.floor(step/16), inBar = step % 16;
+  var sd = 60/cfg.bpm/4;
+  var mel = cfg.mel[step % cfg.mel.length];
+  if(mel){
+    tone(midiHz(mel), t0, cfg.dur || Math.min(0.3, sd*2.4), cfg.wave || "triangle", cfg.melVol || 0.12, null, deck.gain);
+    if(cfg.shim) tone(midiHz(mel+12), t0, 0.12, "sine", 0.035, null, deck.gain);
+  }
+  if(cfg.bass){
+    var root = cfg.bass[bar % cfg.bass.length];
+    var pat = cfg.bassPat || [[0,0],[8,7]];
+    for(var bi=0; bi<pat.length; bi++){
+      if(pat[bi][0] === inBar) tone(midiHz(root + pat[bi][1]), t0, 0.34, "sine", cfg.bassVol || 0.15, null, deck.gain);
+    }
+  }
+  if(cfg.kick && cfg.kick.indexOf(inBar) >= 0) tone(130, t0, 0.14, "sine", cfg.kickVol || 0.2, 44, deck.gain);
+  if(cfg.rim && cfg.rim.indexOf(inBar) >= 0){ noiseBurst(t0, 0.06, cfg.rimVol || 0.09, 1800, deck.gain); tone(1900, t0, 0.05, "square", 0.025, null, deck.gain); }
+  if(cfg.hat && cfg.hat.indexOf(inBar) >= 0) noiseBurst(t0, 0.04, cfg.hatVol || 0.03, 7000, deck.gain);
+}
+function bgmSwitch(theme){
+  var cfg = BGM_THEMES[theme] || BGM_THEMES.home;
+  var now = AC.currentTime;
+  bgmDecks.forEach(function(d){
+    if(d.dead) return;
+    d.dead = true; d.killAt = now + 0.55;
+    try{
+      d.gain.gain.cancelScheduledValues(now);
+      d.gain.gain.setValueAtTime(Math.max(d.gain.gain.value, 0.0001), now);
+      d.gain.gain.linearRampToValueAtTime(0.0001, now + 0.42);
+    }catch(e){}
+  });
+  var g = AC.createGain();
+  g.gain.value = 0.0001;
+  g.connect(masterGain);
+  try{ g.gain.exponentialRampToValueAtTime(cfg.vol || 0.55, now + 0.42); }catch(e){ g.gain.value = cfg.vol || 0.55; }
+  bgmDecks.push({theme: theme, cfg: cfg, gain: g, step: 0, next: now + 0.06, dead: false, killAt: 0});
+  if(!bgmTimer) bgmTimer = setInterval(bgmTick, 27);
+}
+function bgmTick(){
+  if(!AC) return;
+  var now = AC.currentTime;
+  bgmDecks = bgmDecks.filter(function(d){
+    if(d.dead && now > d.killAt){ try{ d.gain.disconnect(); }catch(e){} return false; }
+    return true;
+  });
+  if(!bgmDecks.length){ if(bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; } return; }
+  bgmDecks.forEach(function(d){
+    if(d.dead) return;
+    var stepDur = 60/d.cfg.bpm/4;
+    var guard = 0;
+    while(d.next < now + 0.14 && guard < 64){
+      if(store.set.bgm) bgmPlayStep(d, d.step, d.next);
+      d.next += stepDur;
+      d.step = (d.step + 1) % d.cfg.mel.length;
+      guard++;
+    }
+    if(d.next < now) d.next = now + 0.02;
+  });
 }
 function bgmStart(theme){
-  bgmTheme = theme || "home"; bgmStep = 0;
-  if(bgmTimer) clearInterval(bgmTimer);
+  bgmTheme = theme || "home";
   if(!AC || !store.set.bgm) return;
-  var cfg = BGM[bgmTheme] || BGM.home;
-  bgmTimer = setInterval(function(){
-    if(!AC || !store.set.bgm) return;
-    var cfg2 = BGM[bgmTheme] || BGM.home;
-    var n = cfg2.notes[bgmStep % cfg2.notes.length];
-    tone(n, AC.currentTime, 0.32, cfg2.type, 0.055);
-    if(bgmStep % 4 === 0) tone(n/2, AC.currentTime, 0.5, "sine", 0.05);
-    bgmStep++;
-  }, cfg.tempo);
+  bgmSwitch(bgmTheme);
 }
-function bgmRefresh(){ if(bgmTimer) clearInterval(bgmTimer); if(AC && store.set.bgm) bgmStart(bgmTheme); }
+function bgmRefresh(){
+  if(!AC) return;
+  if(!store.set.bgm){
+    var now = AC.currentTime;
+    bgmDecks.forEach(function(d){
+      if(d.dead) return;
+      d.dead = true; d.killAt = now + 0.3;
+      try{ d.gain.gain.cancelScheduledValues(now); d.gain.gain.setValueAtTime(Math.max(d.gain.gain.value, 0.0001), now); d.gain.gain.linearRampToValueAtTime(0.0001, now + 0.22); }catch(e){}
+    });
+    return;
+  }
+  bgmSwitch(bgmTheme);
+}
+
 function sfx(name){
   if(!AC || !store.set.sfx) return;
   var t = AC.currentTime;
   if(name === "click"){ tone(660, t, 0.07, "triangle", 0.12); }
   else if(name === "correct"){ tone(523.3, t, 0.12, "triangle", 0.16); tone(659.3, t+0.09, 0.12, "triangle", 0.16); tone(783.9, t+0.18, 0.22, "triangle", 0.18); }
-  else if(name === "wrong"){ tone(220, t, 0.2, "sawtooth", 0.1, 160); tone(160, t+0.14, 0.26, "sawtooth", 0.1, 110); }
+  else if(name === "wrong"){ tone(150, t, 0.22, "sine", 0.2, 82); noiseBurst(t, 0.1, 0.06, 260); }
   else if(name === "pull"){ tone(90, t, 0.22, "sine", 0.3, 60); noiseBurst(t, 0.18, 0.1, 300); }
   else if(name === "step"){ tone(392, t, 0.1, "sine", 0.12); tone(587.3, t+0.07, 0.14, "sine", 0.1); }
   else if(name === "splash"){ noiseBurst(t, 0.3, 0.22, 1100); tone(330, t, 0.1, "sine", 0.08); }
   else if(name === "tick"){ tone(1150, t, 0.04, "square", 0.06); }
   else if(name === "win"){ var seq=[523.3,659.3,783.9,1046.5,783.9,1046.5]; for(var i=0;i<seq.length;i++) tone(seq[i], t+i*0.13, 0.24, "triangle", 0.17); }
+  else if(name === "fanfare"){ var fs=[523.3,659.3,783.9,1046.5]; for(var fi=0;fi<fs.length;fi++) tone(fs[fi], t+fi*0.11, 0.22, "square", 0.07); tone(1046.5, t+0.46, 0.3, "triangle", 0.16); tone(1318.5, t+0.46, 0.44, "triangle", 0.15); [261.6,329.6,392].forEach(function(f){ tone(f, t+0.46, 0.5, "triangle", 0.07); }); }
+  else if(name === "gentle"){ var gs=[392,329.6,293.9,329.6,392,523.3]; for(var gi=0;gi<gs.length;gi++) tone(gs[gi], t+gi*0.17, 0.3, "sine", 0.12); }
   else if(name === "bonus"){ tone(880, t, 0.1, "triangle", 0.15); tone(1318.5, t+0.08, 0.18, "triangle", 0.15); }
   else if(name === "coin"){ tone(987.8, t, 0.09, "square", 0.1); tone(1318.5, t+0.08, 0.22, "square", 0.1); }
   else if(name === "bingo"){ var bs=[659.3,783.9,987.8,783.9,987.8,1318.5]; for(var bi=0;bi<bs.length;bi++) tone(bs[bi], t+bi*0.1, 0.2, "triangle", 0.16); }
@@ -938,7 +1049,8 @@ function startSession(){
   root.setProperty("--acc2", sh.color2);
   root.setProperty("--stage1", sh.stage1);
   root.setProperty("--stage2", sh.stage2);
-  $("lesson-banner").innerHTML = '<b>'+esc(sh.ten)+'</b> · Hôm nay luyện: <b>'+esc(info.mon)+' — Lớp '+info.lop+'</b><br>'+esc(info.cd)+' · '+esc(info.bai);
+  $("lesson-banner").innerHTML = '<span class="pb-imgwrap"><img class="pb-img" src="'+sh.img+'" alt=""></span><span class="pb-name">'+esc(sh.ten)+'</span>';
+  var llEl = $("lesson-line"); if(llEl) llEl.textContent = info.mon+' — Lớp '+info.lop+' · '+info.cd+' · '+info.bai;
   show("view-play");
   bgmStart(sh.id);
   if(sh.id === "khobau"){
@@ -1397,9 +1509,43 @@ function showFeedback(ok, pts, timeout){
   $("btn-next").addEventListener("click", function(){ sfx("click"); nextQuestion(false); });
   $("btn-next").focus();
 }
+/* ----- Hiệu ứng trả lời đúng/sai (dùng chung mọi vỏ, v1.3.0) ----- */
+function answerFx(ok){
+  var st = $("stage"), bn = $("lesson-banner");
+  if(ok){
+    [st, bn].forEach(function(el){
+      if(!el) return;
+      el.classList.remove("fx-good"); void el.offsetWidth; el.classList.add("fx-good");
+    });
+    setTimeout(function(){ if(st) st.classList.remove("fx-good"); if(bn) bn.classList.remove("fx-good"); }, 1000);
+    sparkleBurst(st);
+  } else {
+    var card = document.querySelector("#play-main .qcard");
+    if(card && !reducedMotion){ card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); }
+    if(st){ st.classList.remove("fx-bad"); void st.offsetWidth; st.classList.add("fx-bad"); setTimeout(function(){ st.classList.remove("fx-bad"); }, 750); }
+  }
+}
+function sparkleBurst(host){
+  if(reducedMotion || !host) return;
+  var colors = ["#e9a90a","#2e9e57","#2470c2","#f07f1a","#fff3b0"];
+  for(var i=0;i<14;i++){
+    var s = document.createElement("span");
+    s.className = "spark";
+    var ang = Math.random()*Math.PI*2, dist = 40 + Math.random()*90;
+    s.style.left = (15 + Math.random()*70) + "%";
+    s.style.top = (20 + Math.random()*50) + "%";
+    s.style.background = colors[i % colors.length];
+    s.style.setProperty("--dx", Math.cos(ang)*dist + "px");
+    s.style.setProperty("--dy", (Math.sin(ang)*dist - 30) + "px");
+    s.style.animationDelay = (Math.random()*0.12) + "s";
+    host.appendChild(s);
+    (function(el){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 1100); })(s);
+  }
+}
 function applyResult(ok, timeout){
   var q = curQ(), team = curTeam();
   S.answered = true; stopTimer();
+  answerFx(ok);
   team.turns++;
   S.stats[q.lv].t++; if(ok) S.stats[q.lv].r++;
   S.results.push(ok);
@@ -1553,8 +1699,11 @@ function finishSession(){
     '<p style="color:var(--ink2); font-size:15px; margin-top:10px">Mức độ nào tỉ lệ đúng còn thấp là chỗ lớp đang hổng — thầy cân nhắc ôn lại phần đó ở tiết sau.</p>';
   show("view-result");
   bgmStart("home");
-  sfx("win");
-  confettiBurst();
+  var strongRes = (S.earlyWin != null && S.earlyWin !== undefined) || (totT > 0 && totR/totT >= 0.6) ||
+    (sh.id === "trieuphu" && S.teams.some(function(t){ return t.score >= 500; })) ||
+    (sh.id === "duadiem" && S.teams.some(function(t){ return t.score >= 100; }));
+  if(strongRes){ sfx("fanfare"); confettiBurst(); }
+  else { sfx("gentle"); }
   if(sh.id === "trieuphu" && S.teams.some(function(t){ return t.score >= 500; })) setTimeout(confettiBurst, 550);
   renderHist();
 }
