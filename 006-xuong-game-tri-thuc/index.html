@@ -251,6 +251,9 @@ select.pick{
   padding:13px 16px; font-size:17.5px; margin-bottom:12px;
 }
 .tl-ans.show{display:block}
+/* ===== v1.3.1: thử thách Soi bài làm mẫu ===== */
+.tl-ans.soi-sample{border-style:solid; border-color:var(--acc)}
+.soi-ask{font-size:17px; margin:2px 0 12px; color:var(--ink)}
 .wheel-wrap{display:flex; flex-direction:column; align-items:center; gap:8px; padding:6px 0 2px}
 #wheelSvg{width:min(330px,80vw); height:auto}
 #wheelRot{transition:transform 3.4s cubic-bezier(.12,.75,.12,1); transform-origin:200px 200px}
@@ -523,8 +526,8 @@ input[type=range]{flex:1; accent-color:var(--acc); height:36px; min-width:120px}
     </div>
     <h2 style="margin-top:20px"><span class="ic" style="color:var(--acc)"><svg><use href="#i-info"/></svg></span> Thông tin</h2>
     <div class="info-box">
-      <p><b>Xưởng Game Tri Thức</b> — phiên bản 1.3.0<br>
-      Nền tảng trò chơi học tập dùng kho câu hỏi bám chương trình GDPT 2018 (TT32), sách Kết nối tri thức; tổng kết phiên theo mức độ TT27. v1.3.0 — Nhạc nền theo ngữ cảnh: một bản nhạc riêng cho sảnh Xưởng, mỗi vỏ game một nhạc chủ đề riêng và chuyển nhạc mờ dần khi vào/ra ván; đầu màn chơi là banner tranh bìa của chính vỏ game (thông tin bài học gọn còn một dòng); thêm hiệu ứng trả lời đúng/sai và nhạc kết phiên chúc mừng khi đạt tốt, động viên nhẹ khi chưa đạt. Dữ liệu giữ nguyên như v1.2.0.</p>
+      <p><b>Xưởng Game Tri Thức</b> — phiên bản 1.3.1<br>
+      Nền tảng trò chơi học tập dùng kho câu hỏi bám chương trình GDPT 2018 (TT32), sách Kết nối tri thức; tổng kết phiên theo mức độ TT27. v1.3.1 — thêm thử thách "Soi bài làm mẫu" cho câu tự luận: app đưa ra một bài làm mẫu lúc là đáp án thật, lúc mượn từ câu hỏi khác cùng chương trình; đội phải phán Đúng hay Chưa đúng mới ghi điểm, phán xong luôn hiện đáp án mẫu thật để cả lớp đối chiếu học bài. v1.3.0 — Nhạc nền theo ngữ cảnh: một bản nhạc riêng cho sảnh Xưởng, mỗi vỏ game một nhạc chủ đề riêng và chuyển nhạc mờ dần khi vào/ra ván; đầu màn chơi là banner tranh bìa của chính vỏ game (thông tin bài học gọn còn một dòng); thêm hiệu ứng trả lời đúng/sai và nhạc kết phiên chúc mừng khi đạt tốt, động viên nhẹ khi chưa đạt. Dữ liệu giữ nguyên như v1.2.0.</p>
       <p>Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học<br>
       Trường Tiểu học Huỳnh Ngọc Huệ, phường Thanh Khê, Đà Nẵng.</p>
       <p>Kho câu hỏi: 7 môn · 1.044 bài · 11.184 câu (dùng chung kho với sản phẩm 004).</p>
@@ -982,6 +985,75 @@ function buildPool(info){
   });
   return pool;
 }
+/* ===== Thử thách "Soi bài làm mẫu" cho câu tự luận (v1.3.1) =====
+   Câu tự luận có đáp án mẫu: thay vì hiện đáp án thật để đội tự chấm,
+   app đưa ra một "bài làm mẫu của một bạn học sinh" — lúc là đáp án mẫu
+   thật của câu này, lúc mượn đáp án của một câu hỏi khác cùng môn/lớp.
+   Đội phán Đúng / Chưa đúng; phán khớp sự thật mới ghi điểm. */
+function buildEssayBank(){
+  var bank = [];
+  try {
+    var l = lopObj(); if(!l) return bank;
+    l.cd.forEach(function(cd, ci){
+      cd.bai.forEach(function(b){
+        b.q.forEach(function(q){
+          if(q[6]) return; /* câu "Cần sửa" không tham gia */
+          if(q[1] === 1 && q[5] && String(q[5]).trim().length >= 10)
+            bank.push({text:q[2], ans:q[5], ci:ci});
+        });
+      });
+    });
+  } catch(e){}
+  return bank;
+}
+function soiNorm(s){
+  return String(s || "").toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, " ").replace(/\s+/g, " ").trim();
+}
+function soiTokens(s){
+  var set = {};
+  soiNorm(s).split(" ").forEach(function(w){ if(w.length >= 2) set[w] = 1; });
+  return set;
+}
+function soiOverlap(a, b){
+  var A = soiTokens(a), B = soiTokens(b);
+  var ka = Object.keys(A), kb = Object.keys(B);
+  if(!ka.length || !kb.length) return 1;
+  var inter = 0;
+  ka.forEach(function(w){ if(B[w]) inter++; });
+  var jac = inter / (ka.length + kb.length - inter);
+  var contain = inter / Math.min(ka.length, kb.length);
+  return Math.max(jac, contain * 0.85);
+}
+function soiPickDonor(q){
+  if(!S || !S.essayBank || !S.essayBank.length) return null;
+  var gText = soiNorm(q.text), gAns = soiNorm(q.expl);
+  var tier1 = [], tier2 = [];
+  S.essayBank.forEach(function(e){
+    if(soiNorm(e.text) === gText) return;            /* không mượn của chính câu này */
+    var ea = soiNorm(e.ans);
+    if(!ea || ea === gAns) return;                   /* đáp án trùng đáp án thật thì không "lạc" được */
+    if(soiOverlap(e.ans, q.expl) > 0.45) return;     /* quá giống đáp án thật thì loại */
+    if(e.ci === S.cdIdx) tier1.push(e); else tier2.push(e);
+  });
+  var pool = tier1.length ? tier1 : tier2;           /* ưu tiên cùng chủ đề, rồi mới sang chủ đề khác */
+  if(!pool.length) return null;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function soiDrawKind(){
+  if(!S.soiBag || !S.soiBag.length) S.soiBag = shuffle([true, false]);
+  return S.soiBag.pop();
+}
+function soiPrepare(q){
+  var genuine = true, sample = q.expl;
+  if(!soiDrawKind()){
+    var donor = soiPickDonor(q);
+    if(donor){ genuine = false; sample = donor.ans; }
+  }
+  S.soi = { text: sample, genuine: genuine };
+  S.soiNote = genuine
+    ? "<b>Bài làm mẫu vừa rồi chính là đáp án mẫu thật của câu hỏi này.</b>"
+    : "<b>Bài làm mẫu vừa rồi được mượn từ một câu hỏi khác, nên chưa trả lời đúng câu hỏi này.</b> Cả lớp xem đáp án mẫu thật ở trên để đối chiếu nhé.";
+}
 function startSession(){
   var info = pickInfo(); if(!info) return;
   audioInit();
@@ -1043,6 +1115,11 @@ function startSession(){
   if(extra.cells) S.cells = extra.cells;
   if(extra.cards){ S.cards = extra.cards; S.perTeam = extra.perTeam; }
   if(extra.reserve){ S.reserve = extra.reserve; S.rungs = extra.rungs; }
+  /* Ngân hàng đáp án tự luận cùng môn/lớp + túi xáo "lúc thật lúc mượn" cho thử thách Soi bài làm mẫu */
+  S.essayBank = buildEssayBank();
+  S.cdIdx = sel.cdIdx;
+  S.soiBag = [];
+  S.soi = null; S.soiNote = "";
   /* Áp tông màu của vỏ game lên màn chơi */
   var root = document.documentElement.style;
   root.setProperty("--acc", sh.color);
@@ -1406,8 +1483,10 @@ function curQ0Backup(){ return S.qs[S.idx]; }
 function renderQuestion(){
   var q = curQ(), team = curTeam();
   var main = $("play-main");
+  S.soi = null; S.soiNote = "";
+  var soiOn = (q.type === 1 && !!(q.expl && String(q.expl).trim()));
   var lvTag = '<span class="lv-tag lv'+q.lv+'">'+LV_TEN[q.lv]+'</span>';
-  var typeTag = '<span class="lv-tag" style="background:#8a6d3b">'+(q.type===0 ? "Trắc nghiệm" : "Tự luận — tự chấm")+'</span>';
+  var typeTag = '<span class="lv-tag" style="background:#8a6d3b">'+(q.type===0 ? "Trắc nghiệm" : (soiOn ? "Tự luận — Soi bài làm mẫu" : "Tự luận — tự chấm"))+'</span>';
   var multTag = S.mult > 1 ? '<span class="mult-tag">Câu này ×'+S.mult+' điểm</span>' : "";
   var shellTag = "";
   if(S.shell.id === "khobau" && S.ptsOverride) shellTag = '<span class="mult-tag">Ô kho báu: trả lời đúng nhận '+S.ptsOverride+' điểm</span>';
@@ -1436,6 +1515,13 @@ function renderQuestion(){
       html += '<div class="keoco-note">Cùng câu hỏi này, <b>'+esc(S.teams[other].name)+'</b> sẽ thấy đáp án xếp theo thứ tự riêng: ' +
         oOrder.map(function(oi, pos){ return "<b>"+"ABCD"[pos]+"</b>. "+esc(q.optsRaw[oi]); }).join(" · ") + '</div>';
     }
+  } else if(soiOn){
+    soiPrepare(q);
+    html += '<div class="tl-ans show soi-sample"><b>Bài làm mẫu của một bạn học sinh:</b> '+esc(S.soi.text)+'</div>' +
+      '<p class="soi-ask">Theo đội, bài làm này <b>Đúng</b> hay <b>Chưa đúng</b> với câu hỏi?</p>' +
+      '<div class="ans-grid">' +
+      '<button class="ans" id="soi-right"><span class="al" style="background:var(--ok)">✓</span><span>Đúng</span></button>' +
+      '<button class="ans" id="soi-wrong"><span class="al" style="background:var(--bad)">✗</span><span>Chưa đúng</span></button></div>';
   } else {
     html += '<div class="tl-ans" id="tl-ans"><b>Đáp án mẫu / gợi ý:</b> '+esc(q.expl || "Giáo viên đối chiếu với bài học trong sách.")+'</div>' +
       '<div class="ans-grid">' +
@@ -1453,6 +1539,9 @@ function renderQuestion(){
       if(lf) lf.addEventListener("click", useFifty);
       if(ls) ls.addEventListener("click", useSwap);
     }
+  } else if(soiOn){
+    $("soi-right").addEventListener("click", function(){ answerSoi(true); });
+    $("soi-wrong").addEventListener("click", function(){ answerSoi(false); });
   } else {
     $("tl-show").addEventListener("click", function(){ $("tl-ans").classList.add("show"); sfx("click"); });
     $("tl-right").addEventListener("click", function(){ answerTL(true); });
@@ -1501,6 +1590,7 @@ function showFeedback(ok, pts, timeout){
   if(q.expl) body += esc(q.expl);
   if(ok && pts) body += ' <b>(+'+pts+' điểm)</b>';
   if(S.lastNote) body += ' ' + S.lastNote;
+  if(S.soiNote) body += ' ' + S.soiNote;
   fb.innerHTML = '<div class="fh">'+head+'</div><div>'+body+'</div>';
   var nb = $("next-bar");
   var last = (S.shell.id === "khobau") ? S.cells.every(function(c){ return c.state !== "closed"; }) : (S.idx >= S.qs.length - 1);
@@ -1636,6 +1726,13 @@ function answerTL(ok){
   tas.forEach(function(b){ b.disabled = true; });
   $("tl-ans").classList.add("show");
   applyResult(ok, false);
+}
+function answerSoi(judgedDung){
+  if(!S || S.answered || !S.soi) return;
+  var tas = $("play-main").querySelectorAll(".ans");
+  tas.forEach(function(b){ b.disabled = true; });
+  /* Phán khớp sự thật (mẫu thật → "Đúng", mẫu mượn → "Chưa đúng") mới tính là trả lời đúng */
+  applyResult(judgedDung === S.soi.genuine, false);
 }
 function onTimeout(){
   if(!S || S.answered) return;
