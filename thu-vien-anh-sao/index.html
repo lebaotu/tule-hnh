@@ -932,7 +932,7 @@ var CAU_TIENG_ANH_THEO_LOP = {};
 var CAU_KHOA_HOC_THEO_LOP = {};
 var CAU_CONG_NGHE_THEO_LOP = {};
 var CAU_LICH_SU_DIA_LI_THEO_LOP = {};
-var PHIEN_BAN = "v3.3.0";
+var PHIEN_BAN = "v3.3.1";
 var DICH_VU_DL_URL = "https://script.google.com/macros/s/AKfycbyzLjsUUtfUBXK3LZXBNtQfy36dX0EMtXVBQspmpRipNAE3QSI8yopI0zzS8EFMiS0gcw/exec";
 var PB_DULIEU = "v3.1.3";
 var AM_TINH_URL = "https://pub-349d00f579b3482c83e10c2141fc507e.r2.dev"; /* Kho tinh Cloudflare R2: goc phat MP3 long tieng cong khai (v3.2) */
@@ -1439,6 +1439,7 @@ var amThuLuc = {};     /* khoaTap -> mốc thời gian (ms) lần bắt đầu n
 var amDaThuLai = {};   /* khoaTap -> true khi lần tự thử lại sau ~6 giây đã dùng — v3.1.4 */
 var amDongDangBay = {};/* "<khoaTap>|<khóa dòng>" -> true khi fetch lẻ của dòng đó đang bay — v3.1.4 */
 var amLuotPhat = 0;    /* đếm lượt phát/dòng hiện tại: tăng mỗi lần phatGiong/dungGiong — v3.1.4 */
+var ttDSToken = 0;     /* đếm lượt danh sách phát câu hỏi tách đoạn (v3.3.1): tăng mỗi lần dungGiong — danh sách cũ tự hủy */
 var amHenThuLai = {};  /* khoaTap -> id vòng hẹn giờ thử lại ~10 giây/lần khi tập đang mở mà gói chưa sẵn sàng — v3.1.5 */
 function giongBat(){ return !!(state && state.settings && state.settings.giongNhanVat); }
 /* Tốc độ giọng nhân vật (v3.1.6): thanh trượt 5 NẤC nguyên −2..2, mốc 0
@@ -1530,6 +1531,7 @@ function dungVongThuLaiGiong(kk){
 function khoaTapAm(pack, muaId, tapId){ return pack + "|" + muaId + "|" + tapId; }
 function dungGiong(){
   amLuotPhat++; /* mọi lần dừng đều vô hiệu các fetch lẻ đang chờ phát (v3.1.4) */
+  ttDSToken++; /* v3.3.1: dừng tiếng là hủy luôn danh sách phát câu hỏi tách đoạn đang chạy */
   if (amAudio) {
     try { amAudio.pause(); } catch (e) {}
     try { amAudio.removeAttribute("src"); } catch (e) {}
@@ -1598,11 +1600,22 @@ function phatGiong(vk){
    Lớp tương tác của môn Tin học lớp 3–5 được lồng tiếng thêm để thầy khỏi
    phải đọc thành tiếng: Người dẫn thử thách (giọng Ngọc Huyền) đọc câu hỏi
    + từng phương án và đọc hai hướng ở điểm rẽ nhánh; Thủ thư Số đọc lời
-   giải thích sau mỗi câu. Địa chỉ đoạn thu thống nhất "thu-thach/<pack>/<tệp>":
-     cau-<id câu>.mp3            — câu hỏi + các phương án;
-     gt-<id câu>.mp3             — lời giải thích;
-     chon-<muaId>-<tapId>-<khóa cảnh>.mp3 — hai nhãn rẽ nhánh (khóa cảnh là
-     đường đi cảnh P như khóa thoại, xem cacKhoaDongCuaTap).
+   giải thích sau mỗi câu. Địa chỉ đoạn thu:
+     thu-thach/<pack>/gt-<id câu>.mp3             — lời giải thích;
+     thu-thach/<pack>/chon-<muaId>-<tapId>-<khóa cảnh>.mp3 — hai nhãn rẽ
+     nhánh (khóa cảnh là đường đi cảnh P như khóa thoại, xem
+     cacKhoaDongCuaTap).
+   v3.3.1 — câu hỏi TÁCH ĐOẠN ở tiền tố "tach/": đoạn cau- gộp của v3.3.0 đọc
+   phương án theo thứ tự GỐC trong ngân hàng, trong khi app TRỘN phương án
+   khi hiển thị nên chữ cái đọc lên lệch màn hình (thầy Tú bắt được khi thử
+   bản sống tối 30/11). Nay mỗi câu thu riêng: tach/<pack>/de-<id câu>.mp3
+   (chỉ câu hỏi), tach/<pack>/pa-<id câu>-<số thứ tự gốc>.mp3 (từng phương
+   án, không chữ cái) và 4 đoạn chữ cái dùng chung tach/chu-A|B|C|D.mp3.
+   Khi mở thử thách, app tự ráp DANH SÁCH PHÁT theo đúng thứ tự phương án
+   ĐANG HIỂN THỊ: [đề] -> [chữ của vị trí 1] -> [phương án ở vị trí 1] ->
+   [chữ vị trí 2] -> ... khe 0,4 giây giữa hai đoạn; thiếu đoạn nào (404)
+   thì bỏ qua êm, không nghẽn cả danh sách. Đoạn cau- cũ ở thu-thach/ không
+   còn được dùng (giữ trên kho tĩnh làm tư liệu).
    Nguồn phát như giọng thoại: bản file: gán thẳng tệp audio/thu-thach/...
    cạnh app (KHÔNG fetch — bài học v3.1.4); bản mạng tải thẳng từ kho tĩnh
    R2 thành Blob rồi phát qua CÙNG phần tử Audio của giọng thoại (chung
@@ -1617,7 +1630,10 @@ function docCauHoiBat(){
   return giongBat() && !!(state && state.settings && state.settings.docCauHoi !== false);
 }
 function laGoiTin(pack){ return !!pack && pack.indexOf("tin-") === 0; }
-function khoaCauHoi(pack, qid){ return (pack && qid) ? "thu-thach/" + pack + "/cau-" + qid : null; }
+function khoaDe(pack, qid){ return (pack && qid) ? "tach/" + pack + "/de-" + qid : null; }
+function khoaPA(pack, qid, i){ return (pack && qid) ? "tach/" + pack + "/pa-" + qid + "-" + i : null; }
+function khoaChu(c){ return "tach/chu-" + c; }
+var CHU_VI_TRI = ["A", "B", "C", "D", "E", "F"];
 function khoaGiaiThich(pack, qid){ return (pack && qid) ? "thu-thach/" + pack + "/gt-" + qid : null; }
 function khoaLuaChon(pack, muaId, tapId, khoaCanh){ return (pack && khoaCanh) ? "thu-thach/" + pack + "/chon-" + muaId + "-" + tapId + "-" + khoaCanh : null; }
 function phatAmThuThach(khoa){
@@ -1641,7 +1657,91 @@ function phatAmThuThach(khoa){
     phatBlobGiong(b);
   }).catch(function(){ delete ttDangBay[khoa]; /* im lặng bỏ qua đoạn này */ });
 }
-function goiAmCauHoi(pack, qid){ phatAmThuThach(khoaCauHoi(pack, qid)); }
+/* ----- Danh sách phát câu hỏi tách đoạn (v3.3.1) -----
+   ttHua: khóa -> Promise<Blob|null> đang bay (chỉ bản mạng); Blob về được
+   cất vào ttDem dùng chung với đường đoạn đơn. Mọi lần dungGiong() đều
+   tăng ttDSToken: danh sách đang chạy thấy token lệch là tự hủy — đó là
+   cách "bấm đáp án / chuyển màn / tắt công tắc" cắt tiếng giữa chừng. */
+var ttHua = {};
+function ttLayBlob(khoa){
+  if (ttDem[khoa]) return Promise.resolve(ttDem[khoa]);
+  if (ttHua[khoa]) return ttHua[khoa];
+  var p = fetch(AM_TINH_URL + "/" + khoa + ".mp3").then(function(res){
+    if (!res.ok) throw new Error("http " + res.status);
+    return res.blob();
+  }).then(function(b){
+    delete ttHua[khoa];
+    if (!b || !b.size) return null;
+    ttDem[khoa] = b;
+    return b;
+  }).catch(function(){ delete ttHua[khoa]; return null; });
+  ttHua[khoa] = p;
+  return p;
+}
+var ttDS = null; /* { cacKhoa: [...], i: 0, token: 0 } — danh sách đang phát */
+function phatDSCauHoi(pack, q, opts){
+  if (!pack || !q || !opts || !opts.length || !docCauHoiBat()) return;
+  var cacKhoa = [khoaDe(pack, q.id)];
+  for (var vi = 0; vi < opts.length; vi++) {
+    if (CHU_VI_TRI[vi]) cacKhoa.push(khoaChu(CHU_VI_TRI[vi]));
+    var goc = (typeof opts[vi].goc === "number") ? opts[vi].goc : vi;
+    cacKhoa.push(khoaPA(pack, q.id, goc + 1));
+  }
+  dungGiong(); /* dừng đoạn/dòng trước; đồng thời vô hiệu danh sách cũ */
+  var token = ttDSToken;
+  ttDS = { cacKhoa: cacKhoa, i: 0, token: token };
+  if (!(window.location && location.protocol === "file:")) {
+    cacKhoa.forEach(function(k){ ttLayBlob(k); }); /* nạp trước song song cho liền mạch */
+  }
+  setTimeout(function(){ dsBuoc(token); }, 500); /* nhịp chờ 0,5 giây như mọi dòng thoại */
+}
+function dsBuoc(token){
+  if (!ttDS || ttDS.token !== token || token !== ttDSToken) return;
+  if (!docCauHoiBat()) { ttDS = null; return; }
+  if (ttDS.i >= ttDS.cacKhoa.length) { ttDS = null; return; }
+  var khoa = ttDS.cacKhoa[ttDS.i];
+  var xong = function(){
+    if (!ttDS || ttDS.token !== token || token !== ttDSToken) return;
+    ttDS.i++;
+    setTimeout(function(){ dsBuoc(token); }, 400); /* khe 0,4 giây giữa hai đoạn */
+  };
+  if (window.location && location.protocol === "file:") {
+    dsPhatTep("audio/" + khoa + ".mp3", xong);
+  } else {
+    ttLayBlob(khoa).then(function(blob){
+      if (!ttDS || ttDS.token !== token || token !== ttDSToken) return;
+      if (!blob) { xong(); return; } /* thiếu đoạn: bỏ qua, sang đoạn kế, không nghẽn */
+      dsPhatBlob(blob, xong);
+    });
+  }
+}
+function dsPhatBlob(blob, xong){
+  try {
+    amAudio = new Audio(); /* phần tử mới cho mỗi đoạn, như đường thoại */
+    amURL = URL.createObjectURL(blob);
+    amAudio.src = amURL;
+    apTocDoGiong(); /* chung thanh trượt tốc độ giọng */
+    var daXong = false;
+    var ket = function(){ if (daXong) return; daXong = true; xong(); };
+    amAudio.onended = ket;
+    amAudio.onerror = ket;
+    var p = amAudio.play();
+    if (p && p.catch) p.catch(ket);
+  } catch (e) { xong(); }
+}
+function dsPhatTep(duongDan, xong){
+  try {
+    amAudio = new Audio();
+    amAudio.src = duongDan; /* file:: gán thẳng src tương đối, KHÔNG fetch (bài học v3.1.4) */
+    apTocDoGiong();
+    var daXong = false;
+    var ket = function(){ if (daXong) return; daXong = true; xong(); };
+    amAudio.onended = ket;
+    amAudio.onerror = ket; /* tệp thiếu: bỏ qua đoạn này, danh sách vẫn chạy tiếp */
+    var p = amAudio.play();
+    if (p && p.catch) p.catch(ket);
+  } catch (e) { xong(); }
+}
 function goiAmGiaiThich(pack, qid){ phatAmThuThach(khoaGiaiThich(pack, qid)); }
 /* Xin riêng MỘT dòng thoại từ kho tĩnh (v3.2): thử đường tĩnh trước —
    một GET thẳng tới tệp MP3 công khai của đúng dòng đó, không cần chìa.
@@ -3402,7 +3502,7 @@ function nextQuestion(){
   var q = drawQuestion(rut);
   if (!q) { ch.done = ch.soCau; nextQuestion(); return; }
   ch.q = q;
-  ch.opts = shuffle(q.phuongAn.map(function(p, i){ return { text: p, right: i === q.dapAn }; }));
+  ch.opts = shuffle(q.phuongAn.map(function(p, i){ return { text: p, right: i === q.dapAn, goc: i }; }));
   setSceneImage(ch.rescue ? "cau-suong" : (ch.setType === "door" && !dangTheGioiToan() ? "cua-dong" : ch.canh.anh));
   if (ch.rescue) datTrangThaiNhac("hy-vong", "thuong", null);
   else if (S.boss) datTrangThaiNhac("hoi-hop", "thuong", S.muaId);
@@ -3414,7 +3514,7 @@ function nextQuestion(){
   showDialogue(ch.rescue ? ("Câu cứu viện của " + nguoiGiaiThich()) : SET_SPEAKER[ch.setType], q.cauHoi, [], { q: true, inscription: true, hint: hint });
   /* v3.3.0: Người dẫn thử thách đọc câu hỏi và các phương án (chỉ gói Tin có tệp) */
   var pkCau = S.amKhoa ? S.amKhoa.split("|")[0] : null;
-  if (laGoiTin(pkCau)) goiAmCauHoi(pkCau, q.id);
+  if (laGoiTin(pkCau)) phatDSCauHoi(pkCau, q, ch.opts);
   if (S.teams) {
     var tb = $("team-banner");
     tb.textContent = "Lượt của " + team.ten + " — " + team.nv;
@@ -3863,7 +3963,7 @@ function finStartHit(st){
   FIN.gateHit++;
   FIN.cur = {
     q: q, mon: st.mon, boss: st.boss, rescue: false, setType: setType,
-    opts: shuffle(q.phuongAn.map(function(p, i){ return { text: p, right: i === q.dapAn }; }))
+    opts: shuffle(q.phuongAn.map(function(p, i){ return { text: p, right: i === q.dapAn, goc: i }; }))
   };
   if (st.boss) datTrangThaiNhac("hoi-hop", "thuong", null);
   /* Mỗi Cổng Thế Giới ép một khóa ngữ cảnh riêng ("cong" + số thứ tự cổng) để cổng nào
@@ -3872,7 +3972,7 @@ function finStartHit(st){
   finRenderStage(FIN.cur);
   showDialogue(st.boss ? "Sương Mù thách thức" : FIN_GATE[st.mon], q.cauHoi, [], { q: true, inscription: true, hint: "Cả lớp cùng suy nghĩ và chọn một vật thể trong tranh nhé!" });
   /* v3.3.0: đọc câu hỏi ở cổng Tin học trong Đêm Chung Kết */
-  if (st.mon === "Tin học" && FIN.khoi >= 3 && FIN.khoi <= 5) goiAmCauHoi("tin-" + FIN.khoi, q.id);
+  if (st.mon === "Tin học" && FIN.khoi >= 3 && FIN.khoi <= 5) phatDSCauHoi("tin-" + FIN.khoi, q, FIN.cur.opts);
 }
 function finStartRescue(){
   if (!FIN || !FIN.cur) { finAdvance(); return; }
@@ -3884,12 +3984,12 @@ function finStartRescue(){
   if (!q) { finProceed(); return; }
   FIN.cur = {
     q: q, mon: mon, boss: boss, rescue: true, setType: "bridge",
-    opts: shuffle(q.phuongAn.map(function(p, i){ return { text: p, right: i === q.dapAn }; }))
+    opts: shuffle(q.phuongAn.map(function(p, i){ return { text: p, right: i === q.dapAn, goc: i }; }))
   };
   finRenderStage(FIN.cur);
   showDialogue("Câu cứu viện của " + FIN_GUIDE[mon], q.cauHoi, [], { q: true, inscription: true, hint: "Câu cứu viện — trả lời đúng để xua sương, quay lại mạch đêm nhé!" });
   /* v3.3.0: đọc câu cứu viện ở cổng Tin học trong Đêm Chung Kết */
-  if (mon === "Tin học" && FIN.khoi >= 3 && FIN.khoi <= 5) goiAmCauHoi("tin-" + FIN.khoi, q.id);
+  if (mon === "Tin học" && FIN.khoi >= 3 && FIN.khoi <= 5) phatDSCauHoi("tin-" + FIN.khoi, q, FIN.cur.opts);
 }
 function finRenderStage(cur){
   var set = $("stage-set");
