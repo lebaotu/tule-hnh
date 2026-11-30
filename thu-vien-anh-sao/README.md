@@ -177,3 +177,14 @@ Từ v3.2.0, địa chỉ chính thức của sản phẩm là **https://lebaotu
 - Ý thầy Tú từ dùng thật: giọng nhân vật đọc LIỀN ngay khi vừa chuyển cảnh/chuyển đoạn, nghe như gió; thầy muốn đầu mỗi đoạn đợi ~0,5 giây rồi nhân vật mới nói.
 - Cách vá: hai hàm phát cuối (Blob và tệp) vẫn dừng dòng cũ tức thì như v3.2.2, nhưng phần cất tiếng của dòng mới được hẹn sau 500 ms, gắn với bộ đếm lượt phát — trong lúc chờ mà chuyển bước/dừng/tắt giọng thì dòng chờ tự hủy, không phát chồng, không phát muộn.
 - Chỉ phát hành ở địa chỉ VIP; các địa chỉ còn lại giữ nguyên.
+
+## v3.3.0 (30/11/2026) — Lồng tiếng lớp thử thách Tin học + hiệu ứng đúng/sai lớn hơn
+
+- Ý thầy Tú từ tiết dạy thật sáng 30/11 (lớp 3/5): phần truyện đã có tiếng nhân vật, nhưng tới thử thách thì thầy phải tự đọc câu hỏi, các phương án và lời giải thích nên rất nhanh mỏi giọng. Đợt này lồng tiếng nốt LỚP THỬ THÁCH cho riêng Tin học 3–4–5 (phạm vi thử điểm; các môn khác giữ nguyên).
+- Thu mới 2.311 tệp MP3 (261 MB) lên kho tĩnh Cloudflare R2, tiền tố `thu-thach/`: 1.131 câu hỏi kèm phương án (đọc liền một đoạn: câu hỏi rồi "A. … B. … C. … D. …"), 1.131 lời giải thích, 49 đoạn lựa chọn rẽ nhánh (đọc cả hai hướng). Điểm Vbee chi ≈342 nghìn, 0 tệp lỗi.
+- Phân vai: lời giải thích do chính giọng Thủ thư Số đọc (trong truyện, lời giải thích vốn là lời của Thủ thư); câu hỏi, phương án và lựa chọn rẽ nhánh do một giọng nữ mới — vai "Người dẫn thử thách" — sáng, rõ, kiểu cô giáo đọc đề cho trẻ.
+- Độ phủ giải thích đạt 1.131/1.131 câu: 154 câu đã có sẵn trong gói 007, 977 câu còn thiếu được bổ sung từ ngân hàng Tin học đã hoàn thiện của 004 (đối chiếu theo mã câu hỏi) — không câu nào bị bỏ trống tiếng giải thích.
+- Cách chạy trong app: vào điểm rẽ nhánh là phát tiếng lựa chọn; mở thử thách (kể cả câu cứu viện và màn Đấu trùm cuối khối 3–5) là phát tiếng câu hỏi; hiện khung phán quyết xong thì phát tiếng giải thích. Bấm đáp án/chuyển màn là cắt tiếng thử thách ngay. Bản offline (file://) phát thẳng tệp cạnh app, không qua fetch như bài học v3.1.4.
+- Cài đặt có thêm công tắc riêng "Đọc câu hỏi & giải thích" (mặc định BẬT) chỉ gác lớp tiếng mới này; vẫn chịu công tắc giọng tổng và thanh trượt tốc độ như tiếng truyện.
+- Hiệu ứng ĐÚNG/SAI mượn công thức của 006 và tăng âm lượng rõ rệt: chùm đúng đạt đỉnh 0,27 (trước 0,11), tiếng sai đạt 0,30 kèm lớp nhiễu trầm (trước 0,055) — nghe nổi bật hơn hẳn trong lớp học ồn. Các âm thanh khác giữ nguyên.
+- Chỉ phát hành ở địa chỉ VIP; địa chỉ 007 cũ giữ bản v3.0 chia sẻ thử nghiệm, trang khóa chết giữ nguyên. Bộ offline giữ đủ 4 đời: v3.3.0 + v3.2.3 + v3.1.6 + v3.0 (theo ý thầy, đợt này không dọn bản cũ).
