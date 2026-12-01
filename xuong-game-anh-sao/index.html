@@ -690,8 +690,8 @@ input[type=range]{flex:1; accent-color:var(--acc); height:36px; min-width:120px}
     </div>
     <h2 style="margin-top:20px"><span class="ic" style="color:var(--acc)"><svg><use href="#i-info"/></svg></span> Thông tin</h2>
     <div class="info-box">
-      <p><b>Xưởng Game Tri Thức</b> — phiên bản 1.12.1<br>
-      Nền tảng trò chơi học tập dùng kho câu hỏi bám chương trình GDPT 2018 (TT32), sách Kết nối tri thức; tổng kết phiên theo mức độ TT27. Cập nhật: v1.12.1 — sửa lỗi thẻ Ghép Cặp bị mờ oan: bài đủ cặp thì thẻ sáng rõ, bài thiếu cặp mới mờ kèm cảnh báo.</p>
+      <p><b>Xưởng Game Tri Thức</b> — phiên bản 1.12.2<br>
+      Nền tảng trò chơi học tập dùng kho câu hỏi bám chương trình GDPT 2018 (TT32), sách Kết nối tri thức; tổng kết phiên theo mức độ TT27. Cập nhật: v1.12.2 — Ghép Cặp: loại đáp án kiểu "cả ba ý trên" khỏi bàn thẻ; số cặp bám đúng Số câu hỏi đã chọn (6 câu = 6 cặp = 12 lá thẻ).</p>
       <p>Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học<br>
       Trường Tiểu học Huỳnh Ngọc Huệ, phường Thanh Khê, Đà Nẵng.</p>
       <p>Kho câu hỏi: 7 môn · 1.044 bài · 11.184 câu (dùng chung kho với sản phẩm 004).</p>
@@ -1298,7 +1298,7 @@ function renderSummary(){
   else if(sel.shell === "nhayday") qTxt = '<b>'+sel.nq+' câu</b> · chuỗi combo càng dài, điểm mỗi nhịp càng cao';
   else if(sel.shell === "dapnieu") qTxt = '<b>'+sel.nq+' câu</b> · tiến bước ngắm niêu, tới vạch đập niêu +50 điểm';
   else if(sel.shell === "oanquan") qTxt = '<b>'+sel.nq+' câu</b> · rải quân ăn ô, ăn Quan +20 điểm';
-  else if(sel.shell === "ghepcap") qTxt = '<b>'+sel.nq+' câu</b> · dựng được <b>'+Math.min(8, gpCountPairs(pickInfo()))+' cặp thẻ</b> trên bàn '+Math.min(8, gpCountPairs(pickInfo()))*2+' lá · chỉ dùng câu trắc nghiệm, đáp án không trùng nhau';
+  else if(sel.shell === "ghepcap") qTxt = '<b>'+sel.nq+' câu</b> · dựng <b>'+Math.min(sel.nq, gpCountPairs(pickInfo()))+' cặp · '+Math.min(sel.nq, gpCountPairs(pickInfo()))*2+' lá thẻ</b> · chỉ dùng câu trắc nghiệm, đáp án không trùng nhau';
   else if(sel.shell === "mecung") qTxt = '<b>'+sel.nq+' câu</b> · mê cung '+mcRouteLen(Math.min(sel.nq, n), em, effTeams())+' ngã rẽ · mỗi người đua có 3 đèn lồng';
   ss.innerHTML = 'Vỏ: <b>'+esc(sh.ten)+'</b> · Chế độ: <b>'+MODE_TEN[em]+'</b>'+(em!=="calop" ? ' · <b>'+effTeams()+' tổ</b>' : '')+' · '+qTxt+' · '+(sel.time>0 ? '<b>'+sel.time+' giây/câu</b>' : '<b>không bấm giờ</b>');
   $("btn-play").disabled = false;
@@ -1430,12 +1430,38 @@ function mcRouteLen(n, mode, nTeams){
    Một cặp = một câu trắc nghiệm + đáp án đúng của chính câu đó. Khử trùng theo
    NỘI DUNG đáp án đúng (qua soiNorm) để hai cặp không bao giờ dùng chung một
    đáp án — thẻ Đáp án nào cũng chỉ có đúng một thẻ Câu hỏi đi cùng. */
+/* Đáp án "meta" (v1.12.2): văn bản chỉ có nghĩa khi đứng cạnh các phương án
+   khác của câu gốc — "Cả ba ý trên", "Tất cả các ý trên đều đúng", "Cả hai
+   cách trên", "Đáp án A và B", "Không có đáp án nào đúng"... Đứng một mình
+   trên thẻ Đáp án của Ghép Cặp thì vô nghĩa nên câu mang đáp án đó bị loại
+   khỏi bàn. So khớp trên bản chữ thường + bỏ dấu + bỏ ký tự lạ (qua soiNorm)
+   để bắt mọi biến thể viết hoa/dấu; các đáp án nội dung như "Cả hai đều là
+   hình tứ giác" hay "Tất cả các yếu tố xung quanh sinh vật..." KHÔNG bị loại
+   vì không mang cấu trúc quy chiếu về các phương án khác. */
+function gpIsMetaAnswer(ans){
+  var t = soiNorm(ans).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+  if(!t) return false;
+  var RES = [
+    /\b(y|dap an|phuong an|y kien|cach|cau) tren\b/,
+    /^(ca|tat ca|cac)\b.*\bdeu (dung|sai)$/,
+    /^ca (ba|hai|bon|nam|sau|bay|[0-9]+) (y|dap an|phuong an|y kien|cach)\b/,
+    /^tat ca (cac )?(y|dap an|phuong an|y kien|cach)\b/,
+    /^khong (co )?(y|dap an|phuong an|cau tra loi)? ?nao (dung|sai)\b/,
+    /^khong (co )?dap an (dung|sai)$/,
+    /^(dap an )?[a-d] va [a-d]\b/,
+    /^ca [a-d] va [a-d]\b/,
+    /\by [a-d] va y [a-d]\b/
+  ];
+  for(var i = 0; i < RES.length; i++) if(RES[i].test(t)) return true;
+  return false;
+}
 function gpUsablePairs(pool){
   var seen = {}, out = [];
   pool.forEach(function(q){
     if(q.type !== 0) return;
     var ans = q.optsRaw[q.correct];
     if(ans == null || String(ans).trim() === "") return;
+    if(gpIsMetaAnswer(ans)) return;
     var key = soiNorm(ans);
     if(!key || seen[key]) return;
     seen[key] = 1;
@@ -1447,12 +1473,20 @@ function gpCountPairs(info){
   if(!info) return 0;
   return gpUsablePairs(buildPool(info)).length;
 }
+/* Số cặp dựng bàn (v1.12.2) = min(Số câu hỏi đã chọn ở Thiết lập, số cặp
+   dùng được) — bàn có số cặp x 2 lá thẻ; ngân sách lật Cả lớp = số cặp x 4
+   (tính từ số cặp thật khi khởi tạo S.gp). */
+function gpPairTarget(usableCount){
+  var want = parseInt(sel && sel.nq, 10);
+  if(!(want > 0)) want = 8;
+  return Math.min(want, usableCount);
+}
 function gpBuildPairs(pool){
   var usable = gpUsablePairs(pool);
   var arr = shuffle(usable.slice());
   /* ưu tiên câu có đáp án ngắn (thẻ dễ đọc), độ dài bằng nhau giữ nguyên thứ tự đã xáo */
   arr.sort(function(a, b){ return String(a.optsRaw[a.correct]).length - String(b.optsRaw[b.correct]).length; });
-  return arr.slice(0, 8);
+  return arr.slice(0, gpPairTarget(usable.length));
 }
 function ghepcapFit(){
   var info = pickInfo(); if(!info) return null;
@@ -1496,7 +1530,7 @@ function renderShells(){
     if(sh.id === "ghepcap"){
       var fitG = ghepcapFit();
       if(fitG && !fitG.ok) fitNote = '<div class="fit-note bad">Cần bài có từ 4 cặp câu–đáp án trở lên (bài đang chọn: '+fitG.n+' cặp)</div>';
-      else if(fitG) gpInfo = '<div class="fit-note">Bàn '+Math.min(8, fitG.n)*2+' lá thẻ · '+Math.min(8, fitG.n)+' cặp câu–đáp án</div>';
+      else if(fitG) gpInfo = '<div class="fit-note">Bàn '+Math.min(sel.nq||8, fitG.n)*2+' lá thẻ · '+Math.min(sel.nq||8, fitG.n)+' cặp câu–đáp án</div>';
     }
     if(sh.id === "mecung"){
       var fitM = mecungFit();
@@ -1771,7 +1805,7 @@ function startSession(){
     qs = shuffle(poolAll).slice(0, Math.min(sel.nq, poolAll.length));
     teams.forEach(function(tm){ tm.streak = 0; });
   } else if(sh.id === "ghepcap"){
-    /* Ghép Cặp: qs chính là các câu được chọn làm cặp thẻ (tối đa 8 cặp) */
+    /* Ghép Cặp: qs chính là các câu được chọn làm cặp thẻ (số cặp = min(Số câu hỏi đã chọn, số cặp dùng được)) */
     qs = gpBuildPairs(poolAll);
     extra.gpPairs = qs;
   } else if(sh.id === "thoathiem"){
