@@ -145,7 +145,6 @@ input,select,textarea{font-family:inherit;}
 .gate-eye-row:active{transform:translateY(1px);}
 .gate-err{min-height:22px; color:#ffb59f; font-weight:700; font-size:14.5px; margin:4px 0 10px; text-shadow:0 1px 6px rgba(0,0,0,.5);}
 .gate-btn{width:100%; font-size:21px; letter-spacing:1px; min-height:54px;}
-.gate-foot{margin:16px 0 0; color:rgba(255,255,255,.88); font-size:13.5px; text-shadow:0 1px 8px rgba(0,0,0,.6);}
 .gate-back{display:inline-block; margin-top:14px; color:#9fc3e8; background:none; border:none; font-size:15px; font-family:inherit; text-decoration:underline; cursor:pointer; text-shadow:0 1px 8px rgba(0,0,0,.6);}
 @media (prefers-reduced-motion: reduce){ .gate-card.shake, #scr-gate.mo .gate-card{animation:none;} #scr-gate.mo .gate-flash{display:none;} }
 .panel{background:var(--surface); border:2px solid var(--line); border-radius:14px; padding:16px; margin-top:18px;}
@@ -495,7 +494,6 @@ body.world-toan .mua-card-cover{ background:linear-gradient(160deg,#1e6fb8 0%,#0
       <div class="gate-err" id="gate-err" role="alert"></div>
       <button class="btn btn-gold big gate-btn" id="btn-unlock" type="button">Mở khóa</button>
     </div>
-    <p class="gate-foot">Chỉ dành cho người được tác giả chia sẻ mã</p>
     <button class="gate-back" id="gate-back" type="button">Quay lại màn hình chào</button>
   </div>
 </section>
@@ -1045,32 +1043,26 @@ function bamSHA256(str){
   return Promise.resolve(sha256ThuanJS(str));
 }
 /* ----- Cổng v3.3.2: 6 ô phân đoạn, số CHE mặc định như 006 -----
-   Số thật chỉ giữ trong mảng maSo (bộ nhớ phiên); ô chỉ HIỂN THỊ: chữ số vừa
-   gõ lóe sáng ~0,7 giây rồi thành ● để người đứng cạnh không đọc được mã.
-   Nút mắt (gate-eye) bật/tắt hiện số, mặc định ẩn. */
+   Số thật chỉ giữ trong mảng maSo (bộ nhớ phiên); ô CHỈ hiển thị ● ngay khi
+   gõ, KHÔNG bao giờ lóe số rõ (thầy góp ý sau khi thử 006: lóe ~0,7 giây
+   người đứng cạnh vẫn đọc kịp). Muốn xem số chỉ có nút mắt (gate-eye).
+   Icon mắt theo TRẠNG THÁI: đang che hiện mắt gạch, đang hiện hiện mắt mở. */
 var maSo = ["", "", "", "", "", ""];
 var maHien = false;
-var maChopIdx = -1;
-var maChopTimer = null;
 function oMa(i){ return $("gate-b" + i); }
 function veMa(){
   for (var i = 0; i < 6; i++){
     var el = oMa(i); if (!el) continue;
-    el.value = maSo[i] ? ((maHien || i === maChopIdx) ? maSo[i] : "\u25CF") : "";
+    el.value = maSo[i] ? (maHien ? maSo[i] : "\u25CF") : "";
   }
   var eye = $("gate-eye");
   if (eye){
-    eye.innerHTML = (maHien ? ICON.eyeOff : ICON.eye) + "<span>" + (maHien ? "Ẩn mã" : "Hiện mã") + "</span>";
+    eye.innerHTML = (maHien ? ICON.eye : ICON.eyeOff) + "<span>" + (maHien ? "Ẩn mã" : "Hiện mã") + "</span>";
     eye.setAttribute("aria-pressed", maHien ? "true" : "false");
   }
 }
-function xoaChop(){ if (maChopTimer) { clearTimeout(maChopTimer); maChopTimer = null; } maChopIdx = -1; }
-function datChop(i){
-  xoaChop(); maChopIdx = i;
-  maChopTimer = setTimeout(function(){ maChopIdx = -1; maChopTimer = null; veMa(); }, 700);
-}
 function maDaNhap(){ return maSo.join(""); }
-function lamSachMa(){ maSo = ["", "", "", "", "", ""]; xoaChop(); veMa(); }
+function lamSachMa(){ maSo = ["", "", "", "", "", ""]; veMa(); }
 function danMaKhoaVaoO(txt){
   var d = String(txt || "").replace(/\D/g, "").slice(0, 6);
   if (!d) return;
@@ -1094,16 +1086,16 @@ function khoiTaoOMa(){
         var d = String(el.value || "").replace(/\D/g, "");
         if (d){
           maSo[idx] = d.charAt(d.length - 1);
-          datChop(idx); veMa();
+          veMa();
           if (idx < 5){ var nx = oMa(idx + 1); if (nx) nx.focus(); }
         } else {
-          maSo[idx] = ""; if (maChopIdx === idx) xoaChop(); veMa();
+          maSo[idx] = ""; veMa();
         }
       });
       el.addEventListener("keydown", function(e){
         if (e.key === "Backspace" && !maSo[idx] && idx > 0){
           e.preventDefault();
-          maSo[idx - 1] = ""; xoaChop(); veMa();
+          maSo[idx - 1] = ""; veMa();
           var pv = oMa(idx - 1); if (pv) pv.focus();
         }
         else if (e.key === "Enter"){ thuMoKhoa(); }
