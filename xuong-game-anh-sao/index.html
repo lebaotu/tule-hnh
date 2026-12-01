@@ -667,8 +667,8 @@ input[type=range]{flex:1; accent-color:var(--acc); height:36px; min-width:120px}
     </div>
     <h2 style="margin-top:20px"><span class="ic" style="color:var(--acc)"><svg><use href="#i-info"/></svg></span> Thông tin</h2>
     <div class="info-box">
-      <p><b>Xưởng Game Tri Thức</b> — phiên bản 1.11.0<br>
-      Nền tảng trò chơi học tập dùng kho câu hỏi bám chương trình GDPT 2018 (TT32), sách Kết nối tri thức; tổng kết phiên theo mức độ TT27. Cập nhật: v1.11.0 — thêm vỏ game thứ 16 "Mê Cung Tri Thức", sảnh chọn vỏ nay đủ lưới 4×4.</p>
+      <p><b>Xưởng Game Tri Thức</b> — phiên bản 1.11.1<br>
+      Nền tảng trò chơi học tập dùng kho câu hỏi bám chương trình GDPT 2018 (TT32), sách Kết nối tri thức; tổng kết phiên theo mức độ TT27. Cập nhật: v1.11.1 — Mê Cung Tri Thức: bỏ dòng luật chơi dưới đáy sân khấu; nhân vật đổi thành học sinh nhìn từ sau lưng, luân phiên bạn nam và bạn nữ.</p>
       <p>Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học<br>
       Trường Tiểu học Huỳnh Ngọc Huệ, phường Thanh Khê, Đà Nẵng.</p>
       <p>Kho câu hỏi: 7 môn · 1.044 bài · 11.184 câu (dùng chung kho với sản phẩm 004).</p>
@@ -1790,6 +1790,7 @@ function startSession(){
     } else {
       S.mcRacers = teams.map(function(){ return { depth:0, lanterns:3, out:false, won:false }; });
     }
+    S.mcNu = mcNuFor(S.turn);
   }
   /* Ngân hàng đáp án tự luận cùng môn/lớp + túi xáo "lúc thật lúc mượn" cho thử thách Soi bài làm mẫu */
   S.essayBank = buildEssayBank();
@@ -2680,6 +2681,14 @@ function mcRacerOf(teamIdx){
   if(S.mode === "tiepsuc") return S.mcRacers[0];
   return S.mcRacers[teamIdx] || null;
 }
+/* v1.11.1: giới tính nhân vật Mê Cung — Đối kháng ghim theo tổ cả phiên (tổ lẻ = bạn nữ);
+   Cả lớp/Tiếp sức luân phiên theo ngã rẽ (độ sâu người đua lúc BẮT ĐẦU câu).
+   Tính một lần ở đầu mỗi câu, ghim vào S.mcNu: nhân vật không đổi giữa một ngã rẽ. */
+function mcNuFor(turn){
+  if(S.mode === "doikhang") return turn % 2 === 1;
+  var r = mcRacerOf(turn);
+  return !!r && (r.depth % 2 === 1);
+}
 function mcLanternSvg(x, y, lit, sc){
   sc = sc || 1;
   var s = '<g transform="translate('+x+','+y+') scale('+sc+')">';
@@ -2725,6 +2734,53 @@ function mcMapRow(racer, ti, y, active){
   if(racer.out) s += '<text x="'+(x1+48)+'" y="'+(y+4.5)+'" font-size="11" font-weight="800" fill="#c3cede" font-family="Baloo 2">SƯƠNG MÙ</text>';
   s += '</g>';
   return s;
+}
+/* v1.11.1: nhân vật Mê Cung — học sinh nhìn từ SAU LƯNG (như bạn đập niêu quay mặt về phía niêu):
+   áo trắng sau lưng, đuôi khăn quàng đỏ buông giữa lưng, dây cặp chéo màu tổ;
+   nam tóc ngắn + quần đùi xanh than, nữ tóc buộc hai bên nơ đỏ + váy xanh than. Gốc tọa độ = giữa hai bàn chân. */
+function mcPupil(x, y, nu, col){
+  var skin = "#f2c79b", hair = "#2a2320", shirt = "#f8f6f0", navy = "#2e3d5c", red = "#d63c2f";
+  var s = '<g class="mc-pupil '+(nu ? 'mc-pupil-nu' : 'mc-pupil-nam')+'" transform="translate('+x+','+y+')">';
+  /* giày + chân */
+  s += '<rect x="-13" y="-4" width="10" height="4.5" rx="2.2" fill="#3a3f4a"/><rect x="3" y="-4" width="10" height="4.5" rx="2.2" fill="#3a3f4a"/>';
+  s += '<rect x="-11" y="-19" width="6.5" height="16" fill="'+skin+'"/><rect x="4.5" y="-19" width="6.5" height="16" fill="'+skin+'"/>';
+  /* quần đùi (nam) / váy xoè (nữ) xanh than */
+  if(nu) s += '<path d="M-9 -36 L9 -36 L16 -17 L-16 -17 Z" fill="'+navy+'"/>';
+  else s += '<path d="M-13 -36 L13 -36 L13 -19 L2 -19 L0 -27 L-2 -19 L-13 -19 Z" fill="'+navy+'"/>';
+  /* thân áo trắng (mặt sau) */
+  s += '<path d="M-12 -34 L-13.5 -57 Q-13 -62 0 -62 Q13 -62 13.5 -57 L12 -34 Z" fill="'+shirt+'" stroke="#d8d2c4" stroke-width="0.8"/>';
+  /* đuôi khăn quàng đỏ buông giữa lưng */
+  s += '<path d="M-5.5 -59 L5.5 -59 L0 -39 Z" fill="'+red+'"/>';
+  /* dây cặp chéo màu tổ + góc cặp bên hông phải */
+  s += '<path d="M-11 -58 L12 -37" stroke="'+col+'" stroke-width="4" stroke-linecap="round" opacity="0.92"/>';
+  s += '<rect x="7" y="-39" width="13" height="11" rx="2.5" fill="'+col+'"/>';
+  /* tay buông hai bên + tay áo ngắn */
+  s += '<path d="M-13 -56 L-18 -36" stroke="'+skin+'" stroke-width="5.5" stroke-linecap="round"/>';
+  s += '<path d="M13 -56 L18 -36" stroke="'+skin+'" stroke-width="5.5" stroke-linecap="round"/>';
+  s += '<path d="M-15.5 -59 L-10.5 -59 L-12 -49 L-17 -49 Z" fill="'+shirt+'" stroke="#d8d2c4" stroke-width="0.7"/>';
+  s += '<path d="M10.5 -59 L15.5 -59 L17 -49 L12 -49 Z" fill="'+shirt+'" stroke="#d8d2c4" stroke-width="0.7"/>';
+  /* cổ + tai */
+  s += '<rect x="-3.5" y="-69" width="7" height="8" fill="'+skin+'"/>';
+  s += '<circle cx="-10.5" cy="-75" r="2.7" fill="'+skin+'"/><circle cx="10.5" cy="-75" r="2.7" fill="'+skin+'"/>';
+  /* vòng khăn quàng quanh cổ */
+  s += '<rect x="-7" y="-64.5" width="14" height="5" rx="2.4" fill="'+red+'"/>';
+  if(nu){
+    /* tóc buộc hai bên + mảng tóc sau gáy + nơ đỏ */
+    s += '<path d="M-10 -84 Q-16 -62 -12.5 -49 Q-9.5 -45 -7.5 -52 Q-9 -66 -7.5 -82 Z" fill="'+hair+'"/>';
+    s += '<path d="M10 -84 Q16 -62 12.5 -49 Q9.5 -45 7.5 -52 Q9 -66 7.5 -82 Z" fill="'+hair+'"/>';
+    s += '<circle cx="0" cy="-77" r="11.5" fill="'+hair+'"/>';
+    s += '<path d="M-11 -76 L11 -76 L10 -65 Q0 -61 -10 -65 Z" fill="'+hair+'"/>';
+    var bow = function(bx, flip){
+      return '<g fill="'+red+'"><path d="M'+bx+' -85 L'+(bx - 6 * flip)+' -89.5 L'+(bx - 5 * flip)+' -80 Z"/><path d="M'+bx+' -85 L'+(bx + 6 * flip)+' -89.5 L'+(bx + 5 * flip)+' -80 Z"/><circle cx="'+bx+'" cy="-85" r="2.1" fill="#b02a20"/></g>';
+    };
+    s += bow(-11, 1) + bow(11, -1);
+  } else {
+    /* tóc ngắn sau gáy */
+    s += '<circle cx="0" cy="-77" r="11" fill="'+hair+'"/>';
+    s += '<path d="M-11 -74 Q0 -68 11 -74 L11 -68.5 Q0 -63.5 -11 -68.5 Z" fill="'+hair+'"/>';
+    s += '<path d="M-6.5 -84.5 Q0 -88 6.5 -84.5" stroke="#57493d" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.75"/>';
+  }
+  return s + '</g>';
 }
 function stageMecung(){
   var act = S.mcAct;
@@ -2786,13 +2842,14 @@ function stageMecung(){
   }
   s += door;
   if(turnR.won) s += mcChestSvg(450, groundY - 8, true, 2.1);
-  /* nhân vật */
-  var token = person(318, 322, col, 1.6);
+  /* nhân vật: học sinh sau lưng — giới tính đã ghim vào S.mcNu từ đầu câu (mcNuFor),
+     không tính lại theo độ sâu ở đây để nhân vật không đổi giữa ngã rẽ, kể cả lúc bước qua cửa */
+  var token = mcPupil(318, 334, !!S.mcNu, col);
   if(openNow && !turnR.won && !reducedMotion){
     token = '<g><animateTransform attributeName="transform" type="translate" values="0 0;88 0" keyTimes="0;1" dur="0.55s" fill="freeze"/>' + token + '</g>';
   }
   s += token;
-  s += '<ellipse cx="318" cy="330" rx="34" ry="5" fill="#000" opacity="0.25"/>';
+  s += '<ellipse cx="318" cy="336" rx="36" ry="5" fill="#000" opacity="0.25"/>';
   /* sương mù: dày dần theo số đèn đã tắt; chìm hẳn khi hết đèn */
   var fogOp = turnR.out ? 0.62 : (0.10 + (3 - turnR.lanterns) * 0.13);
   if(actFresh && act.kind === "slam") fogOp = Math.min(0.8, fogOp + 0.15);
@@ -2801,9 +2858,7 @@ function stageMecung(){
     s += '<rect x="0" y="0" width="900" height="360" fill="#8fa3bd" opacity="0.34"/>';
     s += '<text x="450" y="'+(mapBottom + 74)+'" text-anchor="middle" font-size="21" font-weight="800" fill="#ffffff" stroke="#5a6c84" stroke-width="4" paint-order="stroke" font-family="Baloo 2">SƯƠNG MÙ PHỦ KÍN MÊ CUNG</text>';
   }
-  /* thanh gợi ý dưới cùng */
-  s += '<rect x="140" y="338" width="620" height="19" rx="9.5" fill="#0c1a14" opacity="0.55"/>'
-     + '<text x="450" y="351.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-family="Baloo 2">Đúng: cửa mở, tiến một ngã rẽ · Sai: cửa sập, tắt một đèn · Hết 3 đèn là chìm trong sương mù</text>';
+  /* v1.11.1: bỏ thanh luật chơi dưới đáy sân khấu theo góp ý của thầy — luật chơi nằm ở phần giới thiệu vỏ, trạng thái đã có thẻ trạng thái + hộp phản hồi gánh */
   if(act) act.spent = true;
   return s + "</svg>";
 }
@@ -2907,7 +2962,7 @@ function nextQuestion(first){
   }
   if(S.idx >= S.qs.length){ finishSession(); return; }
   S.answered = false; S.mult = 1; S.ptsOverride = null; S.lastNote = "";
-  if(S.shell.id === "mecung"){ S.mcSoiIdx = -1; S.mcAct = null; S.mcBarred = []; }
+  if(S.shell.id === "mecung"){ S.mcSoiIdx = -1; S.mcAct = null; S.mcBarred = []; S.mcNu = mcNuFor(S.turn); }
   renderProgress(); renderScores(); renderStage();
   if(S.shell.id === "vongquay"){ S.phase = "wheel"; renderWheelPhase(); }
   else { S.phase = "q"; renderQuestion(); startTimer(); }
