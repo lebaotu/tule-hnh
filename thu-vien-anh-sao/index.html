@@ -116,18 +116,38 @@ input,select,textarea{font-family:inherit;}
 .book-card.khoa-khoi .bk-badge{background:var(--surface2); color:var(--muted); border-color:var(--line);}
 .book-card:not(.locked):not(.khoa-khoi):active{transform:translateY(1px);}
 
-/* ---------- Gate — khóa mã truy cập ---------- */
-#scr-gate{background:#0c1425; color:#e9e5d6;}
-.gate-inner{max-width:440px; margin:0 auto; padding:48px 18px 34px; text-align:center;}
-.gate-card{border:2px solid #e9bc3f; border-radius:16px; background:#16233f; padding:28px 22px 24px; box-shadow:0 4px 24px rgba(0,0,0,.45);}
-.gate-ic{color:#e9bc3f; display:flex; justify-content:center;}
-.gate-ic svg{width:52px; height:52px;}
-.gate-card h2{font-family:"Baloo 2",sans-serif; font-weight:800; color:#ffe9a8; margin:12px 0 6px; font-size:24px;}
-.gate-card p{color:#c9d2e4; margin:0 0 16px; font-size:15px;}
-.gate-input{width:100%; text-align:center; font-size:26px; letter-spacing:10px; padding:12px 8px 12px 18px; border:2px solid #2e405f; border-radius:10px; background:#0c1425; color:#ffe9a8; min-height:56px; font-family:inherit;}
-.gate-input:focus{outline:2px solid #e9bc3f; outline-offset:1px;}
-.gate-err{min-height:22px; color:#ffb59f; font-size:14px; margin:10px 0 4px;}
-.gate-back{display:inline-block; margin-top:18px; color:#9fc3e8; background:none; border:none; font-size:15px; font-family:inherit; text-decoration:underline; cursor:pointer;}
+/* ---------- Gate — khóa mã truy cập (v3.3.2: cổng toàn cảnh + 6 ô che số, khuôn 006) ---------- */
+#scr-gate{position:relative; overflow:hidden; background:#0c1425; color:#e9e5d6;}
+.gate-bg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center;}
+.gate-shade{position:absolute; inset:0; background:linear-gradient(180deg, rgba(7,12,24,.62) 0%, rgba(7,12,24,.45) 34%, rgba(7,12,24,.72) 78%, rgba(5,8,17,.92) 100%);}
+.gate-flash{position:absolute; inset:0; z-index:3; pointer-events:none; opacity:0; background:radial-gradient(circle at 50% 42%, rgba(255,240,200,.95) 0%, rgba(233,188,63,.45) 30%, rgba(233,188,63,0) 68%);}
+#scr-gate.mo .gate-flash{animation:gateFlash .65s ease-out;}
+@keyframes gateFlash{0%{opacity:0; transform:scale(.6);}35%{opacity:1;}100%{opacity:0; transform:scale(1.25);}}
+#scr-gate.mo .gate-card{animation:gatePop .65s ease;}
+@keyframes gatePop{0%{transform:scale(1);}30%{transform:scale(1.035);}100%{transform:scale(1);}}
+.gate-inner{position:relative; z-index:2; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px 18px 26px;}
+.gate-logo-ring{width:130px; height:130px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle, rgba(255,214,90,.5) 0%, rgba(233,188,63,.16) 55%, rgba(233,188,63,0) 74%); box-shadow:0 0 44px 10px rgba(233,188,63,.35);}
+.gate-logo{width:104px; height:104px; object-fit:contain;}
+.gate-inner .school-name .sn1, .gate-inner .school-name .sn2{text-shadow:0 2px 14px rgba(0,0,0,.55);}
+.gate-title{font-family:"Baloo 2",sans-serif; font-weight:800; font-size:clamp(34px,7vw,50px); color:#f2e7c3; margin:12px 0 0; line-height:1.05; text-shadow:0 3px 0 rgba(0,0,0,.25), 0 6px 24px rgba(0,0,0,.5);}
+.gate-sub{font-family:"Baloo 2",sans-serif; font-size:21px; font-weight:700; color:#e9bc3f; margin-top:2px; text-shadow:0 1px 8px rgba(0,0,0,.5);}
+.gate-card{margin-top:22px; width:min(430px,94vw); box-sizing:border-box; padding:22px 20px 18px; border-radius:20px; background:rgba(22,35,63,.55); border:1.5px solid rgba(233,188,63,.45); box-shadow:0 18px 44px rgba(0,0,0,.45); -webkit-backdrop-filter:blur(14px) saturate(1.25); backdrop-filter:blur(14px) saturate(1.25);}
+.gate-card.shake{animation:gateShake .45s ease;}
+@keyframes gateShake{0%,100%{transform:translateX(0);}18%{transform:translateX(-9px);}38%{transform:translateX(8px);}58%{transform:translateX(-6px);}78%{transform:translateX(4px);}}
+.gate-lockic{width:54px; height:54px; margin:0 auto 8px; border-radius:50%; background:linear-gradient(180deg,#ffd76a,#d9a514); display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(217,165,20,.45); color:#5c3d00;}
+.gate-lockic svg{width:28px; height:28px;}
+.gate-prompt{color:#fff; font-weight:700; font-size:17px; margin:2px 0 14px; text-shadow:0 1px 8px rgba(0,0,0,.4);}
+.gate-boxes{display:flex; gap:8px; justify-content:center; margin-bottom:2px;}
+.gate-box{width:44px; height:54px; box-sizing:border-box; text-align:center; font-family:"Baloo 2",sans-serif; font-size:26px; font-weight:800; color:#17304f; background:rgba(255,255,255,.92); border:2px solid rgba(255,255,255,.65); border-radius:12px; outline:none; caret-color:#a87c0a; padding:0;}
+.gate-box:focus{border-color:#ffd76a; box-shadow:0 0 0 3px rgba(255,215,106,.45); background:#fff;}
+.gate-eye-row{display:inline-flex; align-items:center; gap:6px; background:none; border:none; color:#ffe9a8; font-family:inherit; font-size:14px; font-weight:700; padding:8px 10px; cursor:pointer;}
+.gate-eye-row svg{width:20px; height:20px;}
+.gate-eye-row:active{transform:translateY(1px);}
+.gate-err{min-height:22px; color:#ffb59f; font-weight:700; font-size:14.5px; margin:4px 0 10px; text-shadow:0 1px 6px rgba(0,0,0,.5);}
+.gate-btn{width:100%; font-size:21px; letter-spacing:1px; min-height:54px;}
+.gate-foot{margin:16px 0 0; color:rgba(255,255,255,.88); font-size:13.5px; text-shadow:0 1px 8px rgba(0,0,0,.6);}
+.gate-back{display:inline-block; margin-top:14px; color:#9fc3e8; background:none; border:none; font-size:15px; font-family:inherit; text-decoration:underline; cursor:pointer; text-shadow:0 1px 8px rgba(0,0,0,.6);}
+@media (prefers-reduced-motion: reduce){ .gate-card.shake, #scr-gate.mo .gate-card{animation:none;} #scr-gate.mo .gate-flash{display:none;} }
 .panel{background:var(--surface); border:2px solid var(--line); border-radius:14px; padding:16px; margin-top:18px;}
 .panel h3{margin:0 0 8px; font-size:19px; color:var(--ink);}
 .class-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
@@ -447,17 +467,35 @@ body.world-toan .mua-card-cover{ background:linear-gradient(160deg,#1e6fb8 0%,#0
   </div>
 </section>
 
-<!-- ================= 1B. GATE — KHÓA MÃ TRUY CẬP ================= -->
+<!-- ================= 1B. GATE — KHÓA MÃ TRUY CẬP (v3.3.2: cổng toàn cảnh, 6 ô che số) ================= -->
 <section id="scr-gate" class="screen">
+  <img class="gate-bg" id="gate-bg" alt="" aria-hidden="true" style="display:none;">
+  <div class="gate-shade" aria-hidden="true"></div>
+  <div class="gate-flash" aria-hidden="true"></div>
   <div class="gate-inner">
-    <div class="gate-card">
-      <div class="gate-ic" id="gate-ic"></div>
-      <h2>Thư viện đang khóa</h2>
-      <p>Nhập mã truy cập 6 chữ số để mở cửa Thư viện Ánh Sao.</p>
-      <input class="gate-input" id="gate-code" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Mã truy cập 6 chữ số">
-      <div class="gate-err" id="gate-err" role="alert"></div>
-      <button class="btn btn-gold big" id="btn-unlock" type="button" style="width:100%;">Mở khóa</button>
+    <div class="gate-logo-ring"><img class="gate-logo" id="gate-logo" alt="Logo Trường Tiểu học Huỳnh Ngọc Huệ"></div>
+    <div class="school-name">
+      <div class="sn1">TRƯỜNG TIỂU HỌC</div>
+      <div class="sn2">HUỲNH NGỌC HUỆ</div>
     </div>
+    <h1 class="gate-title">Truyện Tri Thức</h1>
+    <div class="gate-sub">Thư viện Ánh Sao</div>
+    <div class="gate-card" id="gate-card">
+      <div class="gate-lockic" id="gate-ic"></div>
+      <p class="gate-prompt">Nhập mã truy cập để mở cửa thư viện</p>
+      <div class="gate-boxes">
+        <input class="gate-box" id="gate-b0" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="6" aria-label="Số thứ 1 của mã truy cập">
+        <input class="gate-box" id="gate-b1" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="6" aria-label="Số thứ 2 của mã truy cập">
+        <input class="gate-box" id="gate-b2" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="6" aria-label="Số thứ 3 của mã truy cập">
+        <input class="gate-box" id="gate-b3" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="6" aria-label="Số thứ 4 của mã truy cập">
+        <input class="gate-box" id="gate-b4" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="6" aria-label="Số thứ 5 của mã truy cập">
+        <input class="gate-box" id="gate-b5" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="6" aria-label="Số thứ 6 của mã truy cập">
+      </div>
+      <button class="gate-eye-row" id="gate-eye" type="button" aria-pressed="false" aria-label="Hiện hoặc ẩn mã đang nhập"></button>
+      <div class="gate-err" id="gate-err" role="alert"></div>
+      <button class="btn btn-gold big gate-btn" id="btn-unlock" type="button">Mở khóa</button>
+    </div>
+    <p class="gate-foot">Chỉ dành cho người được tác giả chia sẻ mã</p>
     <button class="gate-back" id="gate-back" type="button">Quay lại màn hình chào</button>
   </div>
 </section>
@@ -932,13 +970,13 @@ var CAU_TIENG_ANH_THEO_LOP = {};
 var CAU_KHOA_HOC_THEO_LOP = {};
 var CAU_CONG_NGHE_THEO_LOP = {};
 var CAU_LICH_SU_DIA_LI_THEO_LOP = {};
-var PHIEN_BAN = "v3.3.1";
+var PHIEN_BAN = "v3.3.2";
 var DICH_VU_DL_URL = "https://script.google.com/macros/s/AKfycbyzLjsUUtfUBXK3LZXBNtQfy36dX0EMtXVBQspmpRipNAE3QSI8yopI0zzS8EFMiS0gcw/exec";
 var PB_DULIEU = "v3.1.3";
 var AM_TINH_URL = "https://pub-349d00f579b3482c83e10c2141fc507e.r2.dev"; /* Kho tinh Cloudflare R2: goc phat MP3 long tieng cong khai (v3.2) */
 var NHAN_VAT_TO = ["Minh Anh", "Tuấn Kiệt", "Thảo Nguyên", "Đức Trí", "Thủ thư Số", "Người đọc dũng cảm"];
 
-/* ================= KHÓA MÃ TRUY CẬP Ở MÀN HÌNH CHÀO (v2.8) =================
+/* ================= KHÓA MÃ TRUY CẬP Ở MÀN HÌNH CHÀO (v2.8; v3.3.2: cổng toàn cảnh + 6 ô che số) =================
    Khóa tạm thời trong lúc sản phẩm còn đang hoàn thiện để mang đi dự thi.
    - Trạng thái đã mở khóa CHỈ là biến daMoKhoa trong bộ nhớ của phiên đang mở:
      TUYỆT ĐỐI không ghi xuống localStorage, sessionStorage hay cookie, nên
@@ -1006,11 +1044,87 @@ function bamSHA256(str){
   }
   return Promise.resolve(sha256ThuanJS(str));
 }
+/* ----- Cổng v3.3.2: 6 ô phân đoạn, số CHE mặc định như 006 -----
+   Số thật chỉ giữ trong mảng maSo (bộ nhớ phiên); ô chỉ HIỂN THỊ: chữ số vừa
+   gõ lóe sáng ~0,7 giây rồi thành ● để người đứng cạnh không đọc được mã.
+   Nút mắt (gate-eye) bật/tắt hiện số, mặc định ẩn. */
+var maSo = ["", "", "", "", "", ""];
+var maHien = false;
+var maChopIdx = -1;
+var maChopTimer = null;
+function oMa(i){ return $("gate-b" + i); }
+function veMa(){
+  for (var i = 0; i < 6; i++){
+    var el = oMa(i); if (!el) continue;
+    el.value = maSo[i] ? ((maHien || i === maChopIdx) ? maSo[i] : "\u25CF") : "";
+  }
+  var eye = $("gate-eye");
+  if (eye){
+    eye.innerHTML = (maHien ? ICON.eyeOff : ICON.eye) + "<span>" + (maHien ? "Ẩn mã" : "Hiện mã") + "</span>";
+    eye.setAttribute("aria-pressed", maHien ? "true" : "false");
+  }
+}
+function xoaChop(){ if (maChopTimer) { clearTimeout(maChopTimer); maChopTimer = null; } maChopIdx = -1; }
+function datChop(i){
+  xoaChop(); maChopIdx = i;
+  maChopTimer = setTimeout(function(){ maChopIdx = -1; maChopTimer = null; veMa(); }, 700);
+}
+function maDaNhap(){ return maSo.join(""); }
+function lamSachMa(){ maSo = ["", "", "", "", "", ""]; xoaChop(); veMa(); }
+function danMaKhoaVaoO(txt){
+  var d = String(txt || "").replace(/\D/g, "").slice(0, 6);
+  if (!d) return;
+  lamSachMa();
+  for (var i = 0; i < d.length; i++) maSo[i] = d.charAt(i);
+  veMa();
+  var nx = oMa(Math.min(d.length, 5)); if (nx) nx.focus();
+}
+function baoLoiKhoa(msg){
+  $("gate-err").textContent = msg;
+  var card = $("gate-card");
+  if (card){ card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); }
+  lamSachMa();
+  var b0 = oMa(0); if (b0) b0.focus();
+}
+function khoiTaoOMa(){
+  for (var i = 0; i < 6; i++){
+    (function(idx){
+      var el = oMa(idx); if (!el) return;
+      el.addEventListener("input", function(){
+        var d = String(el.value || "").replace(/\D/g, "");
+        if (d){
+          maSo[idx] = d.charAt(d.length - 1);
+          datChop(idx); veMa();
+          if (idx < 5){ var nx = oMa(idx + 1); if (nx) nx.focus(); }
+        } else {
+          maSo[idx] = ""; if (maChopIdx === idx) xoaChop(); veMa();
+        }
+      });
+      el.addEventListener("keydown", function(e){
+        if (e.key === "Backspace" && !maSo[idx] && idx > 0){
+          e.preventDefault();
+          maSo[idx - 1] = ""; xoaChop(); veMa();
+          var pv = oMa(idx - 1); if (pv) pv.focus();
+        }
+        else if (e.key === "Enter"){ thuMoKhoa(); }
+      });
+      el.addEventListener("paste", function(e){
+        if (e.preventDefault) e.preventDefault();
+        var txt = (e.clipboardData && e.clipboardData.getData) ? e.clipboardData.getData("text") : "";
+        if (txt) danMaKhoaVaoO(txt);
+      });
+    })(i);
+  }
+  var eye = $("gate-eye");
+  if (eye) eye.addEventListener("click", function(){ maHien = !maHien; veMa(); });
+  veMa();
+}
 function moBangNhapMa(){
+  maHien = false;
+  lamSachMa();
   $("gate-err").textContent = "";
-  $("gate-code").value = "";
   showScreen("scr-gate");
-  setTimeout(function(){ var inp = $("gate-code"); if (inp) inp.focus(); }, 60);
+  setTimeout(function(){ var b0 = oMa(0); if (b0) b0.focus(); }, 60);
 }
 /* v3.1.5: đánh thức Dịch vụ dữ liệu ngay khi mở khóa thành công. Dịch vụ
    Apps Script "ngủ" khi lâu không ai gọi, nên lần xin gói tiếng đầu tiên
@@ -1028,7 +1142,8 @@ function danhThucDichVu(){
   } catch (e) {}
 }
 function thuMoKhoa(){
-  var ma = $("gate-code").value.trim();
+  var ma = maDaNhap();
+  if (ma.length < 6){ $("gate-err").textContent = "Nhập đủ 6 chữ số của mã nhé"; return; }
   bamSHA256(ma).then(function(h){
     if (h === MA_BAM_TRUY_CAP){
       daMoKhoa = true;
@@ -1036,9 +1151,17 @@ function thuMoKhoa(){
       danhThucDichVu(); /* v3.1.5: đánh thức dịch vụ dữ liệu ngay khi mở khóa */
       $("gate-err").textContent = "";
       sfx("page");
-      renderLobby(); showScreen("scr-lobby");
+      /* v3.3.2: lóe sáng "cổng mở" ~0,65 giây rồi vào sảnh (tắt khi giảm chuyển động) */
+      var gate = $("scr-gate");
+      var giamCD = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (gate && !giamCD){
+        gate.classList.add("mo");
+        setTimeout(function(){ gate.classList.remove("mo"); renderLobby(); showScreen("scr-lobby"); }, 650);
+      } else {
+        renderLobby(); showScreen("scr-lobby");
+      }
     } else {
-      $("gate-err").textContent = "Mã chưa đúng, thử lại nhé";
+      baoLoiKhoa("Mã chưa đúng, thử lại nhé");
     }
   });
 }
@@ -2067,6 +2190,8 @@ var ICON = {
   bookDone: ic('<path d="M12 5.5C10 3.8 7 3.2 4 3.5v14c3-.3 6 .3 8 2 2-1.7 5-2.3 8-2v-14c-3-.3-6 .3-8 2z"/><path d="M12 5.5v14"/><path d="M8.2 12.2l1.6 1.6 2.6-3"/>'),
   key: ic('<circle cx="8" cy="14" r="4.2"/><path d="M11.2 10.8L20 2"/><path d="M16.5 5.5l3 3"/><path d="M13.8 8.2l2.4 2.4"/>'),
   lock: ic('<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.3" r="1.2"/>'),
+  eye: ic('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
+  eyeOff: ic('<path d="M4 4l16 16"/><path d="M9.9 6.2A9.4 9.4 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3.2 3.5M6.1 8A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'),
   map: ic('<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14"/><path d="M15 6v14"/>'),
   torch: ic('<path d="M12 2.5c1.8 2.2 3 3.9 3 5.8a3 3 0 1 1-6 0c0-1.9 1.2-3.6 3-5.8z"/><path d="M10.5 13.5h3L13 21a1 1 0 0 1-2 0l-.5-7.5z"/>'),
   fog: ic('<path d="M4 10h13a3.5 3.5 0 1 0-.6-6.95A5.5 5.5 0 0 0 5.7 5.6 3.8 3.8 0 0 0 4 10z"/><path d="M3 14.5h18"/><path d="M6 18.5h13"/>'),
@@ -4288,8 +4413,13 @@ function init(){
   document.addEventListener("pointerdown", function(){ audioCtx(); apDungNhac(); });
   $("btn-enter").addEventListener("click", function(){ audioCtx(); if (daMoKhoa) { sfx("page"); renderLobby(); showScreen("scr-lobby"); } else { moBangNhapMa(); } });
   setIcon("gate-ic", ICON.lock);
+  khoiTaoOMa();
+  /* v3.3.2: cổng mượn đúng tranh hero của màn chào (cùng bộ nạp ảnh + điểm nối
+     VIP) và logo lấy từ DOM của màn chào — không nhúng thêm byte ảnh nào, logo
+     ở cổng luôn là nguyên bản của màn chào. */
+  ganAnh($("gate-bg"), "splash");
+  try { var lgGate = document.querySelector(".splash-logo"); if (lgGate && $("gate-logo")) $("gate-logo").src = lgGate.src; } catch (e) {}
   $("btn-unlock").addEventListener("click", function(){ audioCtx(); thuMoKhoa(); });
-  $("gate-code").addEventListener("keydown", function(e){ if (e.key === "Enter") thuMoKhoa(); });
   $("gate-back").addEventListener("click", function(){ showScreen("scr-splash"); });
   $("lb-back").addEventListener("click", function(){ showScreen("scr-splash"); });
   $("btn-add-class").addEventListener("click", addClass);
