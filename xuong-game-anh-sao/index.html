@@ -690,8 +690,8 @@ input[type=range]{flex:1; accent-color:var(--acc); height:36px; min-width:120px}
     </div>
     <h2 style="margin-top:20px"><span class="ic" style="color:var(--acc)"><svg><use href="#i-info"/></svg></span> Thông tin</h2>
     <div class="info-box">
-      <p><b>Xưởng Game Tri Thức</b> — phiên bản 1.12.0<br>
-      Nền tảng trò chơi học tập dùng kho câu hỏi bám chương trình GDPT 2018 (TT32), sách Kết nối tri thức; tổng kết phiên theo mức độ TT27. Cập nhật: v1.12.0 — thêm vỏ game thứ 17 "Ghép Cặp Tri Thức": lật thẻ ghép câu hỏi với đáp án đúng, rèn trí nhớ cho cả lớp.</p>
+      <p><b>Xưởng Game Tri Thức</b> — phiên bản 1.12.1<br>
+      Nền tảng trò chơi học tập dùng kho câu hỏi bám chương trình GDPT 2018 (TT32), sách Kết nối tri thức; tổng kết phiên theo mức độ TT27. Cập nhật: v1.12.1 — sửa lỗi thẻ Ghép Cặp bị mờ oan: bài đủ cặp thì thẻ sáng rõ, bài thiếu cặp mới mờ kèm cảnh báo.</p>
       <p>Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học<br>
       Trường Tiểu học Huỳnh Ngọc Huệ, phường Thanh Khê, Đà Nẵng.</p>
       <p>Kho câu hỏi: 7 môn · 1.044 bài · 11.184 câu (dùng chung kho với sản phẩm 004).</p>
@@ -1354,10 +1354,8 @@ function renderSummary(){
   if(sel.shell === "ghepcap"){
     var fit17 = ghepcapFit();
     if(fit17 && !fit17.ok){
-      playBtn.disabled = true;
-      warn.className = "banner warn";
-      warn.innerHTML = "Vỏ <b>Ghép Cặp Tri Thức</b> cần bài có từ <b>4 câu trắc nghiệm với đáp án đúng khác nhau</b> trở lên — bài đang chọn mới có <b>"+fit17.n+" cặp</b> dùng được. Hãy chọn bài khác hoặc gộp thêm chủ đề.";
-      warn.style.display = "block";
+      ss.innerHTML += ' <b style="color:#b3402a">Ghép Cặp Tri Thức cần bài có từ 4 cặp câu–đáp án dùng được — bài đang chọn có '+fit17.n+' cặp.</b>';
+      $("btn-play").disabled = true;
     }
   }
   if(sel.shell === "mecung"){
@@ -1466,6 +1464,7 @@ function renderShells(){
   SHELLS.forEach(function(sh){
     var b = document.createElement("button");
     var fitNote = "";
+    var gpInfo = "";
     if(sh.id === "rongran"){
       var fit0 = rongranFit();
       if(fit0 && !fit0.ok) fitNote = '<span class="fit-note">Cần bài có từ 6 câu khả dụng — bài đang chọn có '+fit0.n+' câu</span>';
@@ -1497,7 +1496,7 @@ function renderShells(){
     if(sh.id === "ghepcap"){
       var fitG = ghepcapFit();
       if(fitG && !fitG.ok) fitNote = '<div class="fit-note bad">Cần bài có từ 4 cặp câu–đáp án trở lên (bài đang chọn: '+fitG.n+' cặp)</div>';
-      else if(fitG) fitNote = '<div class="fit-note">Bàn '+Math.min(8, fitG.n)*2+' lá thẻ · '+Math.min(8, fitG.n)+' cặp câu–đáp án</div>';
+      else if(fitG) gpInfo = '<div class="fit-note">Bàn '+Math.min(8, fitG.n)*2+' lá thẻ · '+Math.min(8, fitG.n)+' cặp câu–đáp án</div>';
     }
     if(sh.id === "mecung"){
       var fitM = mecungFit();
@@ -1508,7 +1507,7 @@ function renderShells(){
     b.innerHTML = '<img src="'+sh.img+'" alt="Ảnh bìa trò chơi '+esc(sh.ten)+'">' +
       '<span class="sb"><span class="sn">'+esc(sh.ten)+'</span>' +
       '<span class="sd" style="display:block">'+esc(sh.desc)+'</span>' +
-      '<span class="sm">'+sh.modes.map(function(m){ return '<span class="mode-tag">'+esc(m)+'</span>'; }).join("")+'</span>'+fitNote+'</span>';
+      '<span class="sm">'+sh.modes.map(function(m){ return '<span class="mode-tag">'+esc(m)+'</span>'; }).join("")+'</span>'+fitNote+gpInfo+'</span>';
     b.addEventListener("click", function(){
       if(sh.id === "rongran"){ var fit1 = rongranFit(); if(fit1 && !fit1.ok){ sfx("wrong"); return; } }
       if(sh.id === "cangua"){ var fit4 = canguaFit(); if(fit4 && !fit4.ok){ sfx("wrong"); return; } }
