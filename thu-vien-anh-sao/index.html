@@ -443,6 +443,20 @@ body.world-toan .mua-card-cover{ background:linear-gradient(160deg,#1e6fb8 0%,#0
 @keyframes taiDemPulse{0%,100%{opacity:1;}50%{opacity:.45;}}
 @media (prefers-reduced-motion: reduce){.tai-dem{animation:none;}}
 .finale-khoi-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px;}
+
+/* ---------- Khóa nhà v2 — gắn thiết bị (v3.4.0) ---------- */
+.gate-guest-link{display:inline-block; margin-top:12px; color:#ffe9a8; background:none; border:none; font-size:14.5px; font-family:inherit; text-decoration:underline; cursor:pointer; text-shadow:0 1px 8px rgba(0,0,0,.6);}
+#scr-chan{background:linear-gradient(160deg,#22355e 0%,#101f3a 55%,#0a1526 100%);}
+.khoa-invite{border-color:var(--gold-bright);}
+.khoa-inp{width:100%; box-sizing:border-box; margin:6px 0; padding:11px 12px; border-radius:10px; border:2px solid var(--line); background:var(--surface2); color:var(--text); font-size:16px; font-family:inherit;}
+.khoa-inp:focus{outline:2px solid var(--gold-bright); outline-offset:1px;}
+.khoa-inp-ten{max-width:280px; margin:0;}
+.khoa-msg{color:var(--text); font-weight:500; font-size:14.5px; min-height:20px; margin-top:8px;}
+.khoa-cuaso-row{display:flex; gap:18px; flex-wrap:wrap; margin:8px 0 4px; font-size:15.5px; color:var(--text);}
+.khoa-khach-box{margin-top:12px; border:2px dashed var(--gold); border-radius:12px; padding:14px; text-align:center; background:var(--surface2);}
+.khoa-khach-label{font-weight:700; color:var(--muted); font-size:14px; letter-spacing:.04em;}
+.khoa-khach-code{font-size:40px; font-weight:800; letter-spacing:.35em; text-indent:.35em; color:var(--ink); margin:6px 0;}
+.khoa-khach-exp{color:var(--muted); font-size:14.5px;}
 </style>
 </head>
 <body>
@@ -481,7 +495,7 @@ body.world-toan .mua-card-cover{ background:linear-gradient(160deg,#1e6fb8 0%,#0
     <div class="gate-sub">Thư viện Ánh Sao</div>
     <div class="gate-card" id="gate-card">
       <div class="gate-lockic" id="gate-ic"></div>
-      <p class="gate-prompt">Nhập mã truy cập để mở cửa thư viện</p>
+      <p class="gate-prompt" id="gate-prompt">Nhập mã truy cập để mở cửa thư viện</p>
       <div class="gate-boxes">
         <input class="gate-box" id="gate-b0" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="6" aria-label="Số thứ 1 của mã truy cập">
         <input class="gate-box" id="gate-b1" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="6" aria-label="Số thứ 2 của mã truy cập">
@@ -493,8 +507,26 @@ body.world-toan .mua-card-cover{ background:linear-gradient(160deg,#1e6fb8 0%,#0
       <button class="gate-eye-row" id="gate-eye" type="button" aria-pressed="false" aria-label="Hiện hoặc ẩn mã đang nhập"></button>
       <div class="gate-err" id="gate-err" role="alert"></div>
       <button class="btn btn-gold big gate-btn" id="btn-unlock" type="button">Mở khóa</button>
+      <button class="gate-guest-link" id="gate-guest-link" type="button">Vào bằng mã khách</button>
+      <button class="gate-guest-link" id="gate-house-link" type="button" style="display:none;">Nhập mã truy cập thay vì mã khách</button>
     </div>
     <button class="gate-back" id="gate-back" type="button">Quay lại màn hình chào</button>
+  </div>
+</section>
+
+
+<!-- ================= 1C. CHƯA CẤP QUYỀN — máy chưa đăng ký (Khóa nhà v2, chỉ hiện khi bật bắt buộc) ================= -->
+<section id="scr-chan" class="screen">
+  <div class="gate-shade" aria-hidden="true"></div>
+  <div class="gate-inner">
+    <h1 class="gate-title">Thiết bị chưa được cấp quyền</h1>
+    <div class="gate-sub">Thư viện Ánh Sao</div>
+    <div class="gate-card" id="chan-card">
+      <p class="gate-prompt">Mã truy cập đúng, nhưng sản phẩm chỉ mở trên thiết bị đã được chủ nhân đăng ký.</p>
+      <p class="gate-prompt" style="font-size:14.5px; opacity:.85;">Nếu thầy Tú đã cấp cho bạn một mã khách còn hạn, hãy vào bằng mã khách. Nếu bạn là chủ nhân của sản phẩm, hãy đăng ký máy này trong Cài đặt &rarr; Thiết bị &amp; Khóa sau khi mở khóa.</p>
+      <button class="btn btn-gold big gate-btn" id="chan-guest" type="button">Nhập mã khách</button>
+    </div>
+    <button class="gate-back" id="chan-back" type="button">Quay lại màn hình chào</button>
   </div>
 </section>
 
@@ -507,6 +539,14 @@ body.world-toan .mua-card-cover{ background:linear-gradient(160deg,#1e6fb8 0%,#0
     <button class="icon-btn icon-btn-lbl" id="lb-settings" type="button" aria-label="Cài đặt và thông tin"></button>
   </div>
   <div class="wrap">
+    <div class="panel khoa-invite" id="khoa-invite" style="display:none;">
+      <h3>Đăng ký máy này</h3>
+      <p class="sec-desc">Thư viện đang thử nghiệm <b>khóa gắn thiết bị</b>: sắp tới chỉ máy đã đăng ký mới mở được bằng mã truy cập — máy lạ dù biết mã cũng không vào được. Máy này chưa đăng ký; thầy đăng ký một lần bằng mã chủ nhân để máy này thành thiết bị tin cậy.</p>
+      <div class="btn-row">
+        <button class="btn btn-gold" id="khoa-invite-go" type="button">Đăng ký máy này</button>
+        <button class="btn btn-ghost" id="khoa-invite-later" type="button">Để sau</button>
+      </div>
+    </div>
     <h2 class="sec-title">Bảy cuốn sách — bảy thế giới</h2>
     <p class="sec-desc">Mỗi cuốn sách là một thế giới tri thức đang bị Sương Mù Quên Lãng bao phủ. Hãy chọn một cuốn sách để bắt đầu hành trình khôi phục.</p>
     <div class="book-grid" id="book-grid"></div>
@@ -793,6 +833,10 @@ body.world-toan .mua-card-cover{ background:linear-gradient(160deg,#1e6fb8 0%,#0
         <button class="btn" id="btn-wipe-yes" type="button" style="display:none;">Thầy chắc chắn — xóa hết</button>
       </div>
     </div>
+    <div class="panel" id="khoa-panel">
+      <h3>Thiết bị &amp; Khóa</h3>
+      <div id="khoa-body"></div>
+    </div>
     <div class="panel">
       <h3>Thông tin</h3>
       <div class="info-list">
@@ -968,7 +1012,7 @@ var CAU_TIENG_ANH_THEO_LOP = {};
 var CAU_KHOA_HOC_THEO_LOP = {};
 var CAU_CONG_NGHE_THEO_LOP = {};
 var CAU_LICH_SU_DIA_LI_THEO_LOP = {};
-var PHIEN_BAN = "v3.3.2";
+var PHIEN_BAN = "v3.4.0";
 var DICH_VU_DL_URL = "https://script.google.com/macros/s/AKfycbyzLjsUUtfUBXK3LZXBNtQfy36dX0EMtXVBQspmpRipNAE3QSI8yopI0zzS8EFMiS0gcw/exec";
 var PB_DULIEU = "v3.1.3";
 var AM_TINH_URL = "https://pub-349d00f579b3482c83e10c2141fc507e.r2.dev"; /* Kho tinh Cloudflare R2: goc phat MP3 long tieng cong khai (v3.2) */
@@ -983,6 +1027,15 @@ var NHAN_VAT_TO = ["Minh Anh", "Tuấn Kiệt", "Thảo Nguyên", "Đức Trí",
    - Đối chiếu bằng crypto.subtle khi có; môi trường không có subtle thì dùng
      hàm SHA-256 thuần JS dự phòng ngay dưới đây (cùng một thuật toán, kết quả khớp nhau). */
 var MA_BAM_TRUY_CAP = "daa3054cfe02d8526d336e56deb6d095975d43ef1fa81b3afdfbe3def4a8efd4";
+/* ----- Khóa nhà v2 — gắn thiết bị (thử điểm v3.4.0) -----
+   KHOA_BAT: công tắc tổng của cổng (false = tắt cổng + gắn máy + mã khách, dùng cho bản nộp thi).
+   KHOA_GAN_MAY_BAT_BUOC: false = CHẾ ĐỘ CHUYỂN TIẾP (mã nhà mở mọi máy như cũ, app mời đăng ký máy);
+   lật thành true khi thầy đã đăng ký đủ máy — từ đó máy chưa đăng ký nhập đúng mã nhà vẫn bị chặn. */
+var KHOA_BAT = true;
+var KHOA_GAN_MAY_BAT_BUOC = false;
+/* Băm kéo dài của MÃ CHỦ NHÂN (8 số): h = SHA-256("KHOANHA-V2|" + mã), rồi lặp SHA-256
+   trên chuỗi hex cho đủ 100.000 vòng. TEST — thay bằng băm thật trước khi đẩy. */
+var MA_CHU_NHAN_BAM = "42e27409479d56315d4428d86981ae42a12df86a61102c4a6febd76941fc4b83";
 var daMoKhoa = false;
 var chiaDuLieu = null; /* Chìa xin dữ liệu từ Dịch vụ dữ liệu (v3.0): chính là chuỗi băm của mã truy cập vừa nhập đúng. CHỈ giữ trong bộ nhớ phiên như daMoKhoa — TUYỆT ĐỐI không ghi xuống localStorage/sessionStorage/cookie. */
 function sha256ThuanJS(ascii){
@@ -1113,6 +1166,7 @@ function khoiTaoOMa(){
 }
 function moBangNhapMa(){
   maHien = false;
+  datCheDoCong("nha");
   lamSachMa();
   $("gate-err").textContent = "";
   showScreen("scr-gate");
@@ -1134,10 +1188,18 @@ function danhThucDichVu(){
   } catch (e) {}
 }
 function thuMoKhoa(){
+  if (!KHOA_BAT){ moKhoaTrucTiep(); return; }
+  if (khoaNghiDen && Date.now() < khoaNghiDen){ $("gate-err").textContent = "Cổng đang nghỉ 30 giây vì nhập sai nhiều lần — chờ một chút rồi thử lại nhé"; return; }
   var ma = maDaNhap();
   if (ma.length < 6){ $("gate-err").textContent = "Nhập đủ 6 chữ số của mã nhé"; return; }
+  if (congCheDo === "khach"){ thuMoKhoaKhach(ma); return; }
   bamSHA256(ma).then(function(h){
     if (h === MA_BAM_TRUY_CAP){
+      khoaSaiLienTiep = 0;
+      /* Khóa gắn thiết bị (v3.4.0): khi bật bắt buộc, máy chưa đăng ký bị chặn tại
+         đây dù mã đúng — chỉ còn cửa mã khách. Chế độ chuyển tiếp (đang false) bỏ
+         qua bước này: mở như cũ và hiện lời mời đăng ký sau khi vào sảnh. */
+      if (KHOA_GAN_MAY_BAT_BUOC && !mayDaDangKy()){ hienManChanMay(); return; }
       daMoKhoa = true;
       chiaDuLieu = h;
       danhThucDichVu(); /* v3.1.5: đánh thức dịch vụ dữ liệu ngay khi mở khóa */
@@ -1148,12 +1210,12 @@ function thuMoKhoa(){
       var giamCD = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (gate && !giamCD){
         gate.classList.add("mo");
-        setTimeout(function(){ gate.classList.remove("mo"); renderLobby(); showScreen("scr-lobby"); }, 650);
+        setTimeout(function(){ gate.classList.remove("mo"); renderLobby(); showScreen("scr-lobby"); hienLoiMoiNeuCan(); }, 650);
       } else {
-        renderLobby(); showScreen("scr-lobby");
+        renderLobby(); showScreen("scr-lobby"); hienLoiMoiNeuCan();
       }
     } else {
-      baoLoiKhoa("Mã chưa đúng, thử lại nhé");
+      baoLoiKhoaDem("Mã chưa đúng, thử lại nhé");
     }
   });
 }
@@ -1163,12 +1225,371 @@ function thuMoKhoa(){
 function khoaLaiViDichVu(loi){
   daMoKhoa = false;
   chiaDuLieu = null;
+  phienKhach = null;
   moBangNhapMa();
   var el = $("gate-err");
   if (el) el.textContent = (loi === "dang-tat")
     ? "Thư viện đang tạm khóa từ phía nhà trường, quay lại sau nhé."
     : "Mã truy cập có thể đã thay đổi, nhập lại mã mới nhé.";
 }
+
+/* ================= KHÓA NHÀ v2 — GẮN THIẾT BỊ (thử điểm v3.4.0) =================
+   Lớp "thiết bị tin cậy" gắn trên cổng mã truy cập hiện tại:
+   - KHOA_BAT = false tắt toàn bộ lớp này lẫn cổng (xem moKhoaTrucTiep ở cổng).
+   - KHOA_GAN_MAY_BAT_BUOC = false: CHẾ ĐỘ CHUYỂN TIẾP — mã nhà vẫn mở mọi máy
+     như cũ, app chỉ mời đăng ký máy sau khi mở khóa (một lần mỗi phiên).
+     Lật hằng số này thành true (một dòng duy nhất) là sang chế độ bắt buộc:
+     máy chưa đăng ký nhập đúng mã nhà vẫn bị chặn, chỉ còn cửa mã khách.
+   - Mã chủ nhân (8 số) chỉ tồn tại dạng băm kéo dài; băm chủ nhân LƯU TRÊN MÁY
+     (khoaLuu.bamChuNhan) được ưu tiên hơn hằng số MA_CHU_NHAN_BAM ghim trong
+     mã nguồn — xem bamChuNhanHieuLuc().
+   - Mã khách được TÍNH từ băm chủ nhân hiệu lực + nhãn cửa sổ thời gian nên
+     kiểm chứng hoàn toàn offline; phiên khách không bao giờ được đăng ký máy,
+     cấp mã khách hay mở các thao tác quản lý khóa.
+   - Toàn bộ dữ liệu khóa v2 nằm ở khóa lưu trữ riêng KHOA_LS_KEY, không đụng
+     vào LS_KEY (ttt007_v1) và không đụng cách suy chìa dữ liệu của Dịch vụ. */
+var KHOA_LS_KEY = "ttt007_v1_khoa";
+var phienKhach = null;          /* { hetHan, loai } — chỉ sống trong bộ nhớ phiên */
+var congCheDo = "nha";          /* cổng đang ở chế độ "nha" hay "khach" */
+var khoaSaiLienTiep = 0;        /* số lần nhập sai liên tiếp tại cổng (trong phiên) */
+var khoaNghiDen = 0;            /* mốc thời gian cổng nghỉ vì nhập sai nhiều lần */
+var loiMoiDangKyDaHien = false; /* lời mời đăng ký chỉ hiện một lần mỗi phiên */
+
+function khoaDoc(){
+  try {
+    var r = localStorage.getItem(KHOA_LS_KEY);
+    if (r){ var o = JSON.parse(r); if (o && o.v === 2) return o; }
+  } catch (e) {}
+  return { v: 2 };
+}
+function khoaGhi(o){ try { localStorage.setItem(KHOA_LS_KEY, JSON.stringify(o)); } catch (e) {} }
+function bamChuNhanDia(){
+  var b = khoaDoc().bamChuNhan;
+  return (typeof b === "string" && /^[0-9a-f]{64}$/.test(b)) ? b : null;
+}
+function bamChuNhanHieuLuc(){ return bamChuNhanDia() || MA_CHU_NHAN_BAM; }
+/* Băm kéo dài của mã chủ nhân: SHA-256("KHOANHA-V2|" + mã) rồi lặp SHA-256 trên
+   chuỗi hex cho đủ 100.000 vòng — dùng hàm thuần JS nên chạy cả trên file://.
+   Thao tác này hiếm (đăng ký/cấp mã) nên chấp nhận chờ vài giây, có báo trạng thái. */
+function bamKeoDai(ma){
+  var h = sha256ThuanJS("KHOANHA-V2|" + ma);
+  for (var i = 1; i < 100000; i++) h = sha256ThuanJS(h);
+  return h;
+}
+function dauVanDangKy(id, bam){ return sha256ThuanJS(bam + "|TB|" + id); }
+function mayDaDangKy(){
+  var o = khoaDoc();
+  if (!o.tb || !o.tb.id || !o.tb.bangChung) return false;
+  return o.tb.bangChung === dauVanDangKy(o.tb.id, bamChuNhanHieuLuc());
+}
+function tenMayTuDoan(){
+  var ua = navigator.userAgent || "";
+  if (/iPad/.test(ua)) return "iPad của thầy";
+  if (/iPhone/.test(ua)) return "iPhone của thầy";
+  if (/Macintosh/.test(ua)) return "MacBook của thầy";
+  if (/Windows/.test(ua)) return "Máy Windows của thầy";
+  if (/Android/.test(ua)) return "Máy Android của thầy";
+  return "Máy của thầy";
+}
+function sinhIdMay(){
+  var b = new Uint8Array(16), i, s = "";
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b);
+  else for (i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  for (i = 0; i < 16; i++) s += ("0" + b[i].toString(16)).slice(-2);
+  return s;
+}
+function dinhDangGio(ms){
+  var d = new Date(ms);
+  function p2(n){ return ("0" + n).slice(-2); }
+  return p2(d.getHours()) + ":" + p2(d.getMinutes()) + " ngày " + p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear();
+}
+/* ----- Mã khách: cửa sổ thời gian + mã suy từ băm chủ nhân ----- */
+function cuaSoKhach(loai, t){
+  if (loai === "ngay"){
+    var d = new Date(t);
+    var bd = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    var nhanN = "N:" + d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    return { nhan: nhanN, batDau: bd, ketThuc: bd + 86400000 };
+  }
+  if (loai === "tuan"){
+    var d2 = new Date(t);
+    var ngay = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate());
+    var lui = (ngay.getDay() + 6) % 7;                 /* số ngày lùi về thứ Hai */
+    var bdT = ngay.getTime() - lui * 86400000;
+    var thu = new Date(Date.UTC(ngay.getFullYear(), ngay.getMonth(), ngay.getDate()));
+    thu.setUTCDate(thu.getUTCDate() - ((thu.getUTCDay() + 6) % 7) + 3);   /* thứ Năm của tuần này */
+    var thuDau = new Date(Date.UTC(thu.getUTCFullYear(), 0, 4));
+    thuDau.setUTCDate(thuDau.getUTCDate() - ((thuDau.getUTCDay() + 6) % 7) + 3);
+    var tuan = 1 + Math.round((thu - thuDau) / 604800000);
+    return { nhan: "T:" + thu.getUTCFullYear() + "-" + tuan, batDau: bdT, ketThuc: bdT + 604800000 };
+  }
+  var idx = Math.floor(t / 14400000);                  /* buổi: khối 4 giờ theo đồng hồ */
+  return { nhan: "B:" + idx, batDau: idx * 14400000, ketThuc: idx * 14400000 + 14400000 };
+}
+var CAC_LOAI_CUA_SO_KHACH = ["buoi", "ngay", "tuan"];
+function maKhachCho(bam, loai, t){
+  var cs = cuaSoKhach(loai, t);
+  var h = sha256ThuanJS(bam + "|KHACH|" + cs.nhan);
+  var n = parseInt(h.slice(0, 8), 16) % 1000000;
+  return { ma: ("000000" + n).slice(-6), cs: cs };
+}
+/* Đối chiếu mã khách: chấp nhận cửa sổ hiện tại và cửa sổ liền trước (ân hạn).
+   Trả về { loai, hetHan } — hết hạn là cuối cửa sổ ân hạn. */
+function kiemTraMaKhach(ma){
+  var bam = bamChuNhanHieuLuc(), now = Date.now(), i, loai, cur, prev;
+  for (i = 0; i < CAC_LOAI_CUA_SO_KHACH.length; i++){
+    loai = CAC_LOAI_CUA_SO_KHACH[i];
+    cur = maKhachCho(bam, loai, now);
+    if (cur.ma === ma) return { loai: loai, hetHan: cur.cs.ketThuc + (cur.cs.ketThuc - cur.cs.batDau) };
+    prev = maKhachCho(bam, loai, cur.cs.batDau - 1);
+    if (prev.ma === ma) return { loai: loai, hetHan: cur.cs.ketThuc };
+  }
+  return null;
+}
+/* ----- Cổng: chế độ mã nhà / mã khách, màn hình chặn, lời mời đăng ký ----- */
+function datCheDoCong(cheDo){
+  congCheDo = cheDo;
+  var pr = $("gate-prompt");
+  if (pr) pr.textContent = (cheDo === "khach") ? "Nhập mã khách thầy Tú đã cấp cho máy này" : "Nhập mã truy cập để mở cửa thư viện";
+  var bu = $("btn-unlock");
+  if (bu) bu.textContent = (cheDo === "khach") ? "Vào bằng mã khách" : "Mở khóa";
+  var gl = $("gate-guest-link"); if (gl) gl.style.display = (cheDo === "khach") ? "none" : "";
+  var hl = $("gate-house-link"); if (hl) hl.style.display = (cheDo === "khach") ? "" : "none";
+  var err = $("gate-err"); if (err) err.textContent = "";
+  lamSachMa();
+}
+function moBangNhapMaKhach(){
+  maHien = false;
+  datCheDoCong("khach");
+  showScreen("scr-gate");
+  setTimeout(function(){ var b0 = oMa(0); if (b0) b0.focus(); }, 60);
+}
+function baoLoiKhoaDem(msg){
+  khoaSaiLienTiep++;
+  if (khoaSaiLienTiep >= 5){
+    khoaSaiLienTiep = 0;
+    khoaNghiDen = Date.now() + 30000;
+    baoLoiKhoa(msg + " Nhập sai 5 lần liên tiếp — cổng nghỉ 30 giây rồi thử lại nhé.");
+  } else baoLoiKhoa(msg);
+}
+function hienManChanMay(){
+  lamSachMa();
+  showScreen("scr-chan");
+}
+function hienLoiMoiNeuCan(){
+  if (!KHOA_BAT || KHOA_GAN_MAY_BAT_BUOC || phienKhach || loiMoiDangKyDaHien) return;
+  if (mayDaDangKy()) return;
+  loiMoiDangKyDaHien = true;
+  var el = $("khoa-invite");
+  if (el) el.style.display = "";
+}
+function thuMoKhoaKhach(ma){
+  var kq = kiemTraMaKhach(ma);
+  if (!kq){ baoLoiKhoaDem("Mã khách chưa đúng hoặc đã hết hạn, kiểm tra lại nhé"); return; }
+  khoaSaiLienTiep = 0;
+  phienKhach = { hetHan: kq.hetHan, loai: kq.loai };
+  var o = khoaDoc(); o.khach = { hetHan: kq.hetHan }; khoaGhi(o);
+  daMoKhoa = true;
+  chiaDuLieu = MA_BAM_TRUY_CAP;   /* chìa dữ liệu vẫn là băm mã nhà đã ghim trong mã nguồn */
+  danhThucDichVu();
+  $("gate-err").textContent = "";
+  sfx("page");
+  renderLobby();
+  showScreen("scr-lobby");
+  toast("Đang vào bằng mã khách — dùng được tới " + dinhDangGio(kq.hetHan) + ".");
+}
+/* Phiên khách hết hạn: khóa lại ngay tại lần chuyển màn hình kế tiếp. */
+function kiemTraKhachHetHan(idDich){
+  if (!KHOA_BAT || !phienKhach) return false;
+  if (idDich === "scr-gate" || idDich === "scr-splash" || idDich === "scr-chan") return false;
+  if (Date.now() <= phienKhach.hetHan) return false;
+  phienKhach = null;
+  daMoKhoa = false;
+  chiaDuLieu = null;
+  moBangNhapMa();
+  var el = $("gate-err");
+  if (el) el.textContent = "Mã khách đã hết hạn — nhờ thầy Tú cấp mã mới nhé.";
+  return true;
+}
+/* KHOA_BAT = false (bản nộp thi): vào thẳng, không cổng, không gắn máy, không mã khách. */
+function moKhoaTrucTiep(){
+  daMoKhoa = true;
+  chiaDuLieu = MA_BAM_TRUY_CAP;
+  danhThucDichVu();
+  sfx("page");
+  renderLobby();
+  showScreen("scr-lobby");
+}
+/* ----- Cài đặt → Thiết bị & Khóa ----- */
+function khoaBao(txt){ var m = $("khoa-msg"); if (m) m.textContent = txt; }
+function khoaVoiMaChuNhan(cb){
+  var inp = $("khoa-cn");
+  var ma = inp ? String(inp.value || "").replace(/\D/g, "") : "";
+  if (ma.length !== 8){ khoaBao("Nhập mã chủ nhân đủ 8 số ở ô phía trên nhé."); if (inp) inp.focus(); return; }
+  khoaBao("Đang kiểm tra mã chủ nhân…");
+  setTimeout(function(){
+    if (bamKeoDai(ma) !== bamChuNhanHieuLuc()){ khoaBao("Mã chủ nhân chưa đúng."); return; }
+    if (inp) inp.value = "";
+    cb();
+  }, 40);
+}
+function renderKhoaPanel(){
+  var panel = $("khoa-panel"), body = $("khoa-body");
+  if (!panel || !body) return;
+  if (!KHOA_BAT){ panel.style.display = "none"; return; }
+  panel.style.display = "";
+  if (phienKhach){
+    body.innerHTML = '<p class="sec-desc">Bạn đang vào bằng <b>mã khách</b> — dùng được tới <b>' + esc(dinhDangGio(phienKhach.hetHan)) + '</b>. Các thao tác quản lý khóa (đăng ký máy, cấp mã khách, đặt/đổi mã chủ nhân) chỉ dành cho chủ nhân của sản phẩm.</p>';
+    return;
+  }
+  var o = khoaDoc();
+  var dk = mayDaDangKy();
+  var dia = bamChuNhanDia();
+  var h = "";
+  h += '<div class="set-row"><div class="sr-txt"><div class="sr-t">Máy này</div><div class="sr-d">'
+     + (dk ? ("Đã đăng ký · " + esc(o.tb.ten || "Máy của thầy") + (o.tb.ngay ? (" · từ " + esc(dinhDangGio(o.tb.ngay))) : ""))
+           : "Chưa đăng ký. Khi khóa gắn thiết bị được bật bắt buộc, chỉ máy đã đăng ký mới mở được thư viện bằng mã truy cập.")
+     + '</div></div></div>';
+  if (dk){
+    h += '<div class="set-row"><div class="sr-txt"><div class="sr-t">Tên máy</div><div class="sr-d">Tên chỉ để thầy nhận diện máy này.</div></div>'
+       + '<input class="khoa-inp khoa-inp-ten" id="khoa-tenmay" type="text" maxlength="40" value="' + esc(o.tb.ten || "") + '"></div>'
+       + '<div class="btn-row"><button class="btn" id="khoa-luuten" type="button">Lưu tên máy</button></div>';
+  }
+  h += '<div class="set-row"><div class="sr-txt"><div class="sr-t">Mã chủ nhân</div><div class="sr-d">'
+     + (dia ? "Đã thiết lập trên máy này — app chỉ lưu dãy băm của mã, không lưu mã rõ."
+            : "Máy này chưa lưu mã chủ nhân riêng — đang dùng mã chủ nhân ghim sẵn trong bản phát hành.")
+     + '</div></div></div>'
+     + '<input class="khoa-inp" id="khoa-cn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Mã chủ nhân (8 số) — dùng để đăng ký / hủy / cấp mã khách">'
+     + '<div class="btn-row">'
+     + (dk ? '<button class="btn btn-ghost" id="khoa-huy" type="button">Hủy đăng ký máy này</button>'
+           : '<button class="btn btn-gold" id="khoa-dangky" type="button">Đăng ký máy này</button>')
+     + '</div>'
+     + '<div class="khoa-msg" id="khoa-msg" role="alert"></div>';
+  if (!dia){
+    h += '<div class="btn-row">'
+       + '<button class="btn" id="khoa-mo-dat" type="button">Đặt mã chủ nhân</button>'
+       + '<button class="btn" id="khoa-mo-dan" type="button">Dán dãy băm đồng bộ</button></div>'
+       + '<div id="khoa-form-dat" style="display:none;">'
+       + '<p class="sec-desc">Tự đặt mã chủ nhân 8 số của riêng thầy ngay trên máy này. Chỉ thầy biết mã này; app chỉ lưu dãy băm kéo dài của nó.</p>'
+       + '<input class="khoa-inp" id="khoa-dat1" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Mã chủ nhân mới (8 số)">'
+       + '<input class="khoa-inp" id="khoa-dat2" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Nhập lại mã chủ nhân mới">'
+       + '<div class="btn-row"><button class="btn btn-gold" id="khoa-dat-luu" type="button">Lưu mã chủ nhân</button></div></div>'
+       + '<div id="khoa-form-dan" style="display:none;">'
+       + '<p class="sec-desc">Dán dãy băm 64 ký tự đã sao chép từ một máy khác của thầy để các máy dùng chung một mã chủ nhân.</p>'
+       + '<input class="khoa-inp" id="khoa-dan-bam" type="text" autocomplete="off" spellcheck="false" placeholder="Dãy băm 64 ký tự hex">'
+       + '<div class="btn-row"><button class="btn btn-gold" id="khoa-dan-luu" type="button">Lưu dãy băm</button></div></div>';
+  } else {
+    h += '<p class="sec-desc" style="margin-top:10px;">Dãy băm của mã chủ nhân trên máy này — sao chép để dán sang máy hoặc sản phẩm khác khi cần đồng bộ:</p>'
+       + '<input class="khoa-inp" id="khoa-bam-hien" type="text" readonly value="' + dia + '">'
+       + '<div class="btn-row"><button class="btn" id="khoa-copy-bam" type="button">Sao chép dãy băm</button>'
+       + '<button class="btn btn-ghost" id="khoa-mo-doi" type="button">Đổi mã chủ nhân</button></div>'
+       + '<div id="khoa-form-doi" style="display:none;">'
+       + '<p class="sec-desc"><b>Lưu ý:</b> đổi mã chủ nhân sẽ <b>hủy đăng ký của máy này</b> và làm <b>mọi mã khách đã cấp hết hiệu lực</b>; các máy khác cũng phải đăng ký lại bằng mã mới.</p>'
+       + '<input class="khoa-inp" id="khoa-doi-cu" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Mã chủ nhân hiện tại">'
+       + '<input class="khoa-inp" id="khoa-doi1" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Mã chủ nhân mới (8 số)">'
+       + '<input class="khoa-inp" id="khoa-doi2" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Nhập lại mã chủ nhân mới">'
+       + '<div class="btn-row"><button class="btn btn-gold" id="khoa-doi-luu" type="button">Đổi mã chủ nhân</button></div></div>';
+  }
+  h += '<div class="set-row" style="margin-top:14px;"><div class="sr-txt"><div class="sr-t">Cấp mã khách</div><div class="sr-d">Cấp một mã 6 số cho máy khác vào xem trong một khoảng thời gian. Cần nhập mã chủ nhân ở ô trên. Mã khách được kiểm chứng ngay trên máy khách, không cần Internet.</div></div></div>'
+     + '<div class="khoa-cuaso-row" role="radiogroup" aria-label="Khoảng thời gian của mã khách">'
+     + '<label><input type="radio" name="khoa-cuaso" value="buoi" checked> Buổi (4 giờ)</label>'
+     + '<label><input type="radio" name="khoa-cuaso" value="ngay"> Ngày</label>'
+     + '<label><input type="radio" name="khoa-cuaso" value="tuan"> Tuần</label></div>'
+     + '<div class="btn-row"><button class="btn btn-gold" id="khoa-cap" type="button">Cấp mã khách</button></div>'
+     + '<div id="khoa-ket-qua"></div>';
+  body.innerHTML = h;
+  ganSuKienKhoaPanel();
+}
+function ganSuKienKhoaPanel(){
+  var b;
+  b = $("khoa-dangky"); if (b) b.addEventListener("click", function(){
+    khoaVoiMaChuNhan(function(){
+      var id = sinhIdMay(), o = khoaDoc();
+      o.tb = { id: id, ten: tenMayTuDoan(), ngay: Date.now(), bangChung: dauVanDangKy(id, bamChuNhanHieuLuc()) };
+      khoaGhi(o);
+      renderKhoaPanel();
+      khoaBao("Đã đăng ký máy này — từ nay máy này là thiết bị tin cậy.");
+      toast("Đã đăng ký máy này.");
+    });
+  });
+  b = $("khoa-huy"); if (b) b.addEventListener("click", function(){
+    khoaVoiMaChuNhan(function(){
+      var o = khoaDoc(); delete o.tb; khoaGhi(o);
+      renderKhoaPanel();
+      khoaBao("Đã hủy đăng ký máy này.");
+    });
+  });
+  b = $("khoa-luuten"); if (b) b.addEventListener("click", function(){
+    var ten = $("khoa-tenmay") ? String($("khoa-tenmay").value || "").trim() : "";
+    var o = khoaDoc();
+    if (o.tb){ o.tb.ten = ten || "Máy của thầy"; khoaGhi(o); }
+    renderKhoaPanel();
+    khoaBao("Đã lưu tên máy.");
+  });
+  b = $("khoa-mo-dat"); if (b) b.addEventListener("click", function(){ var f = $("khoa-form-dat"); if (f) f.style.display = (f.style.display === "none") ? "" : "none"; });
+  b = $("khoa-mo-dan"); if (b) b.addEventListener("click", function(){ var f = $("khoa-form-dan"); if (f) f.style.display = (f.style.display === "none") ? "" : "none"; });
+  b = $("khoa-mo-doi"); if (b) b.addEventListener("click", function(){ var f = $("khoa-form-doi"); if (f) f.style.display = (f.style.display === "none") ? "" : "none"; });
+  b = $("khoa-dat-luu"); if (b) b.addEventListener("click", function(){
+    var m1 = String(($("khoa-dat1") || {}).value || "").replace(/\D/g, "");
+    var m2 = String(($("khoa-dat2") || {}).value || "").replace(/\D/g, "");
+    if (m1.length !== 8){ khoaBao("Mã chủ nhân cần đủ 8 chữ số."); return; }
+    if (m1 !== m2){ khoaBao("Hai lần nhập mã chủ nhân chưa khớp nhau."); return; }
+    khoaBao("Đang lưu mã chủ nhân…");
+    setTimeout(function(){
+      var o = khoaDoc(); o.bamChuNhan = bamKeoDai(m1); khoaGhi(o);
+      renderKhoaPanel();
+      khoaBao("Đã lưu mã chủ nhân trên máy này. Nếu mã này khác mã dùng trước đây, các đăng ký gắn với mã cũ sẽ mất hiệu lực.");
+    }, 40);
+  });
+  b = $("khoa-dan-luu"); if (b) b.addEventListener("click", function(){
+    var v = String(($("khoa-dan-bam") || {}).value || "").trim().toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(v)){ khoaBao("Dãy băm chưa đúng dạng 64 ký tự hex."); return; }
+    var o = khoaDoc(); o.bamChuNhan = v; khoaGhi(o);
+    renderKhoaPanel();
+    khoaBao("Đã lưu dãy băm đồng bộ. Các đăng ký gắn với mã chủ nhân khác sẽ mất hiệu lực.");
+  });
+  b = $("khoa-copy-bam"); if (b) b.addEventListener("click", function(){
+    var dia = bamChuNhanDia(); if (!dia) return;
+    function xong(){ toast("Đã sao chép dãy băm."); khoaBao("Đã sao chép dãy băm — dán sang máy khác ở mục “Dán dãy băm đồng bộ”."); }
+    function chonDeCopy(){ var i = $("khoa-bam-hien"); if (i){ i.focus(); i.select(); try { document.execCommand("copy"); } catch (e) {} xong(); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(dia).then(xong, chonDeCopy);
+    else chonDeCopy();
+  });
+  b = $("khoa-doi-luu"); if (b) b.addEventListener("click", function(){
+    var cu = String(($("khoa-doi-cu") || {}).value || "").replace(/\D/g, "");
+    var m1 = String(($("khoa-doi1") || {}).value || "").replace(/\D/g, "");
+    var m2 = String(($("khoa-doi2") || {}).value || "").replace(/\D/g, "");
+    if (cu.length !== 8){ khoaBao("Nhập mã chủ nhân hiện tại (8 số)."); return; }
+    if (m1.length !== 8){ khoaBao("Mã chủ nhân mới cần đủ 8 chữ số."); return; }
+    if (m1 !== m2){ khoaBao("Hai lần nhập mã chủ nhân mới chưa khớp nhau."); return; }
+    khoaBao("Đang kiểm tra…");
+    setTimeout(function(){
+      if (bamKeoDai(cu) !== bamChuNhanHieuLuc()){ khoaBao("Mã chủ nhân hiện tại chưa đúng."); return; }
+      var o = khoaDoc();
+      o.bamChuNhan = bamKeoDai(m1);
+      delete o.tb;          /* đổi mã chủ nhân = cần gạt reset: hủy đăng ký máy này */
+      delete o.khach;
+      khoaGhi(o);
+      renderKhoaPanel();
+      khoaBao("Đã đổi mã chủ nhân. Máy này đã hủy đăng ký và mọi mã khách đã cấp đã hết hiệu lực — đăng ký lại bằng mã mới khi cần.");
+    }, 40);
+  });
+  b = $("khoa-cap"); if (b) b.addEventListener("click", function(){
+    khoaVoiMaChuNhan(function(){
+      var radios = document.querySelectorAll('input[name="khoa-cuaso"]'), loai = "buoi", i;
+      for (i = 0; i < radios.length; i++) if (radios[i].checked) loai = radios[i].value;
+      var kq = maKhachCho(bamChuNhanHieuLuc(), loai, Date.now());
+      var hetHan = kq.cs.ketThuc + (kq.cs.ketThuc - kq.cs.batDau);
+      var tenLoai = (loai === "buoi") ? "Buổi (4 giờ)" : (loai === "ngay") ? "Ngày" : "Tuần";
+      var el = $("khoa-ket-qua");
+      if (el) el.innerHTML = '<div class="khoa-khach-box"><div class="khoa-khach-label">Mã khách · ' + tenLoai + '</div>'
+        + '<div class="khoa-khach-code">' + kq.ma + '</div>'
+        + '<div class="khoa-khach-exp">Đọc mã này cho máy khách nhập ở cửa “Vào bằng mã khách”. Mã dùng được tới ' + esc(dinhDangGio(hetHan)) + '.</div></div>';
+      khoaBao("");
+    });
+  });
+}
+
 
 /* ================= TRUY CẬP DỮ LIỆU (307 mùa truyện + ngân hàng câu hỏi) ================= */
 var curMuaId = "tin4-c3";
@@ -2847,6 +3268,7 @@ function nhacTheoManHinh(id){
 /* ================= ĐIỀU HƯỚNG MÀN HÌNH ================= */
 var currentScreen = "scr-splash";
 function showScreen(id){
+  if (kiemTraKhachHetHan(id)) return;
   if (id !== "scr-play") dungGiong(); /* rời màn chơi: dừng giọng ngay (v3.1) */
   var secs = document.querySelectorAll(".screen");
   for (var i = 0; i < secs.length; i++) secs[i].classList.toggle("active", secs[i].id === id);
@@ -4336,6 +4758,7 @@ function openSettings(from){
   refreshTocDoUI();
   $("set-week-now").textContent = "Tuần hiện tại: tuần " + tuanHienTai() + ".";
   $("btn-wipe-yes").style.display = "none";
+  renderKhoaPanel();
   showScreen("scr-settings");
 }
 function bindSettings(){
@@ -4403,7 +4826,7 @@ function init(){
   renderLobby();
   bindSettings();
   document.addEventListener("pointerdown", function(){ audioCtx(); apDungNhac(); });
-  $("btn-enter").addEventListener("click", function(){ audioCtx(); if (daMoKhoa) { sfx("page"); renderLobby(); showScreen("scr-lobby"); } else { moBangNhapMa(); } });
+  $("btn-enter").addEventListener("click", function(){ audioCtx(); if (!KHOA_BAT) { moKhoaTrucTiep(); return; } if (daMoKhoa) { sfx("page"); renderLobby(); showScreen("scr-lobby"); } else { moBangNhapMa(); } });
   setIcon("gate-ic", ICON.lock);
   khoiTaoOMa();
   /* v3.3.2: cổng mượn đúng tranh hero của màn chào (cùng bộ nạp ảnh + điểm nối
@@ -4413,6 +4836,12 @@ function init(){
   try { var lgGate = document.querySelector(".splash-logo"); if (lgGate && $("gate-logo")) $("gate-logo").src = lgGate.src; } catch (e) {}
   $("btn-unlock").addEventListener("click", function(){ audioCtx(); thuMoKhoa(); });
   $("gate-back").addEventListener("click", function(){ showScreen("scr-splash"); });
+  $("gate-guest-link").addEventListener("click", function(){ moBangNhapMaKhach(); });
+  $("gate-house-link").addEventListener("click", function(){ moBangNhapMa(); });
+  $("chan-guest").addEventListener("click", function(){ moBangNhapMaKhach(); });
+  $("chan-back").addEventListener("click", function(){ showScreen("scr-splash"); });
+  $("khoa-invite-go").addEventListener("click", function(){ var el = $("khoa-invite"); if (el) el.style.display = "none"; openSettings("scr-lobby"); });
+  $("khoa-invite-later").addEventListener("click", function(){ var el = $("khoa-invite"); if (el) el.style.display = "none"; });
   $("lb-back").addEventListener("click", function(){ showScreen("scr-splash"); });
   $("btn-add-class").addEventListener("click", addClass);
   $("new-class").addEventListener("keydown", function(e){ if (e.key === "Enter") addClass(); });
