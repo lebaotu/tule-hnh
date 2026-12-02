@@ -524,7 +524,7 @@ body.world-toan .mua-card-cover{ background:linear-gradient(160deg,#1e6fb8 0%,#0
     <div class="gate-sub">Thư viện Ánh Sao</div>
     <div class="gate-card" id="chan-card">
       <p class="gate-prompt">Mã truy cập đúng, nhưng sản phẩm chỉ mở trên thiết bị đã được chủ nhân đăng ký.</p>
-      <p class="gate-prompt" style="font-size:14.5px; opacity:.85;">Nếu thầy Tú cấp mã khách cho bạn, hãy vào bằng cửa mã khách: nhập mã truy cập, rồi nhập tiếp mã 8 số hiện tại thầy đọc cho bạn. Phiên khách kéo dài 4 giờ.</p>
+      <p class="gate-prompt" style="font-size:14.5px; opacity:.85;">Nếu thầy Tú cấp mã khách cho bạn, hãy vào bằng cửa mã khách: nhập mã truy cập, rồi nhập tiếp mã 8 số hiện tại thầy đọc cho bạn. Phiên khách kéo dài 2 giờ.</p>
       <button class="btn btn-gold big gate-btn" id="chan-guest" type="button">Vào bằng mã khách</button>
       <button class="gate-guest-link" id="chan-owner-link" type="button">Máy của chủ nhân? Đăng ký bằng mã chủ nhân</button>
       <div id="chan-owner-form" style="display:none; margin-top:10px;">
@@ -850,7 +850,7 @@ body.world-toan .mua-card-cover{ background:linear-gradient(160deg,#1e6fb8 0%,#0
       <div class="info-list">
         <p><b>Tác giả:</b> Lê Bảo Tú — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ.</p>
         <p><b>Về thư viện:</b> 7 thế giới truyện theo 7 môn học (Tin học, Toán, Tiếng Việt, Tiếng Anh, Khoa học, Công nghệ, Lịch sử &amp; Địa lí) — 315 mùa, 1.330 tập. Học sinh phiêu lưu cùng Biệt đội Ánh Sao; mỗi tập truyện ôn đúng kiến thức của một bài học, câu hỏi thử thách rút từ ngân hàng câu hỏi của đúng bài đó.</p>
-        <p><b>Phiên bản:</b> v3.5.1</p>
+        <p><b>Phiên bản:</b> v3.5.2</p>
       </div>
     </div>
   </div>
@@ -1016,7 +1016,7 @@ var CAU_TIENG_ANH_THEO_LOP = {};
 var CAU_KHOA_HOC_THEO_LOP = {};
 var CAU_CONG_NGHE_THEO_LOP = {};
 var CAU_LICH_SU_DIA_LI_THEO_LOP = {};
-var PHIEN_BAN = "v3.5.1";
+var PHIEN_BAN = "v3.5.2";
 var DICH_VU_DL_URL = "https://script.google.com/macros/s/AKfycbyzLjsUUtfUBXK3LZXBNtQfy36dX0EMtXVBQspmpRipNAE3QSI8yopI0zzS8EFMiS0gcw/exec";
 var PB_DULIEU = "v3.1.3";
 var AM_TINH_URL = "https://pub-349d00f579b3482c83e10c2141fc507e.r2.dev"; /* Kho tinh Cloudflare R2: goc phat MP3 long tieng cong khai (v3.2) */
@@ -1036,12 +1036,12 @@ var MA_BAM_TRUY_CAP = "daa3054cfe02d8526d336e56deb6d095975d43ef1fa81b3afdfbe3def
    KHOA_GAN_MAY_BAT_BUOC = true: máy chưa đăng ký nhập đúng mã nhà vẫn bị chặn ở màn
    hình cấp quyền — chỉ còn cửa mã khách hai bước (mã nhà -> mã 8 số xoay, đổi mỗi
    5 phút) và cửa chủ nhân đăng ký máy tại chỗ ngay trên màn hình chặn. Phiên khách
-   kéo dài 4 giờ rồi tự khóa lại. */
+   kéo dài 2 giờ rồi tự khóa lại. */
 var KHOA_BAT = true;
 var KHOA_GAN_MAY_BAT_BUOC = true;
 /* Băm kéo dài của MÃ CHỦ NHÂN (8 số): h = SHA-256("KHOANHA-V2|" + mã), rồi lặp SHA-256
-   trên chuỗi hex cho đủ 100.000 vòng. (Băm thật của thầy, ghim từ v3.4.1.) */
-var MA_CHU_NHAN_BAM = "c1d7bc03d8be3fb8091e143e628a0a6244f297bf875f8db67ce9dcaa9c3c1443";
+   trên chuỗi hex cho đủ 100.000 vòng. (Băm thật của thầy, ghim từ v3.4.1; thầy đổi mã chủ nhân ngày 02/12/2026 nên ghim lại ở v3.5.2.) */
+var MA_CHU_NHAN_BAM = "677d3ccdaa91f2a8b10b4d0511bab78999af1a4492bb8cfafd4181616389d8e2";
 var daMoKhoa = false;
 var chiaDuLieu = null; /* Chìa xin dữ liệu từ Dịch vụ dữ liệu (v3.0): chính là chuỗi băm của mã truy cập vừa nhập đúng. CHỈ giữ trong bộ nhớ phiên như daMoKhoa — TUYỆT ĐỐI không ghi xuống localStorage/sessionStorage/cookie. */
 function sha256ThuanJS(ascii){
@@ -1252,7 +1252,7 @@ function khoaLaiViDichVu(loi){
      mã nguồn — xem bamChuNhanHieuLuc().
    - Mã khách XOAY 8 số được TÍNH từ băm chủ nhân hiệu lực + bước thời gian
      5 phút (như mã xác thực 2 lớp) nên kiểm chứng hoàn toàn offline; phiên
-     khách kéo dài 4 giờ rồi tự khóa lại; phiên khách không bao giờ được đăng
+     khách kéo dài 2 giờ rồi tự khóa lại; phiên khách không bao giờ được đăng
      ký máy, xem mã khách hay mở các thao tác quản lý khóa.
    - Toàn bộ dữ liệu khóa v2 nằm ở khóa lưu trữ riêng KHOA_LS_KEY, không đụng
      vào LS_KEY (ttt007_v1) và không đụng cách suy chìa dữ liệu của Dịch vụ. */
@@ -1317,7 +1317,7 @@ function dinhDangGio(ms){
    file://, hàm thuần JS). Chấp nhận bước hiện tại và bước liền trước (ân hạn);
    cũ hơn là hết hạn. ----- */
 var BUOC_MA_XOAY_MS = 300000;        /* một bước = 5 phút */
-var PHIEN_KHACH_MS = 14400000;       /* phiên khách = 4 giờ */
+var PHIEN_KHACH_MS = 7200000;       /* phiên khách = 2 giờ */
 function buocMaXoay(t){ return Math.floor(t / BUOC_MA_XOAY_MS); }
 function maXoayCho(bam, buoc){
   var h = sha256ThuanJS(bam + "|XOAY|" + buoc);
@@ -1391,7 +1391,7 @@ function thuMoKhoaKhachXoay(ma){
   renderLobby();
   showScreen("scr-lobby");
   capNhatChiBaoKhach();
-  toast("Đang vào bằng mã khách — phiên kéo dài 4 giờ, tới " + dinhDangGio(hetHan) + ".");
+  toast("Đang vào bằng mã khách — phiên kéo dài 2 giờ, tới " + dinhDangGio(hetHan) + ".");
 }
 /* ----- Chỉ báo thời gian còn lại của phiên khách (ở sảnh) ----- */
 function dinhDangConLai(ms){
@@ -1419,7 +1419,7 @@ function capNhatMaXoayHien(){
   el.textContent = maXoayCho(bamChuNhanHieuLuc(), b);
   var con = Math.max(0, Math.ceil(((b + 1) * BUOC_MA_XOAY_MS - now) / 1000));
   var dem = $("khoa-ma-xoay-dem");
-  if (dem) dem.textContent = "Mã này còn hiệu lực " + Math.floor(con / 60) + " phút " + ("0" + (con % 60)).slice(-2) + " giây nữa. Đọc mã này cho khách nhập ở bước 2 của cửa “Vào bằng mã khách” — mã tự đổi mỗi 5 phút, phiên khách kéo dài 4 giờ.";
+  if (dem) dem.textContent = "Mã này còn hiệu lực " + Math.floor(con / 60) + " phút " + ("0" + (con % 60)).slice(-2) + " giây nữa. Đọc mã này cho khách nhập ở bước 2 của cửa “Vào bằng mã khách” — mã tự đổi mỗi 5 phút, phiên khách kéo dài 2 giờ.";
 }
 function batDongHoMaXoay(){
   dungDongHoMaXoay();
@@ -1540,7 +1540,7 @@ function renderKhoaPanel(){
        + '<input class="khoa-inp" id="khoa-doi2" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Nhập lại mã chủ nhân mới">'
        + '<div class="btn-row"><button class="btn btn-gold" id="khoa-doi-luu" type="button">Đổi mã chủ nhân</button></div></div>';
   }
-  h += '<div class="set-row" style="margin-top:14px;"><div class="sr-txt"><div class="sr-t">Mã khách 8 số (mã xoay)</div><div class="sr-d">Cho máy khác vào xem: khách nhập mã truy cập, rồi nhập mã 8 số hiện tại ở bước 2. Mã tự đổi mỗi 5 phút; phiên khách kéo dài 4 giờ rồi tự khóa lại. Mã chỉ hiện sau khi thầy xác nhận bằng mã chủ nhân ở ô trên.</div></div></div>'
+  h += '<div class="set-row" style="margin-top:14px;"><div class="sr-txt"><div class="sr-t">Mã khách 8 số (mã xoay)</div><div class="sr-d">Cho máy khác vào xem: khách nhập mã truy cập, rồi nhập mã 8 số hiện tại ở bước 2. Mã tự đổi mỗi 5 phút; phiên khách kéo dài 2 giờ rồi tự khóa lại. Mã chỉ hiện sau khi thầy xác nhận bằng mã chủ nhân ở ô trên.</div></div></div>'
      + '<div class="btn-row"><button class="btn btn-gold" id="khoa-hienma" type="button">Hiện mã khách hiện tại</button></div>'
      + '<div id="khoa-ma-xoay-box" style="display:none;"><div class="khoa-khach-box"><div class="khoa-khach-label">Mã khách 8 số hiện tại</div>'
      + '<div class="khoa-khach-code" id="khoa-ma-xoay">········</div>'
@@ -4872,7 +4872,7 @@ function init(){
   $("btn-enter").addEventListener("click", function(){ audioCtx(); if (!KHOA_BAT) { moKhoaTrucTiep(); return; } if (daMoKhoa) { sfx("page"); renderLobby(); showScreen("scr-lobby"); } else { moBangNhapMa(); } });
   setIcon("gate-ic", ICON.lock);
   khoiTaoOMa();
-  /* v3.5.0: canh phiên khách — hết 4 giờ là khóa lại ngay kể cả khi khách đang
+  /* v3.5.0: canh phiên khách — hết 2 giờ là khóa lại ngay kể cả khi khách đang
      đứng yên ở một màn hình (kiemTraKhachHetHan cũng chạy ở mỗi lần chuyển màn);
      đồng thời cập nhật chỉ báo thời gian còn lại ở sảnh. */
   setInterval(function(){ if (!KHOA_BAT || !phienKhach) return; if (Date.now() > phienKhach.hetHan) kiemTraKhachHetHan(currentScreen || "scr-lobby"); capNhatChiBaoKhach(); }, 20000);
