@@ -1012,7 +1012,7 @@ var CAU_TIENG_ANH_THEO_LOP = {};
 var CAU_KHOA_HOC_THEO_LOP = {};
 var CAU_CONG_NGHE_THEO_LOP = {};
 var CAU_LICH_SU_DIA_LI_THEO_LOP = {};
-var PHIEN_BAN = "v3.4.0";
+var PHIEN_BAN = "v3.4.1";
 var DICH_VU_DL_URL = "https://script.google.com/macros/s/AKfycbyzLjsUUtfUBXK3LZXBNtQfy36dX0EMtXVBQspmpRipNAE3QSI8yopI0zzS8EFMiS0gcw/exec";
 var PB_DULIEU = "v3.1.3";
 var AM_TINH_URL = "https://pub-349d00f579b3482c83e10c2141fc507e.r2.dev"; /* Kho tinh Cloudflare R2: goc phat MP3 long tieng cong khai (v3.2) */
@@ -1034,8 +1034,8 @@ var MA_BAM_TRUY_CAP = "daa3054cfe02d8526d336e56deb6d095975d43ef1fa81b3afdfbe3def
 var KHOA_BAT = true;
 var KHOA_GAN_MAY_BAT_BUOC = false;
 /* Băm kéo dài của MÃ CHỦ NHÂN (8 số): h = SHA-256("KHOANHA-V2|" + mã), rồi lặp SHA-256
-   trên chuỗi hex cho đủ 100.000 vòng. TEST — thay bằng băm thật trước khi đẩy. */
-var MA_CHU_NHAN_BAM = "42e27409479d56315d4428d86981ae42a12df86a61102c4a6febd76941fc4b83";
+   trên chuỗi hex cho đủ 100.000 vòng. (Băm thật của thầy, ghim từ v3.4.1.) */
+var MA_CHU_NHAN_BAM = "c1d7bc03d8be3fb8091e143e628a0a6244f297bf875f8db67ce9dcaa9c3c1443";
 var daMoKhoa = false;
 var chiaDuLieu = null; /* Chìa xin dữ liệu từ Dịch vụ dữ liệu (v3.0): chính là chuỗi băm của mã truy cập vừa nhập đúng. CHỈ giữ trong bộ nhớ phiên như daMoKhoa — TUYỆT ĐỐI không ghi xuống localStorage/sessionStorage/cookie. */
 function sha256ThuanJS(ascii){
