@@ -690,8 +690,8 @@ input[type=range]{flex:1; accent-color:var(--acc); height:36px; min-width:120px}
     </div>
     <h2 style="margin-top:20px"><span class="ic" style="color:var(--acc)"><svg><use href="#i-info"/></svg></span> Thông tin</h2>
     <div class="info-box">
-      <p><b>Xưởng Game Tri Thức</b> — phiên bản 1.15.0<br>
-      Nền tảng trò chơi học tập dùng kho câu hỏi bám chương trình GDPT 2018 (TT32), sách Kết nối tri thức; tổng kết phiên theo mức độ TT27. Cập nhật: v1.15.0 — thêm vỏ game thứ 20 "Vườn Ươm Ánh Sao": cả lớp cùng chăm Cây Tri Thức từ hạt tới đơm trái — vỏ hợp tác đầu tiên của xưởng; hai bạn làm vườn 3D Pixar chính diện vui lo theo cây, cuối phiên Hái Quả Tri Thức, nhạc nền riêng 006-BGM21. Vỏ 19 Thủ Môn nâng cấp theo góp ý thực tế của thầy: khung thành lùi xa, bạn sút quay lưng sút rồi quay mặt ăn mừng, tiếng sút khớp khung hình, khán giả ăn mừng, còi + nhạc thắng cuối phiên, chữ chuyển ra ngoài sân.</p>
+      <p><b>Xưởng Game Tri Thức</b> — phiên bản 1.15.1<br>
+      Nền tảng trò chơi học tập dùng kho câu hỏi bám chương trình GDPT 2018 (TT32), sách Kết nối tri thức; tổng kết phiên theo mức độ TT27. Cập nhật: v1.15.1 — vá nhịp ăn mừng của vỏ 19 Thủ Môn Tri Thức (thầy bắt lỗi từ video quay màn hình): khán giả, băng "VÀO RỒI!" và mọi tiếng reo nay chỉ bùng lên đúng lúc bóng tới đích — vào lưới hoặc nằm gọn trong găng thủ môn — không còn hô sớm khi bóng còn đang bay. Trước đó v1.15.0 thêm vỏ game thứ 20 "Vườn Ươm Ánh Sao" — vỏ hợp tác đầu tiên của xưởng — và nâng cấp vỏ 19 theo góp ý thực tế của thầy.</p>
       <p>Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học<br>
       Trường Tiểu học Huỳnh Ngọc Huệ, phường Thanh Khê, Đà Nẵng.</p>
       <p>Kho câu hỏi: 7 môn · 1.044 bài · 11.184 câu (dùng chung kho với sản phẩm 004).</p>
@@ -1043,14 +1043,14 @@ function sfx(name){
   else if(name === "windgust"){ noiseBurst(t, 0.55, 0.2, 620); noiseBurst(t + 0.14, 0.4, 0.13, 980); tone(196, t, 0.5, "sine", 0.1, 98); }
   else if(name === "lanternduo"){ [783.99, 987.77, 1174.66, 1567.98].forEach(function(f, i){ tone(f, t + i*0.07, 0.3, "triangle", 0.11); }); tone(2093, t + 0.3, 0.42, "sine", 0.05); }
   /* v1.14.0 + v1.15.0 — âm thanh Thủ Môn Tri Thức (006-SFX36..40, 46..48).
-     Mọi tiếng của một cú sút đều neo theo TM_KICK_AT: tiếng "bụp" rơi đúng khung
-     chạm bóng; găng tay, lưới và khán giả vang đúng lúc bóng tới đích (~+0,55s). */
+     Tiếng "bụp" neo theo TM_KICK_AT (đúng khung chạm bóng); găng tay, lưới và
+     khán giả neo theo TM_ARRIVE_AT (v1.15.1): bóng tới đích rồi tiếng mới vang. */
   else if(name === "kickball"){ tone(120, t + TM_KICK_AT, 0.14, "sine", 0.3, 50); noiseBurst(t + TM_KICK_AT, 0.06, 0.1, 400); }
-  else if(name === "glovesave"){ noiseBurst(t + TM_KICK_AT + 0.53, 0.09, 0.26, 900); tone(300, t + TM_KICK_AT + 0.53, 0.12, "triangle", 0.16, 150); tone(784, t + TM_KICK_AT + 0.6, 0.16, "sine", 0.08); }
-  else if(name === "netswish"){ noiseBurst(t + TM_KICK_AT + 0.56, 0.3, 0.16, 3000); noiseBurst(t + TM_KICK_AT + 0.61, 0.22, 0.1, 2000); tone(660, t + TM_KICK_AT + 0.56, 0.2, "sine", 0.05, 330); }
-  else if(name === "crowdcheer"){ noiseBurst(t + TM_KICK_AT + 0.52, 0.5, 0.07, 1200); noiseBurst(t + TM_KICK_AT + 0.64, 0.55, 0.09, 1500); tone(523, t + TM_KICK_AT + 0.57, 0.2, "triangle", 0.06); tone(659, t + TM_KICK_AT + 0.66, 0.2, "triangle", 0.06); tone(784, t + TM_KICK_AT + 0.75, 0.26, "triangle", 0.07); tone(1047, t + TM_KICK_AT + 0.84, 0.34, "triangle", 0.06); }
-  else if(name === "crowdgroan"){ tone(392, t + TM_KICK_AT + 0.54, 0.22, "sine", 0.09); tone(330, t + TM_KICK_AT + 0.7, 0.24, "sine", 0.09); tone(262, t + TM_KICK_AT + 0.88, 0.36, "sine", 0.08); noiseBurst(t + TM_KICK_AT + 0.54, 0.4, 0.05, 500); }
-  else if(name === "crowderupt"){ noiseBurst(t + TM_KICK_AT + 0.56, 0.7, 0.1, 1400); noiseBurst(t + TM_KICK_AT + 0.68, 0.85, 0.14, 1600); noiseBurst(t + TM_KICK_AT + 0.95, 0.6, 0.08, 1200); [392, 523.3, 659.3, 783.9].forEach(function(f, i){ tone(f, t + TM_KICK_AT + 0.6 + i * 0.09, 0.24, "triangle", 0.055); }); tone(1046.5, t + TM_KICK_AT + 1.0, 0.5, "triangle", 0.07); }
+  else if(name === "glovesave"){ noiseBurst(t + TM_ARRIVE_AT, 0.09, 0.26, 900); tone(300, t + TM_ARRIVE_AT, 0.12, "triangle", 0.16, 150); tone(784, t + TM_ARRIVE_AT + 0.07, 0.16, "sine", 0.08); }
+  else if(name === "netswish"){ noiseBurst(t + TM_ARRIVE_AT, 0.3, 0.16, 3000); noiseBurst(t + TM_ARRIVE_AT + 0.05, 0.22, 0.1, 2000); tone(660, t + TM_ARRIVE_AT, 0.2, "sine", 0.05, 330); }
+  else if(name === "crowdcheer"){ noiseBurst(t + TM_ARRIVE_AT, 0.5, 0.07, 1200); noiseBurst(t + TM_ARRIVE_AT + 0.12, 0.55, 0.09, 1500); tone(523, t + TM_ARRIVE_AT + 0.05, 0.2, "triangle", 0.06); tone(659, t + TM_ARRIVE_AT + 0.14, 0.2, "triangle", 0.06); tone(784, t + TM_ARRIVE_AT + 0.23, 0.26, "triangle", 0.07); tone(1047, t + TM_ARRIVE_AT + 0.32, 0.34, "triangle", 0.06); }
+  else if(name === "crowdgroan"){ tone(392, t + TM_ARRIVE_AT, 0.22, "sine", 0.09); tone(330, t + TM_ARRIVE_AT + 0.16, 0.24, "sine", 0.09); tone(262, t + TM_ARRIVE_AT + 0.34, 0.36, "sine", 0.08); noiseBurst(t + TM_ARRIVE_AT, 0.4, 0.05, 500); }
+  else if(name === "crowderupt"){ noiseBurst(t + TM_ARRIVE_AT, 0.7, 0.1, 1400); noiseBurst(t + TM_ARRIVE_AT + 0.12, 0.85, 0.14, 1600); noiseBurst(t + TM_ARRIVE_AT + 0.39, 0.6, 0.08, 1200); [392, 523.3, 659.3, 783.9].forEach(function(f, i){ tone(f, t + TM_ARRIVE_AT + 0.04 + i * 0.09, 0.24, "triangle", 0.055); }); tone(1046.5, t + TM_ARRIVE_AT + 0.4, 0.5, "triangle", 0.07); }
   else if(name === "refwhistle"){ [0, 0.09, 0.18].forEach(function(o){ tone(2350, t + o, 0.055, "square", 0.045); }); tone(2350, t + 0.3, 0.38, "sine", 0.075, 2200); tone(2350, t + 0.3, 0.38, "square", 0.02); }
   else if(name === "victoryjingle"){ [523.3, 659.3, 783.9, 1046.5].forEach(function(f, i){ tone(f, t + i * 0.12, 0.22, "triangle", 0.13); }); tone(1318.5, t + 0.5, 0.34, "triangle", 0.13); tone(1046.5, t + 0.62, 0.2, "triangle", 0.1); [523.3, 659.3, 783.9, 1046.5].forEach(function(f){ tone(f, t + 0.86, 0.8, "sine", 0.05); }); }
   /* v1.15.0 — âm thanh Vườn Ươm Ánh Sao (006-SFX41..45) */
@@ -1525,6 +1525,13 @@ function tmNuFor(){
    hien toi KHUNG CHAM BONG — moi hoat hinh cua cu sut va moi tieng sut deu neo
    theo moc nay nen tieng "bup" khop khung hinh tuyet doi. */
 var TM_KICK_AT = 0.5;
+/* v1.15.1 (thay bat loi tu video quay man hinh cua thay): TM_ARRIVE_AT la moc
+   BONG TOI DICH — bong bay 0.6s tu khung cham bong nen cham mat phang khung
+   thanh / gang tay dung TM_KICK_AT + 0.6 (pha bay nguoi cua thu mon cung ket
+   thuc dung moc nay). MOI yeu to an mung — khan gia nhun, bang VAO ROI!, luoi
+   rung, net mat hai nhan vat, tieng reo/bung no — chi kich hoat tu moc nay:
+   bong chua toi thi khan gia chua ho. */
+var TM_ARRIVE_AT = TM_KICK_AT + 0.6;
 var TM_ZONES = [ {x:394,y:156}, {x:450,y:154}, {x:506,y:156}, {x:392,y:226}, {x:450,y:232}, {x:508,y:226} ];
 function tmPickZone(){ return Math.floor(Math.random() * 6); }
 function tmZoneCol(z){ return z % 3; }
@@ -4644,7 +4651,7 @@ function tmSutStr(fresh){
     return '<g transform="translate(450 352)">' + base + tmSutTag(exprUri, w) + "</g>";
   }
   /* Chuoi sut: chay da quay lung -> cham bong dung TM_KICK_AT -> quay mat ve phia lop khoe bieu cam. */
-  var kA = (TM_KICK_AT - 0.07).toFixed(2), kB = (TM_KICK_AT + 0.58).toFixed(2);
+  var kA = (TM_KICK_AT - 0.07).toFixed(2), kB = TM_ARRIVE_AT.toFixed(2);
   return '<g transform="translate(402 354)"><animateTransform attributeName="transform" type="translate" values="402 354;450 352" dur="' + (TM_KICK_AT - 0.05).toFixed(2) + 's" fill="freeze"/>' + base
     + tmSutLayer(set.ready, w, "1", [["1;0", kA + "s", "0.04s"]])
     + tmSutLayer(set.kick, w, "0", [["0;1", kA + "s", "0.04s"], ["1;0", kB + "s", "0.05s"]])
@@ -4664,7 +4671,7 @@ function stageThumon(){
   var sutColor = S.mode === "doikhang" ? S.teams[S.turn].color : "#f07f1a";
   var sutLabel = S.mode === "doikhang" ? esc(S.teams[S.turn].name) + " sút" : ("Bạn sút · " + (S.tmSutNu ? "bạn nữ" : "bạn nam"));
   var celeb = fresh && !!act && !reducedMotion;
-  var kArr = (TM_KICK_AT + 0.58).toFixed(2), kDive = (TM_KICK_AT + 0.05).toFixed(2);
+  var kArr = TM_ARRIVE_AT.toFixed(2), kDive = (TM_KICK_AT + 0.05).toFixed(2);
   var s = '<svg viewBox="0 0 900 360" class="stage-svg" role="img" aria-label="Sân cỏ penalty">';
   s += '<defs><linearGradient id="tmSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4f5"/><stop offset="1" stop-color="#dff2fd"/></linearGradient>'
      + '<linearGradient id="tmGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58b368"/><stop offset="1" stop-color="#2e7d46"/></linearGradient>'
@@ -4675,7 +4682,7 @@ function stageThumon(){
   var cols = ["#ef5350","#42a5f5","#ffee58","#ab47bc","#26a69a","#ffa726","#ec407a","#5c6bc0"];
   for(var r2 = 0; r2 < 3; r2++) for(var c2 = 0; c2 < 30; c2++){
     s += '<circle cx="' + (16 + c2 * 30 + (r2 % 2) * 9) + '" cy="' + (52 + r2 * 20) + '" r="6.5" fill="' + cols[(c2 + r2 * 3) % 8] + '">';
-    if(celeb) s += '<animateTransform attributeName="transform" type="translate" values="0 0;0 ' + (act.kind === "goal" ? -11 : -6) + ';0 0" begin="' + ((c2 % 10) * 0.03 + r2 * 0.05).toFixed(2) + 's" dur="' + (act.kind === "goal" ? "0.4s" : "0.45s") + '" repeatCount="' + (act.kind === "goal" ? 3 : 2) + '"/>';
+    if(celeb) s += '<animateTransform attributeName="transform" type="translate" values="0 0;0 ' + (act.kind === "goal" ? -11 : -6) + ';0 0" begin="' + (TM_ARRIVE_AT + (c2 % 10) * 0.03 + r2 * 0.05).toFixed(2) + 's" dur="' + (act.kind === "goal" ? "0.4s" : "0.45s") + '" repeatCount="' + (act.kind === "goal" ? 3 : 2) + '"/>';
     s += '</circle>';
   }
   s += '<g fill="#fef9c3"><rect x="86" y="8" width="9" height="30" fill="#546e7a"/><rect x="70" y="2" width="41" height="10" rx="3"/><rect x="805" y="8" width="9" height="30" fill="#546e7a"/><rect x="789" y="2" width="41" height="10" rx="3"/></g>';
@@ -4709,7 +4716,7 @@ function stageThumon(){
     if(reducedMotion){
       s += '<text x="450" y="84" text-anchor="middle" font-size="44" font-weight="800" fill="#fbbf24" stroke="#78350f" stroke-width="1.5" font-family="Baloo 2">VÀO RỒI!</text>';
     } else {
-      s += '<g transform="translate(450 78)"><g><animateTransform attributeName="transform" type="scale" values="0.3;1.15;1;1" keyTimes="0;0.25;0.45;1" begin="' + kArr + 's" dur="1.5s" fill="freeze"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.72;1" begin="' + kArr + 's" dur="1.5s" fill="freeze"/><text x="0" y="14" text-anchor="middle" font-size="46" font-weight="800" fill="#fbbf24" stroke="#78350f" stroke-width="1.5" font-family="Baloo 2">VÀO RỒI!</text></g></g>';
+      s += '<g transform="translate(450 78)"><g opacity="0"><animateTransform attributeName="transform" type="scale" values="0.3;1.15;1;1" keyTimes="0;0.25;0.45;1" begin="' + kArr + 's" dur="1.5s" fill="freeze"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.72;1" begin="' + kArr + 's" dur="1.5s" fill="freeze"/><text x="0" y="14" text-anchor="middle" font-size="46" font-weight="800" fill="#fbbf24" stroke="#78350f" stroke-width="1.5" font-family="Baloo 2">VÀO RỒI!</text></g></g>';
     }
   }
   s += "</svg>";
