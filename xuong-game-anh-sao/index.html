@@ -690,8 +690,8 @@ input[type=range]{flex:1; accent-color:var(--acc); height:36px; min-width:120px}
     </div>
     <h2 style="margin-top:20px"><span class="ic" style="color:var(--acc)"><svg><use href="#i-info"/></svg></span> Thông tin</h2>
     <div class="info-box">
-      <p><b>Xưởng Game Tri Thức</b> — phiên bản 1.16.0<br>
-      Nền tảng trò chơi học tập dùng kho câu hỏi bám chương trình GDPT 2018 (TT32), sách Kết nối tri thức; tổng kết phiên theo mức độ TT27. Cập nhật: v1.16.0 — Vườn Ươm Ánh Sao học theo góp ý thực địa của thầy: bạn làm vườn nay tự bước tới luống, cầm bình tưới, kéo tấm che nắng và bắt sâu tận tay (trước đây đạo cụ bay không chủ giữa sân khấu); sân khấu thay phông sân trường vẽ mới — dãy trường mái đỏ, cột cờ, hàng cây và các bạn nhỏ nô đùa phía xa, thêm bướm bay và lá rơi; bỏ hẳn thanh chữ phủ đáy sân khấu (chuẩn chung mới: chữ trạng thái chỉ ở góc sân khấu). Trước đó v1.15.3 — bỏ mã số khỏi tiêu đề thẻ trình duyệt. Trước đó v1.15.2 — vỏ 19 đổi tên thành "Siêu Sao Sân Cỏ" và ĐẢO VAI theo góp ý của thầy: lớp mình nay là đội sút bóng — trả lời đúng là ghi bàn tung lưới, khán giả bùng nổ ăn mừng; trả lời sai mới bị thủ môn đội bạn cản phá (bản trước bị ngược: ăn mừng to nhất lại rơi vào lúc trả lời sai). Trước đó v1.15.1 — vá nhịp ăn mừng của vỏ 19: khán giả, băng "VÀO RỒI!" và mọi tiếng reo chỉ bùng lên đúng lúc bóng tới đích, không còn hô sớm khi bóng còn đang bay. Trước đó v1.15.0 thêm vỏ game thứ 20 "Vườn Ươm Ánh Sao" — vỏ hợp tác đầu tiên của xưởng — và nâng cấp vỏ 19 theo góp ý thực tế của thầy.</p>
+      <p><b>Xưởng Game Tri Thức</b> — phiên bản 1.16.1<br>
+      Nền tảng trò chơi học tập dùng kho câu hỏi bám chương trình GDPT 2018 (TT32), sách Kết nối tri thức; tổng kết phiên theo mức độ TT27. Cập nhật: v1.16.1 — Vườn Ươm Ánh Sao chia nhịp chăm cây thành HAI PHA theo góp ý thực địa của thầy: pha làm việc bạn làm vườn dùng tranh tập trung cầm bình thật, tia nước/sương phun từ đúng vòi bình trong tranh; diễn xong mới ăn mừng, bình đặt xuống đất ở góc luống (trước đây bình lơ lửng cạnh hông bạn đang giơ tay ăn mừng, đi về còn trôi theo). Trước đó v1.16.0 — Vườn Ươm Ánh Sao học theo góp ý thực địa của thầy: bạn làm vườn nay tự bước tới luống, cầm bình tưới, kéo tấm che nắng và bắt sâu tận tay (trước đây đạo cụ bay không chủ giữa sân khấu); sân khấu thay phông sân trường vẽ mới — dãy trường mái đỏ, cột cờ, hàng cây và các bạn nhỏ nô đùa phía xa, thêm bướm bay và lá rơi; bỏ hẳn thanh chữ phủ đáy sân khấu (chuẩn chung mới: chữ trạng thái chỉ ở góc sân khấu). Trước đó v1.15.3 — bỏ mã số khỏi tiêu đề thẻ trình duyệt. Trước đó v1.15.2 — vỏ 19 đổi tên thành "Siêu Sao Sân Cỏ" và ĐẢO VAI theo góp ý của thầy: lớp mình nay là đội sút bóng — trả lời đúng là ghi bàn tung lưới, khán giả bùng nổ ăn mừng; trả lời sai mới bị thủ môn đội bạn cản phá (bản trước bị ngược: ăn mừng to nhất lại rơi vào lúc trả lời sai). Trước đó v1.15.1 — vá nhịp ăn mừng của vỏ 19: khán giả, băng "VÀO RỒI!" và mọi tiếng reo chỉ bùng lên đúng lúc bóng tới đích, không còn hô sớm khi bóng còn đang bay. Trước đó v1.15.0 thêm vỏ game thứ 20 "Vườn Ươm Ánh Sao" — vỏ hợp tác đầu tiên của xưởng — và nâng cấp vỏ 19 theo góp ý thực tế của thầy.</p>
       <p>Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học<br>
       Trường Tiểu học Huỳnh Ngọc Huệ, phường Thanh Khê, Đà Nẵng.</p>
       <p>Kho câu hỏi: 7 môn · 1.044 bài · 11.184 câu (dùng chung kho với sản phẩm 004).</p>
@@ -4428,11 +4428,28 @@ function vuExprs(){
 }
 function vuGardenerTag(set, expr, x, nu, journey){
   var w = nu ? 96 : 102, h = 150;
-  var inner = '<ellipse cx="0" cy="4" rx="40" ry="6" fill="#1d4d1f" opacity="0.28"/>'
-    + '<image href="' + set[expr] + '" x="' + (-w / 2) + '" y="' + (-h) + '" width="' + w + '" height="' + h + '" preserveAspectRatio="xMidYMax meet"/>';
+  var imgTag = function(src, anim){
+    return '<image href="' + src + '" x="' + (-w / 2) + '" y="' + (-h) + '" width="' + w + '" height="' + h + '" preserveAspectRatio="xMidYMax meet">' + (anim || '') + '</image>';
+  };
+  var shadow = '<ellipse cx="0" cy="4" rx="40" ry="6" fill="#1d4d1f" opacity="0.28"/>';
+  var inner = shadow + imgTag(set[expr]);
+  if(journey && journey.focusSwap){
+    /* v1.16.1 — nhịp HAI PHA: trong cửa sổ diễn chớp đổi sang tranh FOCUS
+       (cầm bình thật); hết pha diễn trả tranh JOY. Nữ lật ngang FOCUS. */
+    var foc = imgTag(set.focus);
+    if(nu) foc = '<g transform="scale(-1 1)">' + foc + '</g>';
+    if(reducedMotion) inner = shadow + foc;
+    else {
+      /* tranh nền (JOY) phải MỜ hẳn trong cửa sổ diễn: hai tranh khác khổ
+         người, để nền hiện xuyên qua là lộ tay giơ của tranh vui cạnh tranh
+         đang cầm bình (lỗi "bốn tay" bắt được khi soi khung t=1,10s) */
+      var baseAnim = '<animate attributeName="opacity" values="1;1;0;0;1;1" keyTimes="0;0.24;0.27;0.73;0.76;1" begin="0s" dur="' + VU_BEAT + 's" fill="freeze"/>';
+      inner = shadow + imgTag(set[expr], baseAnim)
+        + '<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.24;0.27;0.73;0.76;1" begin="0s" dur="' + VU_BEAT + 's" fill="freeze"/>' + foc + '</g>';
+    }
+  }
   if(journey){
-    /* v1.16.0: bạn chăm bước tới luống, diễn tại cây (đạo cụ nằm trong nhóm này
-       nên đi theo tay bạn), xong lui về chỗ; reducedMotion: đứng sẵn tại luống. */
+    /* tới luống, diễn tại cây, lui về; reducedMotion: đứng sẵn tại luống */
     if(reducedMotion) return '<g transform="translate(' + journey.bedX + ' 340)">' + inner + (journey.prop || '') + '</g>';
     var leanA = journey.lean ? '<animateTransform attributeName="transform" type="rotate" values="0 0 0;' + (journey.lean * 7) + ' 0 0;' + (journey.lean * 7) + ' 0 0;0 0 0" keyTimes="0;0.25;0.75;1" begin="0s" dur="' + VU_BEAT + 's" fill="freeze"/>' : '';
     return '<g><animateTransform attributeName="transform" type="translate" values="' + x + ' 340;' + journey.bedX + ' 340;' + journey.bedX + ' 340;' + x + ' 340" keyTimes="0;0.25;0.75;1" begin="0s" dur="' + VU_BEAT + 's" fill="freeze"/>'
@@ -4490,28 +4507,39 @@ function vuTreeSvg(sd){
   }
   return s;
 }
+function vuGroundTool(kind, actorNu){
+  /* v1.16.1: hết pha diễn dụng cụ ĐẶT XUỐNG ĐẤT ở góc luống phía bạn chăm —
+     nằm yên tại luống khi bạn ăn mừng/đi về, mờ dần cuối nhịp. */
+  if(reducedMotion) return "";
+  var gx = actorNu ? 488 : 412, dir = actorNu ? -1 : 1, body = "";
+  if(kind === "can"){
+    body = '<g transform="scale(' + dir + ' 1)"><rect x="-24" y="-27" width="44" height="27" rx="7" fill="#2470c2"/><path d="M20 -20 L42 -8 L38 0 L18 -10 Z" fill="#1d5da8"/><path d="M-24 -22 q-11 11 0 22" stroke="#1d5da8" stroke-width="5" fill="none"/><rect x="-8" y="-32" width="14" height="6" rx="3" fill="#1d5da8"/></g>';
+  } else {
+    body = '<g transform="scale(' + dir + ' 1)"><rect x="-9" y="-30" width="17" height="30" rx="5" fill="#b3e5fc" stroke="#2470c2" stroke-width="1.5"/><rect x="6" y="-25" width="7" height="8" fill="#2470c2"/><path d="M13 -23 L24 -19 L13 -15 Z" fill="#1d5da8"/><rect x="-6" y="-18" width="11" height="8" fill="#ffffff" opacity="0.65"/></g>';
+  }
+  return '<g transform="translate(' + gx + ' 340)" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.74;0.77;0.93;1" begin="0s" dur="' + VU_BEAT + 's" fill="freeze"/><ellipse cx="0" cy="3" rx="27" ry="5" fill="#1d4d1f" opacity="0.25"/>' + body + '</g>';
+}
 function vuCareProps(act, actorNu, stage){
-  /* v1.16.0: đạo cụ tách hai lớp — "hand" vẽ TRONG nhóm của bạn làm vườn đang
-     chăm (đi theo tay bạn tới luống), "world" vẽ ở tọa độ sân khấu (giọt nước,
-     vũng nước, sâu trên lá, tấm che nắng, bụi sương). Hết cảnh bình tưới bay
-     không chủ giữa sân khấu. */
-  var out = { hand: "", world: "" };
+  /* v1.16.1: pha diễn bạn dùng tranh FOCUS cầm dụng cụ thật nên KHÔNG còn
+     đạo cụ rời trong nhóm tay; tia nước/sương neo vào vòi bình của tranh;
+     pha ăn mừng dụng cụ nằm trên đất ("ground"). "world": hiệu ứng sân khấu. */
+  var out = { hand: "", world: "", ground: "" };
   if(!act) return out;
   var dir = actorNu ? -1 : 1;         /* nam đứng trái (cây bên phải), nữ đứng phải */
   var away = actorNu ? -135 : 135;    /* hướng sâu bay đi: ra xa khỏi bạn chăm */
+  /* vòi bình tranh FOCUS tại luống: nam (401,281); nữ lật ngang (502,277) */
+  var spoutX = actorNu ? 502 : 401, spoutY = actorNu ? 277 : 281;
   if(act.kind === "care" && act.careKind === "water"){
-    var tilt = reducedMotion ? "" : '<animateTransform attributeName="transform" type="rotate" values="0 0 0;16 0 0;16 0 0;0 0 0" keyTimes="0;0.25;0.75;1" begin="0s" dur="' + VU_BEAT + 's" fill="freeze"/>';
-    out.hand = '<g transform="translate(' + (dir * 40) + ' -84) scale(' + dir + ' 1)"><g>' + tilt
-      + '<rect x="-4" y="-14" width="44" height="28" rx="7" fill="#2470c2"/><path d="M40 -8 L62 4 L58 12 L38 2 Z" fill="#1d5da8"/><path d="M-4 -14 q-13 14 0 28" stroke="#1d5da8" stroke-width="5" fill="none"/><rect x="10" y="-19" width="14" height="6" rx="3" fill="#1d5da8"/></g></g>';
     out.world = '<ellipse cx="450" cy="306" rx="14" ry="4.5" fill="#7cc4f5" opacity="0.5">' + (reducedMotion ? "" : '<animate attributeName="rx" values="12;30" begin="' + VU_ACT_AT + 's" dur="0.8s" fill="freeze"/>') + '</ellipse>';
     if(!reducedMotion){
       var drops = "";
-      for(var di2 = 0; di2 < 4; di2++){
-        var dxp = 450 + dir * (4 + di2 * 7);
-        drops += '<line x1="' + dxp + '" y1="282" x2="' + (dxp - dir * 2) + '" y2="296"/>';
+      for(var di2 = 0; di2 < 5; di2++){
+        var dxp = spoutX + dir * (6 + di2 * 8.5), dyp = (spoutY + 2) + di2 * 2;
+        drops += '<line x1="' + dxp + '" y1="' + dyp + '" x2="' + (dxp + dir * 2) + '" y2="' + (dyp + 13) + '"/>';
       }
-      out.world += '<g stroke="#7cc4f5" stroke-width="3" stroke-linecap="round">' + drops + '<animateTransform attributeName="transform" type="translate" values="0 0;' + (-dir * 5) + ' 12" begin="' + VU_ACT_AT + 's" dur="0.55s" repeatCount="2"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.8;1" begin="' + VU_ACT_AT + 's" dur="1.15s" fill="freeze"/></g>';
+      out.world += '<g stroke="#7cc4f5" stroke-width="3" stroke-linecap="round">' + drops + '<animateTransform attributeName="transform" type="translate" values="0 0;' + (dir * 4) + ' 11" begin="' + VU_ACT_AT + 's" dur="0.55s" repeatCount="2"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.8;1" begin="' + VU_ACT_AT + 's" dur="1.15s" fill="freeze"/></g>';
     }
+    out.ground = vuGroundTool("can", actorNu);
   } else if(act.kind === "care" && act.careKind === "sun"){
     out.world = '<circle cx="450" cy="176" r="106" fill="#ffd94d" opacity="0.16"><animate attributeName="opacity" values="0.1;0.3;0.16" begin="0s" dur="1.8s" fill="freeze"/></circle>';
     var rays = "";
@@ -4521,7 +4549,7 @@ function vuCareProps(act, actorNu, stage){
     }
     out.world += '<g stroke="#f2b134" stroke-width="4" stroke-linecap="round">' + rays + '<animate attributeName="opacity" values="0.25;1;0.25" begin="0s" dur="1.8s" repeatCount="2"/></g>';
     if(!reducedMotion){
-      /* tấm che lá trên tán cây — bạn chăm kéo tuột về phía mình cho nắng ùa vào */
+      /* tấm che lá trên tán — bạn chăm kéo tuột về phía mình */
       var covY = [258, 236, 170, 108, 92][stage] || 170;
       out.world += '<g transform="translate(450 ' + covY + ')"><animateTransform attributeName="transform" type="translate" values="450 ' + covY + ';' + (450 - away) + ' ' + (covY + 76) + '" begin="' + VU_ACT_AT + 's" dur="0.9s" fill="freeze"/><animate attributeName="opacity" values="1;1;0.12" keyTimes="0;0.55;1" begin="' + VU_ACT_AT + 's" dur="0.9s" fill="freeze"/><ellipse rx="48" ry="15" fill="#2e7d3a" transform="rotate(-10)"/><ellipse rx="35" ry="10" fill="#43a047" transform="rotate(-10)"/><path d="M0 6 q3 14 -2 26" stroke="#2e7d3a" stroke-width="3" fill="none"/></g>';
     }
@@ -4531,13 +4559,18 @@ function vuCareProps(act, actorNu, stage){
     if(reducedMotion) out.world = '<g transform="translate(' + LP[0] + ' ' + LP[1] + ')" opacity="0.35">' + bug + '</g>';
     else out.world = '<g transform="translate(' + LP[0] + ' ' + LP[1] + ')"><animateTransform attributeName="transform" type="translate" values="' + LP[0] + ' ' + LP[1] + ';' + (LP[0] + away) + ' ' + (LP[1] - 96) + '" begin="' + VU_ACT_AT + 's" dur="0.95s" fill="freeze"/><animate attributeName="opacity" values="1;1;0" keyTimes="0;0.7;1" begin="' + VU_ACT_AT + 's" dur="0.95s" fill="freeze"/>' + bug + '</g>';
   } else if(act.kind === "rescue"){
-    out.hand = '<g transform="translate(' + (dir * 38) + ' -88) scale(' + dir + ' 1)"><rect x="-2" y="-24" width="17" height="30" rx="5" fill="#b3e5fc" stroke="#2470c2" stroke-width="1.5"/><rect x="13" y="-19" width="7" height="8" fill="#2470c2"/><path d="M20 -17 L31 -13 L20 -9 Z" fill="#1d5da8"/><rect x="1" y="-12" width="11" height="8" fill="#ffffff" opacity="0.65"/>'
-      + (reducedMotion ? "" : '<g stroke="#b3e5fc" stroke-width="2.5" stroke-linecap="round"><line x1="34" y1="-13" x2="54" y2="-19"/><line x1="35" y1="-11" x2="57" y2="-11"/><line x1="34" y1="-9" x2="54" y2="-3"/><animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.28;0.72;1" begin="0s" dur="' + VU_BEAT + 's" fill="freeze"/></g>')
-      + '</g>';
+    if(!reducedMotion){
+      /* tia sương phun ra từ vòi bình trong tay tranh FOCUS, tỏa về phía cây */
+      for(var pi = 0; pi < 3; pi++){
+        var txp = 450 + (pi - 1) * 30, typ = 190 + pi * 16, pbeg = (VU_ACT_AT + pi * 0.14).toFixed(2);
+        out.world += '<g transform="translate(' + spoutX + ' ' + spoutY + ')"><animateTransform attributeName="transform" type="translate" values="' + spoutX + ' ' + spoutY + ';' + txp + ' ' + typ + '" begin="' + pbeg + 's" dur="0.7s" fill="freeze"/><circle r="5" fill="#ffffff"><animate attributeName="r" values="4;15" begin="' + pbeg + 's" dur="0.7s" fill="freeze"/><animate attributeName="opacity" values="0.55;0" begin="' + pbeg + 's" dur="0.7s" fill="freeze"/></circle></g>';
+      }
+    }
     var mist = [[398,150],[450,128],[502,150],[420,196],[480,196],[450,168],[372,182],[528,182]];
     mist.forEach(function(mp, mi){
-      out.world += '<circle cx="' + mp[0] + '" cy="' + mp[1] + '" r="6" fill="#ffffff"><animate attributeName="r" values="5;17" begin="' + (mi * 0.09).toFixed(2) + 's" dur="1s" fill="freeze"/><animate attributeName="opacity" values="0.6;0" begin="' + (mi * 0.09).toFixed(2) + 's" dur="1s" fill="freeze"/></circle>';
+      out.world += '<circle cx="' + mp[0] + '" cy="' + mp[1] + '" r="6" fill="#ffffff"><animate attributeName="r" values="5;17" begin="' + (VU_ACT_AT + mi * 0.09).toFixed(2) + 's" dur="1s" fill="freeze"/><animate attributeName="opacity" values="0.6;0" begin="' + (VU_ACT_AT + mi * 0.09).toFixed(2) + 's" dur="1s" fill="freeze"/></circle>';
     });
+    out.ground = vuGroundTool("sprayer", actorNu);
   } else if(act.kind === "wilt" && !reducedMotion){
     out.world = '<g><animateTransform attributeName="transform" type="translate" values="0 0;30 76" begin="0s" dur="1.1s" fill="freeze"/><animateTransform attributeName="transform" type="rotate" values="0 478 198;74 478 198" begin="0s" dur="1.1s" fill="freeze" additive="sum"/><ellipse cx="478" cy="198" rx="8" ry="4" fill="#b08948"/></g>';
   }
@@ -4581,12 +4614,13 @@ function stageVuonuom(){
   s += tree;
   var vuActorNu = !!S.vuLeadNu;
   var vuActing = fresh && act && (act.kind === "care" || act.kind === "rescue");
-  var vuProps = fresh ? vuCareProps(act, vuActorNu, stage) : { hand: "", world: "" };
+  var vuProps = fresh ? vuCareProps(act, vuActorNu, stage) : { hand: "", world: "", ground: "" };
   if(fresh) s += vuProps.world;
+  if(fresh && vuProps.ground) s += vuProps.ground;
   /* hai bạn làm vườn chính diện hai bên cây — v1.16.0: bạn chăm của lượt
      (theo vuLeadNu, cùng khóa với nét mặt vui) bước tới luống diễn tại cây */
-  s += vuGardenerTag(VU_NAM, ex.nam, 196, false, (vuActing && !vuActorNu) ? { bedX: 377, lean: 1, prop: vuProps.hand } : null);
-  s += vuGardenerTag(VU_NU, ex.nu, 704, true, (vuActing && vuActorNu) ? { bedX: 523, lean: -1, prop: vuProps.hand } : null);
+  s += vuGardenerTag(VU_NAM, ex.nam, 196, false, (vuActing && !vuActorNu) ? { bedX: 377, lean: 1, prop: vuProps.hand, focusSwap: true } : null);
+  s += vuGardenerTag(VU_NU, ex.nu, 704, true, (vuActing && vuActorNu) ? { bedX: 523, lean: -1, prop: vuProps.hand, focusSwap: true } : null);
   /* v1.16.0 — BỎ thanh chữ phủ đáy sân khấu (chuẩn nhà mới của thầy): trạng
      thái đã có ở chip góc trên; việc chăm chỉ còn nhãn nhỏ bay cạnh luống,
      hiện đúng trong nhịp diễn rồi thôi. */
