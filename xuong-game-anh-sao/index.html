@@ -694,7 +694,7 @@ input[type=range]{flex:1; accent-color:var(--acc); height:36px; min-width:120px}
       <p>Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học<br>
       Trường Tiểu học Huỳnh Ngọc Huệ, phường Thanh Khê, Đà Nẵng.</p>
       <p>Kho câu hỏi: 7 môn · 1.044 bài · 11.184 câu (dùng chung kho với sản phẩm 004).</p>
-      <p>Phiên bản: 1.26.1 — 04/12/2026.</p>
+      <p>Phiên bản: 1.26.2 — 04/12/2026.</p>
     </div>
     <div class="play-bar" style="justify-content:flex-end">
       <button class="btn primary" id="btn-close-settings">Đóng</button>
@@ -3910,7 +3910,7 @@ function bnScoreLine(i){
     (sd.done ? ' · ĐÃ HÒA TẤU!' : '') + (sd.out ? ' · Đã cúi chào' : '');
 }
 
-/* ================= VỎ 30: TIỆM PHỞ ÁNH SAO (v1.26.0) =================
+/* ================= VỎ 30: TIỆM PHỞ ÁNH SAO (v1.26.0; bố cục khách + nhịp bưng tô đi bộ v1.26.2) =================
    Vỏ CUỐI CÙNG của bộ 30 vỏ — thiết kế ĐỒNG BỘ từ đầu: phông tiệm phở vẽ
    riêng làm nền bố cục (quầy giữa, nồi nước dùng, bảng hiệu trống cho chữ
    SVG của app, bàn hai bên), đầu bếp nhí có TRANH TƯ THẾ cho từng nhịp
@@ -3933,6 +3933,12 @@ function bnScoreLine(i){
    nền chính diện TO RÕ + đồ nghề SVG (nồi, tô, mặt quầy); chữ chỉ vẽ
    bằng SVG trong app, tuyệt đối không chữ nướng trong tranh. */
 var TP_ACT_AT = 0.55, TP_ACT_END = 1.65, TP_BEAT = 2.2, TP_FINALE_D = 8;
+/* Nhịp BƯNG TÔ v1.26.2: riêng bước 5 (bưng tô) dùng nhịp dài TP_SERVE_D để
+   bếp kịp ĐI BỘ bưng tô tới bàn khách rồi quay về quầy; TP_SERVE_PICK = lúc
+   nhấc tô khỏi quầy (chuông ding), TP_SERVE_ARRIVE = lúc đặt tô xuống bàn
+   (khách nhận tô vui vẻ, tiếng húp). Mọi neo của các bước 1-4, nhịp chua /
+   cứu viện / kết màn và toàn bộ logic trò chơi giữ nguyên tuyệt đối. */
+var TP_SERVE_D = 3.8, TP_SERVE_PICK = 0.35, TP_SERVE_ARRIVE = 1.55;
 var TP_STEPS = ["Trần bánh phở", "Xếp thịt", "Chan nước dùng", "Rắc hành & rau thơm", "Bưng tô ra"];
 var TP_STEP_COL = ["#42a5f5", "#a1887f", "#fb8c00", "#66bb6a", "#e53935"];
 var TP_BEP = {
@@ -3997,11 +4003,11 @@ function tpSfxHerb(){ /* 006-SFX122: rắc hành rau thơm — sáu hạt rơi t
   [108, 105, 101].forEach(function(m, i){ tone(midiHz(m), t + 0.05 + i * 0.09, 0.07, "sine", 0.012); });
 }
 function tpSfxDing(){ /* 006-SFX123: chuông "ding" bưng tô — trong trẻo hai lớp */
-  if(!AC) return; var t = AC.currentTime + TP_ACT_AT;
+  if(!AC) return; var t = AC.currentTime + TP_SERVE_PICK;
   tone(1567.98, t, 0.55, "sine", 0.085); tone(2093, t + 0.02, 0.3, "sine", 0.035);
 }
 function tpSfxSlurp(){ /* 006-SFX124: khách húp ngon — hai hơi húp lên vui nhộn */
-  if(!AC) return; var t = AC.currentTime + TP_ACT_AT + 0.34;
+  if(!AC) return; var t = AC.currentTime + TP_SERVE_ARRIVE + 0.08;
   tone(480, t, 0.16, "triangle", 0.05, 920); tone(540, t + 0.22, 0.15, "triangle", 0.045, 990);
 }
 function tpSfxSour(){ /* 006-SFX125: lỡ tay chua — trượt tông đi xuống + "chụt" chua cuối nhịp */
@@ -4010,7 +4016,7 @@ function tpSfxSour(){ /* 006-SFX125: lỡ tay chua — trượt tông đi xuốn
   noiseBurst(t + 0.38, 0.06, 0.07, 2600); tone(340, t + 0.4, 0.14, "triangle", 0.05, 210);
 }
 function tpSfxVip(){ /* 006-SFX126: khách VIP tới — nhạc hiệu nhỏ rộn ràng leo thang */
-  if(!AC) return; var t = AC.currentTime + TP_ACT_AT;
+  if(!AC) return; var t = AC.currentTime + TP_SERVE_ARRIVE;
   [72, 76, 79, 84].forEach(function(m, i){ tone(midiHz(m), t + i * 0.085, 0.34, "sine", 0.07); tone(midiHz(m) * 2.76, t + i * 0.085, 0.14, "sine", 0.02); });
   tone(midiHz(60), t + 0.38, 0.4, "triangle", 0.06);
 }
@@ -4191,21 +4197,47 @@ function tpFxStepSvg(step, potX, potTop, bowlX, bowlTop){
   }
   return h;
 }
-/* ---- Hiệu ứng bưng tô: tô bay từ quầy tới khách + sao boa (VIP: vòng vàng lớn) ---- */
-function tpFxServeSvg(fromX, fromY, toX, toY, vip){
-  var a = TP_ACT_AT / TP_BEAT, b = TP_ACT_END / TP_BEAT;
-  var fly = reducedMotion ? "" : '<animateTransform attributeName="transform" type="translate" values="0 0;0 0;'+(toX - fromX)+' '+(toY - fromY)+';'+(toX - fromX)+' '+(toY - fromY)+'" keyTimes="0;'+tpFrac(a)+';'+tpFrac(b)+';1" dur="'+TP_BEAT+'s" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;'+tpFrac(a - 0.04)+';'+tpFrac(a)+';'+tpFrac(b)+';'+tpFrac(b + 0.05)+';1" dur="'+TP_BEAT+'s" fill="freeze"/>';
-  var h = '<g class="tp-fx-serve"><g transform="translate('+fromX+' '+fromY+')"><g opacity="'+(reducedMotion ? 0 : 1)+'">'+fly +
-    '<path d="M-17 -6 L17 -6 L12 4 Q0 8 -12 4 Z" fill="'+(vip ? "#ffecb3" : "#ffffff")+'" stroke="'+(vip ? "#ff8f00" : "#b0bec5")+'" stroke-width="1.8"/><ellipse cx="0" cy="-6" rx="17" ry="4.4" fill="#ffe9c9" stroke="'+(vip ? "#ffb300" : "#eceff1")+'" stroke-width="1.6"/></g></g>';
+/* ---- Hiệu ứng bưng tô TỚI NƠI (v1.26.2): tô không còn "bay" nữa — bếp đi
+   bộ bưng tới; khi bếp đặt tô xuống bàn (neo TP_SERVE_ARRIVE trong nhịp bưng
+   dài TP_SERVE_D) thì vòng sao bung trên bàn khách, VIP vòng vàng lớn hơn ---- */
+function tpFxServeSvg(toX, toY, vip){
+  var aF = TP_SERVE_ARRIVE / TP_SERVE_D;
   var ringR = vip ? 30 : 20;
-  var ring = reducedMotion ? "" : '<animate attributeName="r" values="5;5;'+ringR+';'+ringR+'" keyTimes="0;'+tpFrac(b - 0.06)+';'+tpFrac(b + 0.14)+';1" dur="'+TP_BEAT+'s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;'+tpFrac(b - 0.06)+';'+tpFrac(b)+';'+tpFrac(b + 0.14)+';1" dur="'+TP_BEAT+'s" fill="freeze"/>';
-  h += '<circle cx="'+toX+'" cy="'+toY+'" r="5" fill="none" stroke="'+(vip ? "#ffb300" : "#ffd54f")+'" stroke-width="2.6" opacity="'+(reducedMotion ? 0.8 : 0)+'">'+ring+'</circle>';
+  var ring = reducedMotion ? "" : '<animate attributeName="r" values="5;5;'+ringR+';'+ringR+'" keyTimes="0;'+tpFrac(aF)+';'+tpFrac(aF + 0.07)+';1" dur="'+TP_SERVE_D+'s" fill="freeze"/><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;'+tpFrac(aF)+';'+tpFrac(aF + 0.03)+';'+tpFrac(aF + 0.13)+';1" dur="'+TP_SERVE_D+'s" fill="freeze"/>';
+  var h = '<g class="tp-fx-serve"><circle cx="'+toX+'" cy="'+toY+'" r="5" fill="none" stroke="'+(vip ? "#ffb300" : "#ffd54f")+'" stroke-width="2.6" opacity="'+(reducedMotion ? 0.8 : 0)+'">'+ring+'</circle>';
   var stars = vip ? [[-24, -20, 9], [22, -26, 10], [0, -38, 8]] : [[-18, -16, 7], [16, -20, 8]];
   stars.forEach(function(st){
-    var anim = reducedMotion ? "" : '<animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;'+tpFrac(b - 0.02)+';'+tpFrac(b + 0.06)+';'+tpFrac(b + 0.3)+';1" dur="'+TP_BEAT+'s" fill="freeze"/>';
+    var anim = reducedMotion ? "" : '<animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;'+tpFrac(aF + 0.01)+';'+tpFrac(aF + 0.06)+';'+tpFrac(aF + 0.2)+';1" dur="'+TP_SERVE_D+'s" fill="freeze"/>';
     h += '<g transform="translate('+(toX + st[0])+' '+(toY + st[1])+')"><g opacity="'+(reducedMotion ? 0.9 : 0)+'">'+anim+vuStar(0, 0, st[2], "#ffd54f")+'</g></g>';
   });
   return h + '</g>';
+}
+/* ---- Ảnh một tư thế bếp / khách neo theo chân (dùng cho các bóng tráo hình) ---- */
+function tpCookImg(g, pose, h){
+  var ar = tpBepAr(g, pose), w = Math.round(h * ar);
+  return '<image href="'+TP_BEP[g][pose]+'" x="'+Math.round(-w / 2)+'" y="'+(-h)+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMax meet"/>';
+}
+function tpCustImg(i, st, h){
+  var ar = tpKhachAr(i, st), w = Math.round(h * ar);
+  return '<image href="'+TP_KHACH[i][st]+'" x="'+Math.round(-w / 2)+'" y="'+(-h)+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMax meet"/>';
+}
+/* ---- BÓNG BẾP ĐI BƯNG TÔ (v1.26.2): bếp cầm tô bước ra khỏi quầy, đi bộ
+   (thân nhún nhẹ theo bước) tới bàn khách; tới nơi thì tráo sang tư thế rảnh
+   tay — tô đã sang tay khách; đứng cạnh bàn một nhịp rồi đi bộ trở về, cuối
+   nhịp khuất dần đúng lúc bếp hiện lại sau quầy. Mọi animateTransform nằm
+   trên <g> con riêng như lệ nhà. ---- */
+function tpServeWalkSvg(gender, stationX, baseY, cookH, stopX, laneDy){
+  var D = TP_SERVE_D, aF = TP_SERVE_ARRIVE / D;
+  var dx = stopX - stationX, p1 = Math.round(dx * 0.08), pMid = Math.round(dx * 0.55);
+  var path = '<animateTransform attributeName="transform" type="translate" values="0 0;0 0;'+p1+' '+laneDy+';'+dx+' '+laneDy+';'+dx+' '+laneDy+';'+pMid+' '+laneDy+';0 '+laneDy+';0 6;0 6" keyTimes="0;0.105;0.158;'+tpFrac(aF)+';0.579;0.70;0.842;0.92;1" dur="'+D+'s" fill="freeze"/>';
+  var bob = '<animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0;0 -3;0 0;0 0;0 -3;0 0;0 -3;0 0;0 0" keyTimes="0;0.18;0.24;0.30;'+tpFrac(aF)+';0.579;0.65;0.71;0.77;0.842;1" dur="'+D+'s" fill="freeze"/>';
+  var fade = '<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.86;0.94;1" dur="'+D+'s" fill="freeze"/>';
+  var swServe = '<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;'+tpFrac(aF)+';'+tpFrac(aF + 0.045)+';1" dur="'+D+'s" fill="freeze"/>';
+  var swFocus = '<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;'+tpFrac(aF)+';'+tpFrac(aF + 0.045)+';1" dur="'+D+'s" fill="freeze"/>';
+  return '<g class="tp-walker" transform="translate('+stationX+' '+baseY+')"><g opacity="0">'+fade+'<g>'+path+'<g>'+bob+
+    '<g>'+swServe+tpCookImg(gender, "serve", cookH)+'</g>' +
+    '<g opacity="0">'+swFocus+tpCookImg(gender, "focus", cookH)+'</g>' +
+    '</g></g></g></g>';
 }
 /* ---- Hiệu ứng lỡ tay: khói xanh cuộn trên nồi + vòng xanh trên tô ---- */
 function tpFxSourSvg(potX, potTop, bowlX, bowlTop){
@@ -4257,39 +4289,58 @@ function tpStallSvg(sd, o){
   var potX = cx - (mini ? 92 : 120), bowlX = cx + (mini ? 54 : 98);
   var act = o.act || null;
   var serveAct = act && (act.kind === "serve" || act.kind === "vip");
+  var custH = mini ? 102 : 118, custBaseY = 338;
+  /* v1.26.2 — Bố cục khách theo góp ý của thầy: KHÔNG còn hàng 3 bạn đứng
+     chờ ở góc phải. Khách sống tại các BÀN ĂN: khách của tô đang làm đứng
+     chờ ngay tại BÀN PHỤC VỤ (bàn sát quầy nhất — bên phải ở bản đơn, phía
+     giữa sân ở Đối kháng), khách đã phục vụ ngồi ăn vui vẻ ở (các) bàn còn
+     lại; khách chưa tới lượt thì chưa vào tiệm. */
+  var spotR = mini ? (o.teamIdx === 0 ? cx + 181 : cx - 181) : 806;
+  var spotL = mini ? (o.teamIdx === 0 ? cx - 181 : cx + 181) : [66, 168];
   var h = "";
-  /* khách đã phục vụ ngồi bàn (vẽ trước quầy cho có chiều sâu) */
-  var served = [];
-  for(var k = 1; k <= 2; k++){ var sIdx = sd.bowls - (serveAct ? k + 1 : k); if(sIdx >= 0) served.push(sIdx % 3); }
-  if(o.finale) served = [0, 1, 2];
-  var tableSlots = mini ? [cx - 181, cx + 181] : [66, 168, 806];
-  var nTab = o.finale ? (mini ? 2 : 3) : Math.min(served.length, mini ? 1 : 2);
-  for(var ti = 0; ti < nTab; ti++){
-    var cIdx = o.finale ? ti : served[served.length - 1 - ti];
-    var tx = mini ? (ti === 0 ? cx - 181 : cx + 181) : tableSlots[ti];
-    if(mini && o.finale && ti === 1) cIdx = 2;
-    h += tpSprite(TP_KHACH[cIdx].happy, tx, 338, mini ? 102 : 118, tpKhachAr(cIdx, "happy"), {});
-  }
-  /* hàng khách chờ (ẩn khi khép màn / kết màn) */
-  if(!o.out && !o.finale){
-    var qSlots = mini ? [o.cx + (o.teamIdx === 0 ? 190 : -190)] : [724, 788, 850];
-    var qN = mini ? 1 : 3;
-    for(var qi = 0; qi < qN; qi++){
-      var qc = (sd.bowls + qi) % 3;
-      var qAct = serveAct && qi === 0;
-      var qx = qAct ? (mini ? cx + 128 : 688) : qSlots[qi];
-      var qh = qAct ? (mini ? 108 : 128) : (mini ? 100 : 116);
-      h += tpSprite(TP_KHACH[qc].wait, qx, 336, qh, tpKhachAr(qc, "wait"), (act || qAct) ? {} : {bob:true});
-      if(sd.streak >= 3 && qi === 0) h += '<g class="tp-vip-badge" transform="translate('+(qx + Math.round(qh * 0.3))+' '+(336 - qh - 4)+')">'+vuStar(0, 0, 9, "#ffb300")+'</g>';
+  if(o.finale){
+    var finSlots = mini ? [cx - 181, cx + 181] : [66, 168, 806];
+    var finN = mini ? 2 : 3;
+    for(var fi = 0; fi < finN; fi++){
+      var fc = fi;
+      if(mini && fi === 1) fc = 2;
+      h += tpSprite(TP_KHACH[fc].happy, finSlots[fi], custBaseY, custH, tpKhachAr(fc, "happy"), {});
+    }
+  } else {
+    /* khách đã phục vụ ngồi ăn ở (các) bàn xa quầy: tối đa 2 bản đơn / 1 mỗi nửa Đối kháng */
+    var seatedIdx = [];
+    for(var k = 1; k <= 2; k++){ var sIdx = sd.bowls - (serveAct ? k + 1 : k); if(sIdx >= 0) seatedIdx.push(sIdx % 3); }
+    var nSeat = mini ? Math.min(seatedIdx.length, 1) : seatedIdx.length;
+    for(var si2 = 0; si2 < nSeat; si2++){
+      var cSeat = seatedIdx[seatedIdx.length - 1 - si2];
+      var lx = mini ? spotL : spotL[si2];
+      h += tpSprite(TP_KHACH[cSeat].happy, lx, custBaseY, custH, tpKhachAr(cSeat, "happy"), {});
+    }
+    /* khách ở bàn phục vụ: chờ tô (nhún chờ) / nhận tô ngay tại bàn (tráo hình vui vẻ khi bếp tới nơi) */
+    if(!o.out){
+      var rIdx = serveAct ? (((sd.bowls - 1) % 3) + 3) % 3 : sd.bowls % 3;
+      if(serveAct && !reducedMotion){
+        var aF = TP_SERVE_ARRIVE / TP_SERVE_D;
+        h += '<g class="tp-cust-flip"><g transform="translate('+spotR+' '+custBaseY+')"><g><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;'+tpFrac(aF)+';'+tpFrac(aF + 0.045)+';1" dur="'+TP_SERVE_D+'s" fill="freeze"/>'+tpCustImg(rIdx, "wait", custH)+'</g></g>' +
+          '<g transform="translate('+spotR+' '+custBaseY+')"><g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;'+tpFrac(aF)+';'+tpFrac(aF + 0.045)+';1" dur="'+TP_SERVE_D+'s" fill="freeze"/>'+tpCustImg(rIdx, "happy", custH)+'</g></g></g>';
+      } else if(serveAct){
+        h += tpSprite(TP_KHACH[rIdx].happy, spotR, custBaseY, custH, tpKhachAr(rIdx, "happy"), {});
+      } else {
+        h += tpSprite(TP_KHACH[rIdx].wait, spotR, custBaseY, custH, tpKhachAr(rIdx, "wait"), {bob:true});
+        if(sd.streak >= 3) h += '<g class="tp-vip-badge" transform="translate('+(spotR + Math.round(custH * 0.3))+' '+(custBaseY - custH - 4)+')">'+vuStar(0, 0, 9, "#ffb300")+'</g>';
+      }
     }
   }
-  /* bếp chính + bếp trưởng cứu viện */
+  /* bếp chính: nhịp thường đứng sau quầy; nhịp bưng (có chuyển động) thì
+     bóng đi bưng vẽ ở lớp trước quầy, sau quầy chỉ hiện lại bếp ở cuối nhịp */
   var pose = tpCookPose(act, o.finale, o.out);
-  var cookOpts = {};
-  if(o.finale) cookOpts = {};
-  else if(act && act.kind === "rescue") cookOpts = {};
-  else if(serveAct) cookOpts = {jump:true};
-  h += tpSprite(TP_BEP[o.gender][pose], cx, baseY, cookH, tpBepAr(o.gender, pose), cookOpts);
+  if(serveAct && !reducedMotion){
+    h += '<g class="tp-cook-back" transform="translate('+cx+' '+baseY+')"><g><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.86;0.94;1" dur="'+TP_SERVE_D+'s" fill="freeze"/>'+tpCookImg(o.gender, "focus", cookH)+'</g></g>';
+  } else {
+    var cookOpts = {};
+    if(serveAct) cookOpts = {jump:true};
+    h += tpSprite(TP_BEP[o.gender][pose], cx, baseY, cookH, tpBepAr(o.gender, pose), cookOpts);
+  }
   if(act && act.kind === "rescue"){
     var hg = o.gender === "nam" ? "nu" : "nam";
     h += tpSprite(TP_BEP[hg].focus, cx - (mini ? 118 : 152), baseY, mini ? 118 : 158, tpBepAr(hg, "focus"), reducedMotion ? {} : {enter:true});
@@ -4298,18 +4349,27 @@ function tpStallSvg(sd, o){
     var bg2 = o.gender === "nam" ? "nu" : "nam";
     h += tpSprite(TP_BEP[bg2].focus, cx - (mini ? 168 : 196), baseY, mini ? 118 : 164, tpBepAr(bg2, "focus"), {bow:true});
   }
-  /* nồi + mặt quầy + tô đang làm */
+  /* nồi + mặt quầy + tô đang làm (nhịp bưng: tô ở trong tay bếp, mặt quầy trống tô) */
   h += tpPotSvg(potX, topY, mini ? 0.72 : 1, !!(act && act.kind === "sour"), !!o.out);
   h += tpCounterSvg(cx - (mini ? 152 : 214), cx + (mini ? 152 : 214), topY);
   if(!serveAct && !o.out) h += tpBowlSvg(sd, bowlX, topY, mini ? 0.85 : 1);
-  if(serveAct) h += tpBowlSvg({step:0, streak:0}, bowlX, topY, mini ? 0.85 : 1);
   /* hiệu ứng nhịp */
   if(act && !o.finale){
     if(act.kind.indexOf("step") === 0) h += tpFxStepSvg(parseInt(act.kind.slice(4), 10), potX, topY, bowlX, topY);
-    else if(serveAct) h += tpFxServeSvg(bowlX, topY - 14, mini ? cx + 128 : 688, 268, act.kind === "vip");
+    else if(serveAct) h += tpFxServeSvg(spotR, custBaseY - Math.round(custH / 2) - 6, act.kind === "vip");
     else if(act.kind === "sour") h += tpFxSourSvg(potX, topY, bowlX, topY);
     else if(act.kind === "rescue") h += tpFxStepSvg(act.step || 1, potX, topY, bowlX, topY) + tpSparkSvg(bowlX, topY - 44);
     if(act.combo) h += tpSparkSvg(cx, 168);
+  }
+  /* bóng bếp ĐI BƯNG TÔ: vẽ sau cùng để đi ở lớp trước quầy, dừng bên cạnh
+     bàn của khách vừa nhận tô rồi quay về đúng vị trí bếp trưởng */
+  if(serveAct && !reducedMotion){
+    var wIdx = (((sd.bowls - 1) % 3) + 3) % 3;
+    var custW = Math.round(custH * tpKhachAr(wIdx, "wait"));
+    var cookServeW = Math.round(cookH * tpBepAr(o.gender, "serve"));
+    var dirW = spotR < cx ? 1 : -1;
+    var stopX = spotR + dirW * (Math.round((custW + cookServeW) / 2) + 10);
+    h += tpServeWalkSvg(o.gender, cx, baseY, cookH, stopX, mini ? 12 : 14);
   }
   if(o.out){
     h += '<g class="tp-close-tag" transform="translate('+cx+' 150)"><rect x="-118" y="-15" width="236" height="30" rx="15" fill="#4e342e" fill-opacity="0.92"/>' +
