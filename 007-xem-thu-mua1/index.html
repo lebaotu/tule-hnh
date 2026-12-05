@@ -1016,7 +1016,7 @@ var CAU_TIENG_ANH_THEO_LOP = {};
 var CAU_KHOA_HOC_THEO_LOP = {};
 var CAU_CONG_NGHE_THEO_LOP = {};
 var CAU_LICH_SU_DIA_LI_THEO_LOP = {};
-var PHIEN_BAN = "v3.5.3-thu24";
+var PHIEN_BAN = "v3.5.3-thu25";
 var DICH_VU_DL_URL = "https://script.google.com/macros/s/AKfycbyzLjsUUtfUBXK3LZXBNtQfy36dX0EMtXVBQspmpRipNAE3QSI8yopI0zzS8EFMiS0gcw/exec";
 var PB_DULIEU = "v3.1.3";
 var AM_TINH_URL = "https://pub-349d00f579b3482c83e10c2141fc507e.r2.dev"; /* Kho tinh Cloudflare R2: goc phat MP3 long tieng cong khai (v3.2) */
@@ -1796,6 +1796,11 @@ var ANH_GHIDE = {
     canh: { 1: "tin3m1-trum-dau", 2: "tin3m1-trum-san", 3: "tin3m1-trum-san", 4: "tin3m1-trum-san", 5: "tin3m1-trum-san", 6: "tin3m1-trum-mo" },
     dong: { "6-1": "tin3m1-trum-lui" }
   },
+  "tin4-c1/t2": {
+    canh: { 1: "tin4m1-t2-phim", 2: "tin4m1-t2-chon", 3: "tin4m1-t2-san", 4: "tin4m1-t2-san", 5: "tin4m1-t2-ket" },
+    con: { "2-1-1": "tin4m1-t2-nhanh-chu", "2-1-2": "tin4m1-t2-nhanh-chu", "2-2-1": "tin4m1-t2-nhanh-so", "2-2-2": "tin4m1-t2-nhanh-so" },
+    dong: { "5-3": "tin4m1-t2-cong", "5-4": "tin4m1-t2-cong" }
+  },
   "tin4-c1/t1": {
     canh: { 1: "tin4m1-t1-sanh", 2: "tin4m1-t1-chon", 3: "tin4m1-t1-san", 4: "tin4m1-t1-san", 5: "tin4m1-t1-ket" },
     con: { "2-1-1": "tin4m1-t1-nhanh-dau", "2-1-2": "tin4m1-t1-nhanh-dau", "2-2-1": "tin4m1-t1-nhanh-chan", "2-2-2": "tin4m1-t1-nhanh-chan" },
@@ -1811,6 +1816,7 @@ ANH_KET["tin3-c1"] = { "t1": "tin3m1-t1-ket2" };
 /* Anh lam tay tach chunk: khoa anh -> ten chunk trong thu muc anh-tay/ canh app xem thu.
    Chunk chi nap khi thay mo dung tap can den no (o dau startTap). */
 var ANH_TAY = {
+  "tin4m1-t2-phim": "tin4c1t2", "tin4m1-t2-chon": "tin4c1t2", "tin4m1-t2-nhanh-chu": "tin4c1t2", "tin4m1-t2-nhanh-so": "tin4c1t2", "tin4m1-t2-san": "tin4c1t2", "tin4m1-t2-ket": "tin4c1t2", "tin4m1-t2-cong": "tin4c1t2",
   "tin4m1-t1-sanh": "tin4c1t1", "tin4m1-t1-chon": "tin4c1t1", "tin4m1-t1-nhanh-dau": "tin4c1t1", "tin4m1-t1-nhanh-chan": "tin4c1t1", "tin4m1-t1-san": "tin4c1t1", "tin4m1-t1-ket": "tin4c1t1", "tin4m1-t1-phim": "tin4c1t1",
   "tin3m1-t1-mo2": "tin3c1t1", "tin3m1-t1-c2": "tin3c1t1", "tin3m1-t1-c3": "tin3c1t1", "tin3m1-t1-c4": "tin3c1t1", "tin3m1-t1-ket2": "tin3c1t1",
   "tin3m1-t2-may": "tin3c1t2", "tin3m1-t2-nut": "tin3c1t2", "tin3m1-t2-loa": "tin3c1t2", "tin3m1-t2-man": "tin3c1t2", "tin3m1-t2-san": "tin3c1t2", "tin3m1-t2-chay": "tin3c1t2", "tin3m1-t2-suong": "tin3c1t2",
@@ -4256,7 +4262,7 @@ function startChallenge(st){
   var setType = c.laDonTrum ? "boss" : SET_TYPES[S.challengeIdx % SET_TYPES.length];
   S.challengeIdx++;
   S.chal = { canh: c, setType: setType, done: 0, soCau: Math.max(1, (c.rutCau && c.rutCau.soCau) || 1), bienCoUsed: false, rescue: false, vkBase: st.vkBase || null };
-  if (setType === "door" && !dangTheGioiToan()) { taiAnh("cua-mo"); setSceneImage("cua-dong"); }
+  if (setType === "door" && !dangTheGioiToan() && !(st.anh && st.anh.indexOf("tin") === 0)) { taiAnh("cua-mo"); setSceneImage("cua-dong"); }
   if (c.bienCo) taiAnh("cau-suong");
   showDialogue("Người kể chuyện", c.danChuyen || "", [{ label: "Đối mặt thử thách", fn: function(){ nextQuestion(); } }]);
   phatGiong(st.vkDan); /* lời dẫn vào thử thách vừa hiện: phát giọng Người kể của lời dẫn đó (v3.1.1) */
@@ -4271,7 +4277,7 @@ function nextQuestion(){
   if (!q) { ch.done = ch.soCau; nextQuestion(); return; }
   ch.q = q;
   ch.opts = shuffle(q.phuongAn.map(function(p, i){ return { text: p, right: i === q.dapAn, goc: i }; }));
-  setSceneImage(ch.rescue ? "cau-suong" : (ch.setType === "door" && !dangTheGioiToan() ? "cua-dong" : ch.canh.anh));
+  setSceneImage(ch.rescue ? "cau-suong" : (ch.setType === "door" && !dangTheGioiToan() && !(ch.canh.anh && ch.canh.anh.indexOf("tin") === 0) ? "cua-dong" : ch.canh.anh));
   if (ch.rescue) datTrangThaiNhac("hy-vong", "thuong", null);
   else if (S.boss) datTrangThaiNhac("hoi-hop", "thuong", S.muaId);
   else datTrangThaiNhac(chuDeTheoMon((muaById(S.muaId) || {}).mon), "cang", S.muaId);
