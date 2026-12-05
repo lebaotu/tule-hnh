@@ -1016,7 +1016,7 @@ var CAU_TIENG_ANH_THEO_LOP = {};
 var CAU_KHOA_HOC_THEO_LOP = {};
 var CAU_CONG_NGHE_THEO_LOP = {};
 var CAU_LICH_SU_DIA_LI_THEO_LOP = {};
-var PHIEN_BAN = "v3.5.3-thu69";
+var PHIEN_BAN = "v3.5.3-thu70";
 var DICH_VU_DL_URL = "https://script.google.com/macros/s/AKfycbyzLjsUUtfUBXK3LZXBNtQfy36dX0EMtXVBQspmpRipNAE3QSI8yopI0zzS8EFMiS0gcw/exec";
 var PB_DULIEU = "v3.1.3";
 var AM_TINH_URL = "https://pub-349d00f579b3482c83e10c2141fc507e.r2.dev"; /* Kho tinh Cloudflare R2: goc phat MP3 long tieng cong khai (v3.2) */
@@ -1826,6 +1826,11 @@ var ANH_GHIDE = {
     con: { "2-1-1": "tin4m7-t1-nhanh-tri", "2-1-2": "tin4m7-t1-nhanh-tri", "2-2-1": "tin4m7-t1-nhanh-phieu-luu", "2-2-2": "tin4m7-t1-nhanh-phieu-luu" },
     dong: { "5-3": "tin4m7-t1-meo", "5-4": "tin4m7-t1-meo" }
   },
+  "tin5-c7/t2": {
+    canh: { 1: "tin5m7-t2-kich-ban", 2: "tin5m7-t2-chon", 3: "tin5m7-t2-san", 4: "tin5m7-t2-san", 5: "tin5m7-t2-ket" },
+    con: { "2-1-1": "tin5m7-t2-nhanh-nhan-vat", "2-1-2": "tin5m7-t2-nhanh-nhan-vat", "2-2-1": "tin5m7-t2-nhanh-sap-xep", "2-2-2": "tin5m7-t2-nhanh-sap-xep" },
+    dong: { "5-3": "tin5m7-t2-suong", "5-4": "tin5m7-t2-suong" }
+  },
   "tin5-c7/t1": {
     canh: { 1: "tin5m7-t1-may-tinh", 2: "tin5m7-t1-chon", 3: "tin5m7-t1-san", 4: "tin5m7-t1-san", 5: "tin5m7-t1-ket" },
     con: { "2-1-1": "tin5m7-t1-nhanh-diem", "2-1-2": "tin5m7-t1-nhanh-diem", "2-2-1": "tin5m7-t1-nhanh-ten-lua", "2-2-2": "tin5m7-t1-nhanh-ten-lua" },
@@ -2022,6 +2027,7 @@ ANH_KET["tin3-c1"] = { "t1": "tin3m1-t1-ket2" };
 /* Anh lam tay tach chunk: khoa anh -> ten chunk trong thu muc anh-tay/ canh app xem thu.
    Chunk chi nap khi thay mo dung tap can den no (o dau startTap). */
 var ANH_TAY = {
+  "tin5m7-t2-kich-ban": "tin5c7t2", "tin5m7-t2-san": "tin5c7t2", "tin5m7-t2-chon": "tin5c7t2", "tin5m7-t2-nhanh-nhan-vat": "tin5c7t2", "tin5m7-t2-nhanh-sap-xep": "tin5c7t2", "tin5m7-t2-ket": "tin5c7t2", "tin5m7-t2-suong": "tin5c7t2",
   "tin5m7-t1-may-tinh": "tin5c7t1", "tin5m7-t1-san": "tin5c7t1", "tin5m7-t1-chon": "tin5c7t1", "tin5m7-t1-nhanh-diem": "tin5c7t1", "tin5m7-t1-nhanh-ten-lua": "tin5c7t1", "tin5m7-t1-ket": "tin5c7t1", "tin5m7-t1-suong": "tin5c7t1",
   "tin5m6-trum-dau": "tin5c6trum", "tin5m6-trum-san": "tin5c6trum", "tin5m6-trum-lui": "tin5c6trum", "tin5m6-trum-mo": "tin5c6trum",
   "tin5m6-t2-hop-bien": "tin5c6t2", "tin5m6-t2-san": "tin5c6t2", "tin5m6-t2-chon": "tin5c6t2", "tin5m6-t2-nhanh-diem": "tin5c6t2", "tin5m6-t2-nhanh-vong": "tin5c6t2", "tin5m6-t2-ket": "tin5c6t2", "tin5m6-t2-suong": "tin5c6t2",
