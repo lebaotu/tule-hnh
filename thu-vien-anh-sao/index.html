@@ -1016,7 +1016,7 @@ var CAU_TIENG_ANH_THEO_LOP = {};
 var CAU_KHOA_HOC_THEO_LOP = {};
 var CAU_CONG_NGHE_THEO_LOP = {};
 var CAU_LICH_SU_DIA_LI_THEO_LOP = {};
-var PHIEN_BAN = "v3.5.4-thu131";
+var PHIEN_BAN = "v3.5.4-thu132";
 var DICH_VU_DL_URL = "https://script.google.com/macros/s/AKfycbyzLjsUUtfUBXK3LZXBNtQfy36dX0EMtXVBQspmpRipNAE3QSI8yopI0zzS8EFMiS0gcw/exec";
 var PB_DULIEU = "v3.1.3";
 var AM_TINH_URL = "https://pub-349d00f579b3482c83e10c2141fc507e.r2.dev"; /* Kho tinh Cloudflare R2: goc phat MP3 long tieng cong khai (v3.2) */
@@ -5527,7 +5527,7 @@ function renderChallengeStage(ch){
     if (ch.setType === "chest") return gemSVG(GEM_COLORS[i % 4]);
     return orbSVG();
   };
-  var html = '<div class="set-visual">' + (ch.setType === "door" ? "" : setVisualSVG(ch.setType)) + '</div><div class="set-objects">';
+  var html = '<div class="set-visual">' + (ch.setType === "boss" ? setVisualSVG(ch.setType) : "") + '</div><div class="set-objects">';
   ch.opts.forEach(function(o, i){
     html += '<button type="button" class="obj-btn" data-i="' + i + '"><span class="obj-fig">' + figFor(i) + '</span><span class="obj-tag">' + esc(o.text) + '</span></button>';
   });
@@ -5996,7 +5996,7 @@ function finRenderStage(cur){
     if (cur.setType === "chest") return gemSVG(GEM_COLORS[i % 4]);
     return orbSVG();
   };
-  var html = '<div class="set-visual">' + (cur.setType === "door" ? "" : setVisualSVG(cur.setType)) + '</div><div class="set-objects">';
+  var html = '<div class="set-visual">' + (cur.setType === "boss" ? setVisualSVG(cur.setType) : "") + '</div><div class="set-objects">';
   cur.opts.forEach(function(o, i){
     html += '<button type="button" class="obj-btn" data-i="' + i + '"><span class="obj-fig">' + figFor(i) + '</span><span class="obj-tag">' + esc(o.text) + '</span></button>';
   });
