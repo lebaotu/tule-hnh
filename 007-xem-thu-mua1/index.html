@@ -4656,7 +4656,7 @@ function renderChallengeStage(ch){
     if (ch.setType === "chest") return gemSVG(GEM_COLORS[i % 4]);
     return orbSVG();
   };
-  var html = '<div class="set-visual">' + (ch.setType === "door" ? "" : setVisualSVG(ch.setType)) + '</div><div class="set-objects">';
+  var html = '<div class="set-visual">' + (ch.setType === "boss" ? setVisualSVG(ch.setType) : "") + '</div><div class="set-objects">';
   ch.opts.forEach(function(o, i){
     html += '<button type="button" class="obj-btn" data-i="' + i + '"><span class="obj-fig">' + figFor(i) + '</span><span class="obj-tag">' + esc(o.text) + '</span></button>';
   });
@@ -5125,7 +5125,7 @@ function finRenderStage(cur){
     if (cur.setType === "chest") return gemSVG(GEM_COLORS[i % 4]);
     return orbSVG();
   };
-  var html = '<div class="set-visual">' + (cur.setType === "door" ? "" : setVisualSVG(cur.setType)) + '</div><div class="set-objects">';
+  var html = '<div class="set-visual">' + (cur.setType === "boss" ? setVisualSVG(cur.setType) : "") + '</div><div class="set-objects">';
   cur.opts.forEach(function(o, i){
     html += '<button type="button" class="obj-btn" data-i="' + i + '"><span class="obj-fig">' + figFor(i) + '</span><span class="obj-tag">' + esc(o.text) + '</span></button>';
   });
