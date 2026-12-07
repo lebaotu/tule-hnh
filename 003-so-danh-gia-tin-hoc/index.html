@@ -426,7 +426,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <div class="school-2">HUỲNH NGỌC HUỆ</div>
       <div class="school-rule" aria-hidden="true"></div>
 
-      <div class="prod-kicker">Sản phẩm 003 · Nhà tule-muse</div>
+      <div class="prod-kicker">Sản phẩm 003 · Nhà tule-hnh</div>
       <div class="prod-name">Sổ đánh giá <span class="prod-acc">Tin học 3–5</span></div>
       <p class="prod-sub">Ghi nhận thường xuyên trong tiết dạy, nhập điểm kiểm tra định kỳ, tự tổng hợp mức đánh giá theo Thông tư 27/2020 và Thông tư 89/2026 — cho 21 lớp Tin học khối 3, 4, 5.</p>
 
@@ -1741,7 +1741,7 @@ function renderSettings(){
         <div class="pname">003 — Sổ đánh giá Tin học 3–5 <span class="tag acc" style="margin-left:6px">Phiên bản ${APP_VERSION}</span></div>
         <div class="prow">Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học</div>
         <div class="prow">Trường Tiểu học Huỳnh Ngọc Huệ</div>
-        <div class="prow">Nhà phát hành: <b>tule-muse</b></div>
+        <div class="prow">Nhà phát hành: <b>tule-hnh</b></div>
         <div class="divider" style="margin:10px 0"></div>
         <p class="small muted">Căn cứ chuẩn của sản phẩm: Thông tư 27/2020/TT-BGDĐT (đánh giá học sinh tiểu học) · Thông tư 89/2026 (Học bạ số) · Thông tư 02/2025 (khung năng lực số) · Quyết định 2422 (khung giáo dục AI) · Thông tư 32/2018 (chương trình môn Tin học).</p>
         <p class="small muted" style="margin-top:6px">Ảnh chân dung chỉ lưu trong dữ liệu của sổ trên thiết bị này và đi theo tệp sao lưu của thầy — không gửi đi nơi nào khác.</p>
@@ -2129,7 +2129,7 @@ function syncStatusHtml(){
   if (syncStatus.lastError)
     rows.push(`<div class="err" style="margin-top:4px">Lỗi gần nhất${syncStatus.lastErrorAt ? ' (' + esc(fmtSyncTime(syncStatus.lastErrorAt)) + ')' : ''}: ${esc(syncErrorText(syncStatus.lastError))}</div>`);
   if (!syncStoreOK)
-    rows.push('<div class="small" style="margin-top:4px;color:var(--amber)"><b>Lưu ý:</b> môi trường đang mở sổ không có bộ nhớ bền (localStorage) nên cấu hình đồng bộ chỉ giữ trong phiên làm việc này — tải lại trang sẽ cần nhập lại. Bản phát hành trên GitHub Pages sẽ lưu bền cấu hình ngay trên thiết bị.</div>');
+    rows.push('<div class="small" style="margin-top:4px;color:var(--amber)"><b>Lưu ý:</b> môi trường đang mở sổ không có bộ nhớ bền (localStorage) nên cấu hình đồng bộ chỉ giữ trong phiên làm việc này — tải lại trang sẽ cần nhập lại. Bản chạy trực tuyến sẽ lưu bền cấu hình ngay trên thiết bị.</div>');
   return rows.join('');
 }
 function syncRefreshUI(){ const n = $('#syncStatus'); if (n) n.innerHTML = syncStatusHtml(); }
