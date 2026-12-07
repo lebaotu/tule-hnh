@@ -1016,7 +1016,7 @@ var CAU_TIENG_ANH_THEO_LOP = {};
 var CAU_KHOA_HOC_THEO_LOP = {};
 var CAU_CONG_NGHE_THEO_LOP = {};
 var CAU_LICH_SU_DIA_LI_THEO_LOP = {};
-var PHIEN_BAN = "v3.5.3-thu166";
+var PHIEN_BAN = "v3.5.3-thu167";
 var DICH_VU_DL_URL = "https://script.google.com/macros/s/AKfycbyzLjsUUtfUBXK3LZXBNtQfy36dX0EMtXVBQspmpRipNAE3QSI8yopI0zzS8EFMiS0gcw/exec";
 var PB_DULIEU = "v3.1.3";
 var AM_TINH_URL = "https://pub-349d00f579b3482c83e10c2141fc507e.r2.dev"; /* Kho tinh Cloudflare R2: goc phat MP3 long tieng cong khai (v3.2) */
@@ -2046,6 +2046,10 @@ var ANH_GHIDE = {
     canh: { 1: "toan2m8-t2-mo", 2: "toan2m8-t2-chon", 3: "toan2m8-t2-thap", 4: "toan2m8-t2-can", 5: "toan2m8-t2-ket" },
     con: { "2-1-1": "toan2m8-t2-nhanh-thang", "2-1-2": "toan2m8-t2-nhanh-thang", "2-2-1": "toan2m8-t2-nhanh-ghep", "2-2-2": "toan2m8-t2-nhanh-ghep" }
   },
+  "toan2-c8/t3": {
+    canh: { 1: "toan2m8-t3-mo", 2: "toan2m8-t3-chon", 3: "toan2m8-t3-xuong", 4: "toan2m8-t3-thang", 5: "toan2m8-t3-ket" },
+    con: { "2-1-1": "toan2m8-t3-nhanh-ghep", "2-1-2": "toan2m8-t3-nhanh-ghep", "2-2-1": "toan2m8-t3-nhanh-thap", "2-2-2": "toan2m8-t3-nhanh-thap" }
+  },
   "toan2-c5/t1": {
     canh: { 1: "toan2m5-t1-mo", 2: "toan2m5-t1-chon", 3: "toan2m5-t1-thap", 4: "toan2m5-t1-thang", 5: "toan2m5-t1-ket" },
     con: { "2-1-1": "toan2m5-t1-nhanh-gao", "2-1-2": "toan2m5-t1-nhanh-gao", "2-2-1": "toan2m5-t1-nhanh-cam", "2-2-2": "toan2m5-t1-nhanh-cam" }
@@ -2487,6 +2491,7 @@ var ANH_TAY = {
   "toan2m7-trum-dau": "toan2c7trum", "toan2m7-trum-san": "toan2c7trum", "toan2m7-trum-san2": "toan2c7trum", "toan2m7-trum-san3": "toan2c7trum", "toan2m7-trum-san4": "toan2c7trum", "toan2m7-trum-mo": "toan2c7trum", "toan2m7-trum-lui": "toan2c7trum",
   "toan2m8-t1-mo": "toan2c8t1", "toan2m8-t1-chon": "toan2c8t1", "toan2m8-t1-nhanh-ghep": "toan2c8t1", "toan2m8-t1-nhanh-suong": "toan2c8t1", "toan2m8-t1-thap": "toan2c8t1", "toan2m8-t1-xuong": "toan2c8t1", "toan2m8-t1-ket": "toan2c8t1",
   "toan2m8-t2-mo": "toan2c8t2", "toan2m8-t2-chon": "toan2c8t2", "toan2m8-t2-nhanh-thang": "toan2c8t2", "toan2m8-t2-nhanh-ghep": "toan2c8t2", "toan2m8-t2-thap": "toan2c8t2", "toan2m8-t2-can": "toan2c8t2", "toan2m8-t2-ket": "toan2c8t2",
+  "toan2m8-t3-mo": "toan2c8t3", "toan2m8-t3-chon": "toan2c8t3", "toan2m8-t3-nhanh-ghep": "toan2c8t3", "toan2m8-t3-nhanh-thap": "toan2c8t3", "toan2m8-t3-xuong": "toan2c8t3", "toan2m8-t3-thang": "toan2c8t3", "toan2m8-t3-ket": "toan2c8t3",
   "toan2m5-t1-mo": "toan2c5t1", "toan2m5-t1-chon": "toan2c5t1", "toan2m5-t1-nhanh-gao": "toan2c5t1", "toan2m5-t1-nhanh-cam": "toan2c5t1", "toan2m5-t1-thap": "toan2c5t1", "toan2m5-t1-thang": "toan2c5t1", "toan2m5-t1-ket": "toan2c5t1",
   "toan2m5-t2-mo": "toan2c5t2", "toan2m5-t2-chon": "toan2c5t2", "toan2m5-t2-nhanh-ca": "toan2c5t2", "toan2m5-t2-nhanh-chai": "toan2c5t2", "toan2m5-t2-thap": "toan2c5t2", "toan2m5-t2-cat": "toan2c5t2", "toan2m5-t2-ket": "toan2c5t2",
   "toan2m5-t3-mo": "toan2c5t3", "toan2m5-t3-chon": "toan2c5t3", "toan2m5-t3-nhanh-can": "toan2c5t3", "toan2m5-t3-nhanh-dong": "toan2c5t3", "toan2m5-t3-thang": "toan2c5t3", "toan2m5-t3-thap": "toan2c5t3", "toan2m5-t3-ket": "toan2c5t3",
