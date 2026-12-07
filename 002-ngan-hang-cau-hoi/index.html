@@ -1759,6 +1759,14 @@
             didUpdate = true;
           }
         }
+        // Chuẩn hóa nhãn nguồn cũ (v5.2): câu đã duyệt mang họ nhãn "Muse soạn..."
+        // thì đổi theo giá trị trực tuyến mới. Câu thầy sửa tay đã chặn ở trên
+        // (daSuaTay), câu có nguồn tự viết không thuộc họ này nên không đụng.
+        if (typeof ex.nguon === "string" && ex.nguon.indexOf("Muse soạn") === 0
+          && v.nguon && ex.nguon !== v.nguon){
+          ex.nguon = v.nguon;
+          didUpdate = true;
+        }
         // Điền trường còn trống (v1.3): áp dụng cho mọi trạng thái duyệt,
         // chỉ điền khi trường trên máy trống và bản trực tuyến có giá trị.
         var filled = false;
