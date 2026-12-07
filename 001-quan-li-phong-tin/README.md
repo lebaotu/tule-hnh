@@ -2,7 +2,7 @@
 
 Ứng dụng web quản lí phòng Tin học dành cho giáo viên phụ trách phòng máy ở trường tiểu học — xây dựng cho phòng Tin **40 máy** của Trường Tiểu học Huỳnh Ngọc Huệ.
 
-**Mở ứng dụng:** mở tệp `index.html` trong thư mục này bằng trình duyệt, hoặc qua GitHub Pages của repo (mục `001-quan-li-phong-tin/`).
+**Mở ứng dụng:** mở tệp `index.html` trong thư mục này bằng trình duyệt.
 
 ## Chức năng
 

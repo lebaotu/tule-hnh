@@ -2,7 +2,7 @@
 
 Ứng dụng web **sổ đánh giá môn Tin học lớp 3–5** cho giáo viên bộ môn tại Trường Tiểu học Huỳnh Ngọc Huệ: quản lí 21 lớp (708 học sinh nạp sẵn), ghi nhận đánh giá thường xuyên trong tiết dạy, nhập điểm kiểm tra định kỳ, tổng hợp mức đánh giá theo quy định và xuất bảng tổng hợp nộp giáo viên chủ nhiệm / tổ chuyên môn / ban giám hiệu.
 
-**Mở ứng dụng:** mở tệp `index.html` trong thư mục này bằng trình duyệt, hoặc qua GitHub Pages của repo (mục `003-so-danh-gia-tin-hoc/`).
+**Mở ứng dụng:** mở tệp `index.html` trong thư mục này bằng trình duyệt.
 
 ## Chức năng
 
@@ -19,7 +19,7 @@
 
 - **Bám sát văn bản:** đánh giá theo Thông tư 27/2020/TT-BGDĐT và sửa đổi tại Thông tư 89/2026/TT-BGDĐT (Học bạ số, giáo viên bộ môn ký số xác nhận kết quả môn mình); chương trình môn Tin theo TT32/2018; khung năng lực số theo TT02/2025 và CV 3456; khung giáo dục AI theo QĐ 2422 và CV 5588.
 - **Hai luồng tách bạch:** thường xuyên bằng nhận xét; định kỳ bằng điểm số kết hợp nhận xét. Giữa kỳ môn Tin không có bài kiểm tra — tổng hợp từ quá trình học tập.
-- **AI chỉ là trợ lí:** gợi ý mức/nhận xét để giáo viên xem, sửa và chốt; không tự động ghi điểm hay mức chính thức.
+- **Gợi ý chỉ là tham khảo:** gợi ý mức/nhận xét để giáo viên xem, sửa và chốt; không tự động ghi điểm hay mức chính thức.
 - **Offline trước hết:** chạy hoàn toàn không cần mạng tại phòng Tin (kể cả nhập tệp Excel — thư viện đọc Excel đã nhúng sẵn trong tệp); dữ liệu lưu bền lâu ngay trên thiết bị; đồng bộ Drive chỉ thực hiện khi có mạng.
 - **Độc lập, tự phục vụ:** sản phẩm số hoá riêng cho môn Tin học, không phụ thuộc hệ thống cơ sở dữ liệu ngành.
 

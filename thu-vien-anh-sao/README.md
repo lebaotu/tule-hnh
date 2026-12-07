@@ -3,7 +3,6 @@
 Game nhập vai kể chuyện theo chương trình Tin học lớp 3–5 (sách Kết nối tri thức): học sinh không "trả lời câu hỏi" mà sống trong một bộ truyện dài kỳ — Thư viện Ánh Sao bị Sương Mù Quên Lãng xâm chiếm, và chỉ tri thức thật mới xua được sương. Mỗi cụm bài là một mùa truyện, mỗi bài là một tập có rẽ nhánh bỏ phiếu, thử thách hóa thân vào hình ảnh (đáp án là vật thể trong tranh để chạm vào), trả lời chưa đúng thì rẽ sang cảnh biến cố với câu cứu viện — không ai bị loại, không ngõ cụt.
 
 **Tác giả:** Lê Bảo Tú — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ.
-**Bản trực tuyến:** https://lebaotu.github.io/tule-hnh/thu-vien-anh-sao/
 
 ## Nội dung
 - Đủ 3 khối lớp 3–4–5: **22 cụm truyện · 71 tập · 284 thử thách**, bám SGK/KHDH Tin học Kết nối tri thức và ngân hàng 1.131 câu hỏi đã duyệt của sản phẩm 002 (kèm 9 câu mới về tạo bài trình chiếu bám SGK Tin học 4, trang 30–33).
@@ -72,7 +71,7 @@ Game nhập vai kể chuyện theo chương trình Tin học lớp 3–5 (sách 
 
 - **18/11/2026 — v1.25:** Công nghệ lớp 3 TRỌN NĂM — MỞ thế giới Xưởng Chế Tạo Nhỏ (Bác Thợ Cả dẫn đường): 3 mùa/13 tập, thư viện 290 mùa/1.225 tập. Cung bậc "bạn nhỏ học việc": khép HK1 ở Cổng An Toàn Gia Đình, khép năm ở Cổng Đồ Chơi Tự Làm. Lớp 3 giàu câu nhất thế giới Công nghệ nên giữ nguyên 195 câu gốc, không vá câu nào. 3 bìa mới (chunk anh-44; bản đồ ảnh 240 khóa; chunk qua đủ 3 cửa kiểm tra). Mô phỏng 520.000 lượt ở cả đường chơi thật và chế độ chặt: 0 hụt, 0 lặp, 0 nới mức.
 
-- **18/11/2026 — v1.26:** Công nghệ lớp 4 TRỌN NĂM: 4 mùa/18 tập, thư viện 294 mùa/1.243 tập. Cung bậc "thợ tập sự": khép HK1 ở Cổng Vườn Hoa, khép năm ở Cổng Hội Đèn. Gói lớp 4 = 163 câu (160 câu gốc + 3 câu Muse bổ sung cho ba bài sát nút). Hai tập Ôn tập rút câu theo bể (bể Phần một và bể toàn năm) như tiền lệ Khoa học. 4 bìa mới (chunk anh-45; bản đồ ảnh 244 khóa; chunk qua đủ 3 cửa kiểm tra). Mô phỏng 720.000 lượt ở cả đường chơi thật và chế độ chặt: 0 hụt, 0 lặp, 0 nới mức.
+- **18/11/2026 — v1.26:** Công nghệ lớp 4 TRỌN NĂM: 4 mùa/18 tập, thư viện 294 mùa/1.243 tập. Cung bậc "thợ tập sự": khép HK1 ở Cổng Vườn Hoa, khép năm ở Cổng Hội Đèn. Gói lớp 4 = 163 câu (160 câu gốc + 3 câu bổ sung cho ba bài sát nút). Hai tập Ôn tập rút câu theo bể (bể Phần một và bể toàn năm) như tiền lệ Khoa học. 4 bìa mới (chunk anh-45; bản đồ ảnh 244 khóa; chunk qua đủ 3 cửa kiểm tra). Mô phỏng 720.000 lượt ở cả đường chơi thật và chế độ chặt: 0 hụt, 0 lặp, 0 nới mức.
 
 - **18/11/2026 — v1.27:** Công nghệ lớp 5 TRỌN NĂM — KHÉP TRỌN thế giới Xưởng Chế Tạo Nhỏ đủ 3 lớp (10 mùa/43 tập): 3 mùa/12 tập, thư viện 297 mùa/1.255 tập. Khép năm ở Cổng Năng Lượng Xanh, nhận Huy Hiệu Thợ Cả Nhí và trao lại Hộp Dụng Cụ Vàng. Lớp 5 đều tay nhất thế giới Công nghệ nên giữ nguyên 130 câu gốc, không vá câu nào. 3 bìa mới (chunk anh-46; bản đồ ảnh 247 khóa; chunk qua đủ 3 cửa kiểm tra). Mô phỏng 480.000 lượt ở cả đường chơi thật và chế độ chặt: 0 hụt, 0 lặp, 0 nới mức.
 
@@ -153,13 +152,11 @@ Game nhập vai kể chuyện theo chương trình Tin học lớp 3–5 (sách 
 - xinRiengDong thử đường tĩnh trước (một GET thẳng tới đúng dòng, hết giờ 15 giây), hỏng mới qua đường dịch vụ (đổi tên xinRiengDongQuaDichVu, giữ nguyên ruột v3.1.4); cờ đang-bay dùng chung khóa nên hai đường không bắn trùng một dòng. Các cơ chế v3.1.5 (đánh thức dịch vụ, nạp trước tập kế, vòng thử lại 10 giây) giữ nguyên và nay kích chuanBiGiong đi đường tĩnh trước.
 - Giữ nguyên: PB_DULIEU "v3.1.3", khóa dữ liệu ttt007_v1, cổng mã truy cập, đệm audio ttt007-dem-am-v2, máy phát tiếng offline (src tương đối, không fetch), thanh trượt tốc độ giọng 5 nấc v3.1.6, nội dung truyện và câu hỏi. Qua đủ 2 cửa logo (grep assets/ = 0; data URI logo 126.620 ký tự); node --check đạt 2/2 khối script. Vỏ 662.502 byte.
 
-## Địa chỉ chính thức (28/11/2026)
-
-Từ v3.2.0, địa chỉ chính thức của sản phẩm là **https://lebaotu.github.io/tule-hnh/thu-vien-anh-sao/** (bỏ tiền tố mã 007 — địa chỉ "chốt" của sản phẩm). Bản ở địa chỉ này dùng chung kho ảnh và gói dữ liệu với thư mục `007-truyen-tri-thuc/` (bộ nạp ảnh và bộ nạp gói trỏ về thư mục đó qua hai điểm nối duy nhất trong mã: hàm duongDanAnh và dòng nạp gói trong napGoi). Địa chỉ cũ `007-truyen-tri-thuc/` vẫn chạy nguyên vẹn như trước — lớp học, máy giáo viên và các liên kết đã lưu không bị ảnh hưởng. Bản offline USB vẫn đóng gói từ thư mục 007-truyen-tri-thuc như cũ, tự chứa đầy đủ.
+Bản chính thức dùng chung kho ảnh và gói dữ liệu với thư mục `007-truyen-tri-thuc/` (bộ nạp ảnh và bộ nạp gói trỏ về thư mục đó qua hai điểm nối duy nhất trong mã: hàm duongDanAnh và dòng nạp gói trong napGoi). Địa chỉ cũ `007-truyen-tri-thuc/` vẫn chạy nguyên vẹn như trước — lớp học, máy giáo viên và các liên kết đã lưu không bị ảnh hưởng. Bản offline USB vẫn đóng gói từ thư mục 007-truyen-tri-thuc như cũ, tự chứa đầy đủ.
 
 ## Đổi địa chỉ lần cuối (trưa 28/11/2026)
 
-Địa chỉ `truyen-tri-thuc/` từng công khai trong một khoảng ngắn sáng 28/11/2026 nên đã khóa hẳn (mở vào chỉ thấy trang khóa, như địa chỉ 007 cũ). Địa chỉ chính thức duy nhất từ nay là **https://lebaotu.github.io/tule-hnh/thu-vien-anh-sao/** — không đăng ở trang mục lục hay README gốc, chỉ giữ trong phòng Link sản phẩm của tác giả. Cổng mã truy cập của app vẫn là lớp khóa chính.
+Địa chỉ `truyen-tri-thuc/` từng công khai trong một khoảng ngắn sáng 28/11/2026 nên đã khóa hẳn (mở vào chỉ thấy trang khóa, như địa chỉ 007 cũ). Địa chỉ chính thức của sản phẩm không đăng ở trang mục lục hay README gốc, chỉ giữ trong phòng Link sản phẩm của tác giả. Cổng mã truy cập của app vẫn là lớp khóa chính.
 
 ## v3.2.1 (28/11/2026) — Vá lỗi tiếng không dừng khi vào thử thách
 

@@ -2,7 +2,7 @@
 
 Nền tảng **kho học liệu số đa môn cho giáo viên tiểu học** tại Trường Tiểu học Huỳnh Ngọc Huệ: chọn **Môn → Lớp → Chủ đề → Bài** là có ngay ngân hàng câu hỏi bám sách giáo khoa Kết nối tri thức để dạy ngay trong tiết, kèm trò chơi theo bài cho học sinh. Một ứng dụng chung nạp được các gói môn học; dữ liệu được biên soạn và bổ sung dần theo từng khối.
 
-**Mở ứng dụng:** mở tệp `index.html` trong thư mục này bằng trình duyệt, hoặc qua GitHub Pages của repo (mục `004-kho-hoc-lieu-so/`).
+**Mở ứng dụng:** mở tệp `index.html` trong thư mục này bằng trình duyệt.
 
 ## Dữ liệu hiện có (bản phát hành 27/11/2026)
 

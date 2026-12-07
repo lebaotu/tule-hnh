@@ -2,7 +2,7 @@
 
 Ứng dụng web xây dựng **ngân hàng câu hỏi trắc nghiệm Tin học lớp 3–5** (sách Kết nối tri thức với cuộc sống) theo từng bài học và **trộn đề ngẫu nhiên** thành nhiều mã đề cho các lớp — dùng cho luyện tập giữa kỳ (không chấm điểm) và ra đề kiểm tra cuối kỳ I / cuối năm (chấm điểm, theo ma trận) tại Trường Tiểu học Huỳnh Ngọc Huệ.
 
-**Mở ứng dụng:** mở tệp `index.html` trong thư mục này bằng trình duyệt, hoặc qua GitHub Pages của repo (mục `002-ngan-hang-cau-hoi/`).
+**Mở ứng dụng:** mở tệp `index.html` trong thư mục này bằng trình duyệt.
 
 ## Chức năng
 
@@ -16,7 +16,7 @@
 
 ## Nguyên tắc chất lượng
 
-- **AI soạn — thầy duyệt:** câu hỏi do AI soạn bám SGK/SGV/KHDH đều vào kho với trạng thái *Chờ duyệt*; chỉ câu đã được giáo viên duyệt mới được vào đề kiểm tra chấm điểm.
+- **Soạn thảo — thầy duyệt:** câu hỏi được soạn bám SGK/SGV/KHDH đều vào kho với trạng thái *Chờ duyệt*; chỉ câu đã được giáo viên duyệt mới được vào đề kiểm tra chấm điểm.
 - **Nguồn chuẩn:** Chương trình GDPT 2018 môn Tin học (TT32) → SGK/SGV Tin học Kết nối tri thức → Kế hoạch dạy học của giáo viên; đánh giá theo TT27 và TT89/2026.
 - **Offline trước hết:** chạy hoàn toàn không cần mạng tại phòng Tin; dữ liệu lưu trên thiết bị; đồng bộ Drive chỉ thực hiện khi có mạng.
 
@@ -32,8 +32,8 @@ Một tệp HTML duy nhất, không phụ thuộc thư viện ngoài, mở đư�
 - **v1.3 + ngân hàng v5** (13/11/2026): phân loại mức độ cho toàn bộ 835 câu còn lại theo Thông tư 27 — cả kho 1.125 câu nay đều có mức độ (Nhận biết 575, Kết nối 429, Vận dụng 121), trong đó 1.124 câu đủ điều kiện vào đề kiểm tra chấm điểm; 1 câu (GROK-0685) bị gắn cờ đáp án chưa chắc chắn nên để trạng thái "Cần sửa", không vào đề. Ứng dụng 1.3 bổ sung cơ chế tự điền các trường còn trống trên máy (mức độ, giải thích, yêu cầu cần đạt) từ kho trực tuyến khi cập nhật ngân hàng, để mức độ mới phân loại chảy xuống máy của giáo viên mà không cần nạp lại dữ liệu.
 
 - **13/11/2026 — Ngân hàng trực tuyến v4:** khắc phục lỗi trường bài học ghi dạng tên đầy đủ khiến ứng dụng loại toàn bộ câu hỏi khi tải kho trực tuyến (0/272 câu qua được); đã chuẩn hóa trường bài học về mã bài. Ngân hàng lên **1.125 câu** (Lớp 3: 374, Lớp 4: 378, Lớp 5: 373), gồm 272 câu cũ đã chuẩn hóa + 835 câu trích xuất từ game "Kéo co tri thức" + 18 câu Vận dụng HKI mới; trong đó 290 câu đã phân loại mức độ (đủ điều kiện vào đề kiểm tra chấm điểm), 835 câu còn lại dùng cho luyện tập giữa kỳ, chờ phân loại theo TT27 ở đợt sau.
-- **13/11/2026 — v1.2:** câu hỏi Muse phát hành lên kho trực tuyến được coi là **đã duyệt sẵn** — giáo viên không cần bấm duyệt từng câu, chỉ đánh dấu "Cần sửa" khi phát hiện câu chưa đúng; quy tắc hợp nhất mới cho trạng thái duyệt và mức độ từ kho trực tuyến chảy xuống các câu chưa sửa tay trên máy, không bao giờ ghi đè câu đã duyệt / đã sửa tay / đang cần sửa. Tổng quan có dòng trạng thái ngân hàng trực tuyến luôn hiển thị. Ngân hàng đồng thời lên **272 câu** (222 câu sẵn có đã được Muse phân loại mức độ theo TT27 + 50 câu Muse soạn mới), tất cả ở trạng thái đã duyệt.
+- **13/11/2026 — v1.2:** câu hỏi đã phát hành lên kho trực tuyến được coi là **đã duyệt sẵn** — giáo viên không cần bấm duyệt từng câu, chỉ đánh dấu "Cần sửa" khi phát hiện câu chưa đúng; quy tắc hợp nhất mới cho trạng thái duyệt và mức độ từ kho trực tuyến chảy xuống các câu chưa sửa tay trên máy, không bao giờ ghi đè câu đã duyệt / đã sửa tay / đang cần sửa. Tổng quan có dòng trạng thái ngân hàng trực tuyến luôn hiển thị. Ngân hàng đồng thời lên **272 câu** (222 câu sẵn có đã được phân loại mức độ theo TT27 + 50 câu soạn mới), tất cả ở trạng thái đã duyệt.
 - **13/11/2026 — v1.1:** ứng dụng **tự tải toàn bộ ngân hàng câu hỏi** từ tệp `ngan-hang-cau-hoi.json` trên chính repo này mỗi lần mở (khi có mạng) và hợp nhất thông minh vào kho trên thiết bị — không cần nạp tệp thủ công nữa; câu đã duyệt / đã sửa tay không bao giờ bị ghi đè; không có mạng (phòng Tin) thì dùng bản đã lưu trên máy. Thêm nút "Cập nhật ngân hàng trực tuyến" trong Cài đặt và dòng hướng dẫn thân thiện ở các bài chưa có câu hỏi.
-- **13/11/2026 — v1.0:** phát hành bản đầu tiên lên tule-hnh: giao diện phong cách "phòng lab số / bảng mạch điện tử" hoàn toàn mới, bộ icon SVG công nghệ riêng; đủ 5 màn hình; kho nạp sẵn 21 câu mẫu Lớp 3 Bài 1 (6 câu từ ngân hàng sẵn có của thầy + 15 câu Muse soạn có mức độ, yêu cầu cần đạt, lời giải thích — đều ở trạng thái chờ duyệt); trộn mã đề ngẫu nhiên đã kiểm thử 300 lần trộn không lỗi đáp án; kèm gói nạp mở rộng 237 câu hỏi.
+- **13/11/2026 — v1.0:** phát hành bản đầu tiên lên tule-hnh: giao diện phong cách "phòng lab số / bảng mạch điện tử" hoàn toàn mới, bộ icon SVG công nghệ riêng; đủ 5 màn hình; kho nạp sẵn 21 câu mẫu Lớp 3 Bài 1 (6 câu từ ngân hàng sẵn có của thầy + 15 câu soạn mới có mức độ, yêu cầu cần đạt, lời giải thích — đều ở trạng thái chờ duyệt); trộn mã đề ngẫu nhiên đã kiểm thử 300 lần trộn không lỗi đáp án; kèm gói nạp mở rộng 237 câu hỏi.
 
 - **17/11/2026 — v1.5.2:** thay logo trường bằng bản sạch (đã xoá vòng trắng thừa quanh huy hiệu) và nâng cỡ logo màn hình mở đầu từ 46 lên 104×104 px theo chuẩn chung của nhà tule-hnh.
