@@ -1016,7 +1016,7 @@ var CAU_TIENG_ANH_THEO_LOP = {};
 var CAU_KHOA_HOC_THEO_LOP = {};
 var CAU_CONG_NGHE_THEO_LOP = {};
 var CAU_LICH_SU_DIA_LI_THEO_LOP = {};
-var PHIEN_BAN = "v3.5.4-thu132";
+var PHIEN_BAN = "v3.5.4-thu237";
 var DICH_VU_DL_URL = "https://script.google.com/macros/s/AKfycbyzLjsUUtfUBXK3LZXBNtQfy36dX0EMtXVBQspmpRipNAE3QSI8yopI0zzS8EFMiS0gcw/exec";
 var PB_DULIEU = "v3.1.3";
 var AM_TINH_URL = "https://pub-349d00f579b3482c83e10c2141fc507e.r2.dev"; /* Kho tinh Cloudflare R2: goc phat MP3 long tieng cong khai (v3.2) */
@@ -2262,6 +2262,399 @@ var ANH_GHIDE = {
     canh: { 1: "toan1m18-trum-dau", 2: "toan1m18-trum-san", 3: "toan1m18-trum-san", 4: "toan1m18-trum-san", 5: "toan1m18-trum-san", 6: "toan1m18-trum-mo" },
     dong: { "6-1": "toan1m18-trum-lui" }
   }
+,
+  "toan2-c1/t1": {
+    canh: { 1: "toan2m1-t1-mo", 2: "toan2m1-t1-chon", 3: "toan2m1-t1-thang", 4: "toan2m1-t1-cong", 5: "toan2m1-t1-ket" },
+    con: { "2-1-1": "toan2m1-t1-nhanh-doc", "2-1-2": "toan2m1-t1-nhanh-doc", "2-2-1": "toan2m1-t1-nhanh-khoi", "2-2-2": "toan2m1-t1-nhanh-khoi" }
+  },
+  "toan2-c1/t2": {
+    canh: { 1: "toan2m1-t2-mo", 2: "toan2m1-t2-chon", 3: "toan2m1-t2-cau", 4: "toan2m1-t2-cat", 5: "toan2m1-t2-ket" },
+    con: { "2-1-1": "toan2m1-t2-nhanh-truoc", "2-1-2": "toan2m1-t2-nhanh-truoc", "2-2-1": "toan2m1-t2-nhanh-sau", "2-2-2": "toan2m1-t2-nhanh-sau" }
+  },
+  "toan2-c1/t3": {
+    canh: { 1: "toan2m1-t3-mo", 2: "toan2m1-t3-chon", 3: "toan2m1-t3-kho", 4: "toan2m1-t3-cua", 5: "toan2m1-t3-ket" },
+    con: { "2-1-1": "toan2m1-t3-nhanh-cong", "2-1-2": "toan2m1-t3-nhanh-cong", "2-2-1": "toan2m1-t3-nhanh-tru", "2-2-2": "toan2m1-t3-nhanh-tru" }
+  },
+  "toan2-c1/trum": {
+    canh: { 1: "toan2m1-trum-dau", 2: "toan2m1-trum-san", 3: "toan2m1-trum-san", 4: "toan2m1-trum-san", 5: "toan2m1-trum-san", 6: "toan2m1-trum-mo" },
+    dong: { "6-1": "toan2m1-trum-lui" }
+  },
+  "toan2-c2/t1": {
+    canh: { 1: "toan2m2-t1-mo", 2: "toan2m2-t1-chon", 3: "toan2m2-t1-thang", 4: "toan2m2-t1-thap", 5: "toan2m2-t1-ket" },
+    con: { "2-1-1": "toan2m2-t1-nhanh-trai", "2-1-2": "toan2m2-t1-nhanh-trai", "2-2-1": "toan2m2-t1-nhanh-phai", "2-2-2": "toan2m2-t1-nhanh-phai" }
+  },
+  "toan2-c2/t2": {
+    canh: { 1: "toan2m2-t2-mo", 2: "toan2m2-t2-chon", 3: "toan2m2-t2-thap", 4: "toan2m2-t2-cat", 5: "toan2m2-t2-ket" },
+    con: { "2-1-1": "toan2m2-t2-nhanh-cong", "2-1-2": "toan2m2-t2-nhanh-cong", "2-2-1": "toan2m2-t2-nhanh-tru", "2-2-2": "toan2m2-t2-nhanh-tru" }
+  },
+  "toan2-c2/t3": {
+    canh: { 1: "toan2m2-t3-mo", 2: "toan2m2-t3-chon", 3: "toan2m2-t3-cau", 4: "toan2m2-t3-cua", 5: "toan2m2-t3-ket" },
+    con: { "2-1-1": "toan2m2-t3-nhanh-can", "2-1-2": "toan2m2-t3-nhanh-can", "2-2-1": "toan2m2-t3-nhanh-cat", "2-2-2": "toan2m2-t3-nhanh-cat" }
+  },
+  "toan2-c2/trum": {
+    canh: { 1: "toan2m2-trum-dau", 2: "toan2m2-trum-san", 3: "toan2m2-trum-san", 4: "toan2m2-trum-san", 5: "toan2m2-trum-san", 6: "toan2m2-trum-mo" },
+    dong: { "6-1": "toan2m2-trum-lui" }
+  },
+  "toan2-c3/t1": {
+    canh: { 1: "toan2m3-t1-mo", 2: "toan2m3-t1-chon", 3: "toan2m3-t1-cau", 4: "toan2m3-t1-da", 5: "toan2m3-t1-ket" },
+    con: { "2-1-1": "toan2m3-t1-nhanh-khoi", "2-1-2": "toan2m3-t1-nhanh-khoi", "2-2-1": "toan2m3-t1-nhanh-da", "2-2-2": "toan2m3-t1-nhanh-da" }
+  },
+  "toan2-c3/t2": {
+    canh: { 1: "toan2m3-t2-mo", 2: "toan2m3-t2-chon", 3: "toan2m3-t2-bac", 4: "toan2m3-t2-thap", 5: "toan2m3-t2-ket" },
+    con: { "2-1-1": "toan2m3-t2-nhanh-nho", "2-1-2": "toan2m3-t2-nhanh-nho", "2-2-1": "toan2m3-t2-nhanh-lon", "2-2-2": "toan2m3-t2-nhanh-lon" }
+  },
+  "toan2-c3/t3": {
+    canh: { 1: "toan2m3-t3-mo", 2: "toan2m3-t3-chon", 3: "toan2m3-t3-can", 4: "toan2m3-t3-van", 5: "toan2m3-t3-ket" },
+    con: { "2-1-1": "toan2m3-t3-nhanh-them", "2-1-2": "toan2m3-t3-nhanh-them", "2-2-1": "toan2m3-t3-nhanh-bot", "2-2-2": "toan2m3-t3-nhanh-bot" }
+  },
+  "toan2-c3/t4": {
+    canh: { 1: "toan2m3-t4-mo", 2: "toan2m3-t4-chon", 3: "toan2m3-t4-cat", 4: "toan2m3-t4-kho", 5: "toan2m3-t4-ket" },
+    con: { "2-1-1": "toan2m3-t4-nhanh-cong", "2-1-2": "toan2m3-t4-nhanh-cong", "2-2-1": "toan2m3-t4-nhanh-them", "2-2-2": "toan2m3-t4-nhanh-them" }
+  },
+  "toan2-c3/trum": {
+    canh: { 1: "toan2m3-trum-dau", 2: "toan2m3-trum-san", 3: "toan2m3-trum-san", 4: "toan2m3-trum-san", 5: "toan2m3-trum-san", 6: "toan2m3-trum-mo" },
+    dong: { "6-1": "toan2m3-trum-lui" }
+  },
+  "toan2-c4/t1": {
+    canh: { 1: "toan2m4-t1-mo", 2: "toan2m4-t1-chon", 3: "toan2m4-t1-suong", 4: "toan2m4-t1-thap", 5: "toan2m4-t1-ket" },
+    con: { "2-1-1": "toan2m4-t1-nhanh-bac", "2-1-2": "toan2m4-t1-nhanh-bac", "2-2-1": "toan2m4-t1-nhanh-gio", "2-2-2": "toan2m4-t1-nhanh-gio" }
+  },
+  "toan2-c4/t2": {
+    canh: { 1: "toan2m4-t2-mo", 2: "toan2m4-t2-chon", 3: "toan2m4-t2-can", 4: "toan2m4-t2-cat", 5: "toan2m4-t2-ket" },
+    con: { "2-1-1": "toan2m4-t2-nhanh-dau", "2-1-2": "toan2m4-t2-nhanh-dau", "2-2-1": "toan2m4-t2-nhanh-cuoi", "2-2-2": "toan2m4-t2-nhanh-cuoi" }
+  },
+  "toan2-c4/t3": {
+    canh: { 1: "toan2m4-t3-mo", 2: "toan2m4-t3-chon", 3: "toan2m4-t3-thap", 4: "toan2m4-t3-can", 5: "toan2m4-t3-ket" },
+    con: { "2-1-1": "toan2m4-t3-nhanh-nhieu", "2-1-2": "toan2m4-t3-nhanh-nhieu", "2-2-1": "toan2m4-t3-nhanh-it", "2-2-2": "toan2m4-t3-nhanh-it" }
+  },
+  "toan2-c4/t4": {
+    canh: { 1: "toan2m4-t4-mo", 2: "toan2m4-t4-chon", 3: "toan2m4-t4-cat", 4: "toan2m4-t4-thap", 5: "toan2m4-t4-ket" },
+    con: { "2-1-1": "toan2m4-t4-nhanh-tru", "2-1-2": "toan2m4-t4-nhanh-tru", "2-2-1": "toan2m4-t4-nhanh-so", "2-2-2": "toan2m4-t4-nhanh-so" }
+  },
+  "toan2-c4/trum": {
+    canh: { 1: "toan2m4-trum-dau", 2: "toan2m4-trum-san", 3: "toan2m4-trum-san", 4: "toan2m4-trum-san", 5: "toan2m4-trum-san", 6: "toan2m4-trum-mo" },
+    dong: { "6-1": "toan2m4-trum-lui" }
+  },
+  "toan2-c5/trum": {
+    canh: { 1: "toan2m5-trum-dau", 2: "toan2m5-trum-san", 3: "toan2m5-trum-san", 4: "toan2m5-trum-san", 5: "toan2m5-trum-san", 6: "toan2m5-trum-mo" },
+    dong: { "6-1": "toan2m5-trum-lui" }
+  },
+  "toan2-c6/t1": {
+    canh: { 1: "toan2m6-t1-mo", 2: "toan2m6-t1-chon", 3: "toan2m6-t1-thap", 4: "toan2m6-t1-can", 5: "toan2m6-t1-ket" },
+    con: { "2-1-1": "toan2m6-t1-nhanh-thang", "2-1-2": "toan2m6-t1-nhanh-thang", "2-2-1": "toan2m6-t1-nhanh-suong", "2-2-2": "toan2m6-t1-nhanh-suong" }
+  },
+  "toan2-c6/t2": {
+    canh: { 1: "toan2m6-t2-mo", 2: "toan2m6-t2-chon", 3: "toan2m6-t2-thang", 4: "toan2m6-t2-suong", 5: "toan2m6-t2-ket" },
+    con: { "2-1-1": "toan2m6-t2-nhanh-thap", "2-1-2": "toan2m6-t2-nhanh-thap", "2-2-1": "toan2m6-t2-nhanh-cat", "2-2-2": "toan2m6-t2-nhanh-cat" }
+  },
+  "toan2-c6/t3": {
+    canh: { 1: "toan2m6-t3-mo", 2: "toan2m6-t3-chon", 3: "toan2m6-t3-cat", 4: "toan2m6-t3-cua", 5: "toan2m6-t3-ket" },
+    con: { "2-1-1": "toan2m6-t3-nhanh-can", "2-1-2": "toan2m6-t3-nhanh-can", "2-2-1": "toan2m6-t3-nhanh-kho", "2-2-2": "toan2m6-t3-nhanh-kho" }
+  },
+  "toan2-c6/trum": {
+    canh: { 1: "toan2m6-trum-dau", 2: "toan2m6-trum-san", 3: "toan2m6-trum-san2", 4: "toan2m6-trum-san3", 5: "toan2m6-trum-san4", 6: "toan2m6-trum-mo" },
+    dong: { "6-1": "toan2m6-trum-lui" }
+  },
+  "toan2-c7/t1": {
+    canh: { 1: "toan2m7-t1-mo", 2: "toan2m7-t1-chon", 3: "toan2m7-t1-thap", 4: "toan2m7-t1-can", 5: "toan2m7-t1-ket" },
+    con: { "2-1-1": "toan2m7-t1-nhanh-thang", "2-1-2": "toan2m7-t1-nhanh-thang", "2-2-1": "toan2m7-t1-nhanh-suong", "2-2-2": "toan2m7-t1-nhanh-suong" }
+  },
+  "toan2-c7/t2": {
+    canh: { 1: "toan2m7-t2-mo", 2: "toan2m7-t2-chon", 3: "toan2m7-t2-can", 4: "toan2m7-t2-thang", 5: "toan2m7-t2-ket" },
+    con: { "2-1-1": "toan2m7-t2-nhanh-thap", "2-1-2": "toan2m7-t2-nhanh-thap", "2-2-1": "toan2m7-t2-nhanh-cat", "2-2-2": "toan2m7-t2-nhanh-cat" }
+  },
+  "toan2-c7/t3": {
+    canh: { 1: "toan2m7-t3-mo", 2: "toan2m7-t3-chon", 3: "toan2m7-t3-thang", 4: "toan2m7-t3-thap", 5: "toan2m7-t3-ket" },
+    con: { "2-1-1": "toan2m7-t3-nhanh-can", "2-1-2": "toan2m7-t3-nhanh-can", "2-2-1": "toan2m7-t3-nhanh-suong", "2-2-2": "toan2m7-t3-nhanh-suong" }
+  },
+  "toan2-c7/trum": {
+    canh: { 1: "toan2m7-trum-dau", 2: "toan2m7-trum-san", 3: "toan2m7-trum-san2", 4: "toan2m7-trum-san3", 5: "toan2m7-trum-san4", 6: "toan2m7-trum-mo" },
+    dong: { "6-1": "toan2m7-trum-lui" }
+  },
+  "toan2-c8/t1": {
+    canh: { 1: "toan2m8-t1-mo", 2: "toan2m8-t1-chon", 3: "toan2m8-t1-thap", 4: "toan2m8-t1-xuong", 5: "toan2m8-t1-ket" },
+    con: { "2-1-1": "toan2m8-t1-nhanh-ghep", "2-1-2": "toan2m8-t1-nhanh-ghep", "2-2-1": "toan2m8-t1-nhanh-suong", "2-2-2": "toan2m8-t1-nhanh-suong" }
+  },
+  "toan2-c8/t2": {
+    canh: { 1: "toan2m8-t2-mo", 2: "toan2m8-t2-chon", 3: "toan2m8-t2-thap", 4: "toan2m8-t2-can", 5: "toan2m8-t2-ket" },
+    con: { "2-1-1": "toan2m8-t2-nhanh-thang", "2-1-2": "toan2m8-t2-nhanh-thang", "2-2-1": "toan2m8-t2-nhanh-ghep", "2-2-2": "toan2m8-t2-nhanh-ghep" }
+  },
+  "toan2-c8/t3": {
+    canh: { 1: "toan2m8-t3-mo", 2: "toan2m8-t3-chon", 3: "toan2m8-t3-xuong", 4: "toan2m8-t3-thang", 5: "toan2m8-t3-ket" },
+    con: { "2-1-1": "toan2m8-t3-nhanh-ghep", "2-1-2": "toan2m8-t3-nhanh-ghep", "2-2-1": "toan2m8-t3-nhanh-thap", "2-2-2": "toan2m8-t3-nhanh-thap" }
+  },
+  "toan2-c8/t4": {
+    canh: { 1: "toan2m8-t4-mo", 2: "toan2m8-t4-chon", 3: "toan2m8-t4-thap", 4: "toan2m8-t4-can", 5: "toan2m8-t4-ket" },
+    con: { "2-1-1": "toan2m8-t4-nhanh-suong", "2-1-2": "toan2m8-t4-nhanh-suong", "2-2-1": "toan2m8-t4-nhanh-ghep", "2-2-2": "toan2m8-t4-nhanh-ghep" }
+  },
+  "toan2-c8/trum": {
+    canh: { 1: "toan2m8-trum-dau", 2: "toan2m8-trum-san", 3: "toan2m8-trum-san2", 4: "toan2m8-trum-san3", 5: "toan2m8-trum-san4", 6: "toan2m8-trum-mo" },
+    dong: { "6-1": "toan2m8-trum-lui" }
+  },
+  "toan2-c9/t1": {
+    canh: { 1: "toan2m9-t1-mo", 2: "toan2m9-t1-chon", 3: "toan2m9-t1-thap", 4: "toan2m9-t1-thang", 5: "toan2m9-t1-ket" },
+    con: { "2-1-1": "toan2m9-t1-nhanh-la-ma", "2-1-2": "toan2m9-t1-nhanh-la-ma", "2-2-1": "toan2m9-t1-nhanh-cat", "2-2-2": "toan2m9-t1-nhanh-cat" }
+  },
+  "toan2-c9/t2": {
+    canh: { 1: "toan2m9-t2-mo", 2: "toan2m9-t2-chon", 3: "toan2m9-t2-thap", 4: "toan2m9-t2-la-ma", 5: "toan2m9-t2-ket" },
+    con: { "2-1-1": "toan2m9-t2-nhanh-lich", "2-1-2": "toan2m9-t2-nhanh-lich", "2-2-1": "toan2m9-t2-nhanh-thu", "2-2-2": "toan2m9-t2-nhanh-thu" }
+  },
+  "toan2-c9/t3": {
+    canh: { 1: "toan2m9-t3-mo", 2: "toan2m9-t3-chon", 3: "toan2m9-t3-can", 4: "toan2m9-t3-cau", 5: "toan2m9-t3-ket" },
+    con: { "2-1-1": "toan2m9-t3-nhanh-dong-ho", "2-1-2": "toan2m9-t3-nhanh-dong-ho", "2-2-1": "toan2m9-t3-nhanh-lich", "2-2-2": "toan2m9-t3-nhanh-lich" }
+  },
+  "toan2-c9/t4": {
+    canh: { 1: "toan2m9-t4-mo", 2: "toan2m9-t4-chon", 3: "toan2m9-t4-cat", 4: "toan2m9-t4-cua", 5: "toan2m9-t4-ket" },
+    con: { "2-1-1": "toan2m9-t4-nhanh-gio", "2-1-2": "toan2m9-t4-nhanh-gio", "2-2-1": "toan2m9-t4-nhanh-lich", "2-2-2": "toan2m9-t4-nhanh-lich" }
+  },
+  "toan2-c9/trum": {
+    canh: { 1: "toan2m9-trum-dau", 2: "toan2m9-trum-san", 3: "toan2m9-trum-san2", 4: "toan2m9-trum-san3", 5: "toan2m9-trum-san4", 6: "toan2m9-trum-mo" },
+    dong: { "6-1": "toan2m9-trum-lui" }
+  },
+  "toan2-c10/t1": {
+    canh: { 1: "toan2m10-t1-mo", 2: "toan2m10-t1-chon", 3: "toan2m10-t1-thap", 4: "toan2m10-t1-cat", 5: "toan2m10-t1-ket" },
+    con: { "2-1-1": "toan2m10-t1-nhanh-thang", "2-1-2": "toan2m10-t1-nhanh-thang", "2-2-1": "toan2m10-t1-nhanh-can", "2-2-2": "toan2m10-t1-nhanh-can" }
+  },
+  "toan2-c10/t2": {
+    canh: { 1: "toan2m10-t2-mo", 2: "toan2m10-t2-chon", 3: "toan2m10-t2-ghep", 4: "toan2m10-t2-thap", 5: "toan2m10-t2-ket" },
+    con: { "2-1-1": "toan2m10-t2-nhanh-ghep", "2-1-2": "toan2m10-t2-nhanh-ghep", "2-2-1": "toan2m10-t2-nhanh-doan", "2-2-2": "toan2m10-t2-nhanh-doan" }
+  },
+  "toan2-c10/t3": {
+    canh: { 1: "toan2m10-t3-mo", 2: "toan2m10-t3-chon", 3: "toan2m10-t3-do", 4: "toan2m10-t3-cat", 5: "toan2m10-t3-ket" },
+    con: { "2-1-1": "toan2m10-t3-nhanh-can", "2-1-2": "toan2m10-t3-nhanh-can", "2-2-1": "toan2m10-t3-nhanh-do", "2-2-2": "toan2m10-t3-nhanh-do" }
+  },
+  "toan2-c10/trum": {
+    canh: { 1: "toan2m10-trum-dau", 2: "toan2m10-trum-san", 3: "toan2m10-trum-san2", 4: "toan2m10-trum-san3", 5: "toan2m10-trum-san4", 6: "toan2m10-trum-mo" },
+    dong: { "6-1": "toan2m10-trum-lui" }
+  },
+  "toan2-c11/t1": {
+    canh: { 1: "toan2m11-t1-mo", 2: "toan2m11-t1-chon", 3: "toan2m11-t1-thap", 4: "toan2m11-t1-cat", 5: "toan2m11-t1-ket" },
+    con: { "2-1-1": "toan2m11-t1-nhanh-thang", "2-1-2": "toan2m11-t1-nhanh-thang", "2-2-1": "toan2m11-t1-nhanh-can", "2-2-2": "toan2m11-t1-nhanh-can" }
+  },
+  "toan2-c11/t2": {
+    canh: { 1: "toan2m11-t2-mo", 2: "toan2m11-t2-chon", 3: "toan2m11-t2-thap", 4: "toan2m11-t2-cat", 5: "toan2m11-t2-ket" },
+    con: { "2-1-1": "toan2m11-t2-nhanh-thang", "2-1-2": "toan2m11-t2-nhanh-thang", "2-2-1": "toan2m11-t2-nhanh-can", "2-2-2": "toan2m11-t2-nhanh-can" }
+  },
+  "toan2-c11/t3": {
+    canh: { 1: "toan2m11-t3-mo", 2: "toan2m11-t3-chon", 3: "toan2m11-t3-thap", 4: "toan2m11-t3-cat", 5: "toan2m11-t3-ket" },
+    con: { "2-1-1": "toan2m11-t3-nhanh-thang", "2-1-2": "toan2m11-t3-nhanh-thang", "2-2-1": "toan2m11-t3-nhanh-can", "2-2-2": "toan2m11-t3-nhanh-can" }
+  },
+  "toan2-c11/trum": {
+    canh: { 1: "toan2m11-trum-dau", 2: "toan2m11-trum-san", 3: "toan2m11-trum-san2", 4: "toan2m11-trum-san3", 5: "toan2m11-trum-san4", 6: "toan2m11-trum-mo" },
+    dong: { "6-1": "toan2m11-trum-lui" }
+  },
+  "toan2-c12/t1": {
+    canh: { 1: "toan2m12-t1-mo", 2: "toan2m12-t1-chon", 3: "toan2m12-t1-thap", 4: "toan2m12-t1-cat", 5: "toan2m12-t1-ket" },
+    con: { "2-1-1": "toan2m12-t1-nhanh-thang", "2-1-2": "toan2m12-t1-nhanh-thang", "2-2-1": "toan2m12-t1-nhanh-can", "2-2-2": "toan2m12-t1-nhanh-can" }
+  },
+  "toan2-c12/t2": {
+    canh: { 1: "toan2m12-t2-mo", 2: "toan2m12-t2-chon", 3: "toan2m12-t2-thap", 4: "toan2m12-t2-cat", 5: "toan2m12-t2-ket" },
+    con: { "2-1-1": "toan2m12-t2-nhanh-thang", "2-1-2": "toan2m12-t2-nhanh-thang", "2-2-1": "toan2m12-t2-nhanh-can", "2-2-2": "toan2m12-t2-nhanh-can" }
+  },
+  "toan2-c12/t3": {
+    canh: { 1: "toan2m12-t3-mo", 2: "toan2m12-t3-chon", 3: "toan2m12-t3-thap", 4: "toan2m12-t3-cat", 5: "toan2m12-t3-ket" },
+    con: { "2-1-1": "toan2m12-t3-nhanh-thang", "2-1-2": "toan2m12-t3-nhanh-thang", "2-2-1": "toan2m12-t3-nhanh-can", "2-2-2": "toan2m12-t3-nhanh-can" }
+  },
+  "toan2-c12/trum": {
+    canh: { 1: "toan2m12-trum-dau", 2: "toan2m12-trum-san", 3: "toan2m12-trum-san2", 4: "toan2m12-trum-san3", 5: "toan2m12-trum-san4", 6: "toan2m12-trum-mo" },
+    dong: { "6-1": "toan2m12-trum-lui" }
+  },
+  "toan2-c13/t1": {
+    canh: { 1: "toan2m13-t1-mo", 2: "toan2m13-t1-chon", 3: "toan2m13-t1-thap", 4: "toan2m13-t1-cat", 5: "toan2m13-t1-ket" },
+    con: { "2-1-1": "toan2m13-t1-nhanh-thang", "2-1-2": "toan2m13-t1-nhanh-thang", "2-2-1": "toan2m13-t1-nhanh-can", "2-2-2": "toan2m13-t1-nhanh-can" }
+  },
+  "toan2-c13/t2": {
+    canh: { 1: "toan2m13-t2-mo", 2: "toan2m13-t2-chon", 3: "toan2m13-t2-thap", 4: "toan2m13-t2-cat", 5: "toan2m13-t2-ket" },
+    con: { "2-1-1": "toan2m13-t2-nhanh-thang", "2-1-2": "toan2m13-t2-nhanh-thang", "2-2-1": "toan2m13-t2-nhanh-can", "2-2-2": "toan2m13-t2-nhanh-can" }
+  },
+  "toan2-c13/t3": {
+    canh: { 1: "toan2m13-t3-mo", 2: "toan2m13-t3-chon", 3: "toan2m13-t3-thap", 4: "toan2m13-t3-cat", 5: "toan2m13-t3-ket" },
+    con: { "2-1-1": "toan2m13-t3-nhanh-thang", "2-1-2": "toan2m13-t3-nhanh-thang", "2-2-1": "toan2m13-t3-nhanh-can", "2-2-2": "toan2m13-t3-nhanh-can" }
+  },
+  "toan2-c13/t4": {
+    canh: { 1: "toan2m13-t4-mo", 2: "toan2m13-t4-chon", 3: "toan2m13-t4-thap", 4: "toan2m13-t4-cat", 5: "toan2m13-t4-ket" },
+    con: { "2-1-1": "toan2m13-t4-nhanh-thang", "2-1-2": "toan2m13-t4-nhanh-thang", "2-2-1": "toan2m13-t4-nhanh-can", "2-2-2": "toan2m13-t4-nhanh-can" }
+  },
+  "toan2-c13/trum": {
+    canh: { 1: "toan2m13-trum-dau", 2: "toan2m13-trum-san", 3: "toan2m13-trum-san2", 4: "toan2m13-trum-san3", 5: "toan2m13-trum-san4", 6: "toan2m13-trum-mo" },
+    dong: { "6-1": "toan2m13-trum-lui" }
+  },
+  "toan2-c14/t1": {
+    canh: { 1: "toan2m14-t1-mo", 2: "toan2m14-t1-chon", 3: "toan2m14-t1-thap", 4: "toan2m14-t1-cat", 5: "toan2m14-t1-ket" },
+    con: { "2-1-1": "toan2m14-t1-nhanh-thang", "2-1-2": "toan2m14-t1-nhanh-thang", "2-2-1": "toan2m14-t1-nhanh-can", "2-2-2": "toan2m14-t1-nhanh-can" }
+  },
+  "toan2-c14/t2": {
+    canh: { 1: "toan2m14-t2-mo", 2: "toan2m14-t2-chon", 3: "toan2m14-t2-thap", 4: "toan2m14-t2-cat", 5: "toan2m14-t2-ket" },
+    con: { "2-1-1": "toan2m14-t2-nhanh-thang", "2-1-2": "toan2m14-t2-nhanh-thang", "2-2-1": "toan2m14-t2-nhanh-can", "2-2-2": "toan2m14-t2-nhanh-can" }
+  },
+  "toan2-c14/trum": {
+    canh: { 1: "toan2m14-trum-dau", 2: "toan2m14-trum-san", 3: "toan2m14-trum-san2", 4: "toan2m14-trum-san3", 5: "toan2m14-trum-san4", 6: "toan2m14-trum-mo" },
+    dong: { "6-1": "toan2m14-trum-lui" }
+  },
+  "toan2-c15/t1": {
+    canh: { 1: "toan2m15-t1-mo", 2: "toan2m15-t1-chon", 3: "toan2m15-t1-thap", 4: "toan2m15-t1-cat", 5: "toan2m15-t1-ket" },
+    con: { "2-1-1": "toan2m15-t1-nhanh-thang", "2-1-2": "toan2m15-t1-nhanh-thang", "2-2-1": "toan2m15-t1-nhanh-can", "2-2-2": "toan2m15-t1-nhanh-can" }
+  },
+  "toan2-c15/t2": {
+    canh: { 1: "toan2m15-t2-mo", 2: "toan2m15-t2-chon", 3: "toan2m15-t2-thap", 4: "toan2m15-t2-cat", 5: "toan2m15-t2-ket" },
+    con: { "2-1-1": "toan2m15-t2-nhanh-thang", "2-1-2": "toan2m15-t2-nhanh-thang", "2-2-1": "toan2m15-t2-nhanh-can", "2-2-2": "toan2m15-t2-nhanh-can" }
+  },
+  "toan2-c15/t3": {
+    canh: { 1: "toan2m15-t3-mo", 2: "toan2m15-t3-chon", 3: "toan2m15-t3-thap", 4: "toan2m15-t3-cat", 5: "toan2m15-t3-ket" },
+    con: { "2-1-1": "toan2m15-t3-nhanh-can", "2-1-2": "toan2m15-t3-nhanh-can", "2-2-1": "toan2m15-t3-nhanh-thang", "2-2-2": "toan2m15-t3-nhanh-thang" }
+  },
+  "toan2-c15/trum": {
+    canh: { 1: "toan2m15-trum-dau", 2: "toan2m15-trum-san", 3: "toan2m15-trum-san2", 4: "toan2m15-trum-san3", 5: "toan2m15-trum-san4", 6: "toan2m15-trum-mo" },
+    dong: { "6-1": "toan2m15-trum-lui" }
+  },
+  "toan2-c16/t1": {
+    canh: { 1: "toan2m16-t1-mo", 2: "toan2m16-t1-chon", 3: "toan2m16-t1-thap", 4: "toan2m16-t1-cat", 5: "toan2m16-t1-ket" },
+    con: { "2-1-1": "toan2m16-t1-nhanh-thang", "2-1-2": "toan2m16-t1-nhanh-thang", "2-2-1": "toan2m16-t1-nhanh-can", "2-2-2": "toan2m16-t1-nhanh-can" }
+  },
+  "toan2-c16/t2": {
+    canh: { 1: "toan2m16-t2-mo", 2: "toan2m16-t2-chon", 3: "toan2m16-t2-thap", 4: "toan2m16-t2-cat", 5: "toan2m16-t2-ket" },
+    con: { "2-1-1": "toan2m16-t2-nhanh-thang", "2-1-2": "toan2m16-t2-nhanh-thang", "2-2-1": "toan2m16-t2-nhanh-can", "2-2-2": "toan2m16-t2-nhanh-can" }
+  },
+  "toan2-c16/t3": {
+    canh: { 1: "toan2m16-t3-mo", 2: "toan2m16-t3-chon", 3: "toan2m16-t3-thap", 4: "toan2m16-t3-cat", 5: "toan2m16-t3-ket" },
+    con: { "2-1-1": "toan2m16-t3-nhanh-can", "2-1-2": "toan2m16-t3-nhanh-can", "2-2-1": "toan2m16-t3-nhanh-thang", "2-2-2": "toan2m16-t3-nhanh-thang" }
+  },
+  "toan2-c16/t4": {
+    canh: { 1: "toan2m16-t4-mo", 2: "toan2m16-t4-chon", 3: "toan2m16-t4-thap", 4: "toan2m16-t4-cat", 5: "toan2m16-t4-ket" },
+    con: { "2-1-1": "toan2m16-t4-nhanh-thang", "2-1-2": "toan2m16-t4-nhanh-thang", "2-2-1": "toan2m16-t4-nhanh-can", "2-2-2": "toan2m16-t4-nhanh-can" }
+  },
+  "toan2-c16/trum": {
+    canh: { 1: "toan2m16-trum-dau", 2: "toan2m16-trum-san", 3: "toan2m16-trum-san2", 4: "toan2m16-trum-san3", 5: "toan2m16-trum-san4", 6: "toan2m16-trum-mo" },
+    dong: { "6-1": "toan2m16-trum-lui" }
+  },
+  "toan2-c17/t1": {
+    canh: { 1: "toan2m17-t1-mo", 2: "toan2m17-t1-chon", 3: "toan2m17-t1-thap", 4: "toan2m17-t1-cat", 5: "toan2m17-t1-ket" },
+    con: { "2-1-1": "toan2m17-t1-nhanh-thang", "2-1-2": "toan2m17-t1-nhanh-thang", "2-2-1": "toan2m17-t1-nhanh-can", "2-2-2": "toan2m17-t1-nhanh-can" }
+  },
+  "toan2-c17/t2": {
+    canh: { 1: "toan2m17-t2-mo", 2: "toan2m17-t2-chon", 3: "toan2m17-t2-thap", 4: "toan2m17-t2-cat", 5: "toan2m17-t2-ket" },
+    con: { "2-1-1": "toan2m17-t2-nhanh-thang", "2-1-2": "toan2m17-t2-nhanh-thang", "2-2-1": "toan2m17-t2-nhanh-can", "2-2-2": "toan2m17-t2-nhanh-can" }
+  },
+  "toan2-c17/t3": {
+    canh: { 1: "toan2m17-t3-mo", 2: "toan2m17-t3-chon", 3: "toan2m17-t3-thap", 4: "toan2m17-t3-cat", 5: "toan2m17-t3-ket" },
+    con: { "2-1-1": "toan2m17-t3-nhanh-thang", "2-1-2": "toan2m17-t3-nhanh-thang", "2-2-1": "toan2m17-t3-nhanh-can", "2-2-2": "toan2m17-t3-nhanh-can" }
+  },
+  "toan2-c17/t4": {
+    canh: { 1: "toan2m17-t4-mo", 2: "toan2m17-t4-chon", 3: "toan2m17-t4-thap", 4: "toan2m17-t4-cat", 5: "toan2m17-t4-ket" },
+    con: { "2-1-1": "toan2m17-t4-nhanh-thang", "2-1-2": "toan2m17-t4-nhanh-thang", "2-2-1": "toan2m17-t4-nhanh-can", "2-2-2": "toan2m17-t4-nhanh-can" }
+  },
+  "toan2-c17/trum": {
+    canh: { 1: "toan2m17-trum-dau", 2: "toan2m17-trum-san", 3: "toan2m17-trum-san2", 4: "toan2m17-trum-san3", 5: "toan2m17-trum-san4", 6: "toan2m17-trum-mo" },
+    dong: { "6-1": "toan2m17-trum-lui" }
+  },
+  "toan2-c18/t1": {
+    canh: { 1: "toan2m18-t1-mo", 2: "toan2m18-t1-chon", 3: "toan2m18-t1-thap", 4: "toan2m18-t1-cat", 5: "toan2m18-t1-ket" },
+    con: { "2-1-1": "toan2m18-t1-nhanh-thang", "2-1-2": "toan2m18-t1-nhanh-thang", "2-2-1": "toan2m18-t1-nhanh-can", "2-2-2": "toan2m18-t1-nhanh-can" }
+  },
+  "toan2-c18/t2": {
+    canh: { 1: "toan2m18-t2-mo", 2: "toan2m18-t2-chon", 3: "toan2m18-t2-thap", 4: "toan2m18-t2-cat", 5: "toan2m18-t2-ket" },
+    con: { "2-1-1": "toan2m18-t2-nhanh-thang", "2-1-2": "toan2m18-t2-nhanh-thang", "2-2-1": "toan2m18-t2-nhanh-can", "2-2-2": "toan2m18-t2-nhanh-can" }
+  },
+  "toan2-c18/t3": {
+    canh: { 1: "toan2m18-t3-mo", 2: "toan2m18-t3-chon", 3: "toan2m18-t3-thap", 4: "toan2m18-t3-cat", 5: "toan2m18-t3-ket" },
+    con: { "2-1-1": "toan2m18-t3-nhanh-thang", "2-1-2": "toan2m18-t3-nhanh-thang", "2-2-1": "toan2m18-t3-nhanh-can", "2-2-2": "toan2m18-t3-nhanh-can" }
+  },
+  "toan2-c18/trum": {
+    canh: { 1: "toan2m18-trum-dau", 2: "toan2m18-trum-san", 3: "toan2m18-trum-san2", 4: "toan2m18-trum-san3", 5: "toan2m18-trum-san4", 6: "toan2m18-trum-mo" },
+    dong: { "6-1": "toan2m18-trum-lui" }
+  },
+  "toan2-c19/t1": {
+    canh: { 1: "toan2m19-t1-mo", 2: "toan2m19-t1-chon", 3: "toan2m19-t1-thap", 4: "toan2m19-t1-cat", 5: "toan2m19-t1-ket" },
+    con: { "2-1-1": "toan2m19-t1-nhanh-thang", "2-1-2": "toan2m19-t1-nhanh-thang", "2-2-1": "toan2m19-t1-nhanh-can", "2-2-2": "toan2m19-t1-nhanh-can" }
+  },
+  "toan2-c19/t2": {
+    canh: { 1: "toan2m19-t2-mo", 2: "toan2m19-t2-chon", 3: "toan2m19-t2-thap", 4: "toan2m19-t2-cat", 5: "toan2m19-t2-ket" },
+    con: { "2-1-1": "toan2m19-t2-nhanh-thang", "2-1-2": "toan2m19-t2-nhanh-thang", "2-2-1": "toan2m19-t2-nhanh-can", "2-2-2": "toan2m19-t2-nhanh-can" }
+  },
+  "toan2-c19/trum": {
+    canh: { 1: "toan2m19-trum-dau", 2: "toan2m19-trum-san", 3: "toan2m19-trum-san2", 4: "toan2m19-trum-san3", 5: "toan2m19-trum-san4", 6: "toan2m19-trum-mo" },
+    dong: { "6-1": "toan2m19-trum-lui" }
+  },
+  "toan2-c20/t1": {
+    canh: { 1: "toan2m20-t1-mo", 2: "toan2m20-t1-chon", 3: "toan2m20-t1-thap", 4: "toan2m20-t1-cat", 5: "toan2m20-t1-ket" },
+    con: { "2-1-1": "toan2m20-t1-nhanh-thang", "2-1-2": "toan2m20-t1-nhanh-thang", "2-2-1": "toan2m20-t1-nhanh-can", "2-2-2": "toan2m20-t1-nhanh-can" }
+  },
+  "toan2-c20/t2": {
+    canh: { 1: "toan2m20-t2-mo", 2: "toan2m20-t2-chon", 3: "toan2m20-t2-thap", 4: "toan2m20-t2-cat", 5: "toan2m20-t2-ket" },
+    con: { "2-1-1": "toan2m20-t2-nhanh-thang", "2-1-2": "toan2m20-t2-nhanh-thang", "2-2-1": "toan2m20-t2-nhanh-can", "2-2-2": "toan2m20-t2-nhanh-can" }
+  },
+  "toan2-c20/t3": {
+    canh: { 1: "toan2m20-t3-mo", 2: "toan2m20-t3-chon", 3: "toan2m20-t3-thap", 4: "toan2m20-t3-cat", 5: "toan2m20-t3-ket" },
+    con: { "2-1-1": "toan2m20-t3-nhanh-thang", "2-1-2": "toan2m20-t3-nhanh-thang", "2-2-1": "toan2m20-t3-nhanh-can", "2-2-2": "toan2m20-t3-nhanh-can" }
+  },
+  "toan2-c20/t4": {
+    canh: { 1: "toan2m20-t4-mo", 2: "toan2m20-t4-chon", 3: "toan2m20-t4-thap", 4: "toan2m20-t4-cat", 5: "toan2m20-t4-ket" },
+    con: { "2-1-1": "toan2m20-t4-nhanh-thang", "2-1-2": "toan2m20-t4-nhanh-thang", "2-2-1": "toan2m20-t4-nhanh-can", "2-2-2": "toan2m20-t4-nhanh-can" }
+  },
+  "toan2-c20/trum": {
+    canh: { 1: "toan2m20-trum-dau", 2: "toan2m20-trum-san", 3: "toan2m20-trum-san2", 4: "toan2m20-trum-san3", 5: "toan2m20-trum-san4", 6: "toan2m20-trum-mo" },
+    dong: { "6-1": "toan2m20-trum-lui" }
+  },
+  "toan2-c21/t1": {
+    canh: { 1: "toan2m21-t1-mo", 2: "toan2m21-t1-chon", 3: "toan2m21-t1-thap", 4: "toan2m21-t1-cat", 5: "toan2m21-t1-ket" },
+    con: { "2-1-1": "toan2m21-t1-nhanh-thang", "2-1-2": "toan2m21-t1-nhanh-thang", "2-2-1": "toan2m21-t1-nhanh-can", "2-2-2": "toan2m21-t1-nhanh-can" }
+  },
+  "toan2-c21/t2": {
+    canh: { 1: "toan2m21-t2-mo", 2: "toan2m21-t2-chon", 3: "toan2m21-t2-thap", 4: "toan2m21-t2-cat", 5: "toan2m21-t2-ket" },
+    con: { "2-1-1": "toan2m21-t2-nhanh-thang", "2-1-2": "toan2m21-t2-nhanh-thang", "2-2-1": "toan2m21-t2-nhanh-can", "2-2-2": "toan2m21-t2-nhanh-can" }
+  },
+  "toan2-c21/t3": {
+    canh: { 1: "toan2m21-t3-mo", 2: "toan2m21-t3-chon", 3: "toan2m21-t3-thap", 4: "toan2m21-t3-cat", 5: "toan2m21-t3-ket" },
+    con: { "2-1-1": "toan2m21-t3-nhanh-thang", "2-1-2": "toan2m21-t3-nhanh-thang", "2-2-1": "toan2m21-t3-nhanh-can", "2-2-2": "toan2m21-t3-nhanh-can" }
+  },
+  "toan2-c21/trum": {
+    canh: { 1: "toan2m21-trum-dau", 2: "toan2m21-trum-san", 3: "toan2m21-trum-san2", 4: "toan2m21-trum-san3", 5: "toan2m21-trum-san4", 6: "toan2m21-trum-mo" },
+    dong: { "6-1": "toan2m21-trum-lui" }
+  },
+  "toan2-c22/t1": {
+    canh: { 1: "toan2m22-t1-mo", 2: "toan2m22-t1-chon", 3: "toan2m22-t1-thap", 4: "toan2m22-t1-cat", 5: "toan2m22-t1-ket" },
+    con: { "2-1-1": "toan2m22-t1-nhanh-thang", "2-1-2": "toan2m22-t1-nhanh-thang", "2-2-1": "toan2m22-t1-nhanh-can", "2-2-2": "toan2m22-t1-nhanh-can" }
+  },
+  "toan2-c22/t2": {
+    canh: { 1: "toan2m22-t2-mo", 2: "toan2m22-t2-chon", 3: "toan2m22-t2-thap", 4: "toan2m22-t2-cat", 5: "toan2m22-t2-ket" },
+    con: { "2-1-1": "toan2m22-t2-nhanh-thang", "2-1-2": "toan2m22-t2-nhanh-thang", "2-2-1": "toan2m22-t2-nhanh-can", "2-2-2": "toan2m22-t2-nhanh-can" }
+  },
+  "toan2-c22/t3": {
+    canh: { 1: "toan2m22-t3-mo", 2: "toan2m22-t3-chon", 3: "toan2m22-t3-thap", 4: "toan2m22-t3-cat", 5: "toan2m22-t3-ket" },
+    con: { "2-1-1": "toan2m22-t3-nhanh-thang", "2-1-2": "toan2m22-t3-nhanh-thang", "2-2-1": "toan2m22-t3-nhanh-can", "2-2-2": "toan2m22-t3-nhanh-can" }
+  },
+  "toan2-c22/trum": {
+    canh: { 1: "toan2m22-trum-dau", 2: "toan2m22-trum-san", 3: "toan2m22-trum-san2", 4: "toan2m22-trum-san3", 5: "toan2m22-trum-san4", 6: "toan2m22-trum-mo" },
+    dong: { "6-1": "toan2m22-trum-lui" }
+  },
+  "toan2-c23/t1": {
+    canh: { 1: "toan2m23-t1-mo", 2: "toan2m23-t1-chon", 3: "toan2m23-t1-thap", 4: "toan2m23-t1-cat", 5: "toan2m23-t1-ket" },
+    con: { "2-1-1": "toan2m23-t1-nhanh-thang", "2-1-2": "toan2m23-t1-nhanh-thang", "2-2-1": "toan2m23-t1-nhanh-can", "2-2-2": "toan2m23-t1-nhanh-can" }
+  },
+  "toan2-c23/t2": {
+    canh: { 1: "toan2m23-t2-mo", 2: "toan2m23-t2-chon", 3: "toan2m23-t2-thap", 4: "toan2m23-t2-cat", 5: "toan2m23-t2-ket" },
+    con: { "2-1-1": "toan2m23-t2-nhanh-thang", "2-1-2": "toan2m23-t2-nhanh-thang", "2-2-1": "toan2m23-t2-nhanh-can", "2-2-2": "toan2m23-t2-nhanh-can" }
+  },
+  "toan2-c23/trum": {
+    canh: { 1: "toan2m23-trum-dau", 2: "toan2m23-trum-san", 3: "toan2m23-trum-san2", 4: "toan2m23-trum-san3", 5: "toan2m23-trum-san4", 6: "toan2m23-trum-mo" },
+    dong: { "6-1": "toan2m23-trum-lui" }
+  },
+  "toan2-c5/t1": {
+    canh: { 1: "toan2m5-t1-mo", 2: "toan2m5-t1-chon", 3: "toan2m5-t1-thap", 4: "toan2m5-t1-thang", 5: "toan2m5-t1-ket" },
+    con: { "2-1-1": "toan2m5-t1-nhanh-gao", "2-1-2": "toan2m5-t1-nhanh-gao", "2-2-1": "toan2m5-t1-nhanh-cam", "2-2-2": "toan2m5-t1-nhanh-cam" }
+  },
+  "toan2-c5/t2": {
+    canh: { 1: "toan2m5-t2-mo", 2: "toan2m5-t2-chon", 3: "toan2m5-t2-thap", 4: "toan2m5-t2-cat", 5: "toan2m5-t2-ket" },
+    con: { "2-1-1": "toan2m5-t2-nhanh-ca", "2-1-2": "toan2m5-t2-nhanh-ca", "2-2-1": "toan2m5-t2-nhanh-chai", "2-2-2": "toan2m5-t2-nhanh-chai" }
+  },
+  "toan2-c5/t3": {
+    canh: { 1: "toan2m5-t3-mo", 2: "toan2m5-t3-chon", 3: "toan2m5-t3-thang", 4: "toan2m5-t3-thap", 5: "toan2m5-t3-ket" },
+    con: { "2-1-1": "toan2m5-t3-nhanh-can", "2-1-2": "toan2m5-t3-nhanh-can", "2-2-1": "toan2m5-t3-nhanh-dong", "2-2-2": "toan2m5-t3-nhanh-dong" }
+  },
+  "toan2-c5/t4": {
+    canh: { 1: "toan2m5-t4-mo", 2: "toan2m5-t4-chon", 3: "toan2m5-t4-cat", 4: "toan2m5-t4-thap", 5: "toan2m5-t4-ket" },
+    con: { "2-1-1": "toan2m5-t4-nhanh-can", "2-1-2": "toan2m5-t4-nhanh-can", "2-2-1": "toan2m5-t4-nhanh-dong", "2-2-2": "toan2m5-t4-nhanh-dong" }
+  }
 };
 ANH_KET["tin3-c1"] = { "t1": "tin3m1-t1-ket2" };
 /* Anh lam tay tach chunk: khoa anh -> ten chunk trong thu muc anh-tay/ canh app chinh thuc.
@@ -3063,6 +3456,678 @@ var ANH_TAY = {
   "toan1m18-trum-san": "toan1c18trum",
   "toan1m18-trum-lui": "toan1c18trum",
   "toan1m18-trum-mo": "toan1c18trum"
+,
+  "toan2m1-t1-mo": "toan2c1t1",
+  "toan2m1-t1-chon": "toan2c1t1",
+  "toan2m1-t1-nhanh-doc": "toan2c1t1",
+  "toan2m1-t1-nhanh-khoi": "toan2c1t1",
+  "toan2m1-t1-thang": "toan2c1t1",
+  "toan2m1-t1-cong": "toan2c1t1",
+  "toan2m1-t1-ket": "toan2c1t1",
+  "toan2m1-t2-mo": "toan2c1t2",
+  "toan2m1-t2-chon": "toan2c1t2",
+  "toan2m1-t2-nhanh-truoc": "toan2c1t2",
+  "toan2m1-t2-nhanh-sau": "toan2c1t2",
+  "toan2m1-t2-cau": "toan2c1t2",
+  "toan2m1-t2-cat": "toan2c1t2",
+  "toan2m1-t2-ket": "toan2c1t2",
+  "toan2m1-t3-mo": "toan2c1t3",
+  "toan2m1-t3-chon": "toan2c1t3",
+  "toan2m1-t3-nhanh-cong": "toan2c1t3",
+  "toan2m1-t3-nhanh-tru": "toan2c1t3",
+  "toan2m1-t3-kho": "toan2c1t3",
+  "toan2m1-t3-cua": "toan2c1t3",
+  "toan2m1-t3-ket": "toan2c1t3",
+  "toan2m1-trum-dau": "toan2c1trum",
+  "toan2m1-trum-san": "toan2c1trum",
+  "toan2m1-trum-mo": "toan2c1trum",
+  "toan2m1-trum-lui": "toan2c1trum",
+  "toan2m2-t1-mo": "toan2c2t1",
+  "toan2m2-t1-chon": "toan2c2t1",
+  "toan2m2-t1-nhanh-trai": "toan2c2t1",
+  "toan2m2-t1-nhanh-phai": "toan2c2t1",
+  "toan2m2-t1-thang": "toan2c2t1",
+  "toan2m2-t1-thap": "toan2c2t1",
+  "toan2m2-t1-ket": "toan2c2t1",
+  "toan2m2-t2-mo": "toan2c2t2",
+  "toan2m2-t2-chon": "toan2c2t2",
+  "toan2m2-t2-nhanh-cong": "toan2c2t2",
+  "toan2m2-t2-nhanh-tru": "toan2c2t2",
+  "toan2m2-t2-thap": "toan2c2t2",
+  "toan2m2-t2-cat": "toan2c2t2",
+  "toan2m2-t2-ket": "toan2c2t2",
+  "toan2m2-t3-mo": "toan2c2t3",
+  "toan2m2-t3-chon": "toan2c2t3",
+  "toan2m2-t3-nhanh-can": "toan2c2t3",
+  "toan2m2-t3-nhanh-cat": "toan2c2t3",
+  "toan2m2-t3-cau": "toan2c2t3",
+  "toan2m2-t3-cua": "toan2c2t3",
+  "toan2m2-t3-ket": "toan2c2t3",
+  "toan2m2-trum-dau": "toan2c2trum",
+  "toan2m2-trum-san": "toan2c2trum",
+  "toan2m2-trum-mo": "toan2c2trum",
+  "toan2m2-trum-lui": "toan2c2trum",
+  "toan2m3-t1-mo": "toan2c3t1",
+  "toan2m3-t1-chon": "toan2c3t1",
+  "toan2m3-t1-nhanh-khoi": "toan2c3t1",
+  "toan2m3-t1-nhanh-da": "toan2c3t1",
+  "toan2m3-t1-cau": "toan2c3t1",
+  "toan2m3-t1-da": "toan2c3t1",
+  "toan2m3-t1-ket": "toan2c3t1",
+  "toan2m3-t2-mo": "toan2c3t2",
+  "toan2m3-t2-chon": "toan2c3t2",
+  "toan2m3-t2-nhanh-nho": "toan2c3t2",
+  "toan2m3-t2-nhanh-lon": "toan2c3t2",
+  "toan2m3-t2-bac": "toan2c3t2",
+  "toan2m3-t2-thap": "toan2c3t2",
+  "toan2m3-t2-ket": "toan2c3t2",
+  "toan2m3-t3-mo": "toan2c3t3",
+  "toan2m3-t3-chon": "toan2c3t3",
+  "toan2m3-t3-nhanh-them": "toan2c3t3",
+  "toan2m3-t3-nhanh-bot": "toan2c3t3",
+  "toan2m3-t3-can": "toan2c3t3",
+  "toan2m3-t3-van": "toan2c3t3",
+  "toan2m3-t3-ket": "toan2c3t3",
+  "toan2m3-t4-mo": "toan2c3t4",
+  "toan2m3-t4-chon": "toan2c3t4",
+  "toan2m3-t4-nhanh-cong": "toan2c3t4",
+  "toan2m3-t4-nhanh-them": "toan2c3t4",
+  "toan2m3-t4-cat": "toan2c3t4",
+  "toan2m3-t4-kho": "toan2c3t4",
+  "toan2m3-t4-ket": "toan2c3t4",
+  "toan2m3-trum-dau": "toan2c3trum",
+  "toan2m3-trum-san": "toan2c3trum",
+  "toan2m3-trum-mo": "toan2c3trum",
+  "toan2m3-trum-lui": "toan2c3trum",
+  "toan2m4-t1-mo": "toan2c4t1",
+  "toan2m4-t1-chon": "toan2c4t1",
+  "toan2m4-t1-nhanh-bac": "toan2c4t1",
+  "toan2m4-t1-nhanh-gio": "toan2c4t1",
+  "toan2m4-t1-suong": "toan2c4t1",
+  "toan2m4-t1-thap": "toan2c4t1",
+  "toan2m4-t1-ket": "toan2c4t1",
+  "toan2m4-t2-mo": "toan2c4t2",
+  "toan2m4-t2-chon": "toan2c4t2",
+  "toan2m4-t2-nhanh-dau": "toan2c4t2",
+  "toan2m4-t2-nhanh-cuoi": "toan2c4t2",
+  "toan2m4-t2-can": "toan2c4t2",
+  "toan2m4-t2-cat": "toan2c4t2",
+  "toan2m4-t2-ket": "toan2c4t2",
+  "toan2m4-t3-mo": "toan2c4t3",
+  "toan2m4-t3-chon": "toan2c4t3",
+  "toan2m4-t3-nhanh-nhieu": "toan2c4t3",
+  "toan2m4-t3-nhanh-it": "toan2c4t3",
+  "toan2m4-t3-thap": "toan2c4t3",
+  "toan2m4-t3-can": "toan2c4t3",
+  "toan2m4-t3-ket": "toan2c4t3",
+  "toan2m4-t4-mo": "toan2c4t4",
+  "toan2m4-t4-chon": "toan2c4t4",
+  "toan2m4-t4-nhanh-tru": "toan2c4t4",
+  "toan2m4-t4-nhanh-so": "toan2c4t4",
+  "toan2m4-t4-cat": "toan2c4t4",
+  "toan2m4-t4-thap": "toan2c4t4",
+  "toan2m4-t4-ket": "toan2c4t4",
+  "toan2m4-trum-dau": "toan2c4trum",
+  "toan2m4-trum-san": "toan2c4trum",
+  "toan2m4-trum-mo": "toan2c4trum",
+  "toan2m4-trum-lui": "toan2c4trum",
+  "toan2m5-trum-dau": "toan2c5trum",
+  "toan2m5-trum-san": "toan2c5trum",
+  "toan2m5-trum-mo": "toan2c5trum",
+  "toan2m5-trum-lui": "toan2c5trum",
+  "toan2m6-t1-mo": "toan2c6t1",
+  "toan2m6-t1-chon": "toan2c6t1",
+  "toan2m6-t1-nhanh-thang": "toan2c6t1",
+  "toan2m6-t1-nhanh-suong": "toan2c6t1",
+  "toan2m6-t1-thap": "toan2c6t1",
+  "toan2m6-t1-can": "toan2c6t1",
+  "toan2m6-t1-ket": "toan2c6t1",
+  "toan2m6-t2-mo": "toan2c6t2",
+  "toan2m6-t2-chon": "toan2c6t2",
+  "toan2m6-t2-nhanh-thap": "toan2c6t2",
+  "toan2m6-t2-nhanh-cat": "toan2c6t2",
+  "toan2m6-t2-thang": "toan2c6t2",
+  "toan2m6-t2-suong": "toan2c6t2",
+  "toan2m6-t2-ket": "toan2c6t2",
+  "toan2m6-t3-mo": "toan2c6t3",
+  "toan2m6-t3-chon": "toan2c6t3",
+  "toan2m6-t3-nhanh-can": "toan2c6t3",
+  "toan2m6-t3-nhanh-kho": "toan2c6t3",
+  "toan2m6-t3-cat": "toan2c6t3",
+  "toan2m6-t3-cua": "toan2c6t3",
+  "toan2m6-t3-ket": "toan2c6t3",
+  "toan2m6-trum-dau": "toan2c6trum",
+  "toan2m6-trum-san": "toan2c6trum",
+  "toan2m6-trum-san2": "toan2c6trum",
+  "toan2m6-trum-san3": "toan2c6trum",
+  "toan2m6-trum-san4": "toan2c6trum",
+  "toan2m6-trum-mo": "toan2c6trum",
+  "toan2m6-trum-lui": "toan2c6trum",
+  "toan2m7-t1-mo": "toan2c7t1",
+  "toan2m7-t1-chon": "toan2c7t1",
+  "toan2m7-t1-nhanh-thang": "toan2c7t1",
+  "toan2m7-t1-nhanh-suong": "toan2c7t1",
+  "toan2m7-t1-thap": "toan2c7t1",
+  "toan2m7-t1-can": "toan2c7t1",
+  "toan2m7-t1-ket": "toan2c7t1",
+  "toan2m7-t2-mo": "toan2c7t2",
+  "toan2m7-t2-chon": "toan2c7t2",
+  "toan2m7-t2-nhanh-thap": "toan2c7t2",
+  "toan2m7-t2-nhanh-cat": "toan2c7t2",
+  "toan2m7-t2-can": "toan2c7t2",
+  "toan2m7-t2-thang": "toan2c7t2",
+  "toan2m7-t2-ket": "toan2c7t2",
+  "toan2m7-t3-mo": "toan2c7t3",
+  "toan2m7-t3-chon": "toan2c7t3",
+  "toan2m7-t3-nhanh-can": "toan2c7t3",
+  "toan2m7-t3-nhanh-suong": "toan2c7t3",
+  "toan2m7-t3-thang": "toan2c7t3",
+  "toan2m7-t3-thap": "toan2c7t3",
+  "toan2m7-t3-ket": "toan2c7t3",
+  "toan2m7-trum-dau": "toan2c7trum",
+  "toan2m7-trum-san": "toan2c7trum",
+  "toan2m7-trum-san2": "toan2c7trum",
+  "toan2m7-trum-san3": "toan2c7trum",
+  "toan2m7-trum-san4": "toan2c7trum",
+  "toan2m7-trum-mo": "toan2c7trum",
+  "toan2m7-trum-lui": "toan2c7trum",
+  "toan2m8-t1-mo": "toan2c8t1",
+  "toan2m8-t1-chon": "toan2c8t1",
+  "toan2m8-t1-nhanh-ghep": "toan2c8t1",
+  "toan2m8-t1-nhanh-suong": "toan2c8t1",
+  "toan2m8-t1-thap": "toan2c8t1",
+  "toan2m8-t1-xuong": "toan2c8t1",
+  "toan2m8-t1-ket": "toan2c8t1",
+  "toan2m8-t2-mo": "toan2c8t2",
+  "toan2m8-t2-chon": "toan2c8t2",
+  "toan2m8-t2-nhanh-thang": "toan2c8t2",
+  "toan2m8-t2-nhanh-ghep": "toan2c8t2",
+  "toan2m8-t2-thap": "toan2c8t2",
+  "toan2m8-t2-can": "toan2c8t2",
+  "toan2m8-t2-ket": "toan2c8t2",
+  "toan2m8-t3-mo": "toan2c8t3",
+  "toan2m8-t3-chon": "toan2c8t3",
+  "toan2m8-t3-nhanh-ghep": "toan2c8t3",
+  "toan2m8-t3-nhanh-thap": "toan2c8t3",
+  "toan2m8-t3-xuong": "toan2c8t3",
+  "toan2m8-t3-thang": "toan2c8t3",
+  "toan2m8-t3-ket": "toan2c8t3",
+  "toan2m8-t4-mo": "toan2c8t4",
+  "toan2m8-t4-chon": "toan2c8t4",
+  "toan2m8-t4-nhanh-suong": "toan2c8t4",
+  "toan2m8-t4-nhanh-ghep": "toan2c8t4",
+  "toan2m8-t4-thap": "toan2c8t4",
+  "toan2m8-t4-can": "toan2c8t4",
+  "toan2m8-t4-ket": "toan2c8t4",
+  "toan2m8-trum-dau": "toan2c8trum",
+  "toan2m8-trum-san": "toan2c8trum",
+  "toan2m8-trum-san2": "toan2c8trum",
+  "toan2m8-trum-san3": "toan2c8trum",
+  "toan2m8-trum-san4": "toan2c8trum",
+  "toan2m8-trum-mo": "toan2c8trum",
+  "toan2m8-trum-lui": "toan2c8trum",
+  "toan2m9-t1-mo": "toan2c9t1",
+  "toan2m9-t1-chon": "toan2c9t1",
+  "toan2m9-t1-nhanh-la-ma": "toan2c9t1",
+  "toan2m9-t1-nhanh-cat": "toan2c9t1",
+  "toan2m9-t1-thap": "toan2c9t1",
+  "toan2m9-t1-thang": "toan2c9t1",
+  "toan2m9-t1-ket": "toan2c9t1",
+  "toan2m9-t2-mo": "toan2c9t2",
+  "toan2m9-t2-chon": "toan2c9t2",
+  "toan2m9-t2-nhanh-lich": "toan2c9t2",
+  "toan2m9-t2-nhanh-thu": "toan2c9t2",
+  "toan2m9-t2-thap": "toan2c9t2",
+  "toan2m9-t2-la-ma": "toan2c9t2",
+  "toan2m9-t2-ket": "toan2c9t2",
+  "toan2m9-t3-mo": "toan2c9t3",
+  "toan2m9-t3-chon": "toan2c9t3",
+  "toan2m9-t3-nhanh-dong-ho": "toan2c9t3",
+  "toan2m9-t3-nhanh-lich": "toan2c9t3",
+  "toan2m9-t3-can": "toan2c9t3",
+  "toan2m9-t3-cau": "toan2c9t3",
+  "toan2m9-t3-ket": "toan2c9t3",
+  "toan2m9-t4-mo": "toan2c9t4",
+  "toan2m9-t4-chon": "toan2c9t4",
+  "toan2m9-t4-nhanh-gio": "toan2c9t4",
+  "toan2m9-t4-nhanh-lich": "toan2c9t4",
+  "toan2m9-t4-cat": "toan2c9t4",
+  "toan2m9-t4-cua": "toan2c9t4",
+  "toan2m9-t4-ket": "toan2c9t4",
+  "toan2m9-trum-dau": "toan2c9trum",
+  "toan2m9-trum-san": "toan2c9trum",
+  "toan2m9-trum-san2": "toan2c9trum",
+  "toan2m9-trum-san3": "toan2c9trum",
+  "toan2m9-trum-san4": "toan2c9trum",
+  "toan2m9-trum-mo": "toan2c9trum",
+  "toan2m9-trum-lui": "toan2c9trum",
+  "toan2m10-t1-mo": "toan2c10t1",
+  "toan2m10-t1-chon": "toan2c10t1",
+  "toan2m10-t1-nhanh-thang": "toan2c10t1",
+  "toan2m10-t1-nhanh-can": "toan2c10t1",
+  "toan2m10-t1-thap": "toan2c10t1",
+  "toan2m10-t1-cat": "toan2c10t1",
+  "toan2m10-t1-ket": "toan2c10t1",
+  "toan2m10-t2-mo": "toan2c10t2",
+  "toan2m10-t2-chon": "toan2c10t2",
+  "toan2m10-t2-nhanh-ghep": "toan2c10t2",
+  "toan2m10-t2-nhanh-doan": "toan2c10t2",
+  "toan2m10-t2-ghep": "toan2c10t2",
+  "toan2m10-t2-thap": "toan2c10t2",
+  "toan2m10-t2-ket": "toan2c10t2",
+  "toan2m10-t3-mo": "toan2c10t3",
+  "toan2m10-t3-chon": "toan2c10t3",
+  "toan2m10-t3-nhanh-can": "toan2c10t3",
+  "toan2m10-t3-nhanh-do": "toan2c10t3",
+  "toan2m10-t3-do": "toan2c10t3",
+  "toan2m10-t3-cat": "toan2c10t3",
+  "toan2m10-t3-ket": "toan2c10t3",
+  "toan2m10-trum-dau": "toan2c10trum",
+  "toan2m10-trum-san": "toan2c10trum",
+  "toan2m10-trum-san2": "toan2c10trum",
+  "toan2m10-trum-san3": "toan2c10trum",
+  "toan2m10-trum-san4": "toan2c10trum",
+  "toan2m10-trum-mo": "toan2c10trum",
+  "toan2m10-trum-lui": "toan2c10trum",
+  "toan2m11-t1-mo": "toan2c11t1",
+  "toan2m11-t1-chon": "toan2c11t1",
+  "toan2m11-t1-nhanh-thang": "toan2c11t1",
+  "toan2m11-t1-nhanh-can": "toan2c11t1",
+  "toan2m11-t1-thap": "toan2c11t1",
+  "toan2m11-t1-cat": "toan2c11t1",
+  "toan2m11-t1-ket": "toan2c11t1",
+  "toan2m11-t2-mo": "toan2c11t2",
+  "toan2m11-t2-chon": "toan2c11t2",
+  "toan2m11-t2-nhanh-thang": "toan2c11t2",
+  "toan2m11-t2-nhanh-can": "toan2c11t2",
+  "toan2m11-t2-thap": "toan2c11t2",
+  "toan2m11-t2-cat": "toan2c11t2",
+  "toan2m11-t2-ket": "toan2c11t2",
+  "toan2m11-t3-mo": "toan2c11t3",
+  "toan2m11-t3-chon": "toan2c11t3",
+  "toan2m11-t3-nhanh-thang": "toan2c11t3",
+  "toan2m11-t3-nhanh-can": "toan2c11t3",
+  "toan2m11-t3-thap": "toan2c11t3",
+  "toan2m11-t3-cat": "toan2c11t3",
+  "toan2m11-t3-ket": "toan2c11t3",
+  "toan2m11-trum-dau": "toan2c11trum",
+  "toan2m11-trum-san": "toan2c11trum",
+  "toan2m11-trum-san2": "toan2c11trum",
+  "toan2m11-trum-san3": "toan2c11trum",
+  "toan2m11-trum-san4": "toan2c11trum",
+  "toan2m11-trum-mo": "toan2c11trum",
+  "toan2m11-trum-lui": "toan2c11trum",
+  "toan2m12-t1-mo": "toan2c12t1",
+  "toan2m12-t1-chon": "toan2c12t1",
+  "toan2m12-t1-nhanh-thang": "toan2c12t1",
+  "toan2m12-t1-nhanh-can": "toan2c12t1",
+  "toan2m12-t1-thap": "toan2c12t1",
+  "toan2m12-t1-cat": "toan2c12t1",
+  "toan2m12-t1-ket": "toan2c12t1",
+  "toan2m12-t2-mo": "toan2c12t2",
+  "toan2m12-t2-chon": "toan2c12t2",
+  "toan2m12-t2-nhanh-thang": "toan2c12t2",
+  "toan2m12-t2-nhanh-can": "toan2c12t2",
+  "toan2m12-t2-thap": "toan2c12t2",
+  "toan2m12-t2-cat": "toan2c12t2",
+  "toan2m12-t2-ket": "toan2c12t2",
+  "toan2m12-t3-mo": "toan2c12t3",
+  "toan2m12-t3-chon": "toan2c12t3",
+  "toan2m12-t3-nhanh-thang": "toan2c12t3",
+  "toan2m12-t3-nhanh-can": "toan2c12t3",
+  "toan2m12-t3-thap": "toan2c12t3",
+  "toan2m12-t3-cat": "toan2c12t3",
+  "toan2m12-t3-ket": "toan2c12t3",
+  "toan2m12-trum-dau": "toan2c12trum",
+  "toan2m12-trum-san": "toan2c12trum",
+  "toan2m12-trum-san2": "toan2c12trum",
+  "toan2m12-trum-san3": "toan2c12trum",
+  "toan2m12-trum-san4": "toan2c12trum",
+  "toan2m12-trum-mo": "toan2c12trum",
+  "toan2m12-trum-lui": "toan2c12trum",
+  "toan2m13-t1-mo": "toan2c13t1",
+  "toan2m13-t1-chon": "toan2c13t1",
+  "toan2m13-t1-nhanh-thang": "toan2c13t1",
+  "toan2m13-t1-nhanh-can": "toan2c13t1",
+  "toan2m13-t1-thap": "toan2c13t1",
+  "toan2m13-t1-cat": "toan2c13t1",
+  "toan2m13-t1-ket": "toan2c13t1",
+  "toan2m13-t2-mo": "toan2c13t2",
+  "toan2m13-t2-chon": "toan2c13t2",
+  "toan2m13-t2-nhanh-thang": "toan2c13t2",
+  "toan2m13-t2-nhanh-can": "toan2c13t2",
+  "toan2m13-t2-thap": "toan2c13t2",
+  "toan2m13-t2-cat": "toan2c13t2",
+  "toan2m13-t2-ket": "toan2c13t2",
+  "toan2m13-t3-mo": "toan2c13t3",
+  "toan2m13-t3-chon": "toan2c13t3",
+  "toan2m13-t3-nhanh-thang": "toan2c13t3",
+  "toan2m13-t3-nhanh-can": "toan2c13t3",
+  "toan2m13-t3-thap": "toan2c13t3",
+  "toan2m13-t3-cat": "toan2c13t3",
+  "toan2m13-t3-ket": "toan2c13t3",
+  "toan2m13-t4-mo": "toan2c13t4",
+  "toan2m13-t4-chon": "toan2c13t4",
+  "toan2m13-t4-nhanh-thang": "toan2c13t4",
+  "toan2m13-t4-nhanh-can": "toan2c13t4",
+  "toan2m13-t4-thap": "toan2c13t4",
+  "toan2m13-t4-cat": "toan2c13t4",
+  "toan2m13-t4-ket": "toan2c13t4",
+  "toan2m13-trum-dau": "toan2c13trum",
+  "toan2m13-trum-san": "toan2c13trum",
+  "toan2m13-trum-san2": "toan2c13trum",
+  "toan2m13-trum-san3": "toan2c13trum",
+  "toan2m13-trum-san4": "toan2c13trum",
+  "toan2m13-trum-mo": "toan2c13trum",
+  "toan2m13-trum-lui": "toan2c13trum",
+  "toan2m14-t1-mo": "toan2c14t1",
+  "toan2m14-t1-chon": "toan2c14t1",
+  "toan2m14-t1-nhanh-thang": "toan2c14t1",
+  "toan2m14-t1-nhanh-can": "toan2c14t1",
+  "toan2m14-t1-thap": "toan2c14t1",
+  "toan2m14-t1-cat": "toan2c14t1",
+  "toan2m14-t1-ket": "toan2c14t1",
+  "toan2m14-t2-mo": "toan2c14t2",
+  "toan2m14-t2-chon": "toan2c14t2",
+  "toan2m14-t2-nhanh-thang": "toan2c14t2",
+  "toan2m14-t2-nhanh-can": "toan2c14t2",
+  "toan2m14-t2-thap": "toan2c14t2",
+  "toan2m14-t2-cat": "toan2c14t2",
+  "toan2m14-t2-ket": "toan2c14t2",
+  "toan2m14-trum-dau": "toan2c14trum",
+  "toan2m14-trum-san": "toan2c14trum",
+  "toan2m14-trum-san2": "toan2c14trum",
+  "toan2m14-trum-san3": "toan2c14trum",
+  "toan2m14-trum-san4": "toan2c14trum",
+  "toan2m14-trum-mo": "toan2c14trum",
+  "toan2m14-trum-lui": "toan2c14trum",
+  "toan2m15-t1-mo": "toan2c15t1",
+  "toan2m15-t1-chon": "toan2c15t1",
+  "toan2m15-t1-nhanh-thang": "toan2c15t1",
+  "toan2m15-t1-nhanh-can": "toan2c15t1",
+  "toan2m15-t1-thap": "toan2c15t1",
+  "toan2m15-t1-cat": "toan2c15t1",
+  "toan2m15-t1-ket": "toan2c15t1",
+  "toan2m15-t2-mo": "toan2c15t2",
+  "toan2m15-t2-chon": "toan2c15t2",
+  "toan2m15-t2-nhanh-thang": "toan2c15t2",
+  "toan2m15-t2-nhanh-can": "toan2c15t2",
+  "toan2m15-t2-thap": "toan2c15t2",
+  "toan2m15-t2-cat": "toan2c15t2",
+  "toan2m15-t2-ket": "toan2c15t2",
+  "toan2m15-t3-mo": "toan2c15t3",
+  "toan2m15-t3-chon": "toan2c15t3",
+  "toan2m15-t3-nhanh-thang": "toan2c15t3",
+  "toan2m15-t3-nhanh-can": "toan2c15t3",
+  "toan2m15-t3-thap": "toan2c15t3",
+  "toan2m15-t3-cat": "toan2c15t3",
+  "toan2m15-t3-ket": "toan2c15t3",
+  "toan2m15-trum-dau": "toan2c15trum",
+  "toan2m15-trum-san": "toan2c15trum",
+  "toan2m15-trum-san2": "toan2c15trum",
+  "toan2m15-trum-san3": "toan2c15trum",
+  "toan2m15-trum-san4": "toan2c15trum",
+  "toan2m15-trum-mo": "toan2c15trum",
+  "toan2m15-trum-lui": "toan2c15trum",
+  "toan2m16-t1-mo": "toan2c16t1",
+  "toan2m16-t1-chon": "toan2c16t1",
+  "toan2m16-t1-nhanh-thang": "toan2c16t1",
+  "toan2m16-t1-nhanh-can": "toan2c16t1",
+  "toan2m16-t1-thap": "toan2c16t1",
+  "toan2m16-t1-cat": "toan2c16t1",
+  "toan2m16-t1-ket": "toan2c16t1",
+  "toan2m16-t2-mo": "toan2c16t2",
+  "toan2m16-t2-chon": "toan2c16t2",
+  "toan2m16-t2-nhanh-thang": "toan2c16t2",
+  "toan2m16-t2-nhanh-can": "toan2c16t2",
+  "toan2m16-t2-thap": "toan2c16t2",
+  "toan2m16-t2-cat": "toan2c16t2",
+  "toan2m16-t2-ket": "toan2c16t2",
+  "toan2m16-t3-mo": "toan2c16t3",
+  "toan2m16-t3-chon": "toan2c16t3",
+  "toan2m16-t3-nhanh-can": "toan2c16t3",
+  "toan2m16-t3-nhanh-thang": "toan2c16t3",
+  "toan2m16-t3-thap": "toan2c16t3",
+  "toan2m16-t3-cat": "toan2c16t3",
+  "toan2m16-t3-ket": "toan2c16t3",
+  "toan2m16-t4-mo": "toan2c16t4",
+  "toan2m16-t4-chon": "toan2c16t4",
+  "toan2m16-t4-nhanh-thang": "toan2c16t4",
+  "toan2m16-t4-nhanh-can": "toan2c16t4",
+  "toan2m16-t4-thap": "toan2c16t4",
+  "toan2m16-t4-cat": "toan2c16t4",
+  "toan2m16-t4-ket": "toan2c16t4",
+  "toan2m16-trum-dau": "toan2c16trum",
+  "toan2m16-trum-san": "toan2c16trum",
+  "toan2m16-trum-san2": "toan2c16trum",
+  "toan2m16-trum-san3": "toan2c16trum",
+  "toan2m16-trum-san4": "toan2c16trum",
+  "toan2m16-trum-mo": "toan2c16trum",
+  "toan2m16-trum-lui": "toan2c16trum",
+  "toan2m17-t1-mo": "toan2c17t1",
+  "toan2m17-t1-chon": "toan2c17t1",
+  "toan2m17-t1-nhanh-thang": "toan2c17t1",
+  "toan2m17-t1-nhanh-can": "toan2c17t1",
+  "toan2m17-t1-thap": "toan2c17t1",
+  "toan2m17-t1-cat": "toan2c17t1",
+  "toan2m17-t1-ket": "toan2c17t1",
+  "toan2m17-t2-mo": "toan2c17t2",
+  "toan2m17-t2-chon": "toan2c17t2",
+  "toan2m17-t2-nhanh-thang": "toan2c17t2",
+  "toan2m17-t2-nhanh-can": "toan2c17t2",
+  "toan2m17-t2-thap": "toan2c17t2",
+  "toan2m17-t2-cat": "toan2c17t2",
+  "toan2m17-t2-ket": "toan2c17t2",
+  "toan2m17-t3-mo": "toan2c17t3",
+  "toan2m17-t3-chon": "toan2c17t3",
+  "toan2m17-t3-nhanh-thang": "toan2c17t3",
+  "toan2m17-t3-nhanh-can": "toan2c17t3",
+  "toan2m17-t3-thap": "toan2c17t3",
+  "toan2m17-t3-cat": "toan2c17t3",
+  "toan2m17-t3-ket": "toan2c17t3",
+  "toan2m17-t4-mo": "toan2c17t4",
+  "toan2m17-t4-chon": "toan2c17t4",
+  "toan2m17-t4-nhanh-thang": "toan2c17t4",
+  "toan2m17-t4-nhanh-can": "toan2c17t4",
+  "toan2m17-t4-thap": "toan2c17t4",
+  "toan2m17-t4-cat": "toan2c17t4",
+  "toan2m17-t4-ket": "toan2c17t4",
+  "toan2m17-trum-dau": "toan2c17trum",
+  "toan2m17-trum-san": "toan2c17trum",
+  "toan2m17-trum-san2": "toan2c17trum",
+  "toan2m17-trum-san3": "toan2c17trum",
+  "toan2m17-trum-san4": "toan2c17trum",
+  "toan2m17-trum-mo": "toan2c17trum",
+  "toan2m17-trum-lui": "toan2c17trum",
+  "toan2m18-t1-mo": "toan2c18t1",
+  "toan2m18-t1-chon": "toan2c18t1",
+  "toan2m18-t1-nhanh-thang": "toan2c18t1",
+  "toan2m18-t1-nhanh-can": "toan2c18t1",
+  "toan2m18-t1-thap": "toan2c18t1",
+  "toan2m18-t1-cat": "toan2c18t1",
+  "toan2m18-t1-ket": "toan2c18t1",
+  "toan2m18-t2-mo": "toan2c18t2",
+  "toan2m18-t2-chon": "toan2c18t2",
+  "toan2m18-t2-nhanh-thang": "toan2c18t2",
+  "toan2m18-t2-nhanh-can": "toan2c18t2",
+  "toan2m18-t2-thap": "toan2c18t2",
+  "toan2m18-t2-cat": "toan2c18t2",
+  "toan2m18-t2-ket": "toan2c18t2",
+  "toan2m18-t3-mo": "toan2c18t3",
+  "toan2m18-t3-chon": "toan2c18t3",
+  "toan2m18-t3-nhanh-thang": "toan2c18t3",
+  "toan2m18-t3-nhanh-can": "toan2c18t3",
+  "toan2m18-t3-thap": "toan2c18t3",
+  "toan2m18-t3-cat": "toan2c18t3",
+  "toan2m18-t3-ket": "toan2c18t3",
+  "toan2m18-trum-dau": "toan2c18trum",
+  "toan2m18-trum-san": "toan2c18trum",
+  "toan2m18-trum-san2": "toan2c18trum",
+  "toan2m18-trum-san3": "toan2c18trum",
+  "toan2m18-trum-san4": "toan2c18trum",
+  "toan2m18-trum-mo": "toan2c18trum",
+  "toan2m18-trum-lui": "toan2c18trum",
+  "toan2m19-t1-mo": "toan2c19t1",
+  "toan2m19-t1-chon": "toan2c19t1",
+  "toan2m19-t1-nhanh-thang": "toan2c19t1",
+  "toan2m19-t1-nhanh-can": "toan2c19t1",
+  "toan2m19-t1-thap": "toan2c19t1",
+  "toan2m19-t1-cat": "toan2c19t1",
+  "toan2m19-t1-ket": "toan2c19t1",
+  "toan2m19-t2-mo": "toan2c19t2",
+  "toan2m19-t2-chon": "toan2c19t2",
+  "toan2m19-t2-nhanh-thang": "toan2c19t2",
+  "toan2m19-t2-nhanh-can": "toan2c19t2",
+  "toan2m19-t2-thap": "toan2c19t2",
+  "toan2m19-t2-cat": "toan2c19t2",
+  "toan2m19-t2-ket": "toan2c19t2",
+  "toan2m19-trum-dau": "toan2c19trum",
+  "toan2m19-trum-san": "toan2c19trum",
+  "toan2m19-trum-san2": "toan2c19trum",
+  "toan2m19-trum-san3": "toan2c19trum",
+  "toan2m19-trum-san4": "toan2c19trum",
+  "toan2m19-trum-mo": "toan2c19trum",
+  "toan2m19-trum-lui": "toan2c19trum",
+  "toan2m20-t1-mo": "toan2c20t1",
+  "toan2m20-t1-chon": "toan2c20t1",
+  "toan2m20-t1-nhanh-thang": "toan2c20t1",
+  "toan2m20-t1-nhanh-can": "toan2c20t1",
+  "toan2m20-t1-thap": "toan2c20t1",
+  "toan2m20-t1-cat": "toan2c20t1",
+  "toan2m20-t1-ket": "toan2c20t1",
+  "toan2m20-t2-mo": "toan2c20t2",
+  "toan2m20-t2-chon": "toan2c20t2",
+  "toan2m20-t2-nhanh-thang": "toan2c20t2",
+  "toan2m20-t2-nhanh-can": "toan2c20t2",
+  "toan2m20-t2-thap": "toan2c20t2",
+  "toan2m20-t2-cat": "toan2c20t2",
+  "toan2m20-t2-ket": "toan2c20t2",
+  "toan2m20-t3-mo": "toan2c20t3",
+  "toan2m20-t3-chon": "toan2c20t3",
+  "toan2m20-t3-nhanh-thang": "toan2c20t3",
+  "toan2m20-t3-nhanh-can": "toan2c20t3",
+  "toan2m20-t3-thap": "toan2c20t3",
+  "toan2m20-t3-cat": "toan2c20t3",
+  "toan2m20-t3-ket": "toan2c20t3",
+  "toan2m20-t4-mo": "toan2c20t4",
+  "toan2m20-t4-chon": "toan2c20t4",
+  "toan2m20-t4-nhanh-thang": "toan2c20t4",
+  "toan2m20-t4-nhanh-can": "toan2c20t4",
+  "toan2m20-t4-thap": "toan2c20t4",
+  "toan2m20-t4-cat": "toan2c20t4",
+  "toan2m20-t4-ket": "toan2c20t4",
+  "toan2m20-trum-dau": "toan2c20trum",
+  "toan2m20-trum-san": "toan2c20trum",
+  "toan2m20-trum-san2": "toan2c20trum",
+  "toan2m20-trum-san3": "toan2c20trum",
+  "toan2m20-trum-san4": "toan2c20trum",
+  "toan2m20-trum-mo": "toan2c20trum",
+  "toan2m20-trum-lui": "toan2c20trum",
+  "toan2m21-t1-mo": "toan2c21t1",
+  "toan2m21-t1-chon": "toan2c21t1",
+  "toan2m21-t1-nhanh-thang": "toan2c21t1",
+  "toan2m21-t1-nhanh-can": "toan2c21t1",
+  "toan2m21-t1-thap": "toan2c21t1",
+  "toan2m21-t1-cat": "toan2c21t1",
+  "toan2m21-t1-ket": "toan2c21t1",
+  "toan2m21-t2-mo": "toan2c21t2",
+  "toan2m21-t2-chon": "toan2c21t2",
+  "toan2m21-t2-nhanh-thang": "toan2c21t2",
+  "toan2m21-t2-nhanh-can": "toan2c21t2",
+  "toan2m21-t2-thap": "toan2c21t2",
+  "toan2m21-t2-cat": "toan2c21t2",
+  "toan2m21-t2-ket": "toan2c21t2",
+  "toan2m21-t3-mo": "toan2c21t3",
+  "toan2m21-t3-chon": "toan2c21t3",
+  "toan2m21-t3-nhanh-thang": "toan2c21t3",
+  "toan2m21-t3-nhanh-can": "toan2c21t3",
+  "toan2m21-t3-thap": "toan2c21t3",
+  "toan2m21-t3-cat": "toan2c21t3",
+  "toan2m21-t3-ket": "toan2c21t3",
+  "toan2m21-trum-dau": "toan2c21trum",
+  "toan2m21-trum-san": "toan2c21trum",
+  "toan2m21-trum-san2": "toan2c21trum",
+  "toan2m21-trum-san3": "toan2c21trum",
+  "toan2m21-trum-san4": "toan2c21trum",
+  "toan2m21-trum-mo": "toan2c21trum",
+  "toan2m21-trum-lui": "toan2c21trum",
+  "toan2m22-t1-mo": "toan2c22t1",
+  "toan2m22-t1-chon": "toan2c22t1",
+  "toan2m22-t1-nhanh-thang": "toan2c22t1",
+  "toan2m22-t1-nhanh-can": "toan2c22t1",
+  "toan2m22-t1-thap": "toan2c22t1",
+  "toan2m22-t1-cat": "toan2c22t1",
+  "toan2m22-t1-ket": "toan2c22t1",
+  "toan2m22-t2-mo": "toan2c22t2",
+  "toan2m22-t2-chon": "toan2c22t2",
+  "toan2m22-t2-nhanh-thang": "toan2c22t2",
+  "toan2m22-t2-nhanh-can": "toan2c22t2",
+  "toan2m22-t2-thap": "toan2c22t2",
+  "toan2m22-t2-cat": "toan2c22t2",
+  "toan2m22-t2-ket": "toan2c22t2",
+  "toan2m22-t3-mo": "toan2c22t3",
+  "toan2m22-t3-chon": "toan2c22t3",
+  "toan2m22-t3-nhanh-thang": "toan2c22t3",
+  "toan2m22-t3-nhanh-can": "toan2c22t3",
+  "toan2m22-t3-thap": "toan2c22t3",
+  "toan2m22-t3-cat": "toan2c22t3",
+  "toan2m22-t3-ket": "toan2c22t3",
+  "toan2m22-trum-dau": "toan2c22trum",
+  "toan2m22-trum-san": "toan2c22trum",
+  "toan2m22-trum-san2": "toan2c22trum",
+  "toan2m22-trum-san3": "toan2c22trum",
+  "toan2m22-trum-san4": "toan2c22trum",
+  "toan2m22-trum-mo": "toan2c22trum",
+  "toan2m22-trum-lui": "toan2c22trum",
+  "toan2m23-t1-mo": "toan2c23t1",
+  "toan2m23-t1-chon": "toan2c23t1",
+  "toan2m23-t1-nhanh-thang": "toan2c23t1",
+  "toan2m23-t1-nhanh-can": "toan2c23t1",
+  "toan2m23-t1-thap": "toan2c23t1",
+  "toan2m23-t1-cat": "toan2c23t1",
+  "toan2m23-t1-ket": "toan2c23t1",
+  "toan2m23-t2-mo": "toan2c23t2",
+  "toan2m23-t2-chon": "toan2c23t2",
+  "toan2m23-t2-nhanh-thang": "toan2c23t2",
+  "toan2m23-t2-nhanh-can": "toan2c23t2",
+  "toan2m23-t2-thap": "toan2c23t2",
+  "toan2m23-t2-cat": "toan2c23t2",
+  "toan2m23-t2-ket": "toan2c23t2",
+  "toan2m23-trum-dau": "toan2c23trum",
+  "toan2m23-trum-san": "toan2c23trum",
+  "toan2m23-trum-san2": "toan2c23trum",
+  "toan2m23-trum-san3": "toan2c23trum",
+  "toan2m23-trum-san4": "toan2c23trum",
+  "toan2m23-trum-mo": "toan2c23trum",
+  "toan2m23-trum-lui": "toan2c23trum",
+  "toan2m5-t1-mo": "toan2c5t1",
+  "toan2m5-t1-chon": "toan2c5t1",
+  "toan2m5-t1-nhanh-gao": "toan2c5t1",
+  "toan2m5-t1-nhanh-cam": "toan2c5t1",
+  "toan2m5-t1-thap": "toan2c5t1",
+  "toan2m5-t1-thang": "toan2c5t1",
+  "toan2m5-t1-ket": "toan2c5t1",
+  "toan2m5-t2-mo": "toan2c5t2",
+  "toan2m5-t2-chon": "toan2c5t2",
+  "toan2m5-t2-nhanh-ca": "toan2c5t2",
+  "toan2m5-t2-nhanh-chai": "toan2c5t2",
+  "toan2m5-t2-thap": "toan2c5t2",
+  "toan2m5-t2-cat": "toan2c5t2",
+  "toan2m5-t2-ket": "toan2c5t2",
+  "toan2m5-t3-mo": "toan2c5t3",
+  "toan2m5-t3-chon": "toan2c5t3",
+  "toan2m5-t3-nhanh-can": "toan2c5t3",
+  "toan2m5-t3-nhanh-dong": "toan2c5t3",
+  "toan2m5-t3-thang": "toan2c5t3",
+  "toan2m5-t3-thap": "toan2c5t3",
+  "toan2m5-t3-ket": "toan2c5t3",
+  "toan2m5-t4-mo": "toan2c5t4",
+  "toan2m5-t4-chon": "toan2c5t4",
+  "toan2m5-t4-nhanh-can": "toan2c5t4",
+  "toan2m5-t4-nhanh-dong": "toan2c5t4",
+  "toan2m5-t4-cat": "toan2c5t4",
+  "toan2m5-t4-thap": "toan2c5t4",
+  "toan2m5-t4-ket": "toan2c5t4"
 };
 var __tayLoaded = {};
 function napChunkTay(ten, cb){
@@ -5484,7 +6549,7 @@ function startChallenge(st){
   var setType = c.laDonTrum ? "boss" : SET_TYPES[S.challengeIdx % SET_TYPES.length];
   S.challengeIdx++;
   S.chal = { canh: c, setType: setType, done: 0, soCau: Math.max(1, (c.rutCau && c.rutCau.soCau) || 1), bienCoUsed: false, rescue: false, vkBase: st.vkBase || null };
-  if (setType === "door" && !dangTheGioiToan() && !(st.anh && st.anh.indexOf("tin") === 0)) { taiAnh("cua-mo"); setSceneImage("cua-dong"); }
+  if (setType === "door" && !dangTheGioiToan() && !(st.anh && (st.anh.indexOf("tin") === 0 || st.anh.indexOf("toan") === 0))) { taiAnh("cua-mo"); setSceneImage("cua-dong"); }
   if (c.bienCo) taiAnh("cau-suong");
   showDialogue("Người kể chuyện", c.danChuyen || "", [{ label: "Đối mặt thử thách", fn: function(){ nextQuestion(); } }]);
   phatGiong(st.vkDan); /* lời dẫn vào thử thách vừa hiện: phát giọng Người kể của lời dẫn đó (v3.1.1) */
@@ -5499,7 +6564,7 @@ function nextQuestion(){
   if (!q) { ch.done = ch.soCau; nextQuestion(); return; }
   ch.q = q;
   ch.opts = shuffle(q.phuongAn.map(function(p, i){ return { text: p, right: i === q.dapAn, goc: i }; }));
-  setSceneImage(ch.rescue ? "cau-suong" : (ch.setType === "door" && !dangTheGioiToan() && !(ch.canh.anh && ch.canh.anh.indexOf("tin") === 0) ? "cua-dong" : ch.canh.anh));
+  setSceneImage(ch.rescue ? "cau-suong" : (ch.setType === "door" && !dangTheGioiToan() && !(ch.canh.anh && (ch.canh.anh.indexOf("tin") === 0 || ch.canh.anh.indexOf("toan") === 0)) ? "cua-dong" : ch.canh.anh));
   if (ch.rescue) datTrangThaiNhac("hy-vong", "thuong", null);
   else if (S.boss) datTrangThaiNhac("hoi-hop", "thuong", S.muaId);
   else datTrangThaiNhac(chuDeTheoMon((muaById(S.muaId) || {}).mon), "cang", S.muaId);
