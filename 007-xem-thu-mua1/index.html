@@ -1016,7 +1016,7 @@ var CAU_TIENG_ANH_THEO_LOP = {};
 var CAU_KHOA_HOC_THEO_LOP = {};
 var CAU_CONG_NGHE_THEO_LOP = {};
 var CAU_LICH_SU_DIA_LI_THEO_LOP = {};
-var PHIEN_BAN = "v3.5.3-thu244";
+var PHIEN_BAN = "v3.5.3-thu245";
 var DICH_VU_DL_URL = "https://script.google.com/macros/s/AKfycbyzLjsUUtfUBXK3LZXBNtQfy36dX0EMtXVBQspmpRipNAE3QSI8yopI0zzS8EFMiS0gcw/exec";
 var PB_DULIEU = "v3.1.3";
 var AM_TINH_URL = "https://pub-349d00f579b3482c83e10c2141fc507e.r2.dev"; /* Kho tinh Cloudflare R2: goc phat MP3 long tieng cong khai (v3.2) */
@@ -2688,6 +2688,10 @@ var ANH_GHIDE = {
   "tv1-c2/t2": {
     canh: { 1: "tv1m2-t2-mo", 2: "tv1m2-t2-chon", 3: "tv1m2-t2-vuon", 4: "tv1m2-t2-vuon", 5: "tv1m2-t2-ket" },
     con: { "2-1-1": "tv1m2-t2-cay", "2-1-2": "tv1m2-t2-cam", "2-2-1": "tv1m2-t2-goc", "2-2-2": "tv1m2-t2-cam" }
+  },
+  "tv1-c2/t3": {
+    canh: { 1: "tv1m2-t3-mo", 2: "tv1m2-t3-chon", 3: "tv1m2-t3-cay", 4: "tv1m2-t3-cay", 5: "tv1m2-t3-ket" },
+    con: { "2-1-1": "tv1m2-t3-doi", "2-1-2": "tv1m2-t3-mu", "2-2-1": "tv1m2-t3-tim", "2-2-2": "tv1m2-t3-mu" }
   }
 };
 ANH_KET["tin3-c1"] = { "t1": "tin3m1-t1-ket2" };
@@ -2931,7 +2935,14 @@ var ANH_TAY = {
 ,
   "tv1m1-t4-mo": "tv1c1t4", "tv1m1-t4-chon": "tv1c1t4", "tv1m1-t4-hom": "tv1c1t4", "tv1m1-t4-cay": "tv1c1t4", "tv1m1-t4-co": "tv1c1t4", "tv1m1-t4-cau": "tv1c1t4", "tv1m1-t4-ket": "tv1c1t4"
 ,
-  "tv1m1-trum-mo": "tv1c1trum", "tv1m1-trum-suong": "tv1c1trum", "tv1m1-trum-a": "tv1c1trum", "tv1m1-trum-b": "tv1c1trum", "tv1m1-trum-c": "tv1c1trum", "tv1m1-trum-cua": "tv1c1trum", "tv1m1-trum-dong": "tv1c1trum", "tv1m2-t1-mo": "tv1c2t1", "tv1m2-t1-chon": "tv1c2t1", "tv1m2-t1-suoi": "tv1c2t1", "tv1m2-t1-vong": "tv1c2t1", "tv1m2-t1-la": "tv1c2t1", "tv1m2-t1-cay": "tv1c2t1", "tv1m2-t1-ket": "tv1c2t1", "tv1m2-t2-mo": "tv1c2t2", "tv1m2-t2-chon": "tv1c2t2", "tv1m2-t2-cay": "tv1c2t2", "tv1m2-t2-goc": "tv1c2t2", "tv1m2-t2-cam": "tv1c2t2", "tv1m2-t2-vuon": "tv1c2t2", "tv1m2-t2-ket": "tv1c2t2"
+  "tv1m1-trum-mo": "tv1c1trum", "tv1m1-trum-suong": "tv1c1trum", "tv1m1-trum-a": "tv1c1trum", "tv1m1-trum-b": "tv1c1trum", "tv1m1-trum-c": "tv1c1trum", "tv1m1-trum-cua": "tv1c1trum", "tv1m1-trum-dong": "tv1c1trum", "tv1m2-t1-mo": "tv1c2t1", "tv1m2-t1-chon": "tv1c2t1", "tv1m2-t1-suoi": "tv1c2t1", "tv1m2-t1-vong": "tv1c2t1", "tv1m2-t1-la": "tv1c2t1", "tv1m2-t1-cay": "tv1c2t1", "tv1m2-t1-ket": "tv1c2t1", "tv1m2-t2-mo": "tv1c2t2", "tv1m2-t2-chon": "tv1c2t2", "tv1m2-t2-cay": "tv1c2t2", "tv1m2-t2-goc": "tv1c2t2", "tv1m2-t2-cam": "tv1c2t2", "tv1m2-t2-vuon": "tv1c2t2", "tv1m2-t2-ket": "tv1c2t2",
+  "tv1m2-t3-mo": "tv1c2t3",
+  "tv1m2-t3-chon": "tv1c2t3",
+  "tv1m2-t3-doi": "tv1c2t3",
+  "tv1m2-t3-tim": "tv1c2t3",
+  "tv1m2-t3-mu": "tv1c2t3",
+  "tv1m2-t3-cay": "tv1c2t3",
+  "tv1m2-t3-ket": "tv1c2t3"
 };
 var __tayLoaded = {};
 function napChunkTay(ten, cb){
