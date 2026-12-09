@@ -1016,7 +1016,7 @@ var CAU_TIENG_ANH_THEO_LOP = {};
 var CAU_KHOA_HOC_THEO_LOP = {};
 var CAU_CONG_NGHE_THEO_LOP = {};
 var CAU_LICH_SU_DIA_LI_THEO_LOP = {};
-var PHIEN_BAN = "v3.5.3-thu245";
+var PHIEN_BAN = "v3.5.3-thu246";
 var DICH_VU_DL_URL = "https://script.google.com/macros/s/AKfycbyzLjsUUtfUBXK3LZXBNtQfy36dX0EMtXVBQspmpRipNAE3QSI8yopI0zzS8EFMiS0gcw/exec";
 var PB_DULIEU = "v3.1.3";
 var AM_TINH_URL = "https://pub-349d00f579b3482c83e10c2141fc507e.r2.dev"; /* Kho tinh Cloudflare R2: goc phat MP3 long tieng cong khai (v3.2) */
@@ -2692,6 +2692,10 @@ var ANH_GHIDE = {
   "tv1-c2/t3": {
     canh: { 1: "tv1m2-t3-mo", 2: "tv1m2-t3-chon", 3: "tv1m2-t3-cay", 4: "tv1m2-t3-cay", 5: "tv1m2-t3-ket" },
     con: { "2-1-1": "tv1m2-t3-doi", "2-1-2": "tv1m2-t3-mu", "2-2-1": "tv1m2-t3-tim", "2-2-2": "tv1m2-t3-mu" }
+  },
+  "tv1-c2/t4": {
+    canh: { 1: "tv1m2-t4-mo", 2: "tv1m2-t4-chon", 3: "tv1m2-t4-cay", 4: "tv1m2-t4-cay", 5: "tv1m2-t4-ket" },
+    con: { "2-1-1": "tv1m2-t4-buoc", "2-1-2": "tv1m2-t4-da", "2-2-1": "tv1m2-t4-tim", "2-2-2": "tv1m2-t4-da" }
   }
 };
 ANH_KET["tin3-c1"] = { "t1": "tin3m1-t1-ket2" };
@@ -2942,7 +2946,14 @@ var ANH_TAY = {
   "tv1m2-t3-tim": "tv1c2t3",
   "tv1m2-t3-mu": "tv1c2t3",
   "tv1m2-t3-cay": "tv1c2t3",
-  "tv1m2-t3-ket": "tv1c2t3"
+  "tv1m2-t3-ket": "tv1c2t3",
+  "tv1m2-t4-mo": "tv1c2t4",
+  "tv1m2-t4-chon": "tv1c2t4",
+  "tv1m2-t4-buoc": "tv1c2t4",
+  "tv1m2-t4-tim": "tv1c2t4",
+  "tv1m2-t4-da": "tv1c2t4",
+  "tv1m2-t4-cay": "tv1c2t4",
+  "tv1m2-t4-ket": "tv1c2t4"
 };
 var __tayLoaded = {};
 function napChunkTay(ten, cb){
