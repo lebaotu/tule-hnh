@@ -1016,7 +1016,7 @@ var CAU_TIENG_ANH_THEO_LOP = {};
 var CAU_KHOA_HOC_THEO_LOP = {};
 var CAU_CONG_NGHE_THEO_LOP = {};
 var CAU_LICH_SU_DIA_LI_THEO_LOP = {};
-var PHIEN_BAN = "v3.5.3-thu247";
+var PHIEN_BAN = "v3.5.3-thu248";
 var DICH_VU_DL_URL = "https://script.google.com/macros/s/AKfycbyzLjsUUtfUBXK3LZXBNtQfy36dX0EMtXVBQspmpRipNAE3QSI8yopI0zzS8EFMiS0gcw/exec";
 var PB_DULIEU = "v3.1.3";
 var AM_TINH_URL = "https://pub-349d00f579b3482c83e10c2141fc507e.r2.dev"; /* Kho tinh Cloudflare R2: goc phat MP3 long tieng cong khai (v3.2) */
@@ -2701,6 +2701,11 @@ var ANH_GHIDE = {
     canh: { 1: "tv1m2-trum-mo", 2: "tv1m2-trum-suong", 3: "tv1m2-trum-a", 4: "tv1m2-trum-b", 5: "tv1m2-trum-c", 6: "tv1m2-trum-cua" },
     dong: { "6-1": "tv1m2-trum-dong" }
   }
+,
+  "tv1-c3/t1": {
+    canh: { 1: "tv1m3-t1-mo", 2: "tv1m3-t1-chon", 3: "tv1m3-t1-luong", 4: "tv1m3-t1-luong", 5: "tv1m3-t1-ket" },
+    con: { "2-1-1": "tv1m3-t1-mam", "2-1-2": "tv1m3-t1-la", "2-2-1": "tv1m3-t1-suong", "2-2-2": "tv1m3-t1-la" }
+  }
 };
 ANH_KET["tin3-c1"] = { "t1": "tin3m1-t1-ket2" };
 /* Anh lam tay tach chunk: khoa anh -> ten chunk trong thu muc anh-tay/ canh app xem thu.
@@ -2964,7 +2969,14 @@ var ANH_TAY = {
   "tv1m2-trum-b": "tv1c2trum",
   "tv1m2-trum-c": "tv1c2trum",
   "tv1m2-trum-cua": "tv1c2trum",
-  "tv1m2-trum-dong": "tv1c2trum"
+  "tv1m2-trum-dong": "tv1c2trum",
+  "tv1m3-t1-mo": "tv1c3t1",
+  "tv1m3-t1-chon": "tv1c3t1",
+  "tv1m3-t1-mam": "tv1c3t1",
+  "tv1m3-t1-la": "tv1c3t1",
+  "tv1m3-t1-suong": "tv1c3t1",
+  "tv1m3-t1-luong": "tv1c3t1",
+  "tv1m3-t1-ket": "tv1c3t1"
 };
 var __tayLoaded = {};
 function napChunkTay(ten, cb){
