@@ -682,7 +682,7 @@
       /* ============================================================
          ĐỒNG BỘ LẠI CHẾ ĐỘ SÁNG (theo góp ý của thầy):
          1) Hàng kết quả tìm kiếm dùng ĐÚNG kiểu ô tên lớp trong thẻ khối
-            (nền kem --bg + bóng LÚN, giống ô "Phiên bản v1.7") thay cho thẻ kem nổi.
+            (nền kem --bg + bóng LÚN, giống ô "Phiên bản v1.8") thay cho thẻ kem nổi.
          2) Pill trạng thái học sinh mang bóng lún đồng bộ mặt nền.
          3) Header bảng tháng, ô nhận xét nháp (cuối kỳ) và ô gợi ý
             chuyển về tông KEM LÚN như ô tìm kiếm / ô nhập — bỏ xanh lệch tông.
@@ -690,7 +690,7 @@
             hiện tại (kem đất nặn, nút xanh đậm #2f5d8a) ở cả sáng và tối.
          ============================================================ */
       /* 1) Tìm học sinh = một hàng chip KEM LÚN giống ô tên lớp ở thẻ khối
-            và ô "Phiên bản v1.7" (nền --bg + bóng lún --neu-in-sm) */
+            và ô "Phiên bản v1.8" (nền --bg + bóng lún --neu-in-sm) */
       .search-item{
         background:var(--bg); border:0; border-radius:999px;
         box-shadow:var(--neu-in-sm); padding:10px 18px; min-height:52px;
@@ -1765,6 +1765,7 @@
         font-size:1.7rem; font-weight:800; letter-spacing:.55em; text-indent:.55em;
         padding:13px 10px; border:0; border-radius:999px;
         background:var(--bg); color:var(--ink); box-shadow:var(--neu-in); min-height:60px;
+        -webkit-text-security:disc;
       }
       .pin-input:focus{ outline:3px solid var(--accent-2); outline-offset:1px; }
       .lock-err{ color:var(--bad); font-weight:700; font-size:.93rem; margin-top:12px; line-height:1.5; }
@@ -1784,6 +1785,7 @@
         font-size:1.25rem; font-weight:700; letter-spacing:.18em; text-indent:.18em;
         padding:13px 12px; border:0; border-radius:999px;
         background:var(--bg); color:var(--ink); box-shadow:var(--neu-in); min-height:60px;
+        -webkit-text-security:disc;
       }
       .house-input:focus{ outline:3px solid var(--accent-2); outline-offset:1px; }
       .house-badge{
@@ -1882,7 +1884,7 @@
           <h1 class="app-title" data-i18n-html="appTitle">Sổ Theo Dõi <span class="hl">Học Sinh</span></h1>
           <p class="app-sub" data-i18n="appSub">Theo dõi, đánh giá và nhận xét học sinh môn Tin học theo từng tháng (tháng 9 – tháng 5) — ghi nhận nhanh ngay trong tiết học, chỉ bấm chọn, không chấm điểm số.</p>
           <p class="author-line" data-i18n-html="authorLine">Giáo viên Tin học: <b>Lê Bảo Tú</b> · Năm học 2026–2027</p>
-          <span class="ver-chip" data-i18n="verChip">Phiên bản v1.7</span>
+          <span class="ver-chip" data-i18n="verChip">Phiên bản v1.8</span>
         </div>
 
         <div class="khoi-grid" id="khoiGrid"></div>
@@ -2136,7 +2138,7 @@
           <div class="bridge-box" id="bridgeHaveBox">
             <h4 data-i18n="bridgeHaveTitle">Đã có mã kết nối</h4>
             <p data-i18n="bridgeHaveDesc">Trên máy đầu tiên, mở mục “Mã kết nối cho máy khác” để lấy mã (hoặc quét QR bằng camera để lấy chuỗi mã), rồi dán mã vào ô này và bấm Kết nối. Máy này sẽ tự lưu địa chỉ đồng bộ trong két mã hoá — không cần dán địa chỉ /exec dài.</p>
-            <input class="ti" id="bridgeInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dán mã STH1-… vào đây" data-i18n-ph="bridgeInputPh" />
+            <input class="ti" id="bridgeInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dán mã STH1-… vào đây" data-i18n-ph="bridgeInputPh" />
             <div class="row">
               <button class="btn primary" id="btnBridgeConnect" type="button" data-i18n="btnBridgeConnect">Kết nối bằng mã</button>
             </div>
@@ -2221,7 +2223,7 @@
         <div class="card set-block">
           <h3 data-i18n="infoTitle">Thông tin</h3>
           <p data-i18n-html="infoAuthor">Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, 158 Hà Huy Tập, Phường Thanh Khê, Thành phố Đà Nẵng.<br />
-          Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.7. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.</p>
+          Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.8. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.</p>
           <h4>Cách sổ này bám thông tư</h4>
           <ul class="basis-list">
             <li>Thông tư 27 — đánh giá thường xuyên bằng nhận xét, không chấm điểm số: trong tiết, thầy chỉ ghi nhận lượt tích cực theo 6 tiêu chí; ô tháng không có điểm, không có cột tổng.</li>
@@ -2498,7 +2500,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         appTitle:"Sổ Theo Dõi <span class=\"hl\">Học Sinh</span>",
         appSub:"Theo dõi, đánh giá và nhận xét học sinh môn Tin học theo từng tháng (tháng 9 – tháng 5) — ghi nhận nhanh ngay trong tiết học, chỉ bấm chọn, không chấm điểm số.",
         authorLine:"Giáo viên Tin học: <b>Lê Bảo Tú</b> · Năm học 2026–2027",
-        verChip:"Phiên bản v1.7",
+        verChip:"Phiên bản v1.8",
         searchTitle:"Tìm học sinh", searchHint:"Gõ vài chữ trong tên — tìm trong cả 21 lớp, bấm vào tên để mở hồ sơ của em.",
         searchPh:"Ví dụ: Gia Hân, Minh Khang…",
         sceneLeftLabel:"Trong tiết · Thầy cô ghi nhận", sceneRightLabel:"Màn hình chiếu · Nhập nhận xét",
@@ -2567,7 +2569,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         resetDesc:"Xoá toàn bộ lượt ghi nhận, mức tháng và nhận xét của năm học này, giữ nguyên danh sách 21 lớp nạp sẵn để bắt đầu năm mới.",
         btnResetYear:"Xoá dữ liệu năm học này",
         infoTitle:"Thông tin",
-        infoAuthor:"Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, 158 Hà Huy Tập, Phường Thanh Khê, Thành phố Đà Nẵng.<br />Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.7. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.",
+        infoAuthor:"Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, 158 Hà Huy Tập, Phường Thanh Khê, Thành phố Đà Nẵng.<br />Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.8. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.",
         btnOpenProfile:"Mở hồ sơ của em", close:"Đóng",
         cellMucLbl:"Mức tháng (thầy chốt)", mucRT:"Rất tốt", mucT:"Tốt", mucCG:"Cần cố gắng", mucEmpty:"Để trống (—)",
         cellCmtLbl:"Nhận xét tháng — bấm chọn một câu", cellCmtCustomLbl:"Hoặc viết câu riêng",
@@ -2675,7 +2677,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         appTitle:"Student <span class=\"hl\">Logbook</span>",
         appSub:"Track, assess and comment on ICT students month by month (September – May) — record in one tap during the lesson, no marks, just taps.",
         authorLine:"ICT teacher: <b>Lê Bảo Tú</b> · School year 2026–2027",
-        verChip:"Version v1.7",
+        verChip:"Version v1.8",
         searchTitle:"Find a student", searchHint:"Type a few letters of the name — searches all 21 classes; tap a name to open that student's profile.",
         searchPh:"E.g. Gia Hân, Minh Khang…",
         sceneLeftLabel:"In class · Teacher records", sceneRightLabel:"Projector screen · Enter comments",
@@ -2744,7 +2746,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         resetDesc:"Delete all records, monthly levels and comments of this school year, keeping the built-in roster of 21 classes to start the new year.",
         btnResetYear:"Delete this school year's data",
         infoTitle:"About",
-        infoAuthor:"Author: <b>Lê Bảo Tú</b> — ICT teacher, Huỳnh Ngọc Huệ Primary School, 158 Hà Huy Tập, Thanh Khê Ward, Đà Nẵng City.<br />Product: ICT student logbook for grades 3–5, version v1.7. The logbook is the teacher's working tool; official end-of-term comments and levels are still entered into the school database as regulated.",
+        infoAuthor:"Author: <b>Lê Bảo Tú</b> — ICT teacher, Huỳnh Ngọc Huệ Primary School, 158 Hà Huy Tập, Thanh Khê Ward, Đà Nẵng City.<br />Product: ICT student logbook for grades 3–5, version v1.8. The logbook is the teacher's working tool; official end-of-term comments and levels are still entered into the school database as regulated.",
         btnOpenProfile:"Open this student's profile", close:"Close",
         cellMucLbl:"Monthly level (your final call)", mucRT:"Excellent", mucT:"Good", mucCG:"Needs effort", mucEmpty:"Leave blank (—)",
         cellCmtLbl:"Monthly comment — tap to pick one", cellCmtCustomLbl:"Or write your own sentence",
@@ -4247,7 +4249,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
        xét cuối kỳ, chủ đề (giaoDien), ngôn ngữ (ngonNgu) và địa chỉ Apps
        Script (diaChiDongBo). */
     function buildBackupData(){
-      return { app:"so-theo-doi-hoc-sinh", phienBan:"v1.7", namHoc:"2026-2027", xuatLuc:new Date().toISOString(),
+      return { app:"so-theo-doi-hoc-sinh", phienBan:"v1.8", namHoc:"2026-2027", xuatLuc:new Date().toISOString(),
         roster:state.roster, records:state.records, term:state.term,
         giaoDien:uiTheme, ngonNgu:LANG, diaChiDongBo:syncUrl };
     }
@@ -4872,6 +4874,102 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var p2 = $("pinInput2"); if (p2) p2.value = "";
       if (card){ card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); }
     }
+    /* ================= ẨN SỐ TỨC THÌ KHI NHẬP MÃ =================
+       Yêu cầu của thầy: chữ số KHÔNG ĐƯỢC hiện ra dù chỉ 0,5 giây —
+       người đứng gần liếc nhanh vẫn đoán được. Cách làm ở đây: số
+       thật chỉ sống trong biến nhớ (real) của từng ô; nội dung thật
+       của ô nhập lúc nào cũng CHỈ gồm các dấu chấm • (độ dài bằng số
+       ký tự đã nhập) nên không có khung hình nào từng chứa chữ số.
+       - Gõ phím: chặn ngay ở beforeinput — ký tự chưa kịp vào ô đã
+         bị ngăn, chỉ dấu chấm được vẽ. Nhờ vậy cũng tránh luôn kiểu
+         ô password mặc định trên điện thoại "hiện ký tự cuối một
+         thoáng rồi mới che": trong ô không có chữ số nào để hiện.
+       - Xoá/lùi từng ký tự vẫn chạy như cũ, cũng qua beforeinput.
+       - Dán (paste) đi đường khác: sự kiện input bắn đồng bộ TRƯỚC
+         khi trình duyệt vẽ lại khung hình, đoạn gạn bên dưới đổi
+         ngay nội dung ô thành chấm trong cùng nhịp — số không kịp
+         hiện. Thuộc tính .value của 4 ô này được định nghĩa lại:
+         mã ở nơi khác đọc/ghi .value vẫn nhận đúng mã thật, còn
+         phần hiển thị luôn là chấm. KHÔNG có nút mắt / nút hiện mã. */
+    function armInstantMask(el){
+      if (!el || el._masked) return;
+      el._masked = true;
+      var desc = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value");
+      if (!desc || !desc.get || !desc.set) return;
+      var nGet = desc.get, nSet = desc.set;
+      var real = "";
+      function dots(n){ return n > 0 ? new Array(n + 1).join("\u2022") : ""; }
+      function render(caret){
+        nSet.call(el, dots(real.length));
+        if (caret != null && document.activeElement === el){
+          try { el.setSelectionRange(caret, caret); } catch(e){}
+        }
+      }
+      Object.defineProperty(el, "value", {
+        configurable: true, enumerable: true,
+        get: function(){ return real; },
+        set: function(v){
+          real = (v == null ? "" : String(v));
+          render(document.activeElement === el ? real.length : null);
+        }
+      });
+      function fireInput(){ el.dispatchEvent(new Event("input", { bubbles: true })); }
+      el.addEventListener("beforeinput", function(ev){
+        var it = ev.inputType || "";
+        var s = (el.selectionStart == null ? real.length : el.selectionStart);
+        var en = (el.selectionEnd == null ? s : el.selectionEnd);
+        if (it === "insertText" && typeof ev.data === "string" && ev.data){
+          ev.preventDefault();
+          var maxAttr = el.getAttribute("maxlength");
+          var max = maxAttr ? parseInt(maxAttr, 10) : 0;
+          var ins = ev.data;
+          var next = real.slice(0, s) + ins + real.slice(en);
+          if (max > 0 && next.length > max){
+            ins = ins.slice(0, Math.max(0, max - (real.length - (en - s))));
+            next = real.slice(0, s) + ins + real.slice(en);
+          }
+          if (!ins) return;
+          real = next;
+          render(s + ins.length);
+          fireInput();
+        } else if (it === "deleteContentBackward" || it === "deleteContentForward"){
+          ev.preventDefault();
+          if (s !== en){ real = real.slice(0, s) + real.slice(en); render(s); }
+          else if (it === "deleteContentBackward" && s > 0){ real = real.slice(0, s - 1) + real.slice(s); render(s - 1); }
+          else if (it === "deleteContentForward" && s < real.length){ real = real.slice(0, s) + real.slice(s + 1); render(s); }
+          else return;
+          fireInput();
+        }
+      });
+      el.addEventListener("input", function(){
+        var native = nGet.call(el) || "";
+        if (native === dots(real.length)) return;
+        var caret = el.selectionStart;
+        var delta = native.length - real.length;
+        var next;
+        if (native.indexOf("\u2022") === -1){ next = native; }
+        else if (delta > 0){
+          var start = (caret == null ? native.length : caret) - delta;
+          if (start < 0) start = 0;
+          next = real.slice(0, start) + native.slice(start, start + delta) + real.slice(start);
+        } else if (delta < 0){
+          var c = (caret == null ? native.length : caret);
+          next = real.slice(0, c) + real.slice(c - delta);
+        } else {
+          var out = "";
+          for (var i = 0; i < native.length; i++){
+            out += (native.charAt(i) === "\u2022" ? (real.charAt(i) || "") : native.charAt(i));
+          }
+          next = out;
+        }
+        real = next;
+        render(caret);
+      });
+    }
+    armInstantMask($("houseInput"));
+    armInstantMask($("pinInput"));
+    armInstantMask($("pinInput2"));
+    armInstantMask($("bridgeInput"));
     $("pinForm").addEventListener("submit", function(e){
       e.preventDefault();
       if (pinBusy) return;
