@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" id="metaThemeColor" content="#eadfc9" />
     <link rel="icon" href="data:," />
     <title>Sổ theo dõi học sinh</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,7 +16,7 @@
 
       :root{
         --bg:#eef3fa; --paper:#f7fafd;
-        --grid-minor:rgba(43,94,168,.075); --grid-major:rgba(43,94,168,.14);
+        --grid-minor:rgba(43,94,168,.05); --grid-major:rgba(43,94,168,.09);
         --ink:#152a44; --ink-2:#42597a; --ink-3:#7186a3;
         --card:rgba(255,255,255,.94); --card-solid:#ffffff;
         --line:#d7e3f2; --line-2:#bcd0e8;
@@ -32,7 +33,7 @@
       }
       html[data-theme="dark"]{
         --bg:#0a1322; --paper:#0d1728;
-        --grid-minor:rgba(130,175,255,.06); --grid-major:rgba(130,175,255,.12);
+        --grid-minor:rgba(130,175,255,.04); --grid-major:rgba(130,175,255,.08);
         --ink:#e9f1fc; --ink-2:#b3c4dc; --ink-3:#7e93b1;
         --card:rgba(19,32,54,.94); --card-solid:#132036;
         --line:#24385c; --line-2:#33507e;
@@ -49,7 +50,7 @@
       @media (prefers-color-scheme: dark){
         html[data-theme="auto"]{
           --bg:#0a1322; --paper:#0d1728;
-          --grid-minor:rgba(130,175,255,.06); --grid-major:rgba(130,175,255,.12);
+          --grid-minor:rgba(130,175,255,.04); --grid-major:rgba(130,175,255,.08);
           --ink:#e9f1fc; --ink-2:#b3c4dc; --ink-3:#7e93b1;
           --card:rgba(19,32,54,.94); --card-solid:#132036;
           --line:#24385c; --line-2:#33507e;
@@ -375,7 +376,7 @@
       /* ---------- Print ---------- */
       #printArea{ display:none; }
       @media print{
-        body{ background:#fff !important; padding:0; }
+        body{ background:#fff !important; background-image:none !important; padding:0; }
         body *{ visibility:hidden; }
         #printArea{ display:block; position:absolute; inset:0; visibility:visible; }
         #printArea *{ visibility:visible; }
@@ -427,6 +428,12 @@
         --shadow:var(--neu-out);
         --shadow-sm:var(--neu-out-sm);
         --radius:26px;
+        /* Lưới Ô LI KẺ VỞ: màu lưới suy từ --ink của CHỦ ĐỀ đang chọn
+           (mỗi chủ đề một tông riêng, Sáng/Tối tự đảo theo --ink) —
+           vạch nhỏ mờ 4%, vạch lớn mỗi 5 ô đậm hơn 8%, đủ nhẹ để
+           chữ vẫn đọc rõ, không rối mắt. */
+        --grid-minor:color-mix(in srgb, var(--ink) 4%, transparent);
+        --grid-major:color-mix(in srgb, var(--ink) 8%, transparent);
         --c-pb:#2b5ea7; --c-th:#1e7a4c; --c-ht:#6a3fb5; --c-gd:#b83a72; --c-nn:#a86a04; --c-st:#0d6e86;
       }
       html[data-theme="dark"]{
@@ -472,22 +479,38 @@
         }
       }
 
-      /* Nền kem phẳng có quầng sáng mờ ở giữa — bỏ hẳn lưới ô li cũ */
+      /* Nền phủ LƯỚI Ô LI KẺ VỞ toàn app (ô nhỏ 26px, ô lớn mỗi 5 ô)
+         trên quầng sáng mờ — màu lưới lấy từ --grid-minor/--grid-major
+         nên tự đồng bộ theo chủ đề + Sáng/Tối. Khi in, @media print
+         đặt nền trắng và tắt hẳn background-image nên lưới không lọt
+         vào trang in A4. */
       body{
         background-color:var(--bg);
         background-image:
+          linear-gradient(var(--grid-major) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+          linear-gradient(var(--grid-minor) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px),
           radial-gradient(120% 90% at 50% 0%, rgba(255,252,240,.55), transparent 55%),
           radial-gradient(90% 60% at 50% 115%, rgba(150,128,88,.16), transparent 60%);
-        background-size:100% 100%, 100% 100%;
+        background-size:130px 130px, 130px 130px, 26px 26px, 26px 26px, 100% 100%, 100% 100%;
       }
       html[data-theme="dark"] body{
         background-image:
+          linear-gradient(var(--grid-major) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+          linear-gradient(var(--grid-minor) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px),
           radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.05), transparent 55%),
           radial-gradient(90% 60% at 50% 115%, rgba(0,0,0,.35), transparent 60%);
       }
       @media (prefers-color-scheme: dark){
         html[data-theme="auto"] body{
           background-image:
+            linear-gradient(var(--grid-major) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+            linear-gradient(var(--grid-minor) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px),
             radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.05), transparent 55%),
             radial-gradient(90% 60% at 50% 115%, rgba(0,0,0,.35), transparent 60%);
         }
@@ -580,11 +603,15 @@
       .btn.ghost{ box-shadow:var(--neu-out-sm); }
       .btn:disabled{ box-shadow:var(--neu-in-sm); }
 
-      /* ---------- Tabs: rãnh lún, tab chọn = nút xanh nổi ---------- */
+      /* ---------- Tabs: rãnh lún, tab chọn = nút xanh nổi ----------
+         Cả 4 tab đều là viên thuốc ÔM VỪA CHỮ (flex:0 1 auto ghi đè
+         flex:1 1 auto của lớp CSS gốc) — không tab nào tràn hết hàng,
+         các tab căn giữa cân đối trên thanh. */
       .tabs{
         background:var(--bg); border:0; border-radius:999px; box-shadow:var(--neu-in-sm); padding:5px;
+        justify-content:center;
       }
-      .tabs button{ border-radius:999px; }
+      .tabs button{ flex:0 1 auto; border-radius:999px; white-space:nowrap; }
       .tabs button[aria-selected="true"]{ background:var(--btn-bg); color:#fff; box-shadow:var(--neu-out-sm); }
       @media (max-width:560px){ .tabs{ border-radius:24px; } }
 
@@ -652,7 +679,7 @@
       /* ============================================================
          ĐỒNG BỘ LẠI CHẾ ĐỘ SÁNG (theo góp ý của thầy):
          1) Hàng kết quả tìm kiếm dùng ĐÚNG kiểu ô tên lớp trong thẻ khối
-            (nền kem --bg + bóng LÚN, giống ô "Phiên bản v1.1") thay cho thẻ kem nổi.
+            (nền kem --bg + bóng LÚN, giống ô "Phiên bản v1.2") thay cho thẻ kem nổi.
          2) Pill trạng thái học sinh mang bóng lún đồng bộ mặt nền.
          3) Header bảng tháng, ô nhận xét nháp (cuối kỳ) và ô gợi ý
             chuyển về tông KEM LÚN như ô tìm kiếm / ô nhập — bỏ xanh lệch tông.
@@ -660,7 +687,7 @@
             hiện tại (kem đất nặn, nút xanh đậm #2f5d8a) ở cả sáng và tối.
          ============================================================ */
       /* 1) Tìm học sinh = một hàng chip KEM LÚN giống ô tên lớp ở thẻ khối
-            và ô "Phiên bản v1.1" (nền --bg + bóng lún --neu-in-sm) */
+            và ô "Phiên bản v1.2" (nền --bg + bóng lún --neu-in-sm) */
       .search-item{
         background:var(--bg); border:0; border-radius:999px;
         box-shadow:var(--neu-in-sm); padding:10px 18px; min-height:52px;
@@ -1169,7 +1196,7 @@
           <h1 class="app-title">Sổ Theo Dõi <span class="hl">Học Sinh</span></h1>
           <p class="app-sub">Theo dõi, đánh giá và nhận xét học sinh môn Tin học theo từng tháng (tháng 9 – tháng 5) — ghi nhận nhanh ngay trong tiết học, chỉ bấm chọn, không chấm điểm số.</p>
           <p class="author-line">Giáo viên Tin học: <b>Lê Bảo Tú</b> · Năm học 2026–2027</p>
-          <span class="ver-chip">Phiên bản v1.1</span>
+          <span class="ver-chip">Phiên bản v1.2</span>
         </div>
 
         <div class="khoi-grid" id="khoiGrid"></div>
@@ -1420,7 +1447,7 @@
         <div class="card set-block">
           <h3>Thông tin</h3>
           <p>Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, 158 Hà Huy Tập, Phường Thanh Khê, Thành phố Đà Nẵng.<br />
-          Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.1. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.</p>
+          Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.2. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.</p>
           <h4>Cách sổ này bám thông tư</h4>
           <ul class="basis-list">
             <li>Thông tư 27 — đánh giá thường xuyên bằng nhận xét, không chấm điểm số: trong tiết, thầy chỉ ghi nhận lượt tích cực theo 6 tiêu chí; ô tháng không có điểm, không có cột tổng.</li>
@@ -1674,12 +1701,25 @@
        hiện đủ 3 icon (Tự động / Sáng / Tối); bấm chọn một icon thì áp dụng
        chế độ đó và thu gọn lại. Bấm ra ngoài cũng thu gọn. */
     var themeMode = "auto";
+    /* Đồng bộ THANH TRẠNG THÁI của điện thoại/trình duyệt với chủ đề:
+       đọc --bg đang hiệu lực (đã gồm chủ đề + Sáng/Tối) rồi ghi vào
+       meta theme-color để vùng giờ/sóng/pin tô đúng màu nền app. */
+    function syncThemeColor(){
+      var m = document.getElementById("metaThemeColor"); if (!m) return;
+      var bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+      if (bg) m.setAttribute("content", bg);
+    }
+    if (window.matchMedia){
+      var mqScheme = window.matchMedia("(prefers-color-scheme: dark)");
+      if (mqScheme.addEventListener) mqScheme.addEventListener("change", function(){ syncThemeColor(); });
+    }
     function applyTheme(mode){
       themeMode = mode;
       document.documentElement.setAttribute("data-theme", mode);
       var btns = document.querySelectorAll("[data-theme-set]");
       btns.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-theme-set")===mode ? "true":"false"); });
       var tg = $("modeToggle"); if (tg) tg.classList.remove("open");
+      syncThemeColor();
     }
     document.querySelectorAll("[data-theme-set]").forEach(function(b){
       b.addEventListener("click", function(){
@@ -1730,6 +1770,7 @@
       if (uiTheme==="mac-dinh") document.documentElement.removeAttribute("data-palette");
       else document.documentElement.setAttribute("data-palette", uiTheme);
       renderThemePicker();
+      syncThemeColor();
     }
     function renderThemePicker(){
       var grid = $("themeGrid"); if (!grid) return;
@@ -2560,7 +2601,7 @@
       setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
     }
     $("btnExport").addEventListener("click", function(){
-      var data = { app:"so-theo-doi-hoc-sinh", phienBan:"v1.1", namHoc:"2026-2027", xuatLuc:new Date().toISOString(), roster:state.roster, records:state.records, term:state.term, giaoDien:uiTheme };
+      var data = { app:"so-theo-doi-hoc-sinh", phienBan:"v1.2", namHoc:"2026-2027", xuatLuc:new Date().toISOString(), roster:state.roster, records:state.records, term:state.term, giaoDien:uiTheme };
       downloadJSON(data, "Sao-luu-So-theo-doi-hoc-sinh.json");
       toast("Đã xuất tệp sao lưu JSON.");
     });
