@@ -355,6 +355,10 @@
       .set-block{ padding:18px 20px; margin-top:14px; }
       .set-block h3{ font-size:1.08rem; margin-bottom:6px; }
       .set-block p{ color:var(--ink-2); line-height:1.6; font-size:.94rem; }
+      .set-block h4{ font-size:1rem; font-weight:800; margin:16px 0 6px; }
+      .set-block ul.basis-list{ margin:0; padding-left:20px; color:var(--ink-2); line-height:1.65; font-size:.95rem; }
+      .set-block ul.basis-list li{ margin-bottom:6px; }
+      .set-block ul.basis-list li:last-child{ margin-bottom:0; }
       .set-block .row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center; }
 
       /* ---------- Toast ---------- */
@@ -504,6 +508,30 @@
       .theme-seg button{ border-radius:999px; }
       .theme-seg button[aria-pressed="true"]{ background:var(--btn-bg); color:#fff; box-shadow:var(--neu-out-sm); }
 
+      /* ---------- Nút chuyển Sáng/Tối dạng ICON trượt mở ----------
+         Mặc định thu gọn: chỉ hiện icon của chế độ đang dùng (nút xanh nổi).
+         Bấm vào thì trượt mở sang trái hiện đủ 3 icon (Tự động / mặt trời /
+         mặt trăng); bấm chọn một icon là áp dụng ngay rồi thu gọn lại.
+         Vẽ hoàn toàn bằng biến --neu-* nên đồng bộ Đất Nặn Mềm cả Sáng lẫn Tối. */
+      .mode-toggle{
+        display:flex; align-items:center;
+        background:var(--bg); border-radius:999px; padding:4px; box-shadow:var(--neu-in-sm);
+      }
+      .mode-btn{
+        display:inline-flex; align-items:center; justify-content:center; flex:none;
+        width:40px; height:40px; min-height:40px; margin:0 2px; padding:0;
+        border:0; border-radius:50%; background:transparent; color:var(--ink-2);
+        overflow:hidden; cursor:pointer;
+        transition:width .3s cubic-bezier(.45,1.4,.5,1), margin .3s ease, opacity .22s ease, transform .3s ease, background .18s ease, color .18s ease, box-shadow .18s ease;
+      }
+      .mode-btn svg{ width:20px; height:20px; flex:none; }
+      .mode-btn[aria-pressed="true"]{ background:var(--btn-bg); color:#fff; box-shadow:var(--neu-out-sm); }
+      .mode-btn:active{ box-shadow:var(--neu-in-sm); }
+      .mode-toggle:not(.open) .mode-btn:not([aria-pressed="true"]){
+        width:0; margin:0; opacity:0; transform:scale(.4); pointer-events:none;
+      }
+      @media (prefers-reduced-motion: reduce){ .mode-btn{ transition:none; } }
+
       /* ---------- Màn hình mở đầu ---------- */
       .splash .logo{ box-shadow:var(--neu-out); border:4px solid var(--card); }
       .school-1{ color:var(--accent); }
@@ -624,7 +652,7 @@
       /* ============================================================
          ĐỒNG BỘ LẠI CHẾ ĐỘ SÁNG (theo góp ý của thầy):
          1) Hàng kết quả tìm kiếm dùng ĐÚNG kiểu ô tên lớp trong thẻ khối
-            (nền kem --bg + bóng LÚN, giống ô "Phiên bản v1.0") thay cho thẻ kem nổi.
+            (nền kem --bg + bóng LÚN, giống ô "Phiên bản v1.1") thay cho thẻ kem nổi.
          2) Pill trạng thái học sinh mang bóng lún đồng bộ mặt nền.
          3) Header bảng tháng, ô nhận xét nháp (cuối kỳ) và ô gợi ý
             chuyển về tông KEM LÚN như ô tìm kiếm / ô nhập — bỏ xanh lệch tông.
@@ -632,7 +660,7 @@
             hiện tại (kem đất nặn, nút xanh đậm #2f5d8a) ở cả sáng và tối.
          ============================================================ */
       /* 1) Tìm học sinh = một hàng chip KEM LÚN giống ô tên lớp ở thẻ khối
-            và ô "Phiên bản v1.0" (nền --bg + bóng lún --neu-in-sm) */
+            và ô "Phiên bản v1.1" (nền --bg + bóng lún --neu-in-sm) */
       .search-item{
         background:var(--bg); border:0; border-radius:999px;
         box-shadow:var(--neu-in-sm); padding:10px 18px; min-height:52px;
@@ -685,7 +713,9 @@
       /* ============================================================
          KHU 5 MẪU "ĐẤT NẶN MỀM" MỚI — mỗi mẫu một bảng màu + một dấu ấn riêng.
          Biến --d-* được khoanh riêng cho từng mẫu, đổi Sáng/Tối cho khu mẫu
-         bằng thuộc tính data-dmode trên #demoWrap (không đụng giao diện chính).
+         Nay các mẫu nằm ở Cài đặt → Chủ đề; bản Sáng/Tối của từng mẫu đi
+         theo data-theme của toàn app, và bảng màu được áp lên toàn app
+         qua các khối html[data-palette] ở cuối phần style này.
          ============================================================ */
       .demo-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px; margin-top:6px; }
       .demo-card{
@@ -754,31 +784,304 @@
 
       /* --- Mẫu 1: Kem Bơ · Xanh Rêu — dấu ấn: đường chỉ khâu quanh thẻ --- */
       .demo-1{ --d-bg:#f0e7cd; --d-card:#f4edd9; --d-ink:#37402f; --d-ink2:#6b7259; --d-acc:#5b7553; --d-acc-ink:#ffffff; --d-soft:#dde3cd; --d-acc2:#a05a2c; --d-soft2:#f0ddc4; --d-shd:rgba(163,150,110,.45); --d-shl:rgba(255,255,250,.90); }
-      #demoWrap[data-dmode="dark"] .demo-1{ --d-bg:#23251d; --d-card:#2b2d24; --d-ink:#e7e9d9; --d-ink2:#a9ae97; --d-acc:#9dc08f; --d-acc-ink:#1c2a16; --d-soft:#333f2b; --d-acc2:#e0a468; --d-soft2:#42331f; --d-shd:rgba(0,0,0,.55); --d-shl:rgba(255,255,255,.06); }
+      html[data-theme="dark"] .demo-1{ --d-bg:#23251d; --d-card:#2b2d24; --d-ink:#e7e9d9; --d-ink2:#a9ae97; --d-acc:#9dc08f; --d-acc-ink:#1c2a16; --d-soft:#333f2b; --d-acc2:#e0a468; --d-soft2:#42331f; --d-shd:rgba(0,0,0,.55); --d-shl:rgba(255,255,255,.06); }
       .demo-1 .demo-stage{ outline:2px dashed color-mix(in srgb, var(--d-acc) 55%, transparent); outline-offset:-7px; }
       .demo-stitch{ border-top:2px dashed color-mix(in srgb, var(--d-acc) 50%, transparent); margin-top:12px; }
 
       /* --- Mẫu 2: Hồng Phấn · Oải Hương — dấu ấn: hàng lỗ đục sổ lò xo, góc bo lệch --- */
       .demo-2{ --d-bg:#eee0ea; --d-card:#f3e8f1; --d-ink:#46304a; --d-ink2:#7d6480; --d-acc:#7c4a86; --d-acc-ink:#ffffff; --d-soft:#e4cfe7; --d-acc2:#b04a6e; --d-soft2:#f3d3dd; --d-shd:rgba(150,110,150,.40); --d-shl:rgba(255,255,255,.85); --d-r:30px; }
-      #demoWrap[data-dmode="dark"] .demo-2{ --d-bg:#271d2a; --d-card:#302434; --d-ink:#eedff2; --d-ink2:#bda3c4; --d-acc:#cf9adb; --d-acc-ink:#2a1830; --d-soft:#3e2b45; --d-acc2:#ef9dbd; --d-soft2:#472833; --d-shd:rgba(0,0,0,.55); --d-shl:rgba(255,255,255,.06); }
+      html[data-theme="dark"] .demo-2{ --d-bg:#271d2a; --d-card:#302434; --d-ink:#eedff2; --d-ink2:#bda3c4; --d-acc:#cf9adb; --d-acc-ink:#2a1830; --d-soft:#3e2b45; --d-acc2:#ef9dbd; --d-soft2:#472833; --d-shd:rgba(0,0,0,.55); --d-shl:rgba(255,255,255,.06); }
       .demo-2 .demo-stage{ border-radius:30px 30px 30px 8px; }
       .demo-perfo{ height:10px; margin-top:10px; background-image:radial-gradient(circle, var(--d-shd) 1.7px, transparent 1.9px); background-size:15px 10px; background-repeat:repeat-x; opacity:.8; }
 
       /* --- Mẫu 3: Xi Măng · Cam Đất — dấu ấn: thước kẻ chia vạch, góc bo nhỏ dứt khoát --- */
       .demo-3{ --d-bg:#e2e1dc; --d-card:#eae9e4; --d-ink:#33322e; --d-ink2:#6f6d64; --d-acc:#b05327; --d-acc-ink:#ffffff; --d-soft:#edd9cb; --d-acc2:#51606e; --d-soft2:#d9dfe4; --d-shd:rgba(120,118,108,.45); --d-shl:rgba(255,255,255,.80); --d-r:12px; --d-chip-r:10px; }
-      #demoWrap[data-dmode="dark"] .demo-3{ --d-bg:#22221f; --d-card:#2b2b27; --d-ink:#eceade; --d-ink2:#a8a698; --d-acc:#e08a5a; --d-acc-ink:#2a1508; --d-soft:#453126; --d-acc2:#9db4c4; --d-soft2:#2e3942; --d-shd:rgba(0,0,0,.55); --d-shl:rgba(255,255,255,.06); }
+      html[data-theme="dark"] .demo-3{ --d-bg:#22221f; --d-card:#2b2b27; --d-ink:#eceade; --d-ink2:#a8a698; --d-acc:#e08a5a; --d-acc-ink:#2a1508; --d-soft:#453126; --d-acc2:#9db4c4; --d-soft2:#2e3942; --d-shd:rgba(0,0,0,.55); --d-shl:rgba(255,255,255,.06); }
       .demo-ruler{ height:9px; margin-bottom:10px; opacity:.55; background-image:repeating-linear-gradient(90deg, var(--d-ink2) 0 1px, transparent 1px 10px), repeating-linear-gradient(90deg, var(--d-ink2) 0 1px, transparent 1px 50px); background-size:100% 5px, 100% 9px; background-repeat:no-repeat; }
 
       /* --- Mẫu 4: Bạc Hà · Ngọc Lục — dấu ấn: dải sóng nước, mọi nút bo tròn hẳn --- */
       .demo-4{ --d-bg:#ddefe2; --d-card:#e7f4eb; --d-ink:#173f33; --d-ink2:#4f7a68; --d-acc:#0e7569; --d-acc-ink:#ffffff; --d-soft:#c6e7d6; --d-acc2:#a8740c; --d-soft2:#f2e2b2; --d-shd:rgba(90,140,115,.40); --d-shl:rgba(255,255,255,.85); }
-      #demoWrap[data-dmode="dark"] .demo-4{ --d-bg:#14251f; --d-card:#1b3028; --d-ink:#dcf2e6; --d-ink2:#93bda6; --d-acc:#4cc9b0; --d-acc-ink:#0b241c; --d-soft:#234236; --d-acc2:#eec25e; --d-soft2:#40351a; --d-shd:rgba(0,0,0,.55); --d-shl:rgba(255,255,255,.06); }
+      html[data-theme="dark"] .demo-4{ --d-bg:#14251f; --d-card:#1b3028; --d-ink:#dcf2e6; --d-ink2:#93bda6; --d-acc:#4cc9b0; --d-acc-ink:#0b241c; --d-soft:#234236; --d-acc2:#eec25e; --d-soft2:#40351a; --d-shd:rgba(0,0,0,.55); --d-shl:rgba(255,255,255,.06); }
       .demo-wave{ display:block; width:100%; height:14px; margin-top:12px; }
       .demo-wave path{ fill:var(--d-soft); }
 
       /* --- Mẫu 5: Cà Phê · Mật Ong — dấu ấn: chấm giấy kraft + vòng vệt cà phê --- */
       .demo-5{ --d-bg:#ecd9bd; --d-card:#f2e3c7; --d-ink:#402a16; --d-ink2:#7a5c39; --d-acc:#7c4a21; --d-acc-ink:#ffffff; --d-soft:#e9d0a2; --d-acc2:#a8740c; --d-soft2:#f4e0ae; --d-shd:rgba(150,110,60,.45); --d-shl:rgba(255,250,238,.90); background-image:radial-gradient(color-mix(in srgb, var(--d-acc) 13%, transparent) 1.2px, transparent 1.7px); background-size:15px 15px; }
-      #demoWrap[data-dmode="dark"] .demo-5{ --d-bg:#241a10; --d-card:#2e2216; --d-ink:#f2e3cb; --d-ink2:#c2a67e; --d-acc:#e0aa5e; --d-acc-ink:#2a1a08; --d-soft:#43311b; --d-acc2:#eec25e; --d-soft2:#453a1c; --d-shd:rgba(0,0,0,.55); --d-shl:rgba(255,255,255,.06); }
+      html[data-theme="dark"] .demo-5{ --d-bg:#241a10; --d-card:#2e2216; --d-ink:#f2e3cb; --d-ink2:#c2a67e; --d-acc:#e0aa5e; --d-acc-ink:#2a1a08; --d-soft:#43311b; --d-acc2:#eec25e; --d-soft2:#453a1c; --d-shd:rgba(0,0,0,.55); --d-shl:rgba(255,255,255,.06); }
       .demo-ring{ position:absolute; width:56px; height:56px; right:12px; top:10px; border-radius:50%; border:3px solid color-mix(in srgb, var(--d-acc2) 42%, transparent); opacity:.55; pointer-events:none; }
+
+      /* Bản TỐI của 5 mẫu khi app ở chế độ Tự động mà hệ thống đang tối
+         (bản Tối theo data-theme="dark" đã khai ngay dưới mỗi mẫu ở trên) */
+      @media (prefers-color-scheme: dark){
+        html[data-theme="auto"] .demo-1{ --d-bg:#23251d; --d-card:#2b2d24; --d-ink:#e7e9d9; --d-ink2:#a9ae97; --d-acc:#9dc08f; --d-acc-ink:#1c2a16; --d-soft:#333f2b; --d-acc2:#e0a468; --d-soft2:#42331f; --d-shd:rgba(0,0,0,.55); --d-shl:rgba(255,255,255,.06); }
+        html[data-theme="auto"] .demo-2{ --d-bg:#271d2a; --d-card:#302434; --d-ink:#eedff2; --d-ink2:#bda3c4; --d-acc:#cf9adb; --d-acc-ink:#2a1830; --d-soft:#3e2b45; --d-acc2:#ef9dbd; --d-soft2:#472833; --d-shd:rgba(0,0,0,.55); --d-shl:rgba(255,255,255,.06); }
+        html[data-theme="auto"] .demo-3{ --d-bg:#22221f; --d-card:#2b2b27; --d-ink:#eceade; --d-ink2:#a8a698; --d-acc:#e08a5a; --d-acc-ink:#2a1508; --d-soft:#453126; --d-acc2:#9db4c4; --d-soft2:#2e3942; --d-shd:rgba(0,0,0,.55); --d-shl:rgba(255,255,255,.06); }
+        html[data-theme="auto"] .demo-4{ --d-bg:#14251f; --d-card:#1b3028; --d-ink:#dcf2e6; --d-ink2:#93bda6; --d-acc:#4cc9b0; --d-acc-ink:#0b241c; --d-soft:#234236; --d-acc2:#eec25e; --d-soft2:#40351a; --d-shd:rgba(0,0,0,.55); --d-shl:rgba(255,255,255,.06); }
+        html[data-theme="auto"] .demo-5{ --d-bg:#241a10; --d-card:#2e2216; --d-ink:#f2e3cb; --d-ink2:#c2a67e; --d-acc:#e0aa5e; --d-acc-ink:#2a1a08; --d-soft:#43311b; --d-acc2:#eec25e; --d-soft2:#453a1c; --d-shd:rgba(0,0,0,.55); --d-shl:rgba(255,255,255,.06); }
+      }
+
+      /* Thẻ mẫu trong Cài đặt → Chủ đề: chip xem trước là span tĩnh,
+         chân thẻ có nút chọn chủ đề; thẻ đang dùng được khoanh viền màu nhấn. */
+      .demo-chips span{
+        font-weight:700; font-size:.82rem;
+        background:var(--d-card); color:var(--d-ink);
+        border-radius:var(--d-chip-r); padding:7px 13px; min-height:38px;
+        display:inline-flex; align-items:center;
+        box-shadow:5px 5px 11px var(--d-shd), -5px -5px 11px var(--d-shl);
+      }
+      .demo-chips span.on{ background:var(--d-acc); color:var(--d-acc-ink); }
+      .theme-grid{ margin-top:14px; }
+      .demo-card .theme-foot{ display:flex; align-items:center; gap:10px; margin-top:14px; }
+      .demo-card .theme-use{
+        border:0; cursor:pointer; font:inherit; font-weight:800; font-size:.9rem;
+        border-radius:999px; padding:10px 18px; min-height:44px; flex:1;
+        background:var(--d-acc); color:var(--d-acc-ink);
+        box-shadow:5px 5px 11px var(--d-shd), -5px -5px 11px var(--d-shl);
+      }
+      .demo-card .theme-use:active{ box-shadow:inset 3px 3px 6px var(--d-shd), inset -3px -3px 6px var(--d-shl); }
+      .demo-card .theme-use[disabled]{ background:var(--d-soft); color:var(--d-acc); cursor:default; box-shadow:inset 3px 3px 6px var(--d-shd), inset -3px -3px 6px var(--d-shl); }
+      .demo-card.sel{ outline:3px solid var(--d-acc); outline-offset:3px; }
+      /* Thẻ xem trước của chủ đề mặc định: mượn luôn biến màu của app */
+      .theme-default{ --d-bg:var(--bg); --d-card:var(--card); --d-ink:var(--ink); --d-ink2:var(--ink-2); --d-acc:var(--btn-bg); --d-acc-ink:#ffffff; --d-soft:var(--accent-soft); --d-acc2:var(--bad); --d-soft2:var(--bad-bg); --d-shd:rgba(165,146,108,.40); --d-shl:rgba(255,253,246,.85); --d-r:20px; --d-chip-r:999px; }
+      html[data-theme="dark"] .theme-default{ --d-shd:rgba(0,0,0,.52); --d-shl:rgba(255,255,255,.05); }
+      @media (prefers-color-scheme: dark){ html[data-theme="auto"] .theme-default{ --d-shd:rgba(0,0,0,.52); --d-shl:rgba(255,255,255,.05); } }
+      .demo-card .theme-now{ font-weight:800; font-size:.82rem; color:var(--d-acc); white-space:nowrap; }
+
+      /* ============================================================
+         CHỦ ĐỀ (Cài đặt → Chủ đề): mỗi mẫu Đất Nặn Mềm thành một bảng màu
+         áp lên TOÀN APP qua thuộc tính data-palette trên <html>, kết hợp
+         với data-theme (sáng / tối / tự động) đang có. Không đặt
+         data-palette = chủ đề mặc định "Đất Nặn Mềm" ở đầu tệp.
+         Thêm mẫu mới: thêm một khối ba biến thể như dưới đây + một mục
+         trong danh sách THEME_DEFS ở phần JS.
+         ============================================================ */
+      html[data-palette="kem-bo"]{
+        --bg:#f0e7cd; --paper:#f0e7cd;
+        --ink:#37402f; --ink-2:#6b7259; --ink-3:#6b7259;
+        --card:#f4edd9; --card-solid:#f4edd9;
+        --line:color-mix(in srgb, #37402f 16%, #f0e7cd);
+        --line-2:color-mix(in srgb, #37402f 30%, #f0e7cd);
+        --accent:#5b7553; --accent-2:color-mix(in srgb, #5b7553 72%, #ffffff);
+        --accent-ink:#ffffff; --btn-bg:#5b7553;
+        --accent-soft:#dde3cd; --accent-soft-2:color-mix(in srgb, #5b7553 30%, #f0e7cd);
+        --neu-out:8px 8px 18px rgba(163,150,110,.45), -8px -8px 18px rgba(255,255,250,.90);
+        --neu-out-sm:5px 5px 11px rgba(163,150,110,.45), -5px -5px 11px rgba(255,255,250,.90);
+        --neu-in:inset 4px 4px 9px rgba(163,150,110,.45), inset -4px -4px 9px rgba(255,255,250,.90);
+        --neu-in-sm:inset 3px 3px 6px rgba(163,150,110,.45), inset -3px -3px 6px rgba(255,255,250,.90);
+        --radius:26px;
+      }
+      html[data-palette="kem-bo"][data-theme="dark"]{
+        --bg:#23251d; --paper:#23251d;
+        --ink:#e7e9d9; --ink-2:#a9ae97; --ink-3:#a9ae97;
+        --card:#2b2d24; --card-solid:#2b2d24;
+        --line:color-mix(in srgb, #e7e9d9 16%, #23251d);
+        --line-2:color-mix(in srgb, #e7e9d9 30%, #23251d);
+        --accent:#9dc08f; --accent-2:color-mix(in srgb, #9dc08f 72%, #ffffff);
+        --accent-ink:#1c2a16; --btn-bg:#9dc08f;
+        --accent-soft:#333f2b; --accent-soft-2:color-mix(in srgb, #9dc08f 30%, #23251d);
+        --neu-out:8px 8px 18px rgba(0,0,0,.55), -8px -8px 18px rgba(255,255,255,.06);
+        --neu-out-sm:5px 5px 11px rgba(0,0,0,.55), -5px -5px 11px rgba(255,255,255,.06);
+        --neu-in:inset 4px 4px 9px rgba(0,0,0,.55), inset -4px -4px 9px rgba(255,255,255,.06);
+        --neu-in-sm:inset 3px 3px 6px rgba(0,0,0,.55), inset -3px -3px 6px rgba(255,255,255,.06);
+        --radius:26px;
+      }
+      html[data-palette="hong-phan"]{
+        --bg:#eee0ea; --paper:#eee0ea;
+        --ink:#46304a; --ink-2:#7d6480; --ink-3:#7d6480;
+        --card:#f3e8f1; --card-solid:#f3e8f1;
+        --line:color-mix(in srgb, #46304a 16%, #eee0ea);
+        --line-2:color-mix(in srgb, #46304a 30%, #eee0ea);
+        --accent:#7c4a86; --accent-2:color-mix(in srgb, #7c4a86 72%, #ffffff);
+        --accent-ink:#ffffff; --btn-bg:#7c4a86;
+        --accent-soft:#e4cfe7; --accent-soft-2:color-mix(in srgb, #7c4a86 30%, #eee0ea);
+        --neu-out:8px 8px 18px rgba(150,110,150,.40), -8px -8px 18px rgba(255,255,255,.85);
+        --neu-out-sm:5px 5px 11px rgba(150,110,150,.40), -5px -5px 11px rgba(255,255,255,.85);
+        --neu-in:inset 4px 4px 9px rgba(150,110,150,.40), inset -4px -4px 9px rgba(255,255,255,.85);
+        --neu-in-sm:inset 3px 3px 6px rgba(150,110,150,.40), inset -3px -3px 6px rgba(255,255,255,.85);
+        --radius:30px;
+      }
+      html[data-palette="hong-phan"][data-theme="dark"]{
+        --bg:#271d2a; --paper:#271d2a;
+        --ink:#eedff2; --ink-2:#bda3c4; --ink-3:#bda3c4;
+        --card:#302434; --card-solid:#302434;
+        --line:color-mix(in srgb, #eedff2 16%, #271d2a);
+        --line-2:color-mix(in srgb, #eedff2 30%, #271d2a);
+        --accent:#cf9adb; --accent-2:color-mix(in srgb, #cf9adb 72%, #ffffff);
+        --accent-ink:#2a1830; --btn-bg:#cf9adb;
+        --accent-soft:#3e2b45; --accent-soft-2:color-mix(in srgb, #cf9adb 30%, #271d2a);
+        --neu-out:8px 8px 18px rgba(0,0,0,.55), -8px -8px 18px rgba(255,255,255,.06);
+        --neu-out-sm:5px 5px 11px rgba(0,0,0,.55), -5px -5px 11px rgba(255,255,255,.06);
+        --neu-in:inset 4px 4px 9px rgba(0,0,0,.55), inset -4px -4px 9px rgba(255,255,255,.06);
+        --neu-in-sm:inset 3px 3px 6px rgba(0,0,0,.55), inset -3px -3px 6px rgba(255,255,255,.06);
+        --radius:30px;
+      }
+      html[data-palette="xi-mang"]{
+        --bg:#e2e1dc; --paper:#e2e1dc;
+        --ink:#33322e; --ink-2:#6f6d64; --ink-3:#6f6d64;
+        --card:#eae9e4; --card-solid:#eae9e4;
+        --line:color-mix(in srgb, #33322e 16%, #e2e1dc);
+        --line-2:color-mix(in srgb, #33322e 30%, #e2e1dc);
+        --accent:#b05327; --accent-2:color-mix(in srgb, #b05327 72%, #ffffff);
+        --accent-ink:#ffffff; --btn-bg:#b05327;
+        --accent-soft:#edd9cb; --accent-soft-2:color-mix(in srgb, #b05327 30%, #e2e1dc);
+        --neu-out:8px 8px 18px rgba(120,118,108,.45), -8px -8px 18px rgba(255,255,255,.80);
+        --neu-out-sm:5px 5px 11px rgba(120,118,108,.45), -5px -5px 11px rgba(255,255,255,.80);
+        --neu-in:inset 4px 4px 9px rgba(120,118,108,.45), inset -4px -4px 9px rgba(255,255,255,.80);
+        --neu-in-sm:inset 3px 3px 6px rgba(120,118,108,.45), inset -3px -3px 6px rgba(255,255,255,.80);
+        --radius:14px;
+      }
+      html[data-palette="xi-mang"][data-theme="dark"]{
+        --bg:#22221f; --paper:#22221f;
+        --ink:#eceade; --ink-2:#a8a698; --ink-3:#a8a698;
+        --card:#2b2b27; --card-solid:#2b2b27;
+        --line:color-mix(in srgb, #eceade 16%, #22221f);
+        --line-2:color-mix(in srgb, #eceade 30%, #22221f);
+        --accent:#e08a5a; --accent-2:color-mix(in srgb, #e08a5a 72%, #ffffff);
+        --accent-ink:#2a1508; --btn-bg:#e08a5a;
+        --accent-soft:#453126; --accent-soft-2:color-mix(in srgb, #e08a5a 30%, #22221f);
+        --neu-out:8px 8px 18px rgba(0,0,0,.55), -8px -8px 18px rgba(255,255,255,.06);
+        --neu-out-sm:5px 5px 11px rgba(0,0,0,.55), -5px -5px 11px rgba(255,255,255,.06);
+        --neu-in:inset 4px 4px 9px rgba(0,0,0,.55), inset -4px -4px 9px rgba(255,255,255,.06);
+        --neu-in-sm:inset 3px 3px 6px rgba(0,0,0,.55), inset -3px -3px 6px rgba(255,255,255,.06);
+        --radius:14px;
+      }
+      html[data-palette="bac-ha"]{
+        --bg:#ddefe2; --paper:#ddefe2;
+        --ink:#173f33; --ink-2:#4f7a68; --ink-3:#4f7a68;
+        --card:#e7f4eb; --card-solid:#e7f4eb;
+        --line:color-mix(in srgb, #173f33 16%, #ddefe2);
+        --line-2:color-mix(in srgb, #173f33 30%, #ddefe2);
+        --accent:#0e7569; --accent-2:color-mix(in srgb, #0e7569 72%, #ffffff);
+        --accent-ink:#ffffff; --btn-bg:#0e7569;
+        --accent-soft:#c6e7d6; --accent-soft-2:color-mix(in srgb, #0e7569 30%, #ddefe2);
+        --neu-out:8px 8px 18px rgba(90,140,115,.40), -8px -8px 18px rgba(255,255,255,.85);
+        --neu-out-sm:5px 5px 11px rgba(90,140,115,.40), -5px -5px 11px rgba(255,255,255,.85);
+        --neu-in:inset 4px 4px 9px rgba(90,140,115,.40), inset -4px -4px 9px rgba(255,255,255,.85);
+        --neu-in-sm:inset 3px 3px 6px rgba(90,140,115,.40), inset -3px -3px 6px rgba(255,255,255,.85);
+        --radius:26px;
+      }
+      html[data-palette="bac-ha"][data-theme="dark"]{
+        --bg:#14251f; --paper:#14251f;
+        --ink:#dcf2e6; --ink-2:#93bda6; --ink-3:#93bda6;
+        --card:#1b3028; --card-solid:#1b3028;
+        --line:color-mix(in srgb, #dcf2e6 16%, #14251f);
+        --line-2:color-mix(in srgb, #dcf2e6 30%, #14251f);
+        --accent:#4cc9b0; --accent-2:color-mix(in srgb, #4cc9b0 72%, #ffffff);
+        --accent-ink:#0b241c; --btn-bg:#4cc9b0;
+        --accent-soft:#234236; --accent-soft-2:color-mix(in srgb, #4cc9b0 30%, #14251f);
+        --neu-out:8px 8px 18px rgba(0,0,0,.55), -8px -8px 18px rgba(255,255,255,.06);
+        --neu-out-sm:5px 5px 11px rgba(0,0,0,.55), -5px -5px 11px rgba(255,255,255,.06);
+        --neu-in:inset 4px 4px 9px rgba(0,0,0,.55), inset -4px -4px 9px rgba(255,255,255,.06);
+        --neu-in-sm:inset 3px 3px 6px rgba(0,0,0,.55), inset -3px -3px 6px rgba(255,255,255,.06);
+        --radius:26px;
+      }
+      html[data-palette="ca-phe"]{
+        --bg:#ecd9bd; --paper:#ecd9bd;
+        --ink:#402a16; --ink-2:#7a5c39; --ink-3:#7a5c39;
+        --card:#f2e3c7; --card-solid:#f2e3c7;
+        --line:color-mix(in srgb, #402a16 16%, #ecd9bd);
+        --line-2:color-mix(in srgb, #402a16 30%, #ecd9bd);
+        --accent:#7c4a21; --accent-2:color-mix(in srgb, #7c4a21 72%, #ffffff);
+        --accent-ink:#ffffff; --btn-bg:#7c4a21;
+        --accent-soft:#e9d0a2; --accent-soft-2:color-mix(in srgb, #7c4a21 30%, #ecd9bd);
+        --neu-out:8px 8px 18px rgba(150,110,60,.45), -8px -8px 18px rgba(255,250,238,.90);
+        --neu-out-sm:5px 5px 11px rgba(150,110,60,.45), -5px -5px 11px rgba(255,250,238,.90);
+        --neu-in:inset 4px 4px 9px rgba(150,110,60,.45), inset -4px -4px 9px rgba(255,250,238,.90);
+        --neu-in-sm:inset 3px 3px 6px rgba(150,110,60,.45), inset -3px -3px 6px rgba(255,250,238,.90);
+        --radius:26px;
+      }
+      html[data-palette="ca-phe"][data-theme="dark"]{
+        --bg:#241a10; --paper:#241a10;
+        --ink:#f2e3cb; --ink-2:#c2a67e; --ink-3:#c2a67e;
+        --card:#2e2216; --card-solid:#2e2216;
+        --line:color-mix(in srgb, #f2e3cb 16%, #241a10);
+        --line-2:color-mix(in srgb, #f2e3cb 30%, #241a10);
+        --accent:#e0aa5e; --accent-2:color-mix(in srgb, #e0aa5e 72%, #ffffff);
+        --accent-ink:#2a1a08; --btn-bg:#e0aa5e;
+        --accent-soft:#43311b; --accent-soft-2:color-mix(in srgb, #e0aa5e 30%, #241a10);
+        --neu-out:8px 8px 18px rgba(0,0,0,.55), -8px -8px 18px rgba(255,255,255,.06);
+        --neu-out-sm:5px 5px 11px rgba(0,0,0,.55), -5px -5px 11px rgba(255,255,255,.06);
+        --neu-in:inset 4px 4px 9px rgba(0,0,0,.55), inset -4px -4px 9px rgba(255,255,255,.06);
+        --neu-in-sm:inset 3px 3px 6px rgba(0,0,0,.55), inset -3px -3px 6px rgba(255,255,255,.06);
+        --radius:26px;
+      }
+      @media (prefers-color-scheme: dark){
+      html[data-palette="kem-bo"][data-theme="auto"]{
+        --bg:#23251d; --paper:#23251d;
+        --ink:#e7e9d9; --ink-2:#a9ae97; --ink-3:#a9ae97;
+        --card:#2b2d24; --card-solid:#2b2d24;
+        --line:color-mix(in srgb, #e7e9d9 16%, #23251d);
+        --line-2:color-mix(in srgb, #e7e9d9 30%, #23251d);
+        --accent:#9dc08f; --accent-2:color-mix(in srgb, #9dc08f 72%, #ffffff);
+        --accent-ink:#1c2a16; --btn-bg:#9dc08f;
+        --accent-soft:#333f2b; --accent-soft-2:color-mix(in srgb, #9dc08f 30%, #23251d);
+        --neu-out:8px 8px 18px rgba(0,0,0,.55), -8px -8px 18px rgba(255,255,255,.06);
+        --neu-out-sm:5px 5px 11px rgba(0,0,0,.55), -5px -5px 11px rgba(255,255,255,.06);
+        --neu-in:inset 4px 4px 9px rgba(0,0,0,.55), inset -4px -4px 9px rgba(255,255,255,.06);
+        --neu-in-sm:inset 3px 3px 6px rgba(0,0,0,.55), inset -3px -3px 6px rgba(255,255,255,.06);
+        --radius:26px;
+      }
+      html[data-palette="hong-phan"][data-theme="auto"]{
+        --bg:#271d2a; --paper:#271d2a;
+        --ink:#eedff2; --ink-2:#bda3c4; --ink-3:#bda3c4;
+        --card:#302434; --card-solid:#302434;
+        --line:color-mix(in srgb, #eedff2 16%, #271d2a);
+        --line-2:color-mix(in srgb, #eedff2 30%, #271d2a);
+        --accent:#cf9adb; --accent-2:color-mix(in srgb, #cf9adb 72%, #ffffff);
+        --accent-ink:#2a1830; --btn-bg:#cf9adb;
+        --accent-soft:#3e2b45; --accent-soft-2:color-mix(in srgb, #cf9adb 30%, #271d2a);
+        --neu-out:8px 8px 18px rgba(0,0,0,.55), -8px -8px 18px rgba(255,255,255,.06);
+        --neu-out-sm:5px 5px 11px rgba(0,0,0,.55), -5px -5px 11px rgba(255,255,255,.06);
+        --neu-in:inset 4px 4px 9px rgba(0,0,0,.55), inset -4px -4px 9px rgba(255,255,255,.06);
+        --neu-in-sm:inset 3px 3px 6px rgba(0,0,0,.55), inset -3px -3px 6px rgba(255,255,255,.06);
+        --radius:30px;
+      }
+      html[data-palette="xi-mang"][data-theme="auto"]{
+        --bg:#22221f; --paper:#22221f;
+        --ink:#eceade; --ink-2:#a8a698; --ink-3:#a8a698;
+        --card:#2b2b27; --card-solid:#2b2b27;
+        --line:color-mix(in srgb, #eceade 16%, #22221f);
+        --line-2:color-mix(in srgb, #eceade 30%, #22221f);
+        --accent:#e08a5a; --accent-2:color-mix(in srgb, #e08a5a 72%, #ffffff);
+        --accent-ink:#2a1508; --btn-bg:#e08a5a;
+        --accent-soft:#453126; --accent-soft-2:color-mix(in srgb, #e08a5a 30%, #22221f);
+        --neu-out:8px 8px 18px rgba(0,0,0,.55), -8px -8px 18px rgba(255,255,255,.06);
+        --neu-out-sm:5px 5px 11px rgba(0,0,0,.55), -5px -5px 11px rgba(255,255,255,.06);
+        --neu-in:inset 4px 4px 9px rgba(0,0,0,.55), inset -4px -4px 9px rgba(255,255,255,.06);
+        --neu-in-sm:inset 3px 3px 6px rgba(0,0,0,.55), inset -3px -3px 6px rgba(255,255,255,.06);
+        --radius:14px;
+      }
+      html[data-palette="bac-ha"][data-theme="auto"]{
+        --bg:#14251f; --paper:#14251f;
+        --ink:#dcf2e6; --ink-2:#93bda6; --ink-3:#93bda6;
+        --card:#1b3028; --card-solid:#1b3028;
+        --line:color-mix(in srgb, #dcf2e6 16%, #14251f);
+        --line-2:color-mix(in srgb, #dcf2e6 30%, #14251f);
+        --accent:#4cc9b0; --accent-2:color-mix(in srgb, #4cc9b0 72%, #ffffff);
+        --accent-ink:#0b241c; --btn-bg:#4cc9b0;
+        --accent-soft:#234236; --accent-soft-2:color-mix(in srgb, #4cc9b0 30%, #14251f);
+        --neu-out:8px 8px 18px rgba(0,0,0,.55), -8px -8px 18px rgba(255,255,255,.06);
+        --neu-out-sm:5px 5px 11px rgba(0,0,0,.55), -5px -5px 11px rgba(255,255,255,.06);
+        --neu-in:inset 4px 4px 9px rgba(0,0,0,.55), inset -4px -4px 9px rgba(255,255,255,.06);
+        --neu-in-sm:inset 3px 3px 6px rgba(0,0,0,.55), inset -3px -3px 6px rgba(255,255,255,.06);
+        --radius:26px;
+      }
+      html[data-palette="ca-phe"][data-theme="auto"]{
+        --bg:#241a10; --paper:#241a10;
+        --ink:#f2e3cb; --ink-2:#c2a67e; --ink-3:#c2a67e;
+        --card:#2e2216; --card-solid:#2e2216;
+        --line:color-mix(in srgb, #f2e3cb 16%, #241a10);
+        --line-2:color-mix(in srgb, #f2e3cb 30%, #241a10);
+        --accent:#e0aa5e; --accent-2:color-mix(in srgb, #e0aa5e 72%, #ffffff);
+        --accent-ink:#2a1a08; --btn-bg:#e0aa5e;
+        --accent-soft:#43311b; --accent-soft-2:color-mix(in srgb, #e0aa5e 30%, #241a10);
+        --neu-out:8px 8px 18px rgba(0,0,0,.55), -8px -8px 18px rgba(255,255,255,.06);
+        --neu-out-sm:5px 5px 11px rgba(0,0,0,.55), -5px -5px 11px rgba(255,255,255,.06);
+        --neu-in:inset 4px 4px 9px rgba(0,0,0,.55), inset -4px -4px 9px rgba(255,255,255,.06);
+        --neu-in-sm:inset 3px 3px 6px rgba(0,0,0,.55), inset -3px -3px 6px rgba(255,255,255,.06);
+        --radius:26px;
+      }
+      }
 
       /* ============================================================
          MENU NGỮ CẢNH TỰ VẼ — thay menu xổ xuống của <select> gốc.
@@ -837,10 +1140,16 @@
         </button>
         <span class="ctx" id="topCtx">Sổ theo dõi học sinh</span>
         <span class="spacer"></span>
-        <div class="theme-seg" role="group" aria-label="Giao diện sáng tối">
-          <button type="button" data-theme-set="auto" aria-pressed="true">Tự động</button>
-          <button type="button" data-theme-set="light" aria-pressed="false">Sáng</button>
-          <button type="button" data-theme-set="dark" aria-pressed="false">Tối</button>
+        <div class="mode-toggle" id="modeToggle" role="group" aria-label="Giao diện sáng tối — bấm để mở chọn chế độ">
+          <button type="button" class="mode-btn" data-theme-set="auto" aria-pressed="true" aria-label="Chế độ tự động theo hệ thống" title="Tự động">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2z" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button type="button" class="mode-btn" data-theme-set="light" aria-pressed="false" aria-label="Chế độ sáng" title="Sáng">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+          </button>
+          <button type="button" class="mode-btn" data-theme-set="dark" aria-pressed="false" aria-label="Chế độ tối" title="Tối">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7 7 0 0 0 10.6 10.6z"/></svg>
+          </button>
         </div>
         <button class="icon-btn" id="btnSettings" type="button" aria-label="Cài đặt và dữ liệu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.23.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
@@ -860,7 +1169,7 @@
           <h1 class="app-title">Sổ Theo Dõi <span class="hl">Học Sinh</span></h1>
           <p class="app-sub">Theo dõi, đánh giá và nhận xét học sinh môn Tin học theo từng tháng (tháng 9 – tháng 5) — ghi nhận nhanh ngay trong tiết học, chỉ bấm chọn, không chấm điểm số.</p>
           <p class="author-line">Giáo viên Tin học: <b>Lê Bảo Tú</b> · Năm học 2026–2027</p>
-          <span class="ver-chip">Phiên bản v1.0</span>
+          <span class="ver-chip">Phiên bản v1.1</span>
         </div>
 
         <div class="khoi-grid" id="khoiGrid"></div>
@@ -944,113 +1253,6 @@
           <p class="scene-caption"><b>Bấm tên em → chọn tiêu chí → xong.</b> Nhận xét hiện lên ngay trên màn hình, không cần gõ tay từng câu.</p>
         </div>
 
-        <div class="section" id="demoWrap" data-dmode="light">
-          <div class="section-head">
-            <h2>5 mẫu Đất Nặn Mềm mới</h2>
-            <span class="hint">Năm biến tấu neumorphism khác hẳn nhau — bấm thử chip tiêu chí trong từng mẫu, đổi Sáng/Tối cho riêng khu mẫu để xem cả hai chế độ.</span>
-          </div>
-          <div class="toolbar">
-            <span class="lbl">Chế độ xem mẫu:</span>
-            <div class="theme-seg" role="group" aria-label="Chế độ sáng tối của khu mẫu giao diện">
-              <button type="button" data-dmode-set="light" aria-pressed="true">Sáng</button>
-              <button type="button" data-dmode-set="dark" aria-pressed="false">Tối</button>
-            </div>
-          </div>
-          <div class="demo-grid">
-
-            <div class="demo-card demo-1">
-              <h3>Kem Bơ · Xanh Rêu</h3>
-              <p class="demo-desc">Dấu ấn: đường chỉ khâu chạy quanh thẻ như cuốn sổ may tay — ấm, gần gũi, rất “sổ giáo viên”.</p>
-              <div class="demo-stage">
-                <div class="demo-top"><span class="demo-cls">Lớp 4/3</span><span class="demo-month">Tháng 10 · Tiết học</span></div>
-                <div class="demo-stu"><span class="demo-ava">GH</span><span class="demo-name">Nguyễn Gia Hân</span><span class="demo-pill">Rất tốt</span></div>
-                <div class="demo-stu"><span class="demo-ava">NH</span><span class="demo-name">Trần Nhật Hiếu</span><span class="demo-pill care">Cần cố gắng</span></div>
-                <div class="demo-stitch"></div>
-                <div class="demo-chips">
-                  <button type="button" aria-pressed="true">Phát biểu tốt</button>
-                  <button type="button" aria-pressed="false">Thực hành giỏi</button>
-                  <button type="button" aria-pressed="false">Nề nếp tốt</button>
-                </div>
-                <div class="demo-cmt">Nhận xét: Con phát biểu tự tin, thao tác máy thành thạo, biết hỗ trợ bạn bên cạnh.</div>
-                <div class="demo-btns"><button type="button" class="demo-pri">Lưu ghi nhận</button><button type="button" class="demo-sec">Huỷ</button></div>
-              </div>
-            </div>
-
-            <div class="demo-card demo-2">
-              <h3>Hồng Phấn · Oải Hương</h3>
-              <p class="demo-desc">Dấu ấn: hàng lỗ đục như tờ giấy xé từ sổ lò xo, góc thẻ bo lệch mềm — dịu và nữ tính, hợp lớp nhỏ.</p>
-              <div class="demo-stage">
-                <div class="demo-top"><span class="demo-cls">Lớp 3/5</span><span class="demo-month">Tháng 11 · Tiết học</span></div>
-                <div class="demo-perfo" aria-hidden="true"></div>
-                <div class="demo-stu"><span class="demo-ava">GH</span><span class="demo-name">Nguyễn Gia Hân</span><span class="demo-pill">Rất tốt</span></div>
-                <div class="demo-stu"><span class="demo-ava">NH</span><span class="demo-name">Trần Nhật Hiếu</span><span class="demo-pill care">Cần cố gắng</span></div>
-                <div class="demo-chips">
-                  <button type="button" aria-pressed="true">Phát biểu tốt</button>
-                  <button type="button" aria-pressed="false">Thực hành giỏi</button>
-                  <button type="button" aria-pressed="false">Nề nếp tốt</button>
-                </div>
-                <div class="demo-cmt">Nhận xét: Con phát biểu tự tin, thao tác máy thành thạo, biết hỗ trợ bạn bên cạnh.</div>
-                <div class="demo-btns"><button type="button" class="demo-pri">Lưu ghi nhận</button><button type="button" class="demo-sec">Huỷ</button></div>
-              </div>
-            </div>
-
-            <div class="demo-card demo-3">
-              <h3>Xi Măng · Cam Đất</h3>
-              <p class="demo-desc">Dấu ấn: thước kẻ chia vạch trên đầu thẻ, góc bo nhỏ dứt khoát — phong cách xưởng kỹ thuật, gọn và chắc.</p>
-              <div class="demo-stage">
-                <div class="demo-ruler" aria-hidden="true"></div>
-                <div class="demo-top"><span class="demo-cls">Lớp 5/2</span><span class="demo-month">Tháng 12 · Tiết học</span></div>
-                <div class="demo-stu"><span class="demo-ava">GH</span><span class="demo-name">Nguyễn Gia Hân</span><span class="demo-pill">Rất tốt</span></div>
-                <div class="demo-stu"><span class="demo-ava">NH</span><span class="demo-name">Trần Nhật Hiếu</span><span class="demo-pill care">Cần cố gắng</span></div>
-                <div class="demo-chips">
-                  <button type="button" aria-pressed="true">Phát biểu tốt</button>
-                  <button type="button" aria-pressed="false">Thực hành giỏi</button>
-                  <button type="button" aria-pressed="false">Nề nếp tốt</button>
-                </div>
-                <div class="demo-cmt">Nhận xét: Con phát biểu tự tin, thao tác máy thành thạo, biết hỗ trợ bạn bên cạnh.</div>
-                <div class="demo-btns"><button type="button" class="demo-pri">Lưu ghi nhận</button><button type="button" class="demo-sec">Huỷ</button></div>
-              </div>
-            </div>
-
-            <div class="demo-card demo-4">
-              <h3>Bạc Hà · Ngọc Lục</h3>
-              <p class="demo-desc">Dấu ấn: dải sóng nước chạy dưới hàng tiêu chí, mọi nút bo tròn hẳn — mát mắt, nhẹ như giờ ra chơi.</p>
-              <div class="demo-stage">
-                <div class="demo-top"><span class="demo-cls">Lớp 4/6</span><span class="demo-month">Tháng 1 · Tiết học</span></div>
-                <div class="demo-stu"><span class="demo-ava">GH</span><span class="demo-name">Nguyễn Gia Hân</span><span class="demo-pill">Rất tốt</span></div>
-                <div class="demo-stu"><span class="demo-ava">NH</span><span class="demo-name">Trần Nhật Hiếu</span><span class="demo-pill care">Cần cố gắng</span></div>
-                <div class="demo-chips">
-                  <button type="button" aria-pressed="true">Phát biểu tốt</button>
-                  <button type="button" aria-pressed="false">Thực hành giỏi</button>
-                  <button type="button" aria-pressed="false">Nề nếp tốt</button>
-                </div>
-                <svg class="demo-wave" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7 Q 18 0 37 7 T 75 7 T 112 7 T 150 7 T 187 7 T 225 7 T 262 7 T 300 7 V14 H0 Z"/></svg>
-                <div class="demo-cmt">Nhận xét: Con phát biểu tự tin, thao tác máy thành thạo, biết hỗ trợ bạn bên cạnh.</div>
-                <div class="demo-btns"><button type="button" class="demo-pri">Lưu ghi nhận</button><button type="button" class="demo-sec">Huỷ</button></div>
-              </div>
-            </div>
-
-            <div class="demo-card demo-5">
-              <h3>Cà Phê · Mật Ong</h3>
-              <p class="demo-desc">Dấu ấn: chấm giấy kraft phủ nền và vòng tròn vệt cà phê trên góc thẻ — mộc, ấm, như bàn làm việc của thầy.</p>
-              <div class="demo-stage">
-                <span class="demo-ring" aria-hidden="true"></span>
-                <div class="demo-top"><span class="demo-cls">Lớp 3/1</span><span class="demo-month">Tháng 2 · Tiết học</span></div>
-                <div class="demo-stu"><span class="demo-ava">GH</span><span class="demo-name">Nguyễn Gia Hân</span><span class="demo-pill">Rất tốt</span></div>
-                <div class="demo-stu"><span class="demo-ava">NH</span><span class="demo-name">Trần Nhật Hiếu</span><span class="demo-pill care">Cần cố gắng</span></div>
-                <div class="demo-chips">
-                  <button type="button" aria-pressed="true">Phát biểu tốt</button>
-                  <button type="button" aria-pressed="false">Thực hành giỏi</button>
-                  <button type="button" aria-pressed="false">Nề nếp tốt</button>
-                </div>
-                <div class="demo-cmt">Nhận xét: Con phát biểu tự tin, thao tác máy thành thạo, biết hỗ trợ bạn bên cạnh.</div>
-                <div class="demo-btns"><button type="button" class="demo-pri">Lưu ghi nhận</button><button type="button" class="demo-sec">Huỷ</button></div>
-              </div>
-            </div>
-
-          </div>
-          <p class="empty-note" style="margin-top:12px">Khu này chỉ để xem trước — giao diện chính của sổ vẫn giữ phong cách Đất Nặn Mềm hiện tại. Thầy ưng mẫu nào thì nhắn tên mẫu, M khoác lên toàn app.</p>
-        </div>
       </section>
 
       <!-- ============ VIEW: KHOI (class picker) ============ -->
@@ -1146,10 +1348,10 @@
             </button>
             <button class="btn" id="btnWordBang" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 21h16"/></svg>
-              Tải file Word bảng lớp (.doc)
+              Tải file Word bảng lớp (.docx)
             </button>
           </div>
-          <p class="empty-note">Bản in sẽ hiện ngay trong trang để thầy xem trước đúng bố cục A4. Để in ra giấy hoặc lưu PDF, thầy tải file Word (.doc) ở trên rồi mở bằng Word và in — file Word giữ đúng khổ ngang/dọc và bảng biểu của bản xem trước.</p>
+          <p class="empty-note">Bản in sẽ hiện ngay trong trang để thầy xem trước đúng bố cục A4. Để in ra giấy hoặc lưu PDF, thầy tải file Word (.docx) ở trên rồi mở bằng Word và in — file Word giữ đúng khổ ngang/dọc và bảng biểu của bản xem trước.</p>
         </div>
       </section>
 
@@ -1163,7 +1365,7 @@
           </div>
           <span class="spacer" style="flex:1"></span>
           <button class="btn" id="btnPrintHoSo" type="button">Xem bản in hồ sơ (dọc)</button>
-          <button class="btn" id="btnWordHoSo" type="button">Tải Word hồ sơ (.doc)</button>
+          <button class="btn" id="btnWordHoSo" type="button">Tải Word hồ sơ (.docx)</button>
         </div>
         <div class="card basis" style="margin-top:14px" id="stuYearBox"></div>
         <div class="timeline" id="stuTimeline"></div>
@@ -1182,6 +1384,12 @@
             <input id="importFile" type="file" accept=".json,application/json" class="hidden" />
             <span class="empty-note" id="dataStats"></span>
           </div>
+        </div>
+
+        <div class="card set-block">
+          <h3>Chủ đề</h3>
+          <p>Đổi “áo” cho toàn bộ sổ bằng các mẫu Đất Nặn Mềm đã làm sẵn. Bấm <b>Dùng chủ đề này</b> là giao diện cả sổ đổi sang mẫu đó ngay (cả chế độ Sáng lẫn Tối) và lựa chọn được ghi nhớ trong tệp sao lưu JSON. Sau này có thêm mẫu mới, M sẽ bổ sung tiếp vào mục này.</p>
+          <div class="demo-grid theme-grid" id="themeGrid"></div>
         </div>
 
         <div class="card set-block">
@@ -1212,7 +1420,14 @@
         <div class="card set-block">
           <h3>Thông tin</h3>
           <p>Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, 158 Hà Huy Tập, Phường Thanh Khê, Thành phố Đà Nẵng.<br />
-          Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.0. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.</p>
+          Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.1. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.</p>
+          <h4>Cách sổ này bám thông tư</h4>
+          <ul class="basis-list">
+            <li>Thông tư 27 — đánh giá thường xuyên bằng nhận xét, không chấm điểm số: trong tiết, thầy chỉ ghi nhận lượt tích cực theo 6 tiêu chí; ô tháng không có điểm, không có cột tổng.</li>
+            <li>Mức tháng là mức làm việc (Rất tốt / Tốt / Cần cố gắng) do thầy chốt cuối tháng từ gợi ý của sổ — mức chính thức Hoàn thành tốt / Hoàn thành / Chưa hoàn thành chỉ chốt ở màn “Chuẩn bị cuối kỳ” để chép sang CSDL trường.</li>
+            <li>Thông tư 32 — yêu cầu cần đạt môn Tin học: 6 tiêu chí bám các năng lực của môn: dùng thiết bị và hoàn thành nhiệm vụ thực hành, giao tiếp – hợp tác khi phát biểu và giúp bạn, trách nhiệm – kỉ luật trong nề nếp, giải quyết vấn đề khi sáng tạo.</li>
+            <li>Ô trống là bình thường: một tiết chỉ vài em nổi bật; em chưa có ghi nhận thì ô tháng để “—”, không phải là đánh giá kém.</li>
+          </ul>
         </div>
       </section>
     </main>
@@ -1272,7 +1487,7 @@
     <div class="overlay" id="overlayPrint" role="dialog" aria-modal="true" aria-labelledby="printTitle">
       <div class="sheet wide">
         <h3 id="printTitle">Xem trước bản in</h3>
-        <p class="sub" id="printSub">Đúng bố cục trang A4 sẽ in ra. Để in giấy hoặc lưu PDF: tải file Word (.doc) tương ứng rồi in từ Word.</p>
+        <p class="sub" id="printSub">Đúng bố cục trang A4 sẽ in ra. Để in giấy hoặc lưu PDF: tải file Word (.docx) tương ứng rồi in từ Word.</p>
         <div class="print-preview" id="printPreview"></div>
         <div class="sheet-row">
           <button class="btn ghost" id="btnClosePrint" type="button">Đóng</button>
@@ -1327,6 +1542,48 @@
     var MUC_LABEL = { RT:"Rất tốt", T:"Tốt", CG:"Cần cố gắng" };
     var TERM_MONTHS = { hk1:["2026-09","2026-10","2026-11","2026-12","2027-01"], hk2:["2027-02","2027-03","2027-04","2027-05"], nam:MONTHS.map(function(m){return m.key;}) };
     var TERM_LABEL = { hk1:"Học kỳ I", hk2:"Học kỳ II", nam:"Cả năm học" };
+
+    /* Kho câu nhận xét cuối kỳ RIÊNG cho từng mức TT27 — nút "Câu khác" chỉ
+       xoay trong kho của mức đang chọn, không trà trộn câu của mức khác. */
+    var TERM_POOLS = {
+      HTT: [
+        "Em học tốt môn Tin học, nắm vững kiến thức đã học, thao tác thực hành thành thạo và luôn hoàn thành bài đúng yêu cầu.",
+        "Em có ý thức học tập tốt, tích cực phát biểu xây dựng bài, sử dụng thiết bị và phần mềm học tập thành thạo.",
+        "Em tiếp thu bài nhanh, thực hành đúng và nhanh, biết vận dụng kiến thức đã học vào các tình huống mới.",
+        "Em học tập nghiêm túc, chủ động, thường xuyên giúp đỡ bạn trong giờ thực hành; kết quả học tập môn Tin học đạt tốt.",
+        "Em nắm chắc kiến thức môn Tin học, thao tác chuột và bàn phím thành thạo, sản phẩm thực hành trình bày cẩn thận, có sáng tạo.",
+        "Em tích cực tham gia các hoạt động học tập, phát biểu rõ ràng, đúng trọng tâm; hoàn thành tốt mọi nhiệm vụ được giao.",
+        "Em có tinh thần tự học tốt, biết khám phá thêm các thao tác mới và hỗ trợ bạn cùng tiến bộ trong môn Tin học.",
+        "Em giữ nề nếp tốt trong phòng Tin, bảo quản thiết bị cẩn thận, học tập đạt kết quả tốt."
+      ],
+      HT: [
+        "Em hoàn thành yêu cầu môn Tin học, nắm được kiến thức cơ bản, thực hành được theo hướng dẫn của giáo viên.",
+        "Em có ý thức học tập, tham gia các hoạt động của môn học; cần tiếp tục rèn luyện để thao tác thực hành nhanh và chắc hơn.",
+        "Em nắm được kiến thức cơ bản của môn Tin học, biết sử dụng thiết bị và phần mềm học tập theo hướng dẫn; thái độ học tập nghiêm túc.",
+        "Em hoàn thành các bài thực hành đúng yêu cầu, giữ nề nếp tốt trong giờ học; cần mạnh dạn phát biểu hơn.",
+        "Em tiếp thu được kiến thức đã học, thao tác thực hành còn chậm nhưng đúng; cần luyện tập thêm để thành thạo.",
+        "Em học tập nghiêm túc, hoàn thành nhiệm vụ học tập; cần tích cực hợp tác và giúp đỡ bạn trong giờ thực hành.",
+        "Em có tiến bộ trong học tập môn Tin học, hoàn thành bài đầy đủ; cần tiếp tục cố gắng để đạt kết quả tốt hơn.",
+        "Em biết vận dụng kiến thức cơ bản vào thực hành, chấp hành tốt nội quy phòng Tin; cần rèn thêm tính cẩn thận khi làm bài."
+      ],
+      CHT: [
+        "Em đã tham gia học tập môn Tin học nhưng chưa hoàn thành yêu cầu; cần cố gắng hơn về nề nếp, thực hành và hoàn thành bài.",
+        "Em cần tích cực hơn trong giờ học: mạnh dạn phát biểu, chăm chỉ thực hành và hoàn thành bài đúng thời gian quy định.",
+        "Kiến thức và kỹ năng thực hành của em còn hạn chế; cần tập trung nghe giảng và luyện tập thêm theo hướng dẫn của giáo viên.",
+        "Em chưa giữ được nề nếp trong giờ học, thao tác thực hành còn lúng túng; cần rèn ý thức tự giác và kỹ năng sử dụng máy tính.",
+        "Em còn chưa hoàn thành một số bài thực hành; cần cố gắng tham gia đầy đủ các hoạt động học tập trong kỳ tới.",
+        "Em cần được hỗ trợ thêm về kỹ năng thao tác máy tính; mong em mạnh dạn hỏi thầy cô và bạn khi gặp khó khăn.",
+        "Em tiếp thu bài còn chậm, ít phát biểu và hợp tác với bạn; cần nỗ lực nhiều hơn trong học tập môn Tin học.",
+        "Em chưa đạt yêu cầu môn Tin học kỳ này; cần xây dựng thói quen học tập nghiêm túc và hoàn thành bài đầy đủ hơn."
+      ]
+    };
+    /* Kho câu hiệu lực cho một em ở một mức: kho riêng của mức đó, cộng câu
+       gợi ý từ dữ liệu thật của em CHỈ khi câu gợi ý thuộc đúng mức đang chọn. */
+    function termPoolFor(mucCT, d){
+      var pool = TERM_POOLS[mucCT].slice();
+      if (d && d.mucCT===mucCT && d.nhanXet && pool.indexOf(d.nhanXet)<0) pool.unshift(d.nhanXet);
+      return pool;
+    }
 
     /* ================= TRẠNG THÁI (giữ trong phiên; bền vững qua tệp sao lưu JSON) ================= */
     function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -1412,17 +1669,93 @@
     }
     function lowerFirst(s){ return s ? s.charAt(0).toLowerCase()+s.slice(1) : s; }
 
-    /* ================= GIAO DIỆN SÁNG / TỐI ================= */
+    /* ================= GIAO DIỆN SÁNG / TỐI =================
+       Cụm icon thu gọn: chỉ hiện icon chế độ đang dùng; bấm vào thì trượt mở
+       hiện đủ 3 icon (Tự động / Sáng / Tối); bấm chọn một icon thì áp dụng
+       chế độ đó và thu gọn lại. Bấm ra ngoài cũng thu gọn. */
     var themeMode = "auto";
     function applyTheme(mode){
       themeMode = mode;
       document.documentElement.setAttribute("data-theme", mode);
       var btns = document.querySelectorAll("[data-theme-set]");
       btns.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-theme-set")===mode ? "true":"false"); });
+      var tg = $("modeToggle"); if (tg) tg.classList.remove("open");
     }
     document.querySelectorAll("[data-theme-set]").forEach(function(b){
-      b.addEventListener("click", function(){ applyTheme(b.getAttribute("data-theme-set")); });
+      b.addEventListener("click", function(){
+        var tg = $("modeToggle");
+        if (tg && !tg.classList.contains("open")){ tg.classList.add("open"); return; }
+        applyTheme(b.getAttribute("data-theme-set"));
+      });
     });
+    document.addEventListener("pointerdown", function(e){
+      var tg = $("modeToggle");
+      if (tg && tg.classList.contains("open") && !tg.contains(e.target)) tg.classList.remove("open");
+    });
+
+    /* ================= CHỦ ĐỀ (ĐỔI "ÁO" TOÀN APP) =================
+       Mỗi mẫu là một mục trong THEME_DEFS: id khớp với khối CSS
+       html[data-palette="..."] ở phần style; cls là lớp mẫu xem trước
+       (demo-1..demo-5). Thêm mẫu mới = thêm 1 mục ở đây + 1 khối CSS. */
+    var THEME_DEFS = [
+      { id:"mac-dinh", cls:"", name:"Đất Nặn Mềm · Mặc định",
+        desc:"Chủ đề gốc của sổ: nền kem be, nút chính xanh dương đậm — ấm và quen thuộc như từ đầu.",
+        cls2:"Lớp 4/3", month:"Tháng 10 · Tiết học" },
+      { id:"kem-bo", cls:"demo-1", name:"Kem Bơ · Xanh Rêu",
+        desc:"Dấu ấn: đường chỉ khâu chạy quanh thẻ như cuốn sổ may tay — ấm, gần gũi, rất “sổ giáo viên”.",
+        cls2:"Lớp 4/3", month:"Tháng 10 · Tiết học",
+        mid:'<div class="demo-stitch"></div>' },
+      { id:"hong-phan", cls:"demo-2", name:"Hồng Phấn · Oải Hương",
+        desc:"Dấu ấn: hàng lỗ đục như tờ giấy xé từ sổ lò xo, góc thẻ bo lệch mềm — dịu và nữ tính, hợp lớp nhỏ.",
+        cls2:"Lớp 3/5", month:"Tháng 11 · Tiết học",
+        afterTop:'<div class="demo-perfo" aria-hidden="true"></div>' },
+      { id:"xi-mang", cls:"demo-3", name:"Xi Măng · Cam Đất",
+        desc:"Dấu ấn: thước kẻ chia vạch trên đầu thẻ, góc bo nhỏ dứt khoát — phong cách xưởng kỹ thuật, gọn và chắc.",
+        cls2:"Lớp 5/2", month:"Tháng 12 · Tiết học",
+        beforeTop:'<div class="demo-ruler" aria-hidden="true"></div>' },
+      { id:"bac-ha", cls:"demo-4", name:"Bạc Hà · Ngọc Lục",
+        desc:"Dấu ấn: dải sóng nước chạy dưới hàng tiêu chí, mọi nút bo tròn hẳn — mát mắt, nhẹ như giờ ra chơi.",
+        cls2:"Lớp 4/6", month:"Tháng 1 · Tiết học",
+        beforeCmt:'<svg class="demo-wave" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7 Q 18 0 37 7 T 75 7 T 112 7 T 150 7 T 187 7 T 225 7 T 262 7 T 300 7 V14 H0 Z"/></svg>' },
+      { id:"ca-phe", cls:"demo-5", name:"Cà Phê · Mật Ong",
+        desc:"Dấu ấn: chấm giấy kraft phủ nền và vòng tròn vệt cà phê trên góc thẻ — mộc, ấm, như bàn làm việc của thầy.",
+        cls2:"Lớp 3/1", month:"Tháng 2 · Tiết học",
+        beforeTop:'<span class="demo-ring" aria-hidden="true"></span>' }
+    ];
+    var uiTheme = "mac-dinh";
+    function applyUiTheme(id){
+      var ok = false;
+      THEME_DEFS.forEach(function(t){ if (t.id===id) ok = true; });
+      uiTheme = ok ? id : "mac-dinh";
+      if (uiTheme==="mac-dinh") document.documentElement.removeAttribute("data-palette");
+      else document.documentElement.setAttribute("data-palette", uiTheme);
+      renderThemePicker();
+    }
+    function renderThemePicker(){
+      var grid = $("themeGrid"); if (!grid) return;
+      grid.innerHTML = "";
+      THEME_DEFS.forEach(function(t){
+        var cur = uiTheme===t.id;
+        var card = document.createElement("div");
+        card.className = "demo-card " + (t.cls || "theme-default") + (cur ? " sel" : "");
+        card.innerHTML =
+          '<h3>' + esc(t.name) + '</h3><p class="demo-desc">' + esc(t.desc) + '</p>' +
+          '<div class="demo-stage">' + (t.beforeTop || "") +
+            '<div class="demo-top"><span class="demo-cls">' + esc(t.cls2) + '</span><span class="demo-month">' + esc(t.month) + '</span></div>' + (t.afterTop || "") +
+            '<div class="demo-stu"><span class="demo-ava">GH</span><span class="demo-name">Nguyễn Gia Hân</span><span class="demo-pill">Rất tốt</span></div>' +
+            '<div class="demo-stu"><span class="demo-ava">NH</span><span class="demo-name">Trần Nhật Hiếu</span><span class="demo-pill care">Cần cố gắng</span></div>' + (t.mid || "") +
+            '<div class="demo-chips"><span class="on">Phát biểu tốt</span><span>Thực hành giỏi</span><span>Nề nếp tốt</span></div>' + (t.beforeCmt || "") +
+            '<div class="demo-cmt">Nhận xét: Con phát biểu tự tin, thao tác máy thành thạo, biết hỗ trợ bạn bên cạnh.</div>' +
+          '</div>' +
+          '<div class="theme-foot"><button type="button" class="theme-use"' + (cur ? " disabled" : "") + '>' + (cur ? "Đang dùng chủ đề này" : "Dùng chủ đề này") + '</button></div>';
+        var btn = card.querySelector(".theme-use");
+        if (btn) btn.addEventListener("click", function(){
+          applyUiTheme(t.id);
+          toast("Đã đổi chủ đề: " + t.name + ". Nhớ xuất sao lưu JSON để ghi nhớ lựa chọn.");
+        });
+        grid.appendChild(card);
+      });
+    }
 
     /* ================= ĐIỀU HƯỚNG ================= */
     var VIEW_TITLES = { home:"Sổ theo dõi học sinh", khoi:"Chọn lớp", class:"", student:"Hồ sơ học sinh", settings:"Cài đặt & dữ liệu" };
@@ -1874,7 +2207,7 @@
         var tk = termKeyOf(ui.maLop, st.stt);
         var saved = state.term[tk] || {};
         var mucCT = saved.mucChinhThuc || d.mucCT;
-        var nx = saved.nhanXet || d.nhanXet;
+        var nx = saved.nhanXet || (mucCT===d.mucCT ? d.nhanXet : TERM_POOLS[mucCT][0]);
         var sum = CRITERIA.filter(function(cr){ return d.tot[cr.id]>0; }).map(function(cr){ return cr.short + " " + d.tot[cr.id]; }).join(" · ");
         var div = document.createElement("div");
         div.className = "card term-item";
@@ -1894,7 +2227,12 @@
           '<div class="hidden" data-editbox><textarea class="ta" rows="2">'+esc(nx)+'</textarea><div class="draft-actions"><button type="button" class="btn primary" data-tact="save">Lưu câu đã sửa</button></div></div>';
         div.querySelectorAll("[data-tmuc]").forEach(function(b){
           b.addEventListener("click", function(){
-            var cur = state.term[tk] || {}; cur.mucChinhThuc = b.getAttribute("data-tmuc"); if (!cur.nhanXet) cur.nhanXet = nx;
+            var nm = b.getAttribute("data-tmuc");
+            if (nm === mucCT) return;
+            var cur = state.term[tk] || {};
+            cur.mucChinhThuc = nm;
+            /* Đổi mức là đổi sang câu của ĐÚNG mức mới — không giữ câu của mức cũ */
+            cur.nhanXet = (nm===d.mucCT) ? d.nhanXet : TERM_POOLS[nm][0];
             state.term[tk] = cur; renderTerm();
           });
         });
@@ -1907,13 +2245,9 @@
               if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){ toast("Đã chép nhận xét của " + st.hoTen + "."); }, function(){ toast("Không chép tự động được — thầy bôi đen câu trong khung để chép tay."); }); }
               else toast("Thầy bôi đen câu trong khung để chép tay.");
             } else if (act==="alt"){
-              var keys = TERM_MONTHS[ui.termKey];
-              var recs = keys.map(function(mk){ return peekRec(ui.maLop, st.stt, mk); }).filter(Boolean);
-              var pool = [];
-              recs.forEach(function(r){ if (r && r.nhanXet) pool.push(r.nhanXet); });
-              pool.push(d.nhanXet);
-              pool.push("Em có ý thức học tập môn Tin học, tham gia các hoạt động của môn học; cần tiếp tục rèn luyện kỹ năng thực hành trên máy tính.");
-              pool.push("Em nắm được kiến thức cơ bản của môn Tin học, biết sử dụng thiết bị và phần mềm học tập theo hướng dẫn; thái độ học tập nghiêm túc.");
+              /* Chỉ xoay trong kho câu của mức đang chọn — tuyệt đối không
+                 lấy câu của mức khác hay câu nhận xét tháng trà trộn vào. */
+              var pool = termPoolFor(mucCT, d);
               var idx = pool.indexOf(nx); var next = pool[(idx+1) % pool.length];
               cur.nhanXet = next; if (!cur.mucChinhThuc) cur.mucChinhThuc = mucCT;
               state.term[tk] = cur; renderTerm();
@@ -1995,12 +2329,206 @@
       $("overlayPrint").classList.add("open");
     }
     $("btnClosePrint").addEventListener("click", function(){ $("overlayPrint").classList.remove("open"); });
+    /* ================= XUẤT WORD .docx THẬT (OOXML) =================
+       Bản cũ gói HTML vào Blob application/msword giả dạng .doc nên iOS
+       không nhận diện được (icon trắng, mở không ra). Nay sinh file .docx
+       đúng chuẩn OOXML ngay trong trang: một tệp zip chứa
+       [Content_Types].xml, _rels/.rels, word/document.xml (chuyển từ chính
+       nội dung bảng / hồ sơ đang có), word/styles.xml và
+       word/_rels/document.xml.rels. Zip ghi dạng STORE (không nén) kèm
+       CRC32 tự tính — không cần thư viện ngoài. Khổ giấy: bảng lớp NGANG,
+       hồ sơ em DỌC như bản xem trước. */
+    function xesc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    var CRC_TABLE = null;
+    function crc32(bytes){
+      if (!CRC_TABLE){
+        CRC_TABLE = [];
+        for (var n=0;n<256;n++){ var c=n; for (var k=0;k<8;k++) c = (c&1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1); CRC_TABLE[n]=c>>>0; }
+      }
+      var crc = 0xFFFFFFFF;
+      for (var i=0;i<bytes.length;i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc>>>8);
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+    function zipStore(files){
+      var enc = new TextEncoder();
+      var chunks = [], central = [], offset = 0;
+      var now = new Date();
+      var dosTime = ((now.getHours()<<11) | (now.getMinutes()<<5) | (now.getSeconds()>>1)) & 0xFFFF;
+      var dosDate = (((now.getFullYear()-1980)<<9) | ((now.getMonth()+1)<<5) | now.getDate()) & 0xFFFF;
+      files.forEach(function(f){
+        var name = enc.encode(f.name);
+        var data = typeof f.data === "string" ? enc.encode(f.data) : f.data;
+        var crc = crc32(data);
+        var lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+        lh.setUint16(8, 0, true); lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true);
+        lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+        lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+        chunks.push(new Uint8Array(lh.buffer), name, data);
+        var ch = new DataView(new ArrayBuffer(46));
+        ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+        ch.setUint16(10, 0, true); ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true);
+        ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+        ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+        central.push(new Uint8Array(ch.buffer), name);
+        offset += 30 + name.length + data.length;
+      });
+      var cdStart = offset, cdSize = 0;
+      central.forEach(function(c){ cdSize += c.length; });
+      var end = new DataView(new ArrayBuffer(22));
+      end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+      end.setUint32(12, cdSize, true); end.setUint32(16, cdStart, true);
+      chunks = chunks.concat(central); chunks.push(new Uint8Array(end.buffer));
+      return new Blob(chunks, { type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+    }
+    /* ---- Chuyển HTML của bản in sang WordprocessingML ---- */
+    function wRun(text, o){
+      o = o || {};
+      var sz = o.sz || 24;
+      var rpr = '<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>' +
+        (o.b ? "<w:b/>" : "") + (o.i ? "<w:i/>" : "") +
+        '<w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/></w:rPr>';
+      return '<w:r>' + rpr + '<w:t xml:space="preserve">' + xesc(text) + '</w:t></w:r>';
+    }
+    function wRunsFrom(node, o){
+      var out = "";
+      Array.prototype.forEach.call(node.childNodes, function(ch){
+        if (ch.nodeType===3) out += wRun(ch.nodeValue, o);
+        else if (ch.nodeType===1){
+          var tag = ch.tagName.toLowerCase();
+          if (tag==="br") out += '<w:r><w:br/></w:r>';
+          else if (tag==="b" || tag==="strong"){ var o2 = { b:true, i:o && o.i, sz:o && o.sz }; out += wRunsFrom(ch, o2); }
+          else if (tag==="i" || tag==="em"){ var o3 = { b:o && o.b, i:true, sz:o && o.sz }; out += wRunsFrom(ch, o3); }
+          else out += wRunsFrom(ch, o);
+        }
+      });
+      return out;
+    }
+    function wPara(runsXml, o){
+      o = o || {};
+      var ppr = '<w:pPr>' + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : "") +
+        '<w:spacing w:before="' + (o.before||0) + '" w:after="' + (o.after==null?80:o.after) + '" w:line="276" w:lineRule="auto"/></w:pPr>';
+      return '<w:p>' + ppr + runsXml + '</w:p>';
+    }
+    function wParaText(text, o){ return wPara(wRun(text, o), o); }
+    function pxToTwips(styleAttr){
+      var m = /width:\s*([\d.]+)px/.exec(styleAttr || "");
+      return m ? Math.round(parseFloat(m[1]) * 15) : 0;
+    }
+    function wTable(table, contentW){
+      var trs = Array.prototype.slice.call(table.querySelectorAll("tr"));
+      if (!trs.length) return "";
+      var nCol = trs[0].children.length;
+      var widths = [], total = 0, i;
+      for (i=0;i<nCol;i++){ var w = pxToTwips(trs[0].children[i].getAttribute("style")); widths.push(w); total += w; }
+      if (total<=0){
+        var eq = Math.floor(contentW/nCol); widths = widths.map(function(){ return eq; }); total = eq*nCol;
+      }
+      if (total !== contentW){
+        var scale = contentW/total, acc = 0;
+        widths = widths.map(function(w, ix){
+          if (ix===widths.length-1) return contentW-acc;
+          var nw = Math.max(120, Math.round(w*scale)); acc += nw; return nw;
+        });
+        total = contentW;
+      }
+      var bnames = ["top","left","bottom","right","insideH","insideV"];
+      var borders = '<w:tblBorders>' + bnames.map(function(s){ return '<w:' + s + ' w:val="single" w:sz="4" w:space="0" w:color="595959"/>'; }).join("") + '</w:tblBorders>';
+      var xml = '<w:tbl><w:tblPr><w:tblW w:w="' + total + '" w:type="dxa"/>' + borders + '<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' +
+        widths.map(function(w){ return '<w:gridCol w:w="' + w + '"/>'; }).join("") + '</w:tblGrid>';
+      trs.forEach(function(tr){
+        var header = tr.parentNode && tr.parentNode.tagName.toLowerCase()==="thead";
+        xml += '<w:tr>' + (header ? '<w:trPr><w:tblHeader/></w:trPr>' : "");
+        Array.prototype.forEach.call(tr.children, function(cell, ci){
+          var isHead = cell.tagName.toLowerCase()==="th" || header;
+          var left = (cell.getAttribute("class") || "").indexOf("l")>=0;
+          var cellPr = '<w:tcPr><w:tcW w:w="' + (widths[ci] || widths[0]) + '" w:type="dxa"/>' +
+            (isHead ? '<w:shd w:val="clear" w:color="auto" w:fill="E8EEF7"/>' : "") +
+            '<w:vAlign w:val="center"/></w:tcPr>';
+          xml += '<w:tc>' + cellPr + wPara(wRunsFrom(cell, { b:isHead, sz:20 }), { jc: left ? "left" : "center", after:30 }) + '</w:tc>';
+        });
+        xml += '</w:tr>';
+      });
+      return xml + '</w:tbl>';
+    }
+    function htmlToDocxBody(html, contentW){
+      var parsed = new DOMParser().parseFromString(html, "text/html");
+      var root = parsed.body.firstElementChild || parsed.body;
+      var out = "";
+      function hasCls(el, name){ return (" " + (el.getAttribute("class") || "") + " ").indexOf(" " + name + " ")>=0; }
+      function walk(node){
+        Array.prototype.forEach.call(node.children, function(el){
+          var tag = el.tagName.toLowerCase();
+          if (hasCls(el, "p-school")){
+            Array.prototype.forEach.call(el.children, function(d){
+              var isS2 = hasCls(d, "s2");
+              out += wParaText(d.textContent.trim(), { jc:"center", b:true, sz: isS2 ? 32 : 22, after: isS2 ? 0 : 20 });
+            });
+          } else if (hasCls(el, "p-addr")){
+            out += wParaText(el.textContent.trim(), { jc:"center", sz:22, after:100 });
+          } else if (tag==="h1"){
+            out += wParaText(el.textContent.trim(), { jc:"center", b:true, sz:30, before:60, after:60 });
+          } else if (hasCls(el, "p-meta")){
+            out += wPara(wRunsFrom(el, { sz:22 }), { jc:"center", after:160 });
+          } else if (tag==="table"){
+            out += wTable(el, contentW) + wPara("", { after:60 });
+          } else if (hasCls(el, "p-note")){
+            out += wPara(wRunsFrom(el, { sz:22 }), { before:100, after:60 });
+          } else if (hasCls(el, "p-sign")){
+            var box = el.querySelector(".box") || el;
+            var seg = "";
+            function flush(){ out += wPara(seg, { jc:"right", after:20 }); seg = ""; }
+            Array.prototype.forEach.call(box.childNodes, function(ch){
+              if (ch.nodeType===3) seg += wRun(ch.nodeValue, { sz:22 });
+              else if (ch.nodeType===1){
+                var t2 = ch.tagName.toLowerCase();
+                if (t2==="br") flush();
+                else if (t2==="div"){ flush(); out += wPara("", { after:60 }) + wPara("", { after:60 }) + wPara("", { after:60 }); }
+                else seg += wRunsFrom(ch, { sz:22 });
+              }
+            });
+            flush();
+          } else if (tag==="div"){ walk(el); }
+        });
+      }
+      walk(root);
+      return out;
+    }
     function downloadWord(html, filename, landscape){
-      var sect = landscape
-        ? '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="567" w:bottom="567" w:left="567" w:right="567"/></w:sectPr>'
-        : '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="680" w:bottom="680" w:left="680" w:right="680"/></w:sectPr>';
-      var doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+esc(filename)+'</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]--><style>body{font-family:"Times New Roman",serif}table{border-collapse:collapse;width:100%}th,td{border:1px solid #444;padding:4px 5px;font-size:12px;text-align:center}td.l{text-align:left}th{background:#e8eef7}.p-school{text-align:center}.p-school .s1{font-weight:bold;letter-spacing:2px;font-size:13px}.p-school .s2{font-weight:bold;font-size:21px}.p-addr{text-align:center;font-size:12.5px}.p-title{text-align:center;font-size:19px}.p-meta{text-align:center;font-size:13.5px}.p-note{font-size:12.5px}.p-sign{text-align:right}.p-sign .box{display:inline-block;text-align:center;font-size:13.5px;line-height:1.7}.p-sign .space{height:64px}</style></head><body>' + html + sect + '</body></html>';
-      var blob = new Blob(["\ufeff" + doc], { type:"application/msword" });
+      var pageW = landscape ? 16838 : 11906;
+      var pageH = landscape ? 11906 : 16838;
+      var mar = landscape ? 567 : 680;
+      var contentW = pageW - mar*2;
+      var body = htmlToDocxBody(html, contentW);
+      var sect = '<w:sectPr><w:pgSz w:w="' + pageW + '" w:h="' + pageH + '"' + (landscape ? ' w:orient="landscape"' : "") + '/>' +
+        '<w:pgMar w:top="' + mar + '" w:right="' + mar + '" w:bottom="' + mar + '" w:left="' + mar + '" w:header="0" w:footer="0" w:gutter="0"/>' +
+        '<w:cols w:space="708"/><w:docGrid w:linePitch="360"/></w:sectPr>';
+      var documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body + sect + '</w:body></w:document>';
+      var stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+        '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault>' +
+        '<w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+        '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>';
+      var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
+      var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+      var docRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+      var blob = zipStore([
+        { name:"[Content_Types].xml", data:contentTypes },
+        { name:"_rels/.rels", data:rels },
+        { name:"word/document.xml", data:documentXml },
+        { name:"word/styles.xml", data:stylesXml },
+        { name:"word/_rels/document.xml.rels", data:docRels }
+      ]);
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = filename;
       document.body.appendChild(a); a.click();
@@ -2008,12 +2536,13 @@
       toast("Đã tải file Word: " + filename);
     }
     $("btnPrintBang").addEventListener("click", function(){ printDoc(buildBangHTML(ui.maLop), "Bản in bảng lớp " + ui.maLop + " — khổ NGANG A4"); });
-    $("btnWordBang").addEventListener("click", function(){ downloadWord(buildBangHTML(ui.maLop), "Bang-theo-doi-lop-" + ui.maLop.replace("/","-") + ".doc", true); });
+    $("btnWordBang").addEventListener("click", function(){ downloadWord(buildBangHTML(ui.maLop), "Bang-theo-doi-lop-" + ui.maLop.replace("/","-") + ".docx", true); });
     $("btnPrintHoSo").addEventListener("click", function(){ if (ui.critStudent){ printDoc(buildHoSoHTML(ui.critStudent.maLop, ui.critStudent.stt), "Bản in hồ sơ học sinh — khổ DỌC A4"); } });
-    $("btnWordHoSo").addEventListener("click", function(){ if (ui.critStudent){ var st=studentOf(ui.critStudent.maLop, ui.critStudent.stt); downloadWord(buildHoSoHTML(ui.critStudent.maLop, ui.critStudent.stt), "Ho-so-" + stripVN(st.hoTen).replace(/\s+/g,"-") + "-lop-" + ui.critStudent.maLop.replace("/","-") + ".doc", false); } });
+    $("btnWordHoSo").addEventListener("click", function(){ if (ui.critStudent){ var st=studentOf(ui.critStudent.maLop, ui.critStudent.stt); downloadWord(buildHoSoHTML(ui.critStudent.maLop, ui.critStudent.stt), "Ho-so-" + stripVN(st.hoTen).replace(/\s+/g,"-") + "-lop-" + ui.critStudent.maLop.replace("/","-") + ".docx", false); } });
 
     /* ================= CÀI ĐẶT & DỮ LIỆU ================= */
     function renderSettings(){
+      renderThemePicker();
       var nRec = Object.keys(state.records).filter(function(k){ var r=state.records[k]; return r && (totalCounts(r)>0 || r.muc || r.nhanXet || r.ghiChu); }).length;
       var totalStu = 0; state.roster.forEach(function(c){ totalStu += c.hocSinh.length; });
       $("dataStats").textContent = state.roster.length + " lớp · " + totalStu + " học sinh · " + nRec + " ô tháng đã có dữ liệu.";
@@ -2031,7 +2560,7 @@
       setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
     }
     $("btnExport").addEventListener("click", function(){
-      var data = { app:"so-theo-doi-hoc-sinh", phienBan:"v1.0", namHoc:"2026-2027", xuatLuc:new Date().toISOString(), roster:state.roster, records:state.records, term:state.term };
+      var data = { app:"so-theo-doi-hoc-sinh", phienBan:"v1.1", namHoc:"2026-2027", xuatLuc:new Date().toISOString(), roster:state.roster, records:state.records, term:state.term, giaoDien:uiTheme };
       downloadJSON(data, "Sao-luu-So-theo-doi-hoc-sinh.json");
       toast("Đã xuất tệp sao lưu JSON.");
     });
@@ -2043,6 +2572,7 @@
           var d = JSON.parse(rd.result);
           if (!d || !d.records || !d.roster) throw new Error("bad");
           state.roster = d.roster; state.records = d.records; state.term = d.term || {};
+          if (d.giaoDien) applyUiTheme(d.giaoDien);
           state.undoStack = []; state.sessionLog = [];
           $("rosterClass").innerHTML = "";
           renderSettings(); show("home"); renderHome();
@@ -2101,27 +2631,6 @@
     applyTheme("auto");
     renderHome();
     show("home");
-    </script>
-    <script>
-    /* Khu 5 mẫu Đất Nặn Mềm mới: đổi Sáng/Tối riêng + bấm thử chip tiêu chí */
-    (function(){
-      "use strict";
-      var wrap = document.getElementById("demoWrap");
-      if (!wrap) return;
-      wrap.querySelectorAll("[data-dmode-set]").forEach(function(b){
-        b.addEventListener("click", function(){
-          wrap.setAttribute("data-dmode", b.getAttribute("data-dmode-set"));
-          wrap.querySelectorAll("[data-dmode-set]").forEach(function(x){
-            x.setAttribute("aria-pressed", x===b ? "true" : "false");
-          });
-        });
-      });
-      wrap.querySelectorAll(".demo-chips button").forEach(function(b){
-        b.addEventListener("click", function(){
-          b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")==="true" ? "false" : "true");
-        });
-      });
-    })();
     </script>
     <script>
     /* Menu ngữ cảnh tự vẽ cho MỌI ô <select class="sel"> (tháng, kỳ, lớp):
