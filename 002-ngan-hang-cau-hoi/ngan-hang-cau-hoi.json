@@ -1,5 +1,5 @@
 {
-  "phienBan": "master-2026-12-14-v5.5",
+  "phienBan": "master-2026-12-14-v5.6",
   "tongSo": 1233,
   "cauHoi": [
     {
@@ -2120,7 +2120,7 @@
       "mucDo": "Nhận biết",
       "cauHoi": "Phần mềm có bản quyền là gì?",
       "luaChon": [
-        "Phần mềm tải lậu",
+        "Phần mềm không có bản quyền",
         "Phần mềm hết hạn",
         "Phần mềm không có tác giả",
         "Phần mềm đã được tác giả cho phép sử dụng"
@@ -3261,7 +3261,7 @@
       "cauHoi": "Ví dụ nào là dùng máy tính để HỌC TẬP?",
       "luaChon": [
         "Xem phim",
-        "Chơi game thiếu nhi",
+        "Chơi trò chơi điện tử thiếu nhi",
         "Dịch từ tiếng Anh bằng Google Translate hoặc làm bài bằng phần mềm soạn thảo",
         "Gọi video với người thân"
       ],
@@ -11849,7 +11849,7 @@
       "cauHoi": "Hành động nào thể hiện tôn trọng người làm phần mềm?",
       "luaChon": [
         "Xoá tên tác giả",
-        "Phát tán bản lậu",
+        "Phát tán bản sao trái phép",
         "Dùng đúng giấy phép",
         "Chia sẻ mã bí mật"
       ],
@@ -16560,7 +16560,7 @@
       "mucDo": "Kết nối",
       "cauHoi": "Muốn dùng nhạc cho sản phẩm lớp, nên làm gì?",
       "luaChon": [
-        "Dùng bản sao lậu",
+        "Dùng bản sao trái phép",
         "Bỏ tên tác giả",
         "Lấy bất kì nhạc rồi nhận là của mình",
         "Chọn nhạc có quyền dùng phù hợp"
@@ -16729,7 +16729,7 @@
       "chuDe": "",
       "yeuCau": "",
       "mucDo": "Nhận biết",
-      "cauHoi": "Có nên phát tán bản sách điện tử lậu không?",
+      "cauHoi": "Có nên phát tán sách điện tử sao chép trái phép không?",
       "luaChon": [
         "Không",
         "Có nếu gửi riêng nhiều người",
@@ -22649,7 +22649,7 @@
         "Giấu không nói với ai",
         "Nói ngay với cha mẹ hoặc thầy cô để được giúp đỡ và báo cáo",
         "Tự tìm người lừa đảo để đòi lại",
-        "Bỏ chơi game mãi mãi"
+        "Bỏ chơi trò chơi điện tử mãi mãi"
       ],
       "dapAn": 1,
       "giaiThich": "Khi bị lừa đảo trên mạng, em cần nói ngay với người lớn để được giúp đỡ và báo cáo, không tự xử lí một mình.",
@@ -23009,7 +23009,7 @@
         "Chơi trò chơi cả buổi chiều",
         "Học bài xong, vận động ngoài trời, rồi chơi trò chơi trong thời gian quy định",
         "Vận động cả buổi, không học",
-        "Học bài tới khuya rồi chơi game"
+        "Học bài tới khuya rồi chơi trò chơi điện tử"
       ],
       "dapAn": 1,
       "giaiThich": "Một buổi chiều cân bằng là học bài, vận động ngoài trời rồi mới chơi trò chơi trong thời gian quy định.",
@@ -23538,5 +23538,5 @@
       "chuDe6206": "T6"
     }
   ],
-  "capNhat": "2026-12-14T17:40:00+07:00"
+  "capNhat": "2026-12-14T18:26:00+07:00"
 }
