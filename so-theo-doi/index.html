@@ -4178,6 +4178,270 @@
       .theme-track .demo-2 .demo-stage{ border-radius:30px 30px 30px 8px; }
       .theme-track .pbg-card{ box-shadow:0 10px 16px -8px color-mix(in srgb, var(--ink) 25%, transparent); }
     </style>
+    <style>
+      /* ============================================================
+         v1.20 — ĐẤT NẶN MỀM ĐẬM CHẤT NỔI / CHÌM HƠN (neumorphism)
+         Lớp cuối này chỉ nâng cấp giao diện, không đổi dữ liệu hay
+         chức năng: thẻ và nút NỔI rõ khỏi nền bằng bóng đôi mềm
+         (sáng phía trên-trái, tối phía dưới-phải); ô nhập, rãnh chọn
+         và trạng thái đang chọn LÚN vào nền; bấm nút thì nút lún
+         xuống rồi nảy lên theo chuyển động lò xo sẵn có. Màu bóng
+         suy từ chính --ink / --bg của chủ đề đang dùng nên đồng bộ
+         cả 30 chủ đề, Sáng / Tối / Tự động; 20 nền trang giữ nguyên.
+         Không vành bevel đen bóng cứng, không gradient loè loẹt,
+         không phủ kính mờ diện rộng. Tia sáng 8,6 giây trên nút
+         đang chọn / nút có màu ở lớp trên giữ nguyên.
+         ============================================================ */
+      html{
+        --clay-shade:color-mix(in srgb, var(--ink) 31%, transparent);
+        --clay-shade-soft:color-mix(in srgb, var(--ink) 23%, transparent);
+        --clay-glint:color-mix(in srgb, #ffffff 92%, var(--bg));
+        --clay-glint-soft:color-mix(in srgb, #ffffff 80%, var(--bg));
+        --clay-selected:inset 5px 5px 12px rgba(24,34,48,.36), inset -5px -5px 12px rgba(255,255,255,.30);
+        --clay-selected-deep:inset 7px 7px 15px rgba(24,34,48,.44), inset -6px -6px 13px rgba(255,255,255,.34);
+        --neu-out:12px 12px 26px var(--clay-shade), -12px -12px 26px var(--clay-glint) !important;
+        --neu-out-sm:7px 7px 16px var(--clay-shade-soft), -7px -7px 16px var(--clay-glint-soft) !important;
+        --neu-in:inset 6px 6px 14px var(--clay-shade), inset -6px -6px 14px var(--clay-glint) !important;
+        --neu-in-sm:inset 4px 4px 10px var(--clay-shade-soft), inset -4px -4px 10px var(--clay-glint-soft) !important;
+        --shadow:var(--neu-out) !important;
+        --shadow-sm:var(--neu-out-sm) !important;
+      }
+      html[data-theme="dark"]{
+        --clay-shade:rgba(0,0,0,.62);
+        --clay-shade-soft:rgba(0,0,0,.50);
+        --clay-glint:rgba(255,255,255,.105);
+        --clay-glint-soft:rgba(255,255,255,.075);
+      }
+      @media (prefers-color-scheme: dark){
+        html[data-theme="auto"]{
+          --clay-shade:rgba(0,0,0,.62);
+          --clay-shade-soft:rgba(0,0,0,.50);
+          --clay-glint:rgba(255,255,255,.105);
+          --clay-glint-soft:rgba(255,255,255,.075);
+        }
+      }
+      @media (max-width:640px){
+        html{
+          --neu-out:9px 9px 20px var(--clay-shade), -9px -9px 20px var(--clay-glint) !important;
+          --neu-out-sm:6px 6px 13px var(--clay-shade-soft), -6px -6px 13px var(--clay-glint-soft) !important;
+          --neu-in:inset 5px 5px 12px var(--clay-shade), inset -5px -5px 12px var(--clay-glint) !important;
+          --neu-in-sm:inset 3px 3px 8px var(--clay-shade-soft), inset -3px -3px 8px var(--clay-glint-soft) !important;
+        }
+      }
+
+      /* Khoảng thở đủ cho bóng đôi không dính vào nhau */
+      .khoi-grid{ gap:18px; }
+      .class-grid{ gap:16px; }
+      .stu-grid{ gap:12px; }
+      .watch-grid{ gap:12px; }
+      .crit-grid{ gap:11px; }
+      .search-results{ gap:12px; }
+      .timeline{ gap:14px; }
+      .term-item{ margin-bottom:14px; }
+      .month-cards{ gap:14px; }
+
+      /* ---------- Thanh trên: một dải đất nặn nổi nhẹ ---------- */
+      .topbar{
+        background:color-mix(in srgb, var(--bg) 94%, transparent);
+        border-bottom:0;
+        box-shadow:0 10px 24px var(--clay-shade-soft), inset 0 -1px 0 var(--clay-glint-soft);
+      }
+
+      /* ---------- Mặt NỔI: thẻ, nút, ô bấm được ---------- */
+      .card, .khoi-card, .class-card, .stu-chip, .watch-chip, .crit-btn,
+      .btn, .icon-btn, .theme-arrow, .cal-nav, .crit-dot, .search-item,
+      .scene-panel, .author-cloud, .bridge-qr, .avatar, .stu-chip .s-badge,
+      .proj-student, .proj-avatar, .proj-check, .mc-months .mm button,
+      .sync-guide-toggle, .bridge-toggle, .fold-toggle{
+        border:0;
+        box-shadow:var(--neu-out-sm);
+      }
+      .lock-card, .sheet, .dd-menu, .toast, .splash .logo, .lock-card .logo{
+        box-shadow:var(--neu-out);
+      }
+      .author-cloud{ border:0; }
+      .watch-card, .top3{ background:var(--card); }
+      .scene-panel.left{ background:var(--card); }
+      .proj-screen{ box-shadow:var(--neu-out-sm), 0 14px 28px rgba(0,0,0,.24); }
+      .btn.primary, .btn.good, #btnKhenCaLop, .toast button{
+        border:0;
+        box-shadow:var(--neu-out-sm);
+      }
+      .btn:disabled, button:disabled{
+        box-shadow:var(--neu-in-sm);
+      }
+
+      /* Nút gập trong Cài đặt: đóng thì nổi, mở thì lún như đang giữ */
+      .bridge-toggle, .fold-toggle{
+        background:var(--card);
+        border-radius:16px;
+        padding:10px 14px;
+        min-height:48px;
+      }
+      .fold-toggle.sub{ margin-top:16px; }
+      .sync-guide-toggle{ border-radius:18px; }
+      .sync-guide-toggle[aria-expanded="true"],
+      .bridge-toggle[aria-expanded="true"],
+      .fold-toggle[aria-expanded="true"]{
+        background:var(--bg);
+        box-shadow:var(--neu-in-sm);
+      }
+
+      /* ---------- Mặt LÚN: ô nhập, rãnh chọn, vùng chứa ---------- */
+      .search-box, .tabs, .mode-toggle, .theme-seg,
+      select.sel, .dd-btn, .date-btn,
+      textarea.ta, input.ti, .score-input, .copy-box textarea,
+      .pin-input, .house-input,
+      .draft-box, .suggest, .flag-note, .bridge-box,
+      .mini-chip, .ver-chip, .house-badge, .pill, .cnt-chip,
+      .proj-chips span, .proj-comment, .proj-progress,
+      .theme-carousel, .pbg-carousel{
+        border:0;
+        box-shadow:var(--neu-in-sm);
+      }
+      .search-box, .pin-input, .house-input{ box-shadow:var(--neu-in); }
+      .search-box:focus-within, textarea.ta:focus, input.ti:focus,
+      .score-input:focus, .copy-box textarea:focus,
+      .pin-input:focus, .house-input:focus, select.sel:focus{
+        box-shadow:var(--neu-in);
+      }
+      .score-input, .copy-box textarea{
+        background:var(--bg);
+        border-radius:16px;
+      }
+      .copy-box textarea{ border-radius:18px; }
+      .watch-chip{ background:var(--card); border-radius:20px; }
+      .theme-carousel{ box-shadow:var(--neu-in-sm); }
+      .pagebg-swatch{
+        box-shadow:var(--neu-in-sm), inset 0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent);
+      }
+      .print-preview{ border:0; box-shadow:var(--neu-in-sm); }
+
+      /* Bảng tháng: khay lún chứa mặt bảng nổi; điện thoại dùng thẻ nổi */
+      .table-scroll{
+        background:var(--bg);
+        box-shadow:var(--neu-in-sm);
+        padding:10px;
+      }
+      table.month-table{
+        border-radius:18px;
+        box-shadow:var(--neu-out-sm);
+      }
+      .month-table th{ box-shadow:inset 0 -3px 7px var(--clay-shade-soft); }
+      .muc-cell{ border-radius:10px; }
+      .muc-cell:hover{ background:var(--bg); box-shadow:var(--neu-in-sm); }
+      .month-table td.name-col button, .m-card .mc-head button{
+        border-radius:10px;
+        padding:5px 9px;
+      }
+      .month-table td.name-col button:hover, .m-card .mc-head button:hover{
+        background:var(--bg);
+        box-shadow:var(--neu-in-sm);
+      }
+
+      /* ---------- Đang chọn: lún xuống nhưng vẫn rõ màu ---------- */
+      .tabs button[aria-selected="true"],
+      .muc-pick button[aria-pressed="true"],
+      .chip-pick button[aria-pressed="true"],
+      .theme-seg button[aria-pressed="true"],
+      .mode-btn[aria-pressed="true"],
+      .dd-opt[aria-selected="true"],
+      .dd-opt[aria-selected="true"]:hover,
+      .dd-opt[aria-selected="true"]:focus-visible,
+      .cal-day.sel, .cal-day.sel:hover,
+      .proj-chips span.on{
+        box-shadow:var(--clay-selected);
+      }
+      .theme-use.is-current, .pbg-use.is-current,
+      .demo-card .theme-use.is-current{
+        box-shadow:var(--neu-in-sm);
+      }
+      .theme-dot{
+        background:var(--bg);
+        box-shadow:inset 2px 2px 5px var(--clay-shade-soft), inset -2px -2px 5px var(--clay-glint-soft);
+      }
+      .theme-dot.on{
+        background:var(--btn-bg);
+        box-shadow:var(--clay-selected);
+      }
+      .cal-day.today{
+        background:var(--card);
+        box-shadow:var(--neu-out-sm), inset 0 0 0 2px var(--accent-2);
+      }
+      .cal-day.sel{ box-shadow:var(--clay-selected); }
+
+      /* Quầng "thở" của nút đang chọn đi cùng mặt lún, tia sáng giữ nguyên */
+      @keyframes selBreath{
+        0%,100%{ box-shadow:var(--clay-selected), 0 0 0 0 color-mix(in srgb, var(--accent) 30%, transparent); }
+        50%{ box-shadow:var(--clay-selected), 0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent); }
+      }
+
+      /* ---------- Bấm xuống: lún sâu hơn, thả ra nảy lại ---------- */
+      button, label.btn, .dd-opt, .cal-day{
+        transition:transform .18s cubic-bezier(.34,1.45,.55,1), box-shadow .18s ease, background-color .18s ease, color .18s ease;
+      }
+      button:active, label.btn:active{
+        box-shadow:var(--neu-in-sm);
+      }
+      .btn.primary:active, .btn.good:active, #btnKhenCaLop:active, .toast button:active,
+      .tabs button[aria-selected="true"]:active,
+      .muc-pick button[aria-pressed="true"]:active,
+      .chip-pick button[aria-pressed="true"]:active,
+      .mode-btn[aria-pressed="true"]:active,
+      .dd-opt[aria-selected="true"]:active,
+      .cal-day.sel:active{
+        box-shadow:var(--clay-selected-deep);
+      }
+      .search-item:active, .khoi-card:active, .class-card:active,
+      .stu-chip:active, .watch-chip:active, .crit-btn:active,
+      .mc-months .mm button:active, .theme-arrow:active, .cal-nav:active{
+        box-shadow:var(--neu-in-sm);
+      }
+      .dd-btn:active, .date-btn:active{ box-shadow:var(--neu-in); }
+      @media (hover:hover) and (pointer:fine){
+        .khoi-card:hover, .class-card:hover, .stu-chip:hover, .watch-chip:hover,
+        .crit-btn:hover, .search-item:hover, .btn:hover, .icon-btn:hover,
+        .theme-arrow:hover, .cal-nav:hover, .mc-months .mm button:hover{
+          box-shadow:var(--neu-out);
+          transform:translateY(-1px);
+        }
+        .btn.primary:hover, .btn.good:hover, #btnKhenCaLop:hover{
+          box-shadow:var(--neu-out);
+        }
+      }
+
+      /* ---------- Thẻ xem trước chủ đề / nền trang ---------- */
+      .demo-stage, .demo-stu, .demo-chips button, .demo-chips span,
+      .demo-btns button, .demo-card .theme-use, .pbg-use{
+        box-shadow:7px 7px 16px var(--d-shd), -7px -7px 16px var(--d-shl);
+      }
+      .demo-cls, .demo-pill, .demo-cmt{
+        box-shadow:inset 4px 4px 9px var(--d-shd), inset -4px -4px 9px var(--d-shl);
+      }
+      .demo-chips button[aria-pressed="true"], .demo-chips span.on{
+        box-shadow:inset 4px 4px 10px rgba(24,34,48,.34), inset -4px -4px 10px rgba(255,255,255,.28);
+      }
+      .demo-chips button:active, .demo-btns button:active,
+      .demo-card .theme-use:active, .pbg-use:active{
+        box-shadow:inset 4px 4px 10px var(--d-shd, var(--clay-shade-soft)), inset -4px -4px 10px var(--d-shl, var(--clay-glint-soft));
+      }
+      .demo-card .theme-use.is-current{
+        box-shadow:inset 4px 4px 10px var(--d-shd), inset -4px -4px 10px var(--d-shl);
+      }
+      .pbg-use{ box-shadow:var(--neu-out-sm); }
+      .pbg-use:active{ box-shadow:var(--clay-selected-deep); }
+      .pbg-use.is-current{ box-shadow:var(--neu-in-sm); }
+
+      @media (prefers-reduced-motion: reduce){
+        button, label.btn, .dd-opt, .cal-day{ transition:none !important; }
+        .khoi-card:hover, .class-card:hover, .stu-chip:hover, .watch-chip:hover,
+        .crit-btn:hover, .search-item:hover, .btn:hover, .icon-btn:hover,
+        .theme-arrow:hover, .cal-nav:hover, .mc-months .mm button:hover{ transform:none; }
+      }
+      @media print{
+        .print-doc, .print-doc *{ box-shadow:none !important; }
+      }
+    </style>
   </head>
   <body class="locked">
     <!-- ============ CỔNG MÃ NHÀ (lớp khoá ngoài cùng) ============ -->
@@ -4649,7 +4913,7 @@
         <div class="card set-block">
           <h3 data-i18n="infoTitle">Thông tin</h3>
           <p data-i18n-html="infoAuthor">Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, 158 Hà Huy Tập, Phường Thanh Khê, Thành phố Đà Nẵng.<br />
-          Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.19. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.</p>
+          Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.20. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.</p>
           <p data-i18n-html="infoInstall" style="margin-top:10px"><b>Đưa ra màn hình chính</b> — iPhone: mở app bằng Safari → nút Chia sẻ → Thêm vào MH chính. Android: mở bằng Chrome → menu ⋮ → Thêm vào Màn hình chính (hoặc Cài đặt ứng dụng). Sau đó app mở toàn màn hình như app thật.</p>
           <button class="fold-toggle sub" id="basisToggle" type="button" aria-expanded="false" aria-controls="basisBody">
             <span>Cách sổ này bám thông tư</span>
@@ -5013,7 +5277,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         resetDesc:"Xoá toàn bộ lượt ghi nhận, mức tháng và nhận xét của năm học này, giữ nguyên danh sách 21 lớp nạp sẵn để bắt đầu năm mới.",
         btnResetYear:"Xoá dữ liệu năm học này",
         infoTitle:"Thông tin",
-        infoAuthor:"Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, 158 Hà Huy Tập, Phường Thanh Khê, Thành phố Đà Nẵng.<br />Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.19. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.",
+        infoAuthor:"Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, 158 Hà Huy Tập, Phường Thanh Khê, Thành phố Đà Nẵng.<br />Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.20. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.",
         infoInstall:"<b>Đưa ra màn hình chính</b> — iPhone: mở app bằng Safari → nút Chia sẻ → Thêm vào MH chính. Android: mở bằng Chrome → menu ⋮ → Thêm vào Màn hình chính (hoặc Cài đặt ứng dụng). Sau đó app mở toàn màn hình như app thật.",
         btnOpenProfile:"Mở hồ sơ của em", close:"Đóng",
         cellMucLbl:"Mức tháng (thầy chốt)", mucRT:"Rất tốt", mucT:"Tốt", mucCG:"Cần cố gắng", mucEmpty:"Để trống (—)",
@@ -5222,7 +5486,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         resetDesc:"Delete all records, monthly levels and comments of this school year, keeping the built-in roster of 21 classes to start the new year.",
         btnResetYear:"Delete this school year's data",
         infoTitle:"About",
-        infoAuthor:"Author: <b>Lê Bảo Tú</b> — ICT teacher, Huỳnh Ngọc Huệ Primary School, 158 Hà Huy Tập, Thanh Khê Ward, Đà Nẵng City.<br />Product: ICT student logbook for grades 3–5, version v1.19. The logbook is the teacher's working tool; official end-of-term comments and levels are still entered into the school database as regulated.",
+        infoAuthor:"Author: <b>Lê Bảo Tú</b> — ICT teacher, Huỳnh Ngọc Huệ Primary School, 158 Hà Huy Tập, Thanh Khê Ward, Đà Nẵng City.<br />Product: ICT student logbook for grades 3–5, version v1.20. The logbook is the teacher's working tool; official end-of-term comments and levels are still entered into the school database as regulated.",
         infoInstall:"<b>Add to Home Screen</b> — iPhone: open the app in Safari → Share button → Add to Home Screen. Android: open in Chrome → ⋮ menu → Add to Home screen (or Install app). After that, the app opens full-screen like a real app.",
         btnOpenProfile:"Open this student's profile", close:"Close",
         cellMucLbl:"Monthly level (your final call)", mucRT:"Excellent", mucT:"Good", mucCG:"Needs effort", mucEmpty:"Leave blank (—)",
@@ -7235,7 +7499,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
        xét cuối kỳ, chủ đề (giaoDien), ngôn ngữ (ngonNgu) và địa chỉ Apps
        Script (diaChiDongBo). */
     function buildBackupData(){
-      return { app:"so-theo-doi-hoc-sinh", phienBan:"v1.19", namHoc:"2026-2027", xuatLuc:new Date().toISOString(),
+      return { app:"so-theo-doi-hoc-sinh", phienBan:"v1.20", namHoc:"2026-2027", xuatLuc:new Date().toISOString(),
         roster:state.roster, records:state.records, term:state.term,
         giaoDien:uiTheme, ngonNgu:LANG, nenTrang:pageBg, diaChiDongBo:syncUrl };
     }
