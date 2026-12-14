@@ -337,6 +337,27 @@
       .muc-pick button.rt[aria-pressed="true"]{ background:var(--good); }
       .muc-pick button.cg[aria-pressed="true"]{ background:var(--bad); }
 
+      /* ---------- v1.19: xoay vòng quan sát, điểm cuối kỳ, chép câu ---------- */
+      .watch-card{ padding:14px 16px; margin-bottom:14px; background:linear-gradient(135deg,var(--accent-soft),var(--card)); }
+      .watch-card h3{ font-size:1.05rem; margin-bottom:4px; }
+      .watch-hint{ color:var(--ink-2); font-size:.92rem; line-height:1.55; margin-bottom:11px; }
+      .watch-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:9px; }
+      @media (max-width:480px){ .watch-grid{ grid-template-columns:1fr 1fr; } }
+      .watch-chip{ border:1px solid var(--line); background:var(--card-solid); border-radius:14px; padding:11px 12px; min-height:64px; text-align:left; box-shadow:var(--shadow-sm); }
+      .watch-chip:hover{ border-color:var(--accent-2); }
+      .watch-chip:active{ transform:scale(.98); }
+      .watch-chip .w-name{ display:block; font-weight:800; font-size:1.02rem; line-height:1.3; }
+      .watch-chip .w-meta{ display:block; color:var(--ink-3); font-size:.82rem; font-weight:600; margin-top:3px; line-height:1.4; }
+      .praise-note{ margin-top:10px; line-height:1.6; }
+      .score-row{ display:flex; gap:9px; flex-wrap:wrap; align-items:center; margin-top:11px; }
+      .score-row .s-lbl{ font-weight:700; color:var(--ink-2); font-size:.92rem; }
+      .score-input{ width:92px; border:1px solid var(--line-2); background:var(--card-solid); border-radius:12px; padding:9px 12px; min-height:44px; font-weight:800; font-size:1rem; text-align:center; }
+      .flag-note{ margin-top:10px; background:var(--bad-bg); color:var(--bad); border-radius:12px; padding:10px 13px; font-size:.93rem; font-weight:600; line-height:1.55; }
+      .score-ok{ margin-top:10px; color:var(--good); font-size:.93rem; font-weight:600; line-height:1.55; }
+      .copy-box{ margin-top:11px; }
+      .copy-box .c-lbl{ font-weight:700; font-size:.92rem; color:var(--ink-2); }
+      .copy-box textarea{ width:100%; border:1px solid var(--line-2); background:var(--card-solid); border-radius:12px; padding:11px 13px; margin-top:7px; line-height:1.55; font-size:.95rem; }
+
       /* ---------- Modal / sheet ---------- */
       .overlay{ position:fixed; inset:0; background:rgba(10,22,40,.5); z-index:60; display:none; align-items:flex-end; justify-content:center; }
       .overlay.open{ display:flex; }
@@ -4350,7 +4371,7 @@
         <div class="tabs" role="tablist" aria-label="Chế độ làm việc" data-i18n-al="tabsAria">
           <button type="button" role="tab" data-tab="lesson" aria-selected="true" data-i18n="tabLesson">Tiết học</button>
           <button type="button" role="tab" data-tab="table" aria-selected="false" data-i18n="tabTable">Bảng tháng</button>
-          <button type="button" role="tab" data-tab="term" aria-selected="false" data-i18n="tabTerm">Chuẩn bị cuối kỳ</button>
+          <button type="button" role="tab" data-tab="term" aria-selected="false" data-i18n="tabTerm">Giữa kỳ &amp; cuối kỳ</button>
           <button type="button" role="tab" data-tab="print" aria-selected="false" data-i18n="tabPrint">In &amp; xuất file</button>
         </div>
 
@@ -4363,6 +4384,7 @@
           </div>
           <div class="crit-legend" id="critLegend"></div>
           <p class="empty-note" style="margin-bottom:10px" data-i18n-html="lessonNote">Bấm vào tên em rồi bấm 1 tiêu chí là ghi xong (2 chạm). Bấm nhầm thì dùng nút <b>Hoàn tác</b> ở dưới.</p>
+          <div id="watchBox"></div>
           <div class="stu-grid" id="stuGrid"></div>
           <div class="lesson-foot">
             <button class="btn good" id="btnKhenCaLop" type="button">
@@ -4374,6 +4396,7 @@
               <span data-i18n="undo">Hoàn tác</span>
             </button>
           </div>
+          <p class="empty-note praise-note" id="praiseNote"></p>
           <div class="card session-log">
             <h3 data-i18n="sessionLogTitle">Ghi nhận trong buổi này</h3>
             <div id="sessionLog"><p class="empty-note">Chưa có ghi nhận nào trong buổi này.</p></div>
@@ -4403,12 +4426,15 @@
           <div class="toolbar">
             <span class="lbl" data-i18n="termLbl">Kỳ:</span>
             <select class="sel" id="termSel">
-              <option value="hk1" data-i18n="termHk1">Học kỳ I (tháng 9 – tháng 1)</option>
-              <option value="hk2" data-i18n="termHk2">Học kỳ II (tháng 2 – tháng 5)</option>
+              <option value="gk1" data-i18n="termGk1">Giữa kỳ I (tháng 9 + 10 + 11)</option>
+              <option value="hk1" data-i18n="termHk1">Cuối kỳ I (tháng 9 – tháng 1)</option>
+              <option value="gk2" data-i18n="termGk2">Giữa kỳ II (tháng 2 + 3)</option>
+              <option value="hk2" data-i18n="termHk2">Cuối kỳ II (tháng 2 – tháng 5)</option>
               <option value="nam" data-i18n="termNam">Cả năm học</option>
             </select>
           </div>
-          <p class="empty-note" style="margin-bottom:12px" data-i18n-html="termNote">Sổ gợi ý mức chính thức theo TT27 và câu nhận xét nháp từ dữ liệu các tháng. Thầy bấm chọn mức, chọn câu, rồi bấm <b>Chép câu</b> để chép sang CSDL trường — thầy là người chốt cuối cùng.</p>
+          <p class="empty-note" style="margin-bottom:12px" data-i18n-html="termNote">Sổ gợi ý mức chính thức theo TT27 (T = Hoàn thành tốt · HT = Hoàn thành · C = Chưa hoàn thành) và câu nhận xét kèm bằng chứng từ ghi nhận cá nhân của em. Thầy sửa mức, sửa câu nếu cần, rồi bấm <b>Chép câu</b> để chép sang CSDL trường — thầy là người chốt cuối cùng.</p>
+          <p class="empty-note" style="margin-bottom:12px" id="termKindNote"></p>
           <div id="termList"></div>
         </div>
 
@@ -4623,7 +4649,7 @@
         <div class="card set-block">
           <h3 data-i18n="infoTitle">Thông tin</h3>
           <p data-i18n-html="infoAuthor">Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, 158 Hà Huy Tập, Phường Thanh Khê, Thành phố Đà Nẵng.<br />
-          Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.18. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.</p>
+          Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.19. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.</p>
           <p data-i18n-html="infoInstall" style="margin-top:10px"><b>Đưa ra màn hình chính</b> — iPhone: mở app bằng Safari → nút Chia sẻ → Thêm vào MH chính. Android: mở bằng Chrome → menu ⋮ → Thêm vào Màn hình chính (hoặc Cài đặt ứng dụng). Sau đó app mở toàn màn hình như app thật.</p>
           <button class="fold-toggle sub" id="basisToggle" type="button" aria-expanded="false" aria-controls="basisBody">
             <span>Cách sổ này bám thông tư</span>
@@ -4632,7 +4658,8 @@
           <div class="fold-body" id="basisBody" hidden>
           <ul class="basis-list">
             <li>Thông tư 27 — đánh giá thường xuyên bằng nhận xét, không chấm điểm số: trong tiết, thầy chỉ ghi nhận lượt tích cực theo 6 tiêu chí; ô tháng không có điểm, không có cột tổng.</li>
-            <li>Mức tháng là mức làm việc (Rất tốt / Tốt / Cần cố gắng) do thầy chốt cuối tháng từ gợi ý của sổ — mức chính thức Hoàn thành tốt / Hoàn thành / Chưa hoàn thành chỉ chốt ở màn “Chuẩn bị cuối kỳ” để chép sang CSDL trường.</li>
+            <li>Mức tháng là mức làm việc (Rất tốt / Tốt / Cần cố gắng) do thầy chốt cuối tháng từ gợi ý của sổ — mức chính thức T / HT / C (Hoàn thành tốt / Hoàn thành / Chưa hoàn thành) chốt ở màn “Giữa kỳ &amp; cuối kỳ” để chép sang CSDL trường: giữa kỳ I gộp tháng 9+10+11, giữa kỳ II gộp tháng 2+3, câu nhận xét kèm bằng chứng số lượt ghi nhận cá nhân.</li>
+            <li>Xoay vòng quan sát và tách khen cả lớp (v1.19): mở lớp nào, sổ gợi ý 5 em lâu nhất chưa có ghi nhận cá nhân để thầy để mắt trong tiết; “Khen cả lớp (nề nếp tốt)” ghi nhận nề nếp cho lớp nhưng không cộng vào mức cá nhân của từng em — mức của em chỉ tính từ ghi nhận cá nhân của chính em, kể cả lượt khen cả lớp các tháng trước. Cuối kỳ có ô điểm kiểm tra tùy chọn (9–10 là T, 5–8 là HT, dưới 5 là C) để đối chiếu, lệch mức thì sổ gắn cờ.</li>
             <li>Thông tư 32 — yêu cầu cần đạt môn Tin học: 6 tiêu chí bám các năng lực của môn: dùng thiết bị và hoàn thành nhiệm vụ thực hành, giao tiếp – hợp tác khi phát biểu và giúp bạn, trách nhiệm – kỉ luật trong nề nếp, giải quyết vấn đề khi sáng tạo.</li>
             <li>Ô trống là bình thường: một tiết chỉ vài em nổi bật; em chưa có ghi nhận thì ô tháng để “—”, không phải là đánh giá kém.</li>
           </ul>
@@ -4807,8 +4834,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
 
     var MUC_LABEL = { RT:"Rất tốt", T:"Tốt", CG:"Cần cố gắng" };
-    var TERM_MONTHS = { hk1:["2026-09","2026-10","2026-11","2026-12","2027-01"], hk2:["2027-02","2027-03","2027-04","2027-05"], nam:MONTHS.map(function(m){return m.key;}) };
-    var TERM_LABEL = { hk1:"Học kỳ I", hk2:"Học kỳ II", nam:"Cả năm học" };
+    /* v1.19: thêm GIỮA KỲ — giữa kỳ I gộp tháng 9+10+11, giữa kỳ II gộp
+       tháng 2+3 (mốc nhận xét giữa kỳ chép vào CSDL trường). */
+    var TERM_MONTHS = { gk1:["2026-09","2026-10","2026-11"], hk1:["2026-09","2026-10","2026-11","2026-12","2027-01"], gk2:["2027-02","2027-03"], hk2:["2027-02","2027-03","2027-04","2027-05"], nam:MONTHS.map(function(m){return m.key;}) };
+    var TERM_LABEL = { gk1:"Giữa kỳ I", hk1:"Học kỳ I", gk2:"Giữa kỳ II", hk2:"Học kỳ II", nam:"Cả năm học" };
+    /* Mã mức chính thức như thầy chép vào CSDL: T / HT / C */
+    var TERM_MUC_SHORT = { HTT:"T", HT:"HT", CHT:"C" };
 
     /* Kho câu nhận xét cuối kỳ RIÊNG cho từng mức TT27 — nút "Câu khác" chỉ
        xoay trong kho của mức đang chọn, không trà trộn câu của mức khác. */
@@ -4915,14 +4946,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         sceneProjCmt2:"Nhận xét tháng: Học tập tích cực, thực hành đúng yêu cầu, nề nếp tốt.",
         sceneCaption:"<b>Bấm tên em → chọn tiêu chí → xong.</b> Nhận xét hiện lên ngay trên màn hình, không cần gõ tay từng câu.",
         crumbKhoiBook:"Sổ khối", tabsAria:"Chế độ làm việc",
-        tabLesson:"Tiết học", tabTable:"Bảng tháng", tabTerm:"Chuẩn bị cuối kỳ", tabPrint:"In & xuất file",
+        tabLesson:"Tiết học", tabTable:"Bảng tháng", tabTerm:"Giữa kỳ & cuối kỳ", tabPrint:"In & xuất file",
         lessonMonthLbl:"Tháng ghi nhận:", lessonNote:"Bấm vào tên em rồi bấm 1 tiêu chí là ghi xong (2 chạm). Bấm nhầm thì dùng nút <b>Hoàn tác</b> ở dưới.",
         btnPraiseClass:"Khen cả lớp (nề nếp tốt)", undo:"Hoàn tác", sessionLogTitle:"Ghi nhận trong buổi này",
         sessionEmpty:"Chưa có ghi nhận nào trong buổi này.",
         filterLbl:"Lọc:", filterAll:"Tất cả", filterStar:"Nổi bật", filterCare:"Cần chú ý", tableMonthLbl:"Tháng xét lọc:",
-        tableNote:"Bấm vào ô tháng của một em để chốt mức tháng và chọn câu nhận xét. Ký hiệu: <b>RT</b> = Rất tốt · <b>T</b> = Tốt · <b>CG</b> = Cần cố gắng · <b>—</b> = chưa có ghi nhận.",
-        termLbl:"Kỳ:", termHk1:"Học kỳ I (tháng 9 – tháng 1)", termHk2:"Học kỳ II (tháng 2 – tháng 5)", termNam:"Cả năm học",
-        termNote:"Sổ gợi ý mức chính thức theo TT27 và câu nhận xét nháp từ dữ liệu các tháng. Thầy bấm chọn mức, chọn câu, rồi bấm <b>Chép câu</b> để chép sang CSDL trường — thầy là người chốt cuối cùng.",
+        tableNote:"Bấm vào ô tháng của một em để chốt mức tháng và chọn câu nhận xét. Ký hiệu: <b>RT</b> = Rất tốt · <b>T</b> = Tốt · <b>CG</b> = Cần cố gắng · <b>—</b> = chưa có ghi nhận. Mức gợi ý chỉ tính ghi nhận cá nhân của em, không tính lượt khen cả lớp.",
+        termLbl:"Kỳ:", termGk1:"Giữa kỳ I (tháng 9 + 10 + 11)", termHk1:"Cuối kỳ I (tháng 9 – tháng 1)", termGk2:"Giữa kỳ II (tháng 2 + 3)", termHk2:"Cuối kỳ II (tháng 2 – tháng 5)", termNam:"Cả năm học",
+        termNote:"Sổ gợi ý mức chính thức theo TT27 (T = Hoàn thành tốt · HT = Hoàn thành · C = Chưa hoàn thành) và câu nhận xét kèm bằng chứng từ ghi nhận cá nhân của em. Thầy sửa mức, sửa câu nếu cần, rồi bấm <b>Chép câu</b> để chép sang CSDL trường — thầy là người chốt cuối cùng.",
         printCardTitle:"Một sổ cho một khối — hai dạng trang in",
         printCardLi1:"<b>Bảng theo dõi của lớp — khổ NGANG A4:</b> mỗi lớp một bảng (9 cột tháng + mức kỳ + nhận xét), để trên bàn và nộp cuối kỳ. Lớp hơn 30 em sẽ tràn 2 trang, tiêu đề lặp lại ở trang sau.",
         printCardLi2:"<b>Hồ sơ một học sinh — khổ DỌC A4:</b> chỉ in khi cần (họp phụ huynh, cuối kỳ, em cần theo dõi riêng) — bấm vào tên em ở Bảng tháng hoặc Tìm học sinh để mở hồ sơ rồi in.",
@@ -4982,7 +5013,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         resetDesc:"Xoá toàn bộ lượt ghi nhận, mức tháng và nhận xét của năm học này, giữ nguyên danh sách 21 lớp nạp sẵn để bắt đầu năm mới.",
         btnResetYear:"Xoá dữ liệu năm học này",
         infoTitle:"Thông tin",
-        infoAuthor:"Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, 158 Hà Huy Tập, Phường Thanh Khê, Thành phố Đà Nẵng.<br />Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.18. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.",
+        infoAuthor:"Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, 158 Hà Huy Tập, Phường Thanh Khê, Thành phố Đà Nẵng.<br />Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.19. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.",
         infoInstall:"<b>Đưa ra màn hình chính</b> — iPhone: mở app bằng Safari → nút Chia sẻ → Thêm vào MH chính. Android: mở bằng Chrome → menu ⋮ → Thêm vào Màn hình chính (hoặc Cài đặt ứng dụng). Sau đó app mở toàn màn hình như app thật.",
         btnOpenProfile:"Mở hồ sơ của em", close:"Đóng",
         cellMucLbl:"Mức tháng (thầy chốt)", mucRT:"Rất tốt", mucT:"Tốt", mucCG:"Cần cố gắng", mucEmpty:"Để trống (—)",
@@ -5001,13 +5032,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         classMeta:"{n} học sinh · Môn Tin học",
         progRecords:"{n} lượt ghi nhận",
         searchNone:"Không tìm thấy học sinh nào khớp.", searchMany:"Có {n} kết quả — gõ thêm để thu hẹp.",
-        lessonCount:"{m} này lớp đã có {n} lượt ghi nhận.",
+        lessonCount:"{m} này lớp đã có {n} lượt ghi nhận cá nhân.",
         critSub:"Lớp {lop} · {m} — bấm 1 tiêu chí để ghi nhận +1 lượt. Nút − thu hồi 1 lượt.",
         critAria:"Ghi nhận cho {name}", critCount:"{n} lượt", minusAria:"Thu hồi 1 lượt {c}",
         toastAdded:"Đã ghi nhận: ", toastRemoved:"Đã thu hồi: ",
         logUndoPrefix:"thu hồi ",
-        praiseLog:"Khen cả lớp: +1 Nề nếp tốt cho {n} em ({m})",
-        praiseToast:"Đã khen cả lớp {lop}: +1 Nề nếp tốt cho mỗi em.",
+        praiseLog:"Khen cả lớp: ghi nhận nề nếp tốt cho cả lớp {n} em ({m}) — không cộng vào mức cá nhân từng em",
+        praiseToast:"Đã khen cả lớp {lop}: ghi nhận nề nếp tốt cho lớp, không cộng vào mức cá nhân từng em.",
         praiseUndoLabel:"Khen cả lớp {lop}",
         undoneToast:"Đã hoàn tác: {label}", undoneLog:"Đã hoàn tác: {label}",
         top3Title:"Vinh danh tháng — Top 3 lớp {lop} ({m})",
@@ -5030,6 +5061,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         toastCopyFail:"Không chép tự động được — thầy bôi đen câu trong khung để chép tay.",
         toastCopyManual:"Thầy bôi đen câu trong khung để chép tay.",
         toastSavedEdit:"Đã lưu câu nhận xét đã sửa.",
+        watchTitle:"Để mắt tiết này — 5 em lâu nhất chưa có ghi nhận",
+        watchHint:"Sổ tự xếp 5 em lâu nhất chưa có ghi nhận cá nhân lên đầu để thầy để mắt trong tiết: em nào làm tốt, bấm vào tên rồi bấm tiêu chí như thường (2 chạm). Em vừa được ghi nhận sẽ rời khỏi danh sách, em khác lâu chưa ghi nhận lên thay — mỗi tiết để mắt 5 em, khoảng một tháng là phủ hết lớp, không em nào bị bỏ quên.",
+        watchNever:"Chưa có ghi nhận cá nhân nào",
+        watchLastMonth:"Ghi nhận gần nhất: {m}",
+        watchDaysAgo:"{d} ngày chưa có ghi nhận · gần nhất {m}",
+        watchAria:"Ghi nhận cho {name} (đang để mắt tiết này)",
+        praiseNoteExplain:"<b>Khen cả lớp</b> ghi nhận nề nếp tốt cho cả lớp, <b>không cộng vào mức cá nhân</b> của từng em — mức tháng RT/T/CG của em chỉ tính từ ghi nhận cá nhân của chính em. Lượt khen cả lớp các tháng trước vẫn còn nguyên trong sổ, nhưng từ bản này mức gợi ý không tính các lượt đó nữa.",
+        praiseNoteCount:" {m} này lớp đã được khen nề nếp tốt {n} lần.",
+        cellPraiseNote:"Tháng này lớp được khen nề nếp tốt {n} lần — lượt khen cả lớp không tính vào mức cá nhân của em.",
+        termKindMid:"Giữa kỳ chỉ nhận xét mức T / HT / C theo TT27, không chấm điểm. Câu nhận xét kèm số lượt ghi nhận cá nhân để thầy chép sang CSDL trường và trả lời phụ huynh bằng bằng chứng cụ thể.",
+        termKindFinal:"Cuối kỳ thầy có thể nhập điểm kiểm tra (thang 10, không bắt buộc): 9–10 là T, 5–8 là HT, dưới 5 là C. Em nào điểm lệch với mức ghi nhận thường xuyên đang chọn, sổ sẽ gắn cờ để thầy xem lại trước khi chốt.",
+        scoreLbl:"Điểm kiểm tra cuối kỳ (thang 10, tùy chọn):",
+        scoreFlag:"Cần xem lại: điểm {diem} ứng với mức {smuc}, đang lệch với mức ghi nhận thường xuyên đang chọn là {muc}. Thầy đối chiếu lại trước khi chốt nghen.",
+        scoreOk:"Điểm {diem} ứng với mức {smuc} — khớp với mức đang chọn.",
+        copiedLbl:"Đã chép câu dưới đây — thầy dán vào CSDL trường:",
+        copyManualLbl:"Chép tự động không được — câu đã hiện sẵn dưới đây, thầy bôi đen rồi chép tay:",
         signPreview:"Dòng chân trang sẽ in: “{line}” — chữ ký của thầy được chèn sẵn giữa dòng “Giáo viên Tin học” và tên thầy.",
         printBangTitle:"Bản in bảng lớp {lop} — khổ NGANG A4", printHoSoTitle:"Bản in hồ sơ học sinh — khổ DỌC A4",
         wordToast:"Đã tải file Word: {f}",
@@ -5108,14 +5155,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         sceneProjCmt2:"Monthly comment: Studies actively, practises as required, keeps good conduct.",
         sceneCaption:"<b>Tap a name → pick a criterion → done.</b> The comment appears on screen right away — no typing each sentence by hand.",
         crumbKhoiBook:"Grade book", tabsAria:"Working modes",
-        tabLesson:"Lesson", tabTable:"Monthly table", tabTerm:"End-of-term prep", tabPrint:"Print & export",
+        tabLesson:"Lesson", tabTable:"Monthly table", tabTerm:"Mid- & end-of-term", tabPrint:"Print & export",
         lessonMonthLbl:"Recording month:", lessonNote:"Tap a student's name, then tap one criterion to record (2 taps). Tapped the wrong one? Use the <b>Undo</b> button below.",
         btnPraiseClass:"Praise whole class (good conduct)", undo:"Undo", sessionLogTitle:"Records in this session",
         sessionEmpty:"No records yet in this session.",
         filterLbl:"Filter:", filterAll:"All", filterStar:"Standouts", filterCare:"Needs attention", tableMonthLbl:"Filter month:",
-        tableNote:"Tap a student's month cell to set the monthly level and pick a comment. Legend: <b>RT</b> = Excellent · <b>T</b> = Good · <b>CG</b> = Needs effort · <b>—</b> = no records yet.",
-        termLbl:"Term:", termHk1:"Term I (September – January)", termHk2:"Term II (February – May)", termNam:"Whole school year",
-        termNote:"The logbook suggests the official level under Circular 27 and a draft comment from the monthly data. Pick the level, pick a sentence, then tap <b>Copy</b> to paste it into the school database — you always have the final say.",
+        tableNote:"Tap a student's month cell to set the monthly level and pick a comment. Legend: <b>RT</b> = Excellent · <b>T</b> = Good · <b>CG</b> = Needs effort · <b>—</b> = no records yet. Suggested levels count only the student's own records, not whole-class praise.",
+        termLbl:"Period:", termGk1:"Mid-term I (Sep + Oct + Nov)", termHk1:"End of term I (September – January)", termGk2:"Mid-term II (Feb + Mar)", termHk2:"End of term II (February – May)", termNam:"Whole school year",
+        termNote:"The logbook suggests the official level under Circular 27 (T = Completed well · HT = Completed · C = Not yet completed) and a comment backed by the student's own records. Adjust the level or sentence if needed, then tap <b>Copy</b> to paste it into the school database — you always have the final say.",
         printCardTitle:"One logbook per grade — two print layouts",
         printCardLi1:"<b>Class tracking table — A4 LANDSCAPE:</b> one table per class (9 month columns + term level + comment), kept on the desk and submitted at term end. Classes over 30 students flow onto 2 pages, with the header repeated.",
         printCardLi2:"<b>Single student profile — A4 PORTRAIT:</b> printed only when needed (parent meetings, term end, a student needing closer tracking) — tap the student's name in the Monthly table or Find a student to open the profile, then print.",
@@ -5175,7 +5222,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         resetDesc:"Delete all records, monthly levels and comments of this school year, keeping the built-in roster of 21 classes to start the new year.",
         btnResetYear:"Delete this school year's data",
         infoTitle:"About",
-        infoAuthor:"Author: <b>Lê Bảo Tú</b> — ICT teacher, Huỳnh Ngọc Huệ Primary School, 158 Hà Huy Tập, Thanh Khê Ward, Đà Nẵng City.<br />Product: ICT student logbook for grades 3–5, version v1.18. The logbook is the teacher's working tool; official end-of-term comments and levels are still entered into the school database as regulated.",
+        infoAuthor:"Author: <b>Lê Bảo Tú</b> — ICT teacher, Huỳnh Ngọc Huệ Primary School, 158 Hà Huy Tập, Thanh Khê Ward, Đà Nẵng City.<br />Product: ICT student logbook for grades 3–5, version v1.19. The logbook is the teacher's working tool; official end-of-term comments and levels are still entered into the school database as regulated.",
         infoInstall:"<b>Add to Home Screen</b> — iPhone: open the app in Safari → Share button → Add to Home Screen. Android: open in Chrome → ⋮ menu → Add to Home screen (or Install app). After that, the app opens full-screen like a real app.",
         btnOpenProfile:"Open this student's profile", close:"Close",
         cellMucLbl:"Monthly level (your final call)", mucRT:"Excellent", mucT:"Good", mucCG:"Needs effort", mucEmpty:"Leave blank (—)",
@@ -5194,13 +5241,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         classMeta:"{n} students · ICT",
         progRecords:"{n} records",
         searchNone:"No matching student found.", searchMany:"{n} results — type more to narrow down.",
-        lessonCount:"In {m}, the class has {n} records so far.",
+        lessonCount:"In {m}, the class has {n} individual records so far.",
         critSub:"Class {lop} · {m} — tap a criterion to record +1. The − button removes 1.",
         critAria:"Record for {name}", critCount:"{n} records", minusAria:"Remove 1 record: {c}",
         toastAdded:"Recorded: ", toastRemoved:"Removed: ",
         logUndoPrefix:"removed ",
-        praiseLog:"Whole class praised: +1 Good conduct for {n} students ({m})",
-        praiseToast:"Praised the whole class {lop}: +1 Good conduct for everyone.",
+        praiseLog:"Whole class praised: good conduct recorded for the class of {n} students ({m}) — not added to individual levels",
+        praiseToast:"Praised the whole class {lop}: good conduct recorded for the class, not added to individual levels.",
         praiseUndoLabel:"Praised class {lop}",
         undoneToast:"Undid: {label}", undoneLog:"Undid: {label}",
         top3Title:"Monthly honours — Top 3 of class {lop} ({m})",
@@ -5223,6 +5270,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         toastCopyFail:"Couldn't copy automatically — please select the text in the box and copy it manually.",
         toastCopyManual:"Please select the text in the box and copy it manually.",
         toastSavedEdit:"Saved the edited comment.",
+        watchTitle:"Keep an eye on these 5 — longest without a record",
+        watchHint:"The logbook lines up the 5 students who have gone longest without an individual record: when one does well, tap their name and tap a criterion as usual (2 taps). A student who just got a record leaves the list and the next longest-waiting student takes their place — 5 students per lesson covers the whole class in about a month, so nobody is overlooked.",
+        watchNever:"No individual record yet",
+        watchLastMonth:"Last record: {m}",
+        watchDaysAgo:"No record for {d} days · last in {m}",
+        watchAria:"Record for {name} (on this lesson's watch list)",
+        praiseNoteExplain:"<b>Whole-class praise</b> records good conduct for the class and is <b>not added to any student's individual level</b> — each student's monthly level counts only their own records. Whole-class praise from previous months is still kept in the logbook, but from this version suggested levels no longer count it.",
+        praiseNoteCount:" In {m} the class has been praised for good conduct {n} time(s).",
+        cellPraiseNote:"The class was praised for good conduct {n} time(s) this month — whole-class praise does not count toward this student's individual level.",
+        termKindMid:"Mid-term is comment-only under Circular 27 (levels T / HT / C, no scores). Each comment carries the student's individual record counts, ready to paste into the school database and to answer parents with concrete evidence.",
+        termKindFinal:"At end of term you may enter the test score (out of 10, optional): 9–10 is T, 5–8 is HT, below 5 is C. If a score disagrees with the regular-record level currently chosen, the logbook flags it for a second look before you finalise.",
+        scoreLbl:"End-of-term test score (out of 10, optional):",
+        scoreFlag:"Please review: a score of {diem} corresponds to level {smuc}, which disagrees with the regular-record level currently chosen ({muc}).",
+        scoreOk:"A score of {diem} corresponds to level {smuc} — it matches the level currently chosen.",
+        copiedLbl:"Copied — paste this sentence into the school database:",
+        copyManualLbl:"Automatic copy didn't work — the sentence is shown below; select it and copy manually:",
         signPreview:"The printed footer will read: “{line}” — your signature is inserted between the “Giáo viên Tin học” line and your name.",
         printBangTitle:"Class {lop} table printout — A4 LANDSCAPE", printHoSoTitle:"Student profile printout — A4 PORTRAIT",
         wordToast:"Downloaded the Word file: {f}",
@@ -5351,8 +5414,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function clone(o){ return JSON.parse(JSON.stringify(o)); }
     var state = {
       roster: clone(EMBEDDED_ROSTER.lop),
-      records: {},           /* key: maLop|stt|monthKey -> {counts:{pb..}, muc, nhanXet, ghiChu} */
-      term: {},              /* key: maLop|stt|hk -> {mucChinhThuc, nhanXet} */
+      records: {},           /* key: maLop|stt|monthKey -> {counts:{pb..}, muc, nhanXet, ghiChu, nnLop?, lastAt?} (v1.19: nnLop = khen cả lớp, lastAt = mốc ghi nhận cá nhân gần nhất) */
+      term: {},              /* key: maLop|stt|gk1|hk1|gk2|hk2|nam -> {mucChinhThuc, nhanXet, diem?} (v1.19: diem = điểm kiểm tra cuối kỳ tùy chọn) */
       undoStack: [],
       sessionLog: []
     };
@@ -5384,25 +5447,67 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     function peekRec(maLop, stt, mk){ return state.records[recKey(maLop, stt, mk)] || null; }
     function totalCounts(rec){ if(!rec) return 0; var t=0; CRITERIA.forEach(function(c){ t += rec.counts[c.id]||0; }); return t; }
+    /* ===== v1.19: TÁCH KHEN CẢ LỚP KHỎI MỨC CÁ NHÂN =====
+       Từ v1.19, "Khen cả lớp" ghi vào trường riêng rec.nnLop, không còn
+       cộng vào counts.nn của từng em nữa. Dữ liệu cũ (trước v1.19) khen
+       cả lớp nằm lẫn trong counts.nn: nhận diện bằng dấu vết của nó —
+       cả lớp cùng có lượt nề nếp, nên phần chung nhỏ nhất của counts.nn
+       trong lớp+tháng đó chính là số lượt khen cả lớp cũ. Mọi mức gợi ý,
+       câu nhận xét bằng chứng và tổng lượt cá nhân đều trừ phần này ra;
+       dữ liệu gốc không bị xoá hay sửa, bản sao lưu JSON cũ vẫn nạp được
+       (trường mới đều là trường phụ, thiếu thì coi như 0). */
+    function classPraiseBase(maLop, mk){
+      var c = classOf(maLop); if (!c || !c.hocSinh.length) return 0;
+      var base = Infinity;
+      c.hocSinh.forEach(function(st){
+        var r = peekRec(maLop, st.stt, mk);
+        var nn = r ? (r.counts.nn||0) : 0;
+        if (nn < base) base = nn;
+      });
+      return base===Infinity ? 0 : base;
+    }
+    /* Số lần lớp đã được khen nề nếp tốt trong tháng (cũ + mới) */
+    function classPraiseCount(maLop, mk){
+      var c = classOf(maLop); if (!c) return 0;
+      var mx = 0;
+      c.hocSinh.forEach(function(st){ var r=peekRec(maLop, st.stt, mk); if (r && (r.nnLop||0)>mx) mx = r.nnLop; });
+      return classPraiseBase(maLop, mk) + mx;
+    }
+    /* Lượt ghi nhận CÁ NHÂN của một em trong một tháng (đã trừ khen cả lớp) */
+    function personalCounts(rec, maLop, mk){
+      var out = {};
+      CRITERIA.forEach(function(cr){ out[cr.id] = rec ? (rec.counts[cr.id]||0) : 0; });
+      if (rec && maLop && mk) out.nn = Math.max(0, out.nn - classPraiseBase(maLop, mk));
+      return out;
+    }
+    function personalTotal(rec, maLop, mk){
+      var pc = personalCounts(rec, maLop, mk), t = 0;
+      CRITERIA.forEach(function(cr){ t += pc[cr.id]; });
+      return t;
+    }
     function critById(id){ for (var i=0;i<CRITERIA.length;i++) if (CRITERIA[i].id===id) return CRITERIA[i]; return CRITERIA[0]; }
     function initials(name){ var p=String(name||"?").trim().split(/\s+/); return (p[p.length-1]||"?").charAt(0).toUpperCase(); }
 
-    /* Gợi ý mức tháng từ lượt ghi nhận — thầy là người chốt */
-    function suggestMuc(rec){
-      if (!rec || totalCounts(rec)===0) return "";
+    /* Gợi ý mức tháng từ lượt ghi nhận CÁ NHÂN (không tính khen cả lớp)
+       — thầy là người chốt */
+    function suggestMuc(rec, maLop, mk){
+      if (!rec) return "";
+      var pc = personalCounts(rec, maLop, mk);
+      var t = 0, kinds = 0;
+      CRITERIA.forEach(function(c){ t += pc[c.id]; if (pc[c.id]>0) kinds++; });
+      if (t===0) return "";
       if (rec.ghiChu && IMPROVE_CHIPS[rec.ghiChu]) return "CG";
-      var t = totalCounts(rec);
-      var kinds = 0; CRITERIA.forEach(function(c){ if ((rec.counts[c.id]||0)>0) kinds++; });
       if (t>=6 || (t>=4 && kinds>=3)) return "RT";
       return "T";
     }
     /* Câu nhận xét gợi ý từ lượt ghi nhận — theo ngôn ngữ giao diện đang chọn */
-    function suggestComments(rec, mLabel){
-      if (!rec || totalCounts(rec)===0) return [LANG === "en"
+    function suggestComments(rec, mLabel, maLop, mk){
+      var pc = personalCounts(rec, maLop, mk);
+      if (!rec || personalTotal(rec, maLop, mk)===0) return [LANG === "en"
         ? "The student attended lessons fully this month; they should be more active in practice activities and in contributing to lessons."
         : "Tháng này em tham gia học tập đầy đủ, cần tích cực hơn trong các hoạt động thực hành và phát biểu xây dựng bài."];
       var parts = [];
-      CRITERIA.forEach(function(c){ var n=rec.counts[c.id]||0; if (n>0) parts.push({c:c, n:n}); });
+      CRITERIA.forEach(function(c){ var n=pc[c.id]||0; if (n>0) parts.push({c:c, n:n}); });
       parts.sort(function(a,b){ return b.n-a.n; });
       var top = parts.slice(0,3).map(function(p){ return fragFor(p.c.id, p.n); });
       var improve = (rec.ghiChu && IMPROVE_CHIPS[rec.ghiChu]) ? rec.ghiChu : null;
@@ -5972,9 +6077,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function syncUndoBtn(){ var b=$("btnUndo"); if (b) b.disabled = state.undoStack.length===0; }
     function doUndo(){
       var e = state.undoStack.pop(); if (!e) return;
-      if (e.type==="inc"){ var r=getRec(e.maLop,e.stt,e.mk); r.counts[e.crit]=Math.max(0,(r.counts[e.crit]||0)-1); }
+      if (e.type==="inc"){ var r=getRec(e.maLop,e.stt,e.mk); r.counts[e.crit]=Math.max(0,(r.counts[e.crit]||0)-1); if (e.prevLastAt) r.lastAt = e.prevLastAt; else delete r.lastAt; }
       else if (e.type==="dec"){ var r2=getRec(e.maLop,e.stt,e.mk); r2.counts[e.crit]=(r2.counts[e.crit]||0)+1; }
-      else if (e.type==="bulk"){ e.items.forEach(function(it){ var rr=getRec(it.maLop,it.stt,it.mk); rr.counts[it.crit]=Math.max(0,(rr.counts[it.crit]||0)-1); }); }
+      else if (e.type==="bulk"){ e.items.forEach(function(it){ var rr=getRec(it.maLop,it.stt,it.mk); rr.nnLop=Math.max(0,(rr.nnLop||0)-1); }); }
       else if (e.type==="cell"){ state.records[e.key]=e.prev ? clone(e.prev) : undefined; if (!e.prev) delete state.records[e.key]; }
       state.sessionLog.push(tf("undoneLog", { label: e.label }));
       syncUndoBtn(); refreshClassViews(); toast(tf("undoneToast", { label: e.label }), false);
@@ -6030,7 +6135,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var grid = $("classGrid"); grid.innerHTML = "";
       s.classes.forEach(function(c){
         var withRec = 0;
-        c.hocSinh.forEach(function(st){ MONTHS.forEach(function(m){ var r=peekRec(c.maLop, st.stt, m.key); if (r && totalCounts(r)>0) withRec++; }); });
+        c.hocSinh.forEach(function(st){ MONTHS.forEach(function(m){ var r=peekRec(c.maLop, st.stt, m.key); if (r && personalTotal(r, c.maLop, m.key)>0) withRec++; }); });
         var b = document.createElement("button");
         b.type = "button"; b.className = "class-card";
         b.innerHTML = '<div class="c-name">'+esc(c.maLop)+'</div><div class="c-meta">'+tf("studentsN", { n: c.hocSinh.length })+'</div><div class="c-prog">'+(withRec>0 ? tf("progRecords", { n: withRec }) : "")+'</div>';
@@ -6090,14 +6195,67 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         el.appendChild(s);
       });
     }
+    /* ===== v1.19: XOAY VÒNG QUAN SÁT =====
+       5 em lâu nhất chưa có ghi nhận CÁ NHÂN của lớp đang mở, hiện tên to
+       rõ ngay đầu màn Tiết học. Mốc "gần nhất" lấy từ rec.lastAt (thời
+       điểm bấm + cá nhân, bắt đầu ghi từ v1.19); dữ liệu cũ chưa có
+       lastAt thì suy từ tháng gần nhất em có lượt cá nhân (lấy đầu tháng
+       đó làm mốc). Em vừa được ghi nhận rời danh sách ngay vì
+       renderLesson vẽ lại sau mỗi lần bấm, em khác lên thay. */
+    function lastPersonalInfo(maLop, stt){
+      var best = 0, bestMk = "", exact = false;
+      MONTHS.forEach(function(m){
+        var r = peekRec(maLop, stt, m.key); if (!r) return;
+        if (r.lastAt && r.lastAt > best){ best = r.lastAt; bestMk = m.key; exact = true; }
+        else if (personalTotal(r, maLop, m.key) > 0){
+          var p = m.key.split("-");
+          var t0 = new Date(parseInt(p[0],10), parseInt(p[1],10)-1, 1).getTime();
+          if (t0 > best){ best = t0; bestMk = m.key; exact = false; }
+        }
+      });
+      return { ts:best, mk:bestMk, exact:exact };
+    }
+    function renderWatch(){
+      var box = $("watchBox"); if (!box) return;
+      var c = classOf(ui.maLop); if (!c){ box.innerHTML = ""; return; }
+      var ranked = c.hocSinh.map(function(st){
+        var info = lastPersonalInfo(ui.maLop, st.stt);
+        var tot = 0;
+        MONTHS.forEach(function(m){ tot += personalTotal(peekRec(ui.maLop, st.stt, m.key), ui.maLop, m.key); });
+        return { st:st, info:info, tot:tot };
+      }).sort(function(a,b){
+        if (a.info.ts !== b.info.ts) return a.info.ts - b.info.ts;
+        if (a.tot !== b.tot) return a.tot - b.tot;
+        return a.st.stt - b.st.stt;
+      }).slice(0, 5);
+      var now = Date.now();
+      var chips = ranked.map(function(x){
+        var meta;
+        if (!x.info.ts) meta = t("watchNever");
+        else {
+          var days = Math.floor((now - x.info.ts) / 86400000);
+          if (x.info.exact && days >= 1) meta = tf("watchDaysAgo", { d:days, m:monthLabel(monthByKey(x.info.mk)) });
+          else meta = tf("watchLastMonth", { m:monthLabel(monthByKey(x.info.mk)) });
+        }
+        return '<button type="button" class="watch-chip" data-watch="'+x.st.stt+'" aria-label="'+esc(tf("watchAria", { name:x.st.hoTen }))+'"><span class="w-name">'+esc(x.st.hoTen)+'</span><span class="w-meta">'+esc(meta)+'</span></button>';
+      }).join("");
+      box.innerHTML = '<div class="card watch-card"><h3>'+esc(t("watchTitle"))+'</h3><p class="watch-hint">'+esc(t("watchHint"))+'</p><div class="watch-grid">'+chips+'</div></div>';
+      box.querySelectorAll("[data-watch]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var st = studentOf(ui.maLop, parseInt(b.getAttribute("data-watch"),10));
+          if (st) openCritSheet(st);
+        });
+      });
+    }
     function renderLesson(){
       renderLegend();
+      renderWatch();
       var c = classOf(ui.maLop); var mk = ui.lessonMonth;
       var grid = $("stuGrid"); grid.innerHTML = "";
       var total = 0;
       c.hocSinh.forEach(function(st){
         var rec = peekRec(ui.maLop, st.stt, mk);
-        var n = totalCounts(rec); total += n;
+        var n = personalTotal(rec, ui.maLop, mk); total += n;
         var b = document.createElement("button");
         b.type = "button"; b.className = "stu-chip";
         b.innerHTML = '<span class="s-name">'+esc(st.hoTen)+'</span>' + (n>0 ? '<span class="s-badge">'+n+'</span>' : '');
@@ -6106,6 +6264,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         grid.appendChild(b);
       });
       $("lessonCount").textContent = tf("lessonCount", { m: monthLabel(monthByKey(mk)), n: total });
+      /* Ghi rõ trong giao diện: khen cả lớp không cộng vào mức cá nhân */
+      var pn = $("praiseNote");
+      if (pn){
+        var pcnt = classPraiseCount(ui.maLop, mk);
+        pn.innerHTML = t("praiseNoteExplain") + (pcnt>0 ? esc(tf("praiseNoteCount", { m:monthLabel(monthByKey(mk)), n:pcnt })) : "");
+      }
       renderSessionLog();
     }
     function renderSessionLog(){
@@ -6123,7 +6287,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var grid = $("critGrid"); grid.innerHTML = "";
       CRITERIA.forEach(function(cr){
         var rec = peekRec(ui.maLop, st.stt, mk);
-        var n = rec ? (rec.counts[cr.id]||0) : 0;
+        var n = personalCounts(rec, ui.maLop, mk)[cr.id] || 0;
         var row = document.createElement("div");
         row.style.display = "flex"; row.style.gap = "7px";
         var b = document.createElement("button");
@@ -6143,7 +6307,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function addRecord(st, cr, delta){
       var mk = ui.lessonMonth;
       var rec = getRec(ui.maLop, st.stt, mk);
-      if (delta > 0){ rec.counts[cr.id] = (rec.counts[cr.id]||0) + 1; pushUndo({ type:"inc", maLop:ui.maLop, stt:st.stt, mk:mk, crit:cr.id, label: critName(cr) + " · " + st.hoTen }); }
+      if (delta > 0){ var prevAt = rec.lastAt || 0; rec.counts[cr.id] = (rec.counts[cr.id]||0) + 1; rec.lastAt = Date.now(); pushUndo({ type:"inc", maLop:ui.maLop, stt:st.stt, mk:mk, crit:cr.id, prevLastAt:prevAt, label: critName(cr) + " · " + st.hoTen }); }
       else { if ((rec.counts[cr.id]||0)===0) return; rec.counts[cr.id] -= 1; pushUndo({ type:"dec", maLop:ui.maLop, stt:st.stt, mk:mk, crit:cr.id, label: t("logUndoPrefix") + critName(cr) + " · " + st.hoTen }); }
       state.sessionLog.push((delta>0 ? "+1 " : "−1 ") + critName(cr) + " · " + st.hoTen + " (" + monthLabel(monthByKey(mk)) + ")");
       renderLesson();
@@ -6157,7 +6321,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $("btnKhenCaLop").addEventListener("click", function(){
       var c = classOf(ui.maLop); var mk = ui.lessonMonth;
       var items = c.hocSinh.map(function(st){ return { maLop:ui.maLop, stt:st.stt, mk:mk, crit:"nn" }; });
-      items.forEach(function(it){ var r=getRec(it.maLop, it.stt, it.mk); r.counts.nn = (r.counts.nn||0)+1; });
+      /* v1.19: khen cả lớp ghi vào trường riêng nnLop — vẫn ghi nhận nề
+         nếp tốt cho lớp nhưng không cộng vào mức cá nhân từng em, và
+         không làm em nào rời danh sách xoay vòng quan sát. */
+      items.forEach(function(it){ var r=getRec(it.maLop, it.stt, it.mk); r.nnLop = (r.nnLop||0)+1; });
       pushUndo({ type:"bulk", items:items, label: tf("praiseUndoLabel", { lop: ui.maLop }) });
       state.sessionLog.push(tf("praiseLog", { n: items.length, m: monthLabel(monthByKey(mk)) }));
       renderLesson();
@@ -6168,14 +6335,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
 
     /* ================= BẢNG THÁNG ================= */
-    function mucShort(rec){
+    function mucShort(rec, maLop, mk){
       if (!rec) return "—";
       if (rec.muc) return rec.muc;
-      var s = suggestMuc(rec);
+      var s = suggestMuc(rec, maLop, mk);
       return s ? s : "—";
     }
-    function mucClassOf(rec){
-      var m = mucShort(rec);
+    function mucClassOf(rec, maLop, mk){
+      var m = mucShort(rec, maLop, mk);
       return m==="RT" ? "muc-RT" : m==="T" ? "muc-T" : m==="CG" ? "muc-CG" : "muc-none";
     }
     function renderTable(){
@@ -6183,7 +6350,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       /* Top 3 tháng đang xét */
       var ranked = c.hocSinh.map(function(st){
         var r = peekRec(ui.maLop, st.stt, fMonth);
-        return { st:st, total: totalCounts(r), rec:r };
+        return { st:st, total: personalTotal(r, ui.maLop, fMonth), rec:r };
       }).filter(function(x){ return x.total>0; }).sort(function(a,b){ return b.total-a.total; }).slice(0,3);
       var top = $("top3Box");
       if (ranked.length){
@@ -6194,9 +6361,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       function passFilter(st){
         if (ui.tableFilter==="all") return true;
         var r = peekRec(ui.maLop, st.stt, fMonth);
-        var m = mucShort(r);
+        var m = mucShort(r, ui.maLop, fMonth);
         if (ui.tableFilter==="star") return m==="RT";
-        if (ui.tableFilter==="care") return m==="CG" || totalCounts(r)===0;
+        if (ui.tableFilter==="care") return m==="CG" || personalTotal(r, ui.maLop, fMonth)===0;
         return true;
       }
       var list = c.hocSinh.filter(passFilter);
@@ -6206,7 +6373,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var rows = list.map(function(st){
         var cells = MONTHS.map(function(m){
           var r = peekRec(ui.maLop, st.stt, m.key);
-          return '<td><button type="button" class="muc-cell '+mucClassOf(r)+'" data-cell="'+st.stt+'|'+m.key+'" aria-label="'+esc(tf("cellAria", { m: monthLabel(m), name: st.hoTen }))+'">'+mucShort(r)+'</button></td>';
+          return '<td><button type="button" class="muc-cell '+mucClassOf(r, ui.maLop, m.key)+'" data-cell="'+st.stt+'|'+m.key+'" aria-label="'+esc(tf("cellAria", { m: monthLabel(m), name: st.hoTen }))+'">'+mucShort(r, ui.maLop, m.key)+'</button></td>';
         }).join("");
         var rf = peekRec(ui.maLop, st.stt, fMonth);
         return '<tr><td class="name-col"><button type="button" data-profile="'+st.stt+'">'+st.stt+'. '+esc(st.hoTen)+'</button></td>' + cells +
@@ -6218,7 +6385,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       cards.innerHTML = list.map(function(st){
         var mm = MONTHS.map(function(m){
           var r = peekRec(ui.maLop, st.stt, m.key);
-          return '<div class="mm"><div class="mm-l">T'+m.short+'</div><button type="button" class="'+mucClassOf(r)+'" data-cell="'+st.stt+'|'+m.key+'">'+mucShort(r)+'</button></div>';
+          return '<div class="mm"><div class="mm-l">T'+m.short+'</div><button type="button" class="'+mucClassOf(r, ui.maLop, m.key)+'" data-cell="'+st.stt+'|'+m.key+'">'+mucShort(r, ui.maLop, m.key)+'</button></div>';
         }).join("");
         return '<div class="card m-card"><div class="mc-head"><button type="button" data-profile="'+st.stt+'">'+st.stt+'. '+esc(st.hoTen)+'</button></div><div class="mc-months">'+mm+'</div></div>';
       }).join("") || '<p class="empty-note">' + esc(t("tableEmpty")) + '</p>';
@@ -6245,12 +6412,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       cellDraft = { muc: rec.muc || "", nhanXet: rec.nhanXet || "", ghiChu: rec.ghiChu || "" };
       $("cellTitle").textContent = st.hoTen;
       $("cellSub").textContent = tf("cellSub", { lop: ui.maLop, m: monthLabel(monthByKey(mk)), stt: st.stt });
-      var counts = CRITERIA.filter(function(cr){ return (rec.counts[cr.id]||0)>0; })
-        .map(function(cr){ return '<span class="cnt-chip"><i style="background:'+cr.color+'"></i>'+esc(critShort(cr))+' ×'+(rec.counts[cr.id]||0)+'</span>'; }).join("");
-      $("cellCounts").innerHTML = counts ? '<div class="tl-counts">'+counts+'</div>' : '<p class="empty-note" style="margin-top:8px">' + esc(t("cellNoData")) + '</p>';
-      var sug = suggestMuc(rec);
+      var pc = personalCounts(rec, ui.maLop, mk);
+      var counts = CRITERIA.filter(function(cr){ return pc[cr.id]>0; })
+        .map(function(cr){ return '<span class="cnt-chip"><i style="background:'+cr.color+'"></i>'+esc(critShort(cr))+' ×'+pc[cr.id]+'</span>'; }).join("");
+      var praiseCnt = classPraiseCount(ui.maLop, mk);
+      $("cellCounts").innerHTML = (counts ? '<div class="tl-counts">'+counts+'</div>' : '<p class="empty-note" style="margin-top:8px">' + esc(t("cellNoData")) + '</p>')
+        + (praiseCnt>0 ? '<p class="empty-note" style="margin-top:8px">' + esc(tf("cellPraiseNote", { n:praiseCnt })) + '</p>' : "");
+      var sug = suggestMuc(rec, ui.maLop, mk);
       $("cellSuggest").innerHTML = sug
-        ? tf("cellSuggestHas", { n: totalCounts(rec), muc: esc(mucLbl(sug)) })
+        ? tf("cellSuggestHas", { n: personalTotal(rec, ui.maLop, mk), muc: esc(mucLbl(sug)) })
         : esc(t("cellSuggestNone"));
       renderCellDraft();
       $("overlayCell").classList.add("open");
@@ -6260,7 +6430,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         b.setAttribute("aria-pressed", b.getAttribute("data-muc")===cellDraft.muc ? "true":"false");
       });
       var rec = peekRec(ui.cellCtx.maLop, ui.cellCtx.stt, ui.cellCtx.mk);
-      var sug = suggestComments(rec, monthLabel(monthByKey(ui.cellCtx.mk)));
+      var sug = suggestComments(rec, monthLabel(monthByKey(ui.cellCtx.mk)), ui.cellCtx.maLop, ui.cellCtx.mk);
       var box = $("cellComments"); box.innerHTML = "";
       sug.forEach(function(s){
         var b = document.createElement("button");
@@ -6311,7 +6481,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var tot = { pb:0, th:0, ht:0, gd:0, nn:0, st:0, all:0 };
       MONTHS.forEach(function(m){
         var r = peekRec(maLop, stt, m.key); if (!r) return;
-        CRITERIA.forEach(function(cr){ tot[cr.id] += r.counts[cr.id]||0; tot.all += r.counts[cr.id]||0; });
+        var pc = personalCounts(r, maLop, m.key);
+        CRITERIA.forEach(function(cr){ tot[cr.id] += pc[cr.id]; tot.all += pc[cr.id]; });
       });
       return tot;
     }
@@ -6329,11 +6500,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var r = peekRec(ctx.maLop, ctx.stt, m.key);
         var div = document.createElement("div");
         div.className = "card tl-item";
-        var muc = r && r.muc ? r.muc : (r ? suggestMuc(r) : "");
+        var muc = r && r.muc ? r.muc : (r ? suggestMuc(r, ctx.maLop, m.key) : "");
         var pill = muc ? '<span class="pill '+muc+'">'+esc(mucLbl(muc))+(r && !r.muc ? esc(t("pillSuggested")) : "")+'</span>' : '<span class="pill none">'+esc(t("pillNone"))+'</span>';
         var counts = "";
-        if (r && totalCounts(r)>0){
-          counts = '<div class="tl-counts">' + CRITERIA.filter(function(cr){ return (r.counts[cr.id]||0)>0; }).map(function(cr){ return '<span class="cnt-chip"><i style="background:'+cr.color+'"></i>'+esc(critShort(cr))+' ×'+(r.counts[cr.id]||0)+'</span>'; }).join("") + "</div>";
+        var pcm = personalCounts(r, ctx.maLop, m.key);
+        if (r && personalTotal(r, ctx.maLop, m.key)>0){
+          counts = '<div class="tl-counts">' + CRITERIA.filter(function(cr){ return pcm[cr.id]>0; }).map(function(cr){ return '<span class="cnt-chip"><i style="background:'+cr.color+'"></i>'+esc(critShort(cr))+' ×'+pcm[cr.id]+'</span>'; }).join("") + "</div>";
         }
         var notes = "";
         if (r && r.ghiChu) notes += '<p class="tl-note"><span class="lbl">'+esc(t("noteLbl"))+'</span> '+esc(r.ghiChu)+'</p>';
@@ -6348,15 +6520,44 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       });
     }
 
-    /* ================= CHUẨN BỊ CUỐI KỲ ================= */
+    /* ================= CHUẨN BỊ GIỮA KỲ & CUỐI KỲ (v1.19) =================
+       Giữa kỳ I gộp tháng 9+10+11, giữa kỳ II gộp tháng 2+3; cuối kỳ gộp
+       cả học kỳ. Mức quy đổi T/HT/C theo TT27 từ mức tháng và lượt ghi
+       nhận CÁ NHÂN (không tính khen cả lớp); câu nhận xét kèm bằng chứng
+       số lượt từng tiêu chí để thầy chép sang CSDL trường và trả lời phụ
+       huynh bằng số liệu cụ thể. Thầy sửa mức và câu từng em trước khi
+       chép — gợi ý không bao giờ ghi đè lựa chọn của thầy. */
+    function evFrag(cid, n){
+      var m = LANG === "en" ? {
+        pb:n+" good-participation record"+(n>1?"s":""),
+        th:n+" skilled-practice record"+(n>1?"s":""),
+        ht:n+" task-completion record"+(n>1?"s":""),
+        gd:n+" helping-classmates record"+(n>1?"s":""),
+        nn:n+" good-conduct record"+(n>1?"s":""),
+        st:n+" creativity record"+(n>1?"s":"")
+      } : {
+        pb:n+" lượt phát biểu tốt",
+        th:n+" lượt thực hành giỏi",
+        ht:n+" lượt hoàn thành bài",
+        gd:n+" lượt giúp đỡ bạn",
+        nn:n+" lượt nề nếp tốt",
+        st:n+" lượt sáng tạo"
+      };
+      return m[cid] || "";
+    }
+    function termPeriodPhrase(termKey){
+      if (LANG === "en") return { gk1:"in the first three months (September–November)", gk2:"in the two mid-term months (February–March)", hk1:"in term I", hk2:"in term II", nam:"this school year" }[termKey] || "";
+      return { gk1:"trong ba tháng đầu năm (tháng 9–11)", gk2:"trong hai tháng giữa kỳ II (tháng 2–3)", hk1:"trong học kỳ I", hk2:"trong học kỳ II", nam:"trong năm học" }[termKey] || "";
+    }
     function termDraft(maLop, stt, termKey){
       var keys = TERM_MONTHS[termKey];
       var tot = { all:0 }; CRITERIA.forEach(function(cr){ tot[cr.id]=0; });
       var mucs = [];
       keys.forEach(function(mk){
         var r = peekRec(maLop, stt, mk); if (!r) return;
-        CRITERIA.forEach(function(cr){ tot[cr.id]+=r.counts[cr.id]||0; tot.all+=r.counts[cr.id]||0; });
-        var mm = r.muc || suggestMuc(r); if (mm) mucs.push(mm);
+        var pc = personalCounts(r, maLop, mk);
+        CRITERIA.forEach(function(cr){ tot[cr.id]+=pc[cr.id]; tot.all+=pc[cr.id]; });
+        var mm = r.muc || suggestMuc(r, maLop, mk); if (mm) mucs.push(mm);
       });
       var cg = mucs.filter(function(x){ return x==="CG"; }).length;
       var rt = mucs.filter(function(x){ return x==="RT"; }).length;
@@ -6366,22 +6567,27 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var parts = [];
       CRITERIA.forEach(function(cr){ if (tot[cr.id]>0) parts.push({ c:cr, n:tot[cr.id] }); });
       parts.sort(function(a,b){ return b.n-a.n; });
+      var ev = joinVi(parts.slice(0,3).map(function(p){ return evFrag(p.c.id, p.n); }));
+      var period = termPeriodPhrase(termKey);
       var nhanXet;
       if (LANG === "en"){
-        if (!parts.length) nhanXet = "The student attended ICT lessons fully; they need to speak up more, practise more confidently and complete tasks better next term.";
-        else if (mucCT==="HTT") nhanXet = "The student did very well in ICT: they " + joinVi(parts.slice(0,3).map(function(p){ return fragFor(p.c.id, p.n); })) + ". Keep it up next term.";
-        else if (mucCT==="CHT") nhanXet = "The student took part in ICT lessons but results are still limited: they " + (parts.length ? joinVi(parts.slice(0,2).map(function(p){ return fragFor(p.c.id, p.n); })) + "; " : "") + "more effort is needed in conduct, practice and completing tasks next term.";
-        else nhanXet = "The student met the ICT requirements: they " + joinVi(parts.slice(0,3).map(function(p){ return fragFor(p.c.id, p.n); })) + ". Keep practising to improve further.";
+        if (!parts.length) nhanXet = "The student attended ICT lessons fully " + period + "; they need to speak up more, practise more confidently and complete tasks better next term.";
+        else if (mucCT==="HTT") nhanXet = "The student did very well in ICT: " + ev + " " + period + ". Keep it up next term.";
+        else if (mucCT==="CHT") nhanXet = "The student took part in ICT lessons but results are still limited: " + ev + " " + period + "; more effort is needed in conduct, practice and completing tasks next term.";
+        else nhanXet = "The student met the ICT requirements: " + ev + " " + period + ". Keep practising to improve further.";
       }
-      else if (!parts.length) nhanXet = "Em tham gia học tập môn Tin học đầy đủ; cần tích cực phát biểu, mạnh dạn thực hành và hoàn thành bài tốt hơn trong kỳ tới.";
-      else if (mucCT==="HTT") nhanXet = "Em học tốt môn Tin học: " + joinVi(parts.slice(0,3).map(function(p){ return fragFor(p.c.id, p.n); })) + ". Tiếp tục phát huy trong kỳ tới.";
-      else if (mucCT==="CHT") nhanXet = "Em đã tham gia học tập môn Tin học nhưng kết quả còn hạn chế: " + (parts.length ? joinVi(parts.slice(0,2).map(function(p){ return fragFor(p.c.id, p.n); })) + "; " : "") + "cần cố gắng hơn về nề nếp, thực hành và hoàn thành bài trong kỳ tới.";
-      else nhanXet = "Em hoàn thành yêu cầu môn Tin học: " + joinVi(parts.slice(0,3).map(function(p){ return fragFor(p.c.id, p.n); })) + ". Cần tiếp tục rèn luyện để tiến bộ hơn.";
+      else if (!parts.length) nhanXet = "Em tham gia học tập môn Tin học đầy đủ " + period + "; cần tích cực phát biểu, mạnh dạn thực hành và hoàn thành bài tốt hơn trong kỳ tới.";
+      else if (mucCT==="HTT") nhanXet = "Em học tốt môn Tin học: em có " + ev + " " + period + ". Tiếp tục phát huy trong kỳ tới.";
+      else if (mucCT==="CHT") nhanXet = "Em đã tham gia học tập môn Tin học nhưng kết quả còn hạn chế: em có " + ev + " " + period + "; cần cố gắng hơn về nề nếp, thực hành và hoàn thành bài trong kỳ tới.";
+      else nhanXet = "Em hoàn thành yêu cầu môn Tin học: em có " + ev + " " + period + ". Cần tiếp tục rèn luyện để tiến bộ hơn.";
       return { tot:tot, mucCT:mucCT, nhanXet:nhanXet };
     }
     function termKeyOf(maLop, stt){ return maLop+"|"+stt+"|"+ui.termKey; }
     function renderTerm(){
       var c = classOf(ui.maLop);
+      var isMid = (ui.termKey==="gk1" || ui.termKey==="gk2");
+      var kindNote = $("termKindNote");
+      if (kindNote) kindNote.textContent = t(isMid ? "termKindMid" : "termKindFinal");
       var list = $("termList"); list.innerHTML = "";
       c.hocSinh.forEach(function(st){
         var d = termDraft(ui.maLop, st.stt, ui.termKey);
@@ -6390,21 +6596,35 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var mucCT = saved.mucChinhThuc || d.mucCT;
         var nx = saved.nhanXet || (mucCT===d.mucCT ? d.nhanXet : termPool(mucCT)[0]);
         var sum = CRITERIA.filter(function(cr){ return d.tot[cr.id]>0; }).map(function(cr){ return critShort(cr) + " " + d.tot[cr.id]; }).join(" · ");
+        /* Điểm kiểm tra cuối kỳ (tùy chọn, thang 10): 9–10 là T, 5–8 là
+           HT, dưới 5 là C. Lệch với mức thường xuyên đang chọn thì gắn
+           cờ để thầy xem lại trước khi chốt. Giữa kỳ không có ô điểm. */
+        var diem = (saved.diem===0 || saved.diem) ? saved.diem : "";
+        var scoreMuc = "";
+        if (!isMid && diem!=="" && isFinite(diem)) scoreMuc = diem>=9 ? "HTT" : diem>=5 ? "HT" : "CHT";
+        var flagHtml = "";
+        if (scoreMuc && scoreMuc!==mucCT) flagHtml = '<p class="flag-note">'+esc(tf("scoreFlag", { diem:diem, smuc:TERM_MUC_SHORT[scoreMuc]+" · "+termMucLbl(scoreMuc), muc:TERM_MUC_SHORT[mucCT]+" · "+termMucLbl(mucCT) }))+'</p>';
+        else if (scoreMuc) flagHtml = '<p class="score-ok">'+esc(tf("scoreOk", { diem:diem, smuc:TERM_MUC_SHORT[scoreMuc]+" · "+termMucLbl(scoreMuc) }))+'</p>';
+        var scoreHtml = isMid ? "" :
+          '<div class="score-row"><span class="s-lbl">'+esc(t("scoreLbl"))+'</span>' +
+          '<input class="score-input" data-score type="number" min="0" max="10" step="0.5" inputmode="decimal" value="'+esc(diem)+'" aria-label="'+esc(t("scoreLbl"))+'"></div>' + flagHtml;
         var div = document.createElement("div");
         div.className = "card term-item";
         div.innerHTML =
           '<div class="t-head"><span class="t-name">'+st.stt+'. '+esc(st.hoTen)+'</span>' +
-          '<span class="pill '+mucCT+'">'+esc(termMucLbl(mucCT))+'</span></div>' +
-          '<p class="t-sum">'+(sum ? esc(tf("termSumHas", { sum: sum, n: d.tot.all })) : esc(t("termSumNone")))+' '+esc(t("termSuggestLbl"))+' <b>'+esc(termMucLbl(d.mucCT))+'</b>.</p>' +
+          '<span class="pill '+mucCT+'">'+esc(TERM_MUC_SHORT[mucCT]+" · "+termMucLbl(mucCT))+'</span></div>' +
+          '<p class="t-sum">'+(sum ? esc(tf("termSumHas", { sum: sum, n: d.tot.all })) : esc(t("termSumNone")))+' '+esc(t("termSuggestLbl"))+' <b>'+esc(TERM_MUC_SHORT[d.mucCT]+" · "+termMucLbl(d.mucCT))+'</b>.</p>' +
           '<div class="muc-pick" style="margin-top:9px">' +
-            ["HTT","HT","CHT"].map(function(mm){ return '<button type="button" data-tmuc="'+mm+'" aria-pressed="'+(mucCT===mm)+'" class="'+(mm==="HTT"?"rt":mm==="CHT"?"cg":"")+'">'+esc(termMucLbl(mm))+'</button>'; }).join("") +
+            ["HTT","HT","CHT"].map(function(mm){ return '<button type="button" data-tmuc="'+mm+'" aria-pressed="'+(mucCT===mm)+'" class="'+(mm==="HTT"?"rt":mm==="CHT"?"cg":"")+'">'+esc(TERM_MUC_SHORT[mm]+" · "+termMucLbl(mm))+'</button>'; }).join("") +
           '</div>' +
+          scoreHtml +
           '<div class="draft-box">'+esc(nx)+'</div>' +
           '<div class="draft-actions">' +
             '<button type="button" class="btn" data-tact="alt">'+esc(t("btnAlt"))+'</button>' +
             '<button type="button" class="btn" data-tact="edit">'+esc(t("btnEditSentence"))+'</button>' +
             '<button type="button" class="btn primary" data-tact="copy">'+esc(t("btnCopySentence"))+'</button>' +
           '</div>' +
+          '<div class="copy-box hidden" data-copybox><span class="c-lbl" data-copylbl></span><textarea rows="2" readonly data-copytext></textarea></div>' +
           '<div class="hidden" data-editbox><textarea class="ta" rows="2">'+esc(nx)+'</textarea><div class="draft-actions"><button type="button" class="btn primary" data-tact="save">'+esc(t("btnSaveSentence"))+'</button></div></div>';
         div.querySelectorAll("[data-tmuc]").forEach(function(b){
           b.addEventListener("click", function(){
@@ -6422,9 +6642,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             var act = b.getAttribute("data-tact");
             var cur = state.term[tk] || {};
             if (act==="copy"){
+              /* v1.19 sửa lỗi chép câu: hiện câu đã chép ngay dưới nút
+                 (không chỉ thông báo thoáng qua); chép tự động hỏng thì
+                 bôi đen sẵn câu trong khung để thầy chép tay. */
               var text = nx;
-              if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){ toast(tf("toastCopied", { name: st.hoTen })); }, function(){ toast(t("toastCopyFail")); }); }
-              else toast(t("toastCopyManual"));
+              var cbox = div.querySelector("[data-copybox]");
+              var cta = div.querySelector("[data-copytext]");
+              var clbl = div.querySelector("[data-copylbl]");
+              cbox.classList.remove("hidden");
+              cta.value = text;
+              var manual = function(){
+                clbl.textContent = t("copyManualLbl");
+                cta.focus(); cta.select();
+                toast(t("toastCopyFail"));
+              };
+              if (navigator.clipboard && navigator.clipboard.writeText){
+                navigator.clipboard.writeText(text).then(function(){
+                  clbl.textContent = t("copiedLbl");
+                  toast(tf("toastCopied", { name: st.hoTen }));
+                }, manual);
+              } else manual();
             } else if (act==="alt"){
               /* Chỉ xoay trong kho câu của mức đang chọn — tuyệt đối không
                  lấy câu của mức khác hay câu nhận xét tháng trà trộn vào. */
@@ -6440,6 +6677,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               state.term[tk] = cur; renderTerm(); toast(t("toastSavedEdit"));
             }
           });
+        });
+        var scoreInput = div.querySelector("[data-score]");
+        if (scoreInput) scoreInput.addEventListener("change", function(){
+          var cur = state.term[tk] || {};
+          var v = this.value.trim().replace(",", ".");
+          if (v===""){ delete cur.diem; }
+          else {
+            var num = parseFloat(v);
+            if (!isFinite(num) || num<0 || num>10){ renderTerm(); return; }
+            cur.diem = num;
+          }
+          state.term[tk] = cur; renderTerm();
         });
         list.appendChild(div);
       });
@@ -6491,7 +6740,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var rows = c.hocSinh.map(function(st){
         var cells = MONTHS.map(function(m){
           var r = peekRec(maLop, st.stt, m.key);
-          var v = r && r.muc ? r.muc : (r ? (suggestMuc(r) || "—") : "—");
+          var v = r && r.muc ? r.muc : (r ? (suggestMuc(r, maLop, m.key) || "—") : "—");
           return "<td>"+v+"</td>";
         }).join("");
         var lastNx = "";
@@ -6512,8 +6761,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var tot = yearTotals(maLop, stt);
       var rows = MONTHS.map(function(m){
         var r = peekRec(maLop, stt, m.key);
-        var muc = r && r.muc ? MUC_LABEL[r.muc] : (r && suggestMuc(r) ? MUC_LABEL[suggestMuc(r)] + " (gợi ý)" : "—");
-        var cnt = r ? CRITERIA.filter(function(cr){ return (r.counts[cr.id]||0)>0; }).map(function(cr){ return cr.short + " ×" + (r.counts[cr.id]||0); }).join(" • ") : "";
+        var muc = r && r.muc ? MUC_LABEL[r.muc] : (r && suggestMuc(r, maLop, m.key) ? MUC_LABEL[suggestMuc(r, maLop, m.key)] + " (gợi ý)" : "—");
+        var pcm = personalCounts(r, maLop, m.key);
+        var cnt = r ? CRITERIA.filter(function(cr){ return pcm[cr.id]>0; }).map(function(cr){ return cr.short + " ×" + pcm[cr.id]; }).join(" • ") : "";
         return '<tr><td>'+esc(m.label)+'</td><td>'+esc(muc)+'</td><td class="l">'+esc(cnt || "—")+'</td><td class="l">'+esc(r ? r.ghiChu : "")+'</td><td class="l">'+esc(r ? r.nhanXet : "")+'</td></tr>';
       }).join("");
       var d = termDraft(maLop, stt, "nam");
@@ -6949,7 +7199,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     /* ================= CÀI ĐẶT & DỮ LIỆU ================= */
     function dataCellCount(){
-      var n = Object.keys(state.records).filter(function(k){ var r=state.records[k]; return r && (totalCounts(r)>0 || r.muc || r.nhanXet || r.ghiChu); }).length;
+      var n = Object.keys(state.records).filter(function(k){ var r=state.records[k]; return r && (totalCounts(r)>0 || r.nnLop>0 || r.muc || r.nhanXet || r.ghiChu); }).length;
       return n + Object.keys(state.term).length;
     }
     function renderSettings(){
@@ -6985,7 +7235,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
        xét cuối kỳ, chủ đề (giaoDien), ngôn ngữ (ngonNgu) và địa chỉ Apps
        Script (diaChiDongBo). */
     function buildBackupData(){
-      return { app:"so-theo-doi-hoc-sinh", phienBan:"v1.18", namHoc:"2026-2027", xuatLuc:new Date().toISOString(),
+      return { app:"so-theo-doi-hoc-sinh", phienBan:"v1.19", namHoc:"2026-2027", xuatLuc:new Date().toISOString(),
         roster:state.roster, records:state.records, term:state.term,
         giaoDien:uiTheme, ngonNgu:LANG, nenTrang:pageBg, diaChiDongBo:syncUrl };
     }
