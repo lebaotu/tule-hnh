@@ -1,5 +1,5 @@
 {
-  "phienBan": "master-2026-12-13-v5.2",
+  "phienBan": "master-2026-12-14-v5.5",
   "tongSo": 1233,
   "cauHoi": [
     {
@@ -3942,7 +3942,7 @@
       "chuDe": "",
       "yeuCau": "",
       "mucDo": "Nhận biết",
-      "cauHoi": "Trong bài thực hành Word, tiêu đề \"Kem cầu vồng hoa quả\" được định dạng với phông và cỡ nào?",
+      "cauHoi": "Trong bài thực hành Word, tiêu đề \"Kem cầu vồng hoa quả\" được định dạng như thế nào?",
       "luaChon": [
         "Times New Roman cỡ 8",
         "Tahoma cỡ 16, kiểu đậm, màu xanh",
@@ -4221,954 +4221,954 @@
       "trangThai": "Đã duyệt"
     },
     {
+      "id": "M-20261113-G3B1-01",
+      "lop": 3,
       "bai": "1",
-      "cauHoi": "Sáng nay, mẹ nhắn tin: “Chiều nay đón con lúc 4 giờ.” Tin nhắn của mẹ là thông tin dạng gì?",
       "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nhận biết được ba dạng thông tin thường gặp: chữ, âm thanh, hình ảnh",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Sáng nay, mẹ nhắn tin: “Chiều nay đón con lúc 4 giờ.” Tin nhắn của mẹ là thông tin dạng gì?",
+      "luaChon": [
+        "Dạng hình ảnh",
+        "Dạng chữ",
+        "Dạng âm thanh",
+        "Dạng mùi vị"
+      ],
       "dapAn": 1,
       "giaiThich": "Tin nhắn được viết bằng các chữ nên thuộc thông tin dạng chữ.",
-      "lop": 3,
-      "luaChon": [
-        "Dạng hình ảnh",
-        "Dạng chữ",
-        "Dạng âm thanh",
-        "Dạng mùi vị"
-      ],
-      "mucDo": "Nhận biết",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nhận biết được ba dạng thông tin thường gặp: chữ, âm thanh, hình ảnh",
-      "id": "M-20261113-G3B1-01"
+      "trangThai": "Đã duyệt"
     },
     {
+      "id": "M-20261113-G3B1-02",
+      "lop": 3,
       "bai": "1",
-      "cauHoi": "Khi xem dự báo thời tiết, bạn nhỏ nhìn thấy hình vẽ mặt trời và đám mây. Hình vẽ đó là thông tin dạng gì?",
       "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nhận biết được ba dạng thông tin thường gặp: chữ, âm thanh, hình ảnh",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Khi xem dự báo thời tiết, bạn nhỏ nhìn thấy hình vẽ mặt trời và đám mây. Hình vẽ đó là thông tin dạng gì?",
+      "luaChon": [
+        "Dạng âm thanh",
+        "Dạng chữ",
+        "Dạng hình ảnh",
+        "Dạng mùi vị"
+      ],
       "dapAn": 2,
       "giaiThich": "Hình vẽ mặt trời và đám mây là thông tin được thể hiện bằng hình ảnh.",
-      "lop": 3,
-      "luaChon": [
-        "Dạng âm thanh",
-        "Dạng chữ",
-        "Dạng hình ảnh",
-        "Dạng mùi vị"
-      ],
-      "mucDo": "Nhận biết",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nhận biết được ba dạng thông tin thường gặp: chữ, âm thanh, hình ảnh",
-      "id": "M-20261113-G3B1-02"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "1",
-      "cauHoi": "Thông tin giúp chúng ta làm gì?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 1,
-      "giaiThich": "Có thông tin, chúng ta hiểu đúng sự việc và đưa ra quyết định đúng.",
+      "id": "M-20261113-G3B1-03",
       "lop": 3,
+      "bai": "1",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ về vai trò của thông tin đối với việc đưa ra quyết định",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Thông tin giúp chúng ta làm gì?",
       "luaChon": [
         "Trang trí lớp học đẹp hơn",
         "Đưa ra quyết định đúng",
         "Chạy nhanh hơn",
         "Ngủ ngon hơn"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 1,
+      "giaiThich": "Có thông tin, chúng ta hiểu đúng sự việc và đưa ra quyết định đúng.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ về vai trò của thông tin đối với việc đưa ra quyết định",
-      "id": "M-20261113-G3B1-03"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "1",
-      "cauHoi": "Nghe tiếng còi xe cứu thương, các xe khác nhường đường. Tiếng còi là thông tin dạng gì?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 3,
-      "giaiThich": "Tiếng còi được nghe bằng tai nên là thông tin dạng âm thanh.",
+      "id": "M-20261113-G3B1-04",
       "lop": 3,
+      "bai": "1",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nhận biết được ba dạng thông tin thường gặp: chữ, âm thanh, hình ảnh",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Nghe tiếng còi xe cứu thương, các xe khác nhường đường. Tiếng còi là thông tin dạng gì?",
       "luaChon": [
         "Dạng chữ",
         "Dạng hình ảnh",
         "Dạng mùi vị",
         "Dạng âm thanh"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 3,
+      "giaiThich": "Tiếng còi được nghe bằng tai nên là thông tin dạng âm thanh.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nhận biết được ba dạng thông tin thường gặp: chữ, âm thanh, hình ảnh",
-      "id": "M-20261113-G3B1-04"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "1",
-      "cauHoi": "Bạn Tùng ngửi thấy mùi khét trong bếp và chạy đi báo cho mẹ. Mùi khét thuộc dạng thông tin nào trong ba dạng thông tin thường gặp?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 2,
-      "giaiThich": "Ba dạng thông tin thường gặp chỉ gồm chữ, âm thanh và hình ảnh; mùi khét không thuộc ba dạng đó.",
+      "id": "M-20261113-G3B1-05",
       "lop": 3,
+      "bai": "1",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nhận biết được ba dạng thông tin thường gặp: chữ, âm thanh, hình ảnh",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Bạn Tùng ngửi thấy mùi khét trong bếp và chạy đi báo cho mẹ. Mùi khét thuộc dạng thông tin nào trong ba dạng thông tin thường gặp?",
       "luaChon": [
         "Thuộc dạng âm thanh",
         "Thuộc dạng hình ảnh",
         "Không thuộc ba dạng đó",
         "Thuộc dạng chữ"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 2,
+      "giaiThich": "Ba dạng thông tin thường gặp chỉ gồm chữ, âm thanh và hình ảnh; mùi khét không thuộc ba dạng đó.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nhận biết được ba dạng thông tin thường gặp: chữ, âm thanh, hình ảnh",
-      "id": "M-20261113-G3B1-05"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "1",
-      "cauHoi": "Xem ti vi thấy thông báo ngày mai trời nắng, bố quyết định phơi quần áo ngoài sân. Đâu là THÔNG TIN trong việc trên?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 1,
-      "giaiThich": "“Ngày mai trời nắng” là thông tin bố thu nhận được; việc phơi quần áo là quyết định dựa trên thông tin đó.",
+      "id": "M-20261113-G3B1-06",
       "lop": 3,
+      "bai": "1",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nhận biết được thông tin và quyết định trong ví dụ cụ thể",
+      "mucDo": "Kết nối",
+      "cauHoi": "Xem ti vi thấy thông báo ngày mai trời nắng, bố quyết định phơi quần áo ngoài sân. Đâu là THÔNG TIN trong việc trên?",
       "luaChon": [
         "Bố phơi quần áo ngoài sân",
         "Thông báo ngày mai trời nắng",
         "Bố quyết định phơi quần áo",
         "Cái ti vi"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 1,
+      "giaiThich": "“Ngày mai trời nắng” là thông tin bố thu nhận được; việc phơi quần áo là quyết định dựa trên thông tin đó.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nhận biết được thông tin và quyết định trong ví dụ cụ thể",
-      "id": "M-20261113-G3B1-06"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "1",
-      "cauHoi": "Nghe chuông điện thoại reo, mẹ nhấc máy lên nghe. Trong việc trên, QUYẾT ĐỊNH của mẹ là gì?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 2,
-      "giaiThich": "Tiếng chuông reo là thông tin; mẹ quyết định nhấc máy lên nghe.",
+      "id": "M-20261113-G3B1-07",
       "lop": 3,
+      "bai": "1",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nhận biết được thông tin và quyết định trong ví dụ cụ thể",
+      "mucDo": "Kết nối",
+      "cauHoi": "Nghe chuông điện thoại reo, mẹ nhấc máy lên nghe. Trong việc trên, QUYẾT ĐỊNH của mẹ là gì?",
       "luaChon": [
         "Chuông điện thoại reo",
         "Tiếng chuông điện thoại",
         "Nhấc máy lên nghe",
         "Cái điện thoại"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 2,
+      "giaiThich": "Tiếng chuông reo là thông tin; mẹ quyết định nhấc máy lên nghe.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nhận biết được thông tin và quyết định trong ví dụ cụ thể",
-      "id": "M-20261113-G3B1-07"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "1",
-      "cauHoi": "Để quyết định có mang áo mưa đi học hay không, em nên làm gì trước?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 1,
-      "giaiThich": "Cần thu nhận thông tin trước (nhìn trời, xem dự báo thời tiết) rồi mới đưa ra quyết định.",
+      "id": "M-20261113-G3B1-08",
       "lop": 3,
+      "bai": "1",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ về vai trò của thông tin đối với việc đưa ra quyết định",
+      "mucDo": "Kết nối",
+      "cauHoi": "Để quyết định có mang áo mưa đi học hay không, em nên làm gì trước?",
       "luaChon": [
         "Cứ mang áo mưa rồi xem trời sau",
         "Thu nhận thông tin về thời tiết rồi mới quyết định",
         "Đoán đại rồi quyết định luôn",
         "Bắt chước bạn bên cạnh"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 1,
+      "giaiThich": "Cần thu nhận thông tin trước (nhìn trời, xem dự báo thời tiết) rồi mới đưa ra quyết định.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ về vai trò của thông tin đối với việc đưa ra quyết định",
-      "id": "M-20261113-G3B1-08"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "1",
-      "cauHoi": "Bạn Hà nhìn đồng hồ thấy đã 6 giờ 30 phút nên vội ăn sáng để đi học. Thông tin giúp Hà đưa ra quyết định là gì?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 1,
-      "giaiThich": "Con số chỉ giờ trên đồng hồ là thông tin cho Hà biết đã đến giờ chuẩn bị đi học.",
+      "id": "M-20261113-G3B1-09",
       "lop": 3,
+      "bai": "1",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nhận biết được thông tin và quyết định trong ví dụ cụ thể",
+      "mucDo": "Kết nối",
+      "cauHoi": "Bạn Hà nhìn đồng hồ thấy đã 6 giờ 30 phút nên vội ăn sáng để đi học. Thông tin giúp Hà đưa ra quyết định là gì?",
       "luaChon": [
         "Món ăn sáng",
         "Con số chỉ giờ trên đồng hồ",
         "Cái bát ăn cơm",
         "Tiếng nói của mẹ"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 1,
+      "giaiThich": "Con số chỉ giờ trên đồng hồ là thông tin cho Hà biết đã đến giờ chuẩn bị đi học.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nhận biết được thông tin và quyết định trong ví dụ cụ thể",
-      "id": "M-20261113-G3B1-09"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "1",
-      "cauHoi": "Nhóm nào sau đây đều gồm thông tin dạng hình ảnh?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 1,
-      "giaiThich": "Tranh vẽ, bức ảnh và hình vẽ trên biển báo đều là thông tin dạng hình ảnh.",
+      "id": "M-20261113-G3B1-10",
       "lop": 3,
+      "bai": "1",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nhận biết được ba dạng thông tin thường gặp: chữ, âm thanh, hình ảnh",
+      "mucDo": "Kết nối",
+      "cauHoi": "Nhóm nào sau đây đều gồm thông tin dạng hình ảnh?",
       "luaChon": [
         "Tiếng hát, tiếng trống trường",
         "Tranh vẽ, bức ảnh, hình vẽ trên biển báo",
         "Dòng chữ trong sách, tin nhắn",
         "Tiếng chuông, lời nói của cô giáo"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 1,
+      "giaiThich": "Tranh vẽ, bức ảnh và hình vẽ trên biển báo đều là thông tin dạng hình ảnh.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nhận biết được ba dạng thông tin thường gặp: chữ, âm thanh, hình ảnh",
-      "id": "M-20261113-G3B1-10"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "1",
-      "cauHoi": "Sáng ra, em nhìn ra cửa sổ thấy bầu trời nhiều mây đen và gió thổi mạnh. Quyết định nào hợp lí nhất?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 0,
-      "giaiThich": "Mây đen và gió mạnh là thông tin cho thấy trời sắp mưa, nên mang theo áo mưa là quyết định hợp lí.",
+      "id": "M-20261113-G3B1-11",
       "lop": 3,
+      "bai": "1",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ về vai trò của thông tin đối với việc đưa ra quyết định",
+      "mucDo": "Vận dụng",
+      "cauHoi": "Sáng ra, em nhìn ra cửa sổ thấy bầu trời nhiều mây đen và gió thổi mạnh. Quyết định nào hợp lí nhất?",
       "luaChon": [
         "Mang theo áo mưa khi đi học",
         "Mặc áo ngắn tay cho mát",
         "Mang kính râm che nắng",
         "Mở to cửa sổ cho thoáng"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 0,
+      "giaiThich": "Mây đen và gió mạnh là thông tin cho thấy trời sắp mưa, nên mang theo áo mưa là quyết định hợp lí.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ về vai trò của thông tin đối với việc đưa ra quyết định",
-      "id": "M-20261113-G3B1-11"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "1",
-      "cauHoi": "Đang đi bộ đến trường, em thấy một vũng nước lớn chắn ngang lối đi. Em nên làm gì?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 1,
-      "giaiThich": "Quan sát thấy vũng nước (thông tin), em quyết định đi vòng qua chỗ khô ráo để được an toàn và không ướt bẩn.",
+      "id": "M-20261113-G3B1-12",
       "lop": 3,
+      "bai": "1",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ về vai trò của thông tin đối với việc đưa ra quyết định",
+      "mucDo": "Vận dụng",
+      "cauHoi": "Đang đi bộ đến trường, em thấy một vũng nước lớn chắn ngang lối đi. Em nên làm gì?",
       "luaChon": [
         "Nhắm mắt đi thẳng qua",
         "Đi vòng qua chỗ khô ráo, an toàn",
         "Chạy thật nhanh qua vũng nước",
         "Đứng lại chờ bạn tới"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 1,
+      "giaiThich": "Quan sát thấy vũng nước (thông tin), em quyết định đi vòng qua chỗ khô ráo để được an toàn và không ướt bẩn.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ về vai trò của thông tin đối với việc đưa ra quyết định",
-      "id": "M-20261113-G3B1-12"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "1",
-      "cauHoi": "Trước khi qua đường, em nhìn đèn tín hiệu và thấy đèn dành cho người đi bộ đang đỏ. Quyết định đúng là gì?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 1,
-      "giaiThich": "Đèn đỏ là thông tin báo phải dừng lại; quyết định đúng là chờ đèn xanh mới qua đường.",
+      "id": "M-20261113-G3B1-13",
       "lop": 3,
+      "bai": "1",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ về vai trò của thông tin đối với việc đưa ra quyết định",
+      "mucDo": "Vận dụng",
+      "cauHoi": "Trước khi qua đường, em nhìn đèn tín hiệu và thấy đèn dành cho người đi bộ đang đỏ. Quyết định đúng là gì?",
       "luaChon": [
         "Chạy thật nhanh qua đường",
         "Dừng lại chờ đèn xanh",
         "Cứ đi theo người lớn bất kể đèn gì",
         "Nhắm mắt đi qua"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 1,
+      "giaiThich": "Đèn đỏ là thông tin báo phải dừng lại; quyết định đúng là chờ đèn xanh mới qua đường.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ về vai trò của thông tin đối với việc đưa ra quyết định",
-      "id": "M-20261113-G3B1-13"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "1",
-      "cauHoi": "Cô giáo dặn: nghe tiếng trống trường là đến giờ vào lớp. Một hôm em đang chơi ở sân trường thì nghe tiếng trống vang lên. Em nên làm gì?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 1,
-      "giaiThich": "Tiếng trống là thông tin báo giờ vào lớp, nên em cần vào lớp ngay.",
+      "id": "M-20261113-G3B1-14",
       "lop": 3,
+      "bai": "1",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nhận biết được thông tin và quyết định trong ví dụ cụ thể",
+      "mucDo": "Vận dụng",
+      "cauHoi": "Cô giáo dặn: nghe tiếng trống trường là đến giờ vào lớp. Một hôm em đang chơi ở sân trường thì nghe tiếng trống vang lên. Em nên làm gì?",
       "luaChon": [
         "Chơi tiếp cho vui",
         "Vào lớp ngay",
         "Đi uống nước thật chậm",
         "Rủ thêm bạn ra chơi"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 1,
+      "giaiThich": "Tiếng trống là thông tin báo giờ vào lớp, nên em cần vào lớp ngay.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nhận biết được thông tin và quyết định trong ví dụ cụ thể",
-      "id": "M-20261113-G3B1-14"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "1",
-      "cauHoi": "Bạn An muốn biết chiều nay có nên mang ô khi đi học thêm hay không. Cách làm đúng để đưa ra quyết định là gì?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 1,
-      "giaiThich": "Xem dự báo thời tiết là thu nhận thông tin; dựa vào đó An quyết định mang ô hay không một cách đúng đắn.",
+      "id": "M-20261113-G3B1-15",
       "lop": 3,
+      "bai": "1",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ về vai trò của thông tin đối với việc đưa ra quyết định",
+      "mucDo": "Vận dụng",
+      "cauHoi": "Bạn An muốn biết chiều nay có nên mang ô khi đi học thêm hay không. Cách làm đúng để đưa ra quyết định là gì?",
       "luaChon": [
         "Đoán trước theo cảm giác",
         "Xem dự báo thời tiết rồi mới quyết định",
         "Ngày nào cũng mang ô, không cần xem",
         "Nhờ bạn cùng lớp đoán giúp"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 1,
+      "giaiThich": "Xem dự báo thời tiết là thu nhận thông tin; dựa vào đó An quyết định mang ô hay không một cách đúng đắn.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ về vai trò của thông tin đối với việc đưa ra quyết định",
-      "id": "M-20261113-G3B1-15"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "2",
-      "cauHoi": "Thông tin sau khi được thu nhận sẽ được đưa tới bộ phận nào để xử lí?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 0,
-      "giaiThich": "Mắt và tai chỉ thu nhận thông tin, còn bộ não mới là bộ phận xử lí thông tin.",
       "id": "M-20261113-G3B2-01",
       "lop": 3,
+      "bai": "2",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ cho thấy bộ não của con người là bộ phận xử lí thông tin",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Thông tin sau khi được thu nhận sẽ được đưa tới bộ phận nào để xử lí?",
       "luaChon": [
         "Bộ não",
         "Đôi mắt",
         "Đôi tai",
         "Đôi tay"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 0,
+      "giaiThich": "Mắt và tai chỉ thu nhận thông tin, còn bộ não mới là bộ phận xử lí thông tin.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ cho thấy bộ não của con người là bộ phận xử lí thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "2",
-      "cauHoi": "Máy giặt nhận được thông tin 'bắt đầu giặt' từ đâu?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 1,
-      "giaiThich": "Người dùng bấm nút là đang cung cấp thông tin cho máy giặt, máy nhận rồi mới bắt đầu giặt.",
       "id": "M-20261113-G3B2-02",
       "lop": 3,
+      "bai": "2",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Máy giặt nhận được thông tin 'bắt đầu giặt' từ đâu?",
       "luaChon": [
         "Từ tiếng chim hót",
         "Từ nút bấm của người dùng",
         "Từ ánh nắng mặt trời",
         "Từ tiếng mưa rơi"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 1,
+      "giaiThich": "Người dùng bấm nút là đang cung cấp thông tin cho máy giặt, máy nhận rồi mới bắt đầu giặt.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "2",
-      "cauHoi": "Đèn giao thông chuyển sang màu đỏ, người lái xe dừng lại. Ai đã xử lí thông tin 'đèn đỏ'?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 2,
-      "giaiThich": "Mắt nhìn thấy đèn đỏ, bộ não xử lí thông tin đó rồi ra quyết định dừng xe.",
       "id": "M-20261113-G3B2-03",
       "lop": 3,
+      "bai": "2",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ cho thấy bộ não của con người là bộ phận xử lí thông tin",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Đèn giao thông chuyển sang màu đỏ, người lái xe dừng lại. Ai đã xử lí thông tin 'đèn đỏ'?",
       "luaChon": [
         "Đèn giao thông",
         "Bánh xe",
         "Bộ não của người lái xe",
         "Chiếc xe"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 2,
+      "giaiThich": "Mắt nhìn thấy đèn đỏ, bộ não xử lí thông tin đó rồi ra quyết định dừng xe.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ cho thấy bộ não của con người là bộ phận xử lí thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "2",
-      "cauHoi": "Điều hòa nhận được lệnh từ điều khiển rồi làm gì?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 2,
-      "giaiThich": "Điều hòa tiếp nhận thông tin từ điều khiển, xử lí rồi quyết định thay đổi nhiệt độ cho đúng lệnh.",
       "id": "M-20261113-G3B2-04",
       "lop": 3,
+      "bai": "2",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Điều hòa nhận được lệnh từ điều khiển rồi làm gì?",
       "luaChon": [
         "Tự tắt hẳn",
         "Phát nhạc",
         "Thay đổi nhiệt độ theo lệnh",
         "Mở cửa sổ"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 2,
+      "giaiThich": "Điều hòa tiếp nhận thông tin từ điều khiển, xử lí rồi quyết định thay đổi nhiệt độ cho đúng lệnh.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "2",
-      "cauHoi": "Bộ não xử lí thông tin rồi giúp con người làm gì?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 3,
-      "giaiThich": "Sau khi xử lí thông tin, bộ não giúp con người ra quyết định rồi hành động theo quyết định đó.",
       "id": "M-20261113-G3B2-05",
       "lop": 3,
+      "bai": "2",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ cho thấy bộ não của con người là bộ phận xử lí thông tin",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Bộ não xử lí thông tin rồi giúp con người làm gì?",
       "luaChon": [
         "Ngủ ngay lập tức",
         "Quên hết mọi chuyện",
         "Nhắm mắt lại",
         "Ra quyết định và hành động"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 3,
+      "giaiThich": "Sau khi xử lí thông tin, bộ não giúp con người ra quyết định rồi hành động theo quyết định đó.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ cho thấy bộ não của con người là bộ phận xử lí thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "2",
-      "cauHoi": "Bạn An nghe tiếng chuông báo hết giờ, liền cất sách vở rồi ra về. Thứ tự đúng của quá trình này là gì?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 0,
-      "giaiThich": "Tai thu nhận thông tin trước, não xử lí rồi mới ra quyết định hành động.",
       "id": "M-20261113-G3B2-06",
       "lop": 3,
+      "bai": "2",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ cho thấy bộ não của con người là bộ phận xử lí thông tin",
+      "mucDo": "Kết nối",
+      "cauHoi": "Bạn An nghe tiếng chuông báo hết giờ, liền cất sách vở rồi ra về. Thứ tự đúng của quá trình này là gì?",
       "luaChon": [
         "Tai thu nhận tiếng chuông → não xử lí → An cất sách vở ra về",
         "Não xử lí → tai thu nhận tiếng chuông → An ra về",
         "An ra về → tai thu nhận tiếng chuông → não xử lí",
         "Tai thu nhận tiếng chuông → An ra về → não xử lí"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 0,
+      "giaiThich": "Tai thu nhận thông tin trước, não xử lí rồi mới ra quyết định hành động.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ cho thấy bộ não của con người là bộ phận xử lí thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "2",
-      "cauHoi": "Robot hút bụi đang chạy thì gặp chướng ngại vật liền quay đầu đi hướng khác. Điều đó cho thấy máy móc có thể làm gì?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 1,
-      "giaiThich": "Robot nhận biết được chướng ngại vật, xử lí thông tin đó rồi quyết định quay đầu.",
       "id": "M-20261113-G3B2-07",
       "lop": 3,
+      "bai": "2",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động",
+      "mucDo": "Kết nối",
+      "cauHoi": "Robot hút bụi đang chạy thì gặp chướng ngại vật liền quay đầu đi hướng khác. Điều đó cho thấy máy móc có thể làm gì?",
       "luaChon": [
         "Chỉ chạy thẳng một hướng",
         "Tiếp nhận thông tin và quyết định hành động",
         "Tự sạc pin cho mình",
         "Tự hát cho vui"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 1,
+      "giaiThich": "Robot nhận biết được chướng ngại vật, xử lí thông tin đó rồi quyết định quay đầu.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "2",
-      "cauHoi": "Vì sao nói máy tính cũng 'xử lí thông tin' giống như con người?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 2,
-      "giaiThich": "Máy tính cũng trải qua ba bước giống con người: nhận thông tin, xử lí thông tin và đưa ra kết quả.",
       "id": "M-20261113-G3B2-08",
       "lop": 3,
+      "bai": "2",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động",
+      "mucDo": "Kết nối",
+      "cauHoi": "Vì sao nói máy tính cũng 'xử lí thông tin' giống như con người?",
       "luaChon": [
         "Vì máy tính có màn hình to",
         "Vì máy tính chạy bằng điện",
         "Vì máy tính nhận thông tin vào, xử lí rồi đưa ra kết quả",
         "Vì máy tính có chuột và bàn phím"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 2,
+      "giaiThich": "Máy tính cũng trải qua ba bước giống con người: nhận thông tin, xử lí thông tin và đưa ra kết quả.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "2",
-      "cauHoi": "Em nhìn thấy bạn vẫy tay gọi mình. Mắt em làm nhiệm vụ gì và não em làm nhiệm vụ gì?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 1,
-      "giaiThich": "Mắt thu nhận hình ảnh bạn vẫy tay, não xử lí hình ảnh đó rồi em hiểu là bạn đang gọi mình.",
       "id": "M-20261113-G3B2-09",
       "lop": 3,
+      "bai": "2",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ cho thấy bộ não của con người là bộ phận xử lí thông tin",
+      "mucDo": "Kết nối",
+      "cauHoi": "Em nhìn thấy bạn vẫy tay gọi mình. Mắt em làm nhiệm vụ gì và não em làm nhiệm vụ gì?",
       "luaChon": [
         "Mắt xử lí, não thu nhận",
         "Mắt thu nhận, não xử lí",
         "Cả mắt và não đều thu nhận",
         "Cả mắt và não đều xử lí"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 1,
+      "giaiThich": "Mắt thu nhận hình ảnh bạn vẫy tay, não xử lí hình ảnh đó rồi em hiểu là bạn đang gọi mình.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ cho thấy bộ não của con người là bộ phận xử lí thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "2",
-      "cauHoi": "Quạt điện đang quay, em bấm nút tăng tốc độ. Quạt đã nhận được thông tin gì?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 2,
-      "giaiThich": "Em bấm nút là đang cung cấp thông tin cho quạt, quạt nhận lệnh rồi quay nhanh hơn.",
       "id": "M-20261113-G3B2-10",
       "lop": 3,
+      "bai": "2",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động",
+      "mucDo": "Kết nối",
+      "cauHoi": "Quạt điện đang quay, em bấm nút tăng tốc độ. Quạt đã nhận được thông tin gì?",
       "luaChon": [
         "Tiếng nói của em",
         "Ánh sáng trong phòng",
         "Lệnh từ nút bấm của em",
         "Nhiệt độ trong phòng"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 2,
+      "giaiThich": "Em bấm nút là đang cung cấp thông tin cho quạt, quạt nhận lệnh rồi quay nhanh hơn.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "2",
-      "cauHoi": "Máy bán nước tự động nhận tiền của em, em bấm chọn lon nước cam, máy đưa ra đúng lon nước cam. Máy đã làm gì?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 2,
-      "giaiThich": "Máy nhận thông tin em đưa vào, xử lí rồi quyết định đưa ra đúng loại nước em đã chọn.",
       "id": "M-20261113-G3B2-11",
       "lop": 3,
+      "bai": "2",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động",
+      "mucDo": "Vận dụng",
+      "cauHoi": "Máy bán nước tự động nhận tiền của em, em bấm chọn lon nước cam, máy đưa ra đúng lon nước cam. Máy đã làm gì?",
       "luaChon": [
         "Chỉ nhận tiền rồi thôi",
         "Tự chọn ngẫu nhiên một lon bất kì",
         "Nhận thông tin (tiền và lựa chọn), xử lí rồi đưa ra đúng lon nước",
         "Không làm gì cả, lon nước tự rơi ra"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 2,
+      "giaiThich": "Máy nhận thông tin em đưa vào, xử lí rồi quyết định đưa ra đúng loại nước em đã chọn.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "2",
-      "cauHoi": "Bạn Minh đang đạp xe, thấy đèn vàng phía trước. Minh nên làm gì và vì sao?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 0,
-      "giaiThich": "Mắt thấy đèn vàng, não xử lí thông tin rồi ra quyết định an toàn là giảm tốc độ, chuẩn bị dừng.",
       "id": "M-20261113-G3B2-12",
       "lop": 3,
+      "bai": "2",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ cho thấy bộ não của con người là bộ phận xử lí thông tin",
+      "mucDo": "Vận dụng",
+      "cauHoi": "Bạn Minh đang đạp xe, thấy đèn vàng phía trước. Minh nên làm gì và vì sao?",
       "luaChon": [
         "Giảm tốc độ, chuẩn bị dừng vì não đã xử lí: đèn vàng báo sắp chuyển sang đỏ",
         "Đạp thật nhanh để vượt qua",
         "Nhắm mắt lại cho khỏi chói",
         "Bấm chuông thật to"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 0,
+      "giaiThich": "Mắt thấy đèn vàng, não xử lí thông tin rồi ra quyết định an toàn là giảm tốc độ, chuẩn bị dừng.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ cho thấy bộ não của con người là bộ phận xử lí thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "2",
-      "cauHoi": "Trong lớp, cô giáo giơ thẻ màu đỏ nghĩa là 'im lặng'. Một bạn vẫn nói chuyện to. Bạn đó đã làm sai ở bước nào?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 1,
-      "giaiThich": "Bạn đã nhìn thấy thẻ đỏ (thu nhận đúng) nhưng không xử lí đúng để hành động im lặng theo quy định.",
       "id": "M-20261113-G3B2-13",
       "lop": 3,
+      "bai": "2",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ cho thấy bộ não của con người là bộ phận xử lí thông tin",
+      "mucDo": "Vận dụng",
+      "cauHoi": "Trong lớp, cô giáo giơ thẻ màu đỏ nghĩa là 'im lặng'. Một bạn vẫn nói chuyện to. Bạn đó đã làm sai ở bước nào?",
       "luaChon": [
         "Thu nhận thông tin bằng mắt",
         "Xử lí thông tin và hành động theo quy định",
         "Nghe tiếng cô giáo nói",
         "Nhìn lên bảng"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 1,
+      "giaiThich": "Bạn đã nhìn thấy thẻ đỏ (thu nhận đúng) nhưng không xử lí đúng để hành động im lặng theo quy định.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ cho thấy bộ não của con người là bộ phận xử lí thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "2",
-      "cauHoi": "Em muốn ti vi mở đúng kênh thiếu nhi. Em cần làm gì để ti vi nhận đúng thông tin?",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 3,
-      "giaiThich": "Muốn máy móc hành động đúng thì phải cung cấp cho nó đúng thông tin, bằng nút bấm hoặc giọng nói.",
       "id": "M-20261113-G3B2-14",
       "lop": 3,
+      "bai": "2",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động",
+      "mucDo": "Vận dụng",
+      "cauHoi": "Em muốn ti vi mở đúng kênh thiếu nhi. Em cần làm gì để ti vi nhận đúng thông tin?",
       "luaChon": [
         "Lắc mạnh điều khiển",
         "Đặt điều khiển lên trên ti vi",
         "Tắt ti vi đi rồi mở lại",
         "Bấm đúng số kênh, hoặc nói đúng tên kênh vào điều khiển có nhận giọng nói"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 3,
+      "giaiThich": "Muốn máy móc hành động đúng thì phải cung cấp cho nó đúng thông tin, bằng nút bấm hoặc giọng nói.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "2",
-      "cauHoi": "Máy in trong phòng Tin nhận lệnh in từ máy của cô giáo rồi in ra đúng bài tập. Hãy chọn mô tả đúng về máy in.",
-      "chuDe": "Chủ đề 1: Máy tính và em",
-      "dapAn": 1,
-      "giaiThich": "Máy in tiếp nhận lệnh in và nội dung, xử lí rồi in ra đúng bài tập cô giáo đã gửi.",
       "id": "M-20261113-G3B2-15",
       "lop": 3,
+      "bai": "2",
+      "chuDe": "Chủ đề 1: Máy tính và em",
+      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động",
+      "mucDo": "Vận dụng",
+      "cauHoi": "Máy in trong phòng Tin nhận lệnh in từ máy của cô giáo rồi in ra đúng bài tập. Hãy chọn mô tả đúng về máy in.",
       "luaChon": [
         "Máy in tự nghĩ ra bài tập để in",
         "Máy in nhận thông tin, xử lí rồi in đúng nội dung được giao",
         "Máy in chỉ in khi có người gõ phím",
         "Máy in in ngẫu nhiên một bài bất kì"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 1,
+      "giaiThich": "Máy in tiếp nhận lệnh in và nội dung, xử lí rồi in ra đúng bài tập cô giáo đã gửi.",
       "nguon": "Soạn mới — bám KHDH Tin 3 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được ví dụ cho thấy máy móc cũng tiếp nhận thông tin và quyết định hành động"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Muốn tạo một thư mục mới tên 'Bài tập' bên trong thư mục 'Lớp 4', em làm thế nào?",
-      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
-      "dapAn": 0,
-      "giaiThich": "Nháy nút phải chuột rồi chọn New, sau đó chọn Folder là cách tạo thư mục mới trong thư mục đang mở.",
       "id": "M-20261113-G4B5-01",
       "lop": 4,
+      "bai": "5",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Muốn tạo một thư mục mới tên 'Bài tập' bên trong thư mục 'Lớp 4', em làm thế nào?",
       "luaChon": [
         "Nháy nút phải chuột, chọn New rồi chọn Folder, sau đó gõ tên thư mục",
         "Nháy đúp chuột vào thư mục 'Lớp 4' rồi đóng cửa sổ lại",
         "Kéo thư mục 'Lớp 4' ra màn hình nền",
         "Đổi tên thư mục 'Lớp 4' thành 'Bài tập'"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 0,
+      "giaiThich": "Nháy nút phải chuột rồi chọn New, sau đó chọn Folder là cách tạo thư mục mới trong thư mục đang mở.",
       "nguon": "Soạn mới — bám KHDH Tin 4 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Muốn đổi tên tệp 'Bai1' thành 'Bai tap 1', em dùng lệnh nào?",
-      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
-      "dapAn": 2,
-      "giaiThich": "Lệnh Rename dùng để đổi tên tệp hoặc thư mục.",
       "id": "M-20261113-G4B5-02",
       "lop": 4,
+      "bai": "5",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Muốn đổi tên tệp 'Bai1' thành 'Bai tap 1', em dùng lệnh nào?",
       "luaChon": [
         "Copy",
         "Delete",
         "Rename",
         "Move to"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 2,
+      "giaiThich": "Lệnh Rename dùng để đổi tên tệp hoặc thư mục.",
       "nguon": "Soạn mới — bám KHDH Tin 4 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Em vừa xoá một tệp. Tệp đó đi đâu?",
-      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
-      "dapAn": 1,
-      "giaiThich": "Tệp bị xoá thường chuyển vào Thùng rác và có thể khôi phục lại khi cần.",
       "id": "M-20261113-G4B5-03",
       "lop": 4,
+      "bai": "5",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Em vừa xoá một tệp. Tệp đó đi đâu?",
       "luaChon": [
         "Biến mất khỏi máy tính ngay lập tức",
         "Chuyển vào Thùng rác (Recycle Bin), vẫn có thể khôi phục",
         "Tự chuyển sang thư mục khác",
         "Tự đổi tên thành tệp mới"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 1,
+      "giaiThich": "Tệp bị xoá thường chuyển vào Thùng rác và có thể khôi phục lại khi cần.",
       "nguon": "Soạn mới — bám KHDH Tin 4 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Thao tác nào sau đây vẫn giữ lại tệp ở vị trí cũ sau khi thực hiện?",
-      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
-      "dapAn": 1,
-      "giaiThich": "Sao chép tạo thêm một bản ở vị trí mới, bản gốc vẫn còn ở vị trí cũ.",
       "id": "M-20261113-G4B5-04",
       "lop": 4,
+      "bai": "5",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Thao tác nào sau đây vẫn giữ lại tệp ở vị trí cũ sau khi thực hiện?",
       "luaChon": [
         "Di chuyển (Move)",
         "Sao chép (Copy)",
         "Xoá (Delete)",
         "Đổi tên (Rename)"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 1,
+      "giaiThich": "Sao chép tạo thêm một bản ở vị trí mới, bản gốc vẫn còn ở vị trí cũ.",
       "nguon": "Soạn mới — bám KHDH Tin 4 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Muốn di chuyển nhanh một tệp sang thư mục bên cạnh, ngoài dùng lệnh Cut rồi Paste, em còn có thể làm gì?",
-      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
-      "dapAn": 1,
-      "giaiThich": "Kéo-thả là cách di chuyển tệp nhanh sang thư mục khác.",
       "id": "M-20261113-G4B5-05",
       "lop": 4,
+      "bai": "5",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp",
+      "mucDo": "Kết nối",
+      "cauHoi": "Muốn di chuyển nhanh một tệp sang thư mục bên cạnh, ngoài dùng lệnh Cut rồi Paste, em còn có thể làm gì?",
       "luaChon": [
         "Nháy đúp chuột vào tệp",
         "Kéo và thả tệp vào thư mục đích",
         "Đổi tên tệp rồi đóng cửa sổ",
         "Sao chép tệp rồi xoá thư mục đích"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 1,
+      "giaiThich": "Kéo-thả là cách di chuyển tệp nhanh sang thư mục khác.",
       "nguon": "Soạn mới — bám KHDH Tin 4 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Minh sao chép tệp 'Truyện' vào USB để mang về nhà. Tệp gốc trên máy tính thế nào?",
-      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
-      "dapAn": 1,
-      "giaiThich": "Sao chép chỉ tạo thêm bản mới, tệp gốc vẫn còn nguyên ở vị trí cũ.",
       "id": "M-20261113-G4B5-06",
       "lop": 4,
+      "bai": "5",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp",
+      "mucDo": "Kết nối",
+      "cauHoi": "Minh sao chép tệp 'Truyện' vào USB để mang về nhà. Tệp gốc trên máy tính thế nào?",
       "luaChon": [
         "Bị xoá khỏi máy tính",
         "Vẫn còn nguyên ở vị trí cũ",
         "Tự đổi tên thành 'Truyện (1)'",
         "Chuyển vào Thùng rác"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 1,
+      "giaiThich": "Sao chép chỉ tạo thêm bản mới, tệp gốc vẫn còn nguyên ở vị trí cũ.",
       "nguon": "Soạn mới — bám KHDH Tin 4 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Hoa đổi tên thư mục 'Bài tập' thành 'Bài tập Tin học'. Các tệp bên trong thư mục đó thế nào?",
-      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
-      "dapAn": 2,
-      "giaiThich": "Đổi tên thư mục chỉ đổi tên gọi bên ngoài, các tệp bên trong vẫn còn nguyên.",
       "id": "M-20261113-G4B5-07",
       "lop": 4,
+      "bai": "5",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp",
+      "mucDo": "Kết nối",
+      "cauHoi": "Hoa đổi tên thư mục 'Bài tập' thành 'Bài tập Tin học'. Các tệp bên trong thư mục đó thế nào?",
       "luaChon": [
         "Bị xoá hết",
         "Được đổi tên theo thư mục",
         "Vẫn còn nguyên bên trong thư mục",
         "Chuyển sang thư mục khác"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 2,
+      "giaiThich": "Đổi tên thư mục chỉ đổi tên gọi bên ngoài, các tệp bên trong vẫn còn nguyên.",
       "nguon": "Soạn mới — bám KHDH Tin 4 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "An lỡ tay xoá nhầm tệp bài tập. Việc đầu tiên An nên làm là gì?",
-      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
-      "dapAn": 1,
-      "giaiThich": "Tệp xoá nhầm thường còn trong Thùng rác, mở ra chọn Restore là lấy lại được.",
       "id": "M-20261113-G4B5-08",
       "lop": 4,
+      "bai": "5",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "yeuCau": "Nêu được tác hại khi thao tác nhầm, từ đó có ý thức cẩn thận khi thực hiện các thao tác nêu trên",
+      "mucDo": "Vận dụng",
+      "cauHoi": "An lỡ tay xoá nhầm tệp bài tập. Việc đầu tiên An nên làm là gì?",
       "luaChon": [
         "Tắt máy tính ngay lập tức",
         "Mở Thùng rác (Recycle Bin) tìm tệp và chọn Khôi phục (Restore)",
         "Tạo ngay một tệp mới trùng tên",
         "Xoá luôn cả thư mục chứa tệp đó"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 1,
+      "giaiThich": "Tệp xoá nhầm thường còn trong Thùng rác, mở ra chọn Restore là lấy lại được.",
       "nguon": "Soạn mới — bám KHDH Tin 4 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được tác hại khi thao tác nhầm, từ đó có ý thức cẩn thận khi thực hiện các thao tác nêu trên"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Em thấy một tệp lạ trong ổ đĩa C, tên giống tên tệp của hệ thống. Em nên làm gì?",
-      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
-      "dapAn": 2,
-      "giaiThich": "Tệp hệ thống mà xoá nhầm có thể làm máy tính bị lỗi, nên không tự ý xoá mà phải hỏi người lớn.",
       "id": "M-20261113-G4B5-09",
       "lop": 4,
+      "bai": "5",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "yeuCau": "Nêu được tác hại khi thao tác nhầm, từ đó có ý thức cẩn thận khi thực hiện các thao tác nêu trên",
+      "mucDo": "Vận dụng",
+      "cauHoi": "Em thấy một tệp lạ trong ổ đĩa C, tên giống tên tệp của hệ thống. Em nên làm gì?",
       "luaChon": [
         "Xoá ngay cho gọn máy",
         "Đổi tên tệp đó thành tên của em",
         "Không tự ý xoá, hỏi thầy cô hoặc người lớn trước",
         "Sao chép tệp đó sang USB"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 2,
+      "giaiThich": "Tệp hệ thống mà xoá nhầm có thể làm máy tính bị lỗi, nên không tự ý xoá mà phải hỏi người lớn.",
       "nguon": "Soạn mới — bám KHDH Tin 4 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nêu được tác hại khi thao tác nhầm, từ đó có ý thức cẩn thận khi thực hiện các thao tác nêu trên"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Tổ em muốn sắp xếp bài tập của 4 bạn vào 4 thư mục riêng cho dễ tìm. Cách làm gọn gàng nhất là gì?",
-      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
-      "dapAn": 1,
-      "giaiThich": "Tạo thư mục riêng cho từng bạn rồi di chuyển tệp vào đúng chỗ giúp tìm kiếm dễ dàng, không bị nhầm.",
       "id": "M-20261113-G4B5-10",
       "lop": 4,
+      "bai": "5",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp",
+      "mucDo": "Vận dụng",
+      "cauHoi": "Tổ em muốn sắp xếp bài tập của 4 bạn vào 4 thư mục riêng cho dễ tìm. Cách làm gọn gàng nhất là gì?",
       "luaChon": [
         "Để tất cả các tệp chung trong một thư mục",
         "Tạo 4 thư mục con theo tên từng bạn rồi di chuyển từng tệp vào đúng thư mục của bạn đó",
         "Đổi tên tất cả các tệp thành cùng một tên",
         "Xoá các tệp rồi làm lại từ đầu"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 1,
+      "giaiThich": "Tạo thư mục riêng cho từng bạn rồi di chuyển tệp vào đúng chỗ giúp tìm kiếm dễ dàng, không bị nhầm.",
       "nguon": "Soạn mới — bám KHDH Tin 4 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Thực hiện được các thao tác cơ bản với thư mục và tệp: tạo và xoá thư mục, xoá tệp, di chuyển một thư mục hoặc một tệp vào trong thư mục khác, sao chép thư mục và tệp, đổi tên tệp"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Một bài hát do bạn Minh sáng tác là nội dung thông tin thuộc dạng nào?",
-      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
-      "dapAn": 2,
-      "giaiThich": "Bài hát được nghe bằng tai nên là nội dung thông tin dạng âm thanh.",
       "id": "M-20261113-G5B5-01",
       "lop": 5,
+      "bai": "5",
+      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
+      "yeuCau": "Giải thích được một số khái niệm liên quan đến bản quyền nội dung thông tin",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Một bài hát do bạn Minh sáng tác là nội dung thông tin thuộc dạng nào?",
       "luaChon": [
         "Dạng văn bản",
         "Dạng hình ảnh",
         "Dạng âm thanh",
         "Dạng con số"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 2,
+      "giaiThich": "Bài hát được nghe bằng tai nên là nội dung thông tin dạng âm thanh.",
       "nguon": "Soạn mới — bám KHDH Tin 5 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Giải thích được một số khái niệm liên quan đến bản quyền nội dung thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Ai là tác giả của một bức tranh?",
-      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
-      "dapAn": 1,
-      "giaiThich": "Tác giả là người đã tạo ra nội dung — ở đây là người vẽ ra bức tranh.",
       "id": "M-20261113-G5B5-02",
       "lop": 5,
+      "bai": "5",
+      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
+      "yeuCau": "Giải thích được một số khái niệm liên quan đến bản quyền nội dung thông tin",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Ai là tác giả của một bức tranh?",
       "luaChon": [
         "Người mua bức tranh về treo",
         "Người đã vẽ ra bức tranh đó",
         "Người chụp ảnh bức tranh",
         "Người in bức tranh ra giấy"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 1,
+      "giaiThich": "Tác giả là người đã tạo ra nội dung — ở đây là người vẽ ra bức tranh.",
       "nguon": "Soạn mới — bám KHDH Tin 5 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Giải thích được một số khái niệm liên quan đến bản quyền nội dung thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Vì sao khi dùng lại nội dung của người khác, em cần ghi rõ nguồn?",
-      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
-      "dapAn": 1,
-      "giaiThich": "Ghi rõ nguồn là cách tôn trọng tác giả và cho người đọc biết nội dung đó thuộc về ai.",
       "id": "M-20261113-G5B5-03",
       "lop": 5,
+      "bai": "5",
+      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
+      "yeuCau": "Giải thích được một số khái niệm liên quan đến bản quyền nội dung thông tin",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Vì sao khi dùng lại nội dung của người khác, em cần ghi rõ nguồn?",
       "luaChon": [
         "Để bài làm trông dài hơn",
         "Để tôn trọng tác giả và để người đọc biết nội dung đó của ai",
         "Để không ai đọc được bài làm của em",
         "Để được điểm cao hơn dù không hiểu bài"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 1,
+      "giaiThich": "Ghi rõ nguồn là cách tôn trọng tác giả và cho người đọc biết nội dung đó thuộc về ai.",
       "nguon": "Soạn mới — bám KHDH Tin 5 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Giải thích được một số khái niệm liên quan đến bản quyền nội dung thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Thông tin nào sau đây là thông tin riêng tư của bạn, em không nên tự ý chia sẻ?",
-      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
-      "dapAn": 1,
-      "giaiThich": "Mật khẩu là thông tin riêng tư, cần được bảo mật, không tự ý chia sẻ cho người khác.",
       "id": "M-20261113-G5B5-04",
       "lop": 5,
+      "bai": "5",
+      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
+      "yeuCau": "Nhận biết và giải thích sơ lược được một số vấn đề đạo đức và tính hợp pháp của việc tạo nội dung, việc bảo mật thông tin",
+      "mucDo": "Nhận biết",
+      "cauHoi": "Thông tin nào sau đây là thông tin riêng tư của bạn, em không nên tự ý chia sẻ?",
       "luaChon": [
         "Tên trường của bạn",
         "Mật khẩu tài khoản của bạn",
         "Tên bài hát bạn yêu thích",
         "Môn học bạn thích nhất"
       ],
-      "mucDo": "Nhận biết",
+      "dapAn": 1,
+      "giaiThich": "Mật khẩu là thông tin riêng tư, cần được bảo mật, không tự ý chia sẻ cho người khác.",
       "nguon": "Soạn mới — bám KHDH Tin 5 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nhận biết và giải thích sơ lược được một số vấn đề đạo đức và tính hợp pháp của việc tạo nội dung, việc bảo mật thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Nam dùng một đoạn nhạc của nhạc sĩ khác làm nhạc nền cho video rồi đăng lên mạng, không ghi tên nhạc sĩ. Việc làm của Nam thế nào?",
-      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
-      "dapAn": 2,
-      "giaiThich": "Dùng nhạc của người khác cần được tác giả cho phép và phải ghi rõ nguồn.",
       "id": "M-20261113-G5B5-05",
       "lop": 5,
+      "bai": "5",
+      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
+      "yeuCau": "Nhận biết và giải thích sơ lược được một số vấn đề đạo đức và tính hợp pháp của việc tạo nội dung, việc bảo mật thông tin",
+      "mucDo": "Kết nối",
+      "cauHoi": "Nam dùng một đoạn nhạc của nhạc sĩ khác làm nhạc nền cho video rồi đăng lên mạng, không ghi tên nhạc sĩ. Việc làm của Nam thế nào?",
       "luaChon": [
         "Đúng, vì nhạc trên mạng ai cũng dùng được",
         "Đúng, vì Nam đã tự quay video",
         "Sai, vì Nam dùng nội dung của người khác mà chưa được phép và không ghi nguồn",
         "Không sao, vì đoạn nhạc rất ngắn"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 2,
+      "giaiThich": "Dùng nhạc của người khác cần được tác giả cho phép và phải ghi rõ nguồn.",
       "nguon": "Soạn mới — bám KHDH Tin 5 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nhận biết và giải thích sơ lược được một số vấn đề đạo đức và tính hợp pháp của việc tạo nội dung, việc bảo mật thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Lan chụp ảnh bài kiểm tra của bạn rồi gửi cho cả lớp xem. Việc làm của Lan vi phạm điều gì?",
-      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
-      "dapAn": 1,
-      "giaiThich": "Bài kiểm tra là thông tin riêng tư của bạn, chụp và gửi cho người khác khi chưa được phép là không tôn trọng bạn.",
       "id": "M-20261113-G5B5-06",
       "lop": 5,
+      "bai": "5",
+      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
+      "yeuCau": "Thể hiện được sự tôn trọng tính riêng tư và bản quyền nội dung thông tin",
+      "mucDo": "Kết nối",
+      "cauHoi": "Lan chụp ảnh bài kiểm tra của bạn rồi gửi cho cả lớp xem. Việc làm của Lan vi phạm điều gì?",
       "luaChon": [
         "Không vi phạm gì, vì bài kiểm tra là của chung",
         "Vi phạm tính riêng tư của bạn",
         "Vi phạm quy định về trang phục",
         "Vi phạm quy định về giờ giấc"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 1,
+      "giaiThich": "Bài kiểm tra là thông tin riêng tư của bạn, chụp và gửi cho người khác khi chưa được phép là không tôn trọng bạn.",
       "nguon": "Soạn mới — bám KHDH Tin 5 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Thể hiện được sự tôn trọng tính riêng tư và bản quyền nội dung thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Trong giờ học, em thấy bạn sao chép bài văn trên mạng rồi nộp như bài của mình. Em nên làm gì?",
-      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
-      "dapAn": 1,
-      "giaiThich": "Sao chép bài của người khác rồi nhận là của mình là gian dối; em cần thể hiện sự không đồng tình với việc đó.",
       "id": "M-20261113-G5B5-07",
       "lop": 5,
+      "bai": "5",
+      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
+      "yeuCau": "Thể hiện được sự không đồng tình với hiện tượng sai trái, gian dối trong học tập và đời sống",
+      "mucDo": "Kết nối",
+      "cauHoi": "Trong giờ học, em thấy bạn sao chép bài văn trên mạng rồi nộp như bài của mình. Em nên làm gì?",
       "luaChon": [
         "Khen bạn tìm bài nhanh",
         "Nhắc bạn không nên làm vậy vì đó là gian dối, không trung thực",
         "Nhờ bạn tìm giúp em một bài khác",
         "Giả vờ như không thấy"
       ],
-      "mucDo": "Kết nối",
+      "dapAn": 1,
+      "giaiThich": "Sao chép bài của người khác rồi nhận là của mình là gian dối; em cần thể hiện sự không đồng tình với việc đó.",
       "nguon": "Soạn mới — bám KHDH Tin 5 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Thể hiện được sự không đồng tình với hiện tượng sai trái, gian dối trong học tập và đời sống"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Em muốn đăng video tiết mục văn nghệ của lớp lên mạng. Trước khi đăng, em cần làm gì?",
-      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
-      "dapAn": 1,
-      "giaiThich": "Hình ảnh của các bạn là thông tin riêng tư, muốn đăng lên mạng cần được các bạn đồng ý trước.",
       "id": "M-20261113-G5B5-08",
       "lop": 5,
+      "bai": "5",
+      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
+      "yeuCau": "Thể hiện được sự tôn trọng tính riêng tư và bản quyền nội dung thông tin",
+      "mucDo": "Vận dụng",
+      "cauHoi": "Em muốn đăng video tiết mục văn nghệ của lớp lên mạng. Trước khi đăng, em cần làm gì?",
       "luaChon": [
         "Đăng ngay để nhiều người xem",
         "Xin phép các bạn xuất hiện trong video và thầy cô trước",
         "Xoá tên lớp khỏi video",
         "Chỉ đăng khi có nhiều lượt thích"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 1,
+      "giaiThich": "Hình ảnh của các bạn là thông tin riêng tư, muốn đăng lên mạng cần được các bạn đồng ý trước.",
       "nguon": "Soạn mới — bám KHDH Tin 5 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Thể hiện được sự tôn trọng tính riêng tư và bản quyền nội dung thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Bạn gửi cho em mật khẩu tài khoản trò chơi của bạn và dặn giữ bí mật. Em nên làm gì?",
-      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
-      "dapAn": 1,
-      "giaiThich": "Mật khẩu là thông tin cần bảo mật; bạn đã tin tưởng dặn giữ bí mật thì em phải giữ kín.",
       "id": "M-20261113-G5B5-09",
       "lop": 5,
+      "bai": "5",
+      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
+      "yeuCau": "Nhận biết và giải thích sơ lược được một số vấn đề đạo đức và tính hợp pháp của việc tạo nội dung, việc bảo mật thông tin",
+      "mucDo": "Vận dụng",
+      "cauHoi": "Bạn gửi cho em mật khẩu tài khoản trò chơi của bạn và dặn giữ bí mật. Em nên làm gì?",
       "luaChon": [
         "Kể cho cả lớp nghe để mọi người cùng chơi",
         "Giữ bí mật, không chia sẻ mật khẩu cho người khác",
         "Đổi mật khẩu của bạn thành mật khẩu mới",
         "Dùng tài khoản của bạn để chơi thay"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 1,
+      "giaiThich": "Mật khẩu là thông tin cần bảo mật; bạn đã tin tưởng dặn giữ bí mật thì em phải giữ kín.",
       "nguon": "Soạn mới — bám KHDH Tin 5 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Nhận biết và giải thích sơ lược được một số vấn đề đạo đức và tính hợp pháp của việc tạo nội dung, việc bảo mật thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
-      "bai": "5",
-      "cauHoi": "Em làm bài trình chiếu về quê hương, trong đó dùng hai câu thơ của một nhà thơ khác. Cách làm đúng là gì?",
-      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
-      "dapAn": 2,
-      "giaiThich": "Dùng thơ của người khác thì phải ghi rõ tên tác giả, đó là cách tôn trọng bản quyền nội dung thông tin.",
       "id": "M-20261113-G5B5-10",
       "lop": 5,
+      "bai": "5",
+      "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
+      "yeuCau": "Thể hiện được sự tôn trọng tính riêng tư và bản quyền nội dung thông tin",
+      "mucDo": "Vận dụng",
+      "cauHoi": "Em làm bài trình chiếu về quê hương, trong đó dùng hai câu thơ của một nhà thơ khác. Cách làm đúng là gì?",
       "luaChon": [
         "Ghi hai câu thơ đó là do em sáng tác",
         "Xoá hai câu thơ đi vì sợ sai",
         "Ghi rõ tên nhà thơ dưới hai câu thơ và chỉ dùng khi được phép",
         "Đổi vài chữ trong câu thơ rồi ghi tên em"
       ],
-      "mucDo": "Vận dụng",
+      "dapAn": 2,
+      "giaiThich": "Dùng thơ của người khác thì phải ghi rõ tên tác giả, đó là cách tôn trọng bản quyền nội dung thông tin.",
       "nguon": "Soạn mới — bám KHDH Tin 5 và SGK KNTT",
-      "trangThai": "Đã duyệt",
-      "yeuCau": "Thể hiện được sự tôn trọng tính riêng tư và bản quyền nội dung thông tin"
+      "trangThai": "Đã duyệt"
     },
     {
       "id": "GROK-0001",
@@ -11580,17 +11580,17 @@
       "chuDe": "",
       "yeuCau": "",
       "mucDo": "Nhận biết",
-      "cauHoi": "Theo cách diễn đạt trong bài học, sử dụng phần mềm có bản quyền là gì?",
+      "cauHoi": "Theo bài học, phần mềm có bản quyền là gì?",
       "luaChon": [
-        "Phần mềm tải lậu",
-        "Phần mềm hết hạn",
-        "Phần mềm không có tác giả",
+        "Phần mềm được sao chép, sử dụng khi chưa được tác giả cho phép",
+        "Phần mềm đã hết thời hạn sử dụng",
+        "Phần mềm không xác định được tác giả",
         "Phần mềm đã được tác giả cho phép sử dụng"
       ],
       "dapAn": 3,
-      "giaiThich": "Phần mềm có bản quyền là phần mềm tác giả cho phép sử dụng theo điều kiện của mình.",
+      "giaiThich": "Phần mềm có bản quyền là phần mềm đã được tác giả cho phép sử dụng theo những điều kiện cụ thể (miễn phí hoặc trả phí).",
       "nguon": "Kéo co tri thức (Grok) — ngân hàng của thầy",
-      "trangThai": "Cần sửa"
+      "trangThai": "Đã duyệt"
     },
     {
       "id": "GROK-0339",
@@ -16805,17 +16805,17 @@
       "chuDe": "",
       "yeuCau": "",
       "mucDo": "Nhận biết",
-      "cauHoi": "Trong bài thực hành Word, tiêu đề \"Kem cầu vồng hoa quả\" được định dạng với phông và cỡ nào?",
+      "cauHoi": "Trong phần mềm soạn thảo văn bản Word, để định dạng chữ in đậm, em chọn nút lệnh nào trong nhóm lệnh Font?",
       "luaChon": [
-        "Times New Roman cỡ 8",
-        "Tahoma cỡ 16, kiểu đậm, màu xanh",
-        "Arial cỡ 10",
-        "Comic Sans cỡ 72"
+        "Nút lệnh I (Italic)",
+        "Nút lệnh B (Bold)",
+        "Nút lệnh U (Underline)",
+        "Nút lệnh A (Font Color)"
       ],
       "dapAn": 1,
-      "giaiThich": "Trong bài thực hành, tiêu đề được định dạng phông Tahoma, cỡ 16, kiểu đậm, màu xanh.",
+      "giaiThich": "Trong nhóm lệnh Font của thẻ Home, nút lệnh B (Bold) dùng để định dạng chữ in đậm; nút I dùng để in nghiêng và nút U dùng để gạch chân.",
       "nguon": "Kéo co tri thức (Grok) — ngân hàng của thầy",
-      "trangThai": "Cần sửa"
+      "trangThai": "Đã duyệt"
     },
     {
       "id": "GROK-0614",
@@ -18173,17 +18173,17 @@
       "chuDe": "",
       "yeuCau": "",
       "mucDo": "Nhận biết",
-      "cauHoi": "Trong chương trình \"Xin chào!\", việc đầu tiên mèo làm là gì?",
+      "cauHoi": "Trong chương trình Scratch \"Xin chào!\" ở Bài 10 (SGK Tin học 5), việc đầu tiên nhân vật Mèo thực hiện sau khi bấm vào cờ xanh là gì?",
       "luaChon": [
         "Kêu meo",
         "Di chuyển 100 bước",
-        "Đổi màu",
-        "Nói \"Rất vui được gặp các bạn.\""
+        "Đổi màu trang phục",
+        "Nói \"Xin chào!\" trong 2 giây"
       ],
-      "dapAn": 1,
-      "giaiThich": "",
+      "dapAn": 3,
+      "giaiThich": "Trong chương trình mẫu \"Xin chào!\" (Bài 10 – Cấu trúc tuần tự), các lệnh được thực hiện lần lượt từ trên xuống dưới: đầu tiên nhân vật Mèo nói \"Xin chào!\" trong 2 giây, sau đó mới thực hiện các lệnh di chuyển và lời thoại tiếp theo.",
       "nguon": "Kéo co tri thức (Grok) — ngân hàng của thầy",
-      "trangThai": "Cần sửa"
+      "trangThai": "Đã duyệt"
     },
     {
       "id": "GROK-0686",
@@ -21394,7 +21394,7 @@
       "dapAn": 0,
       "giaiThich": "AI là chương trình máy tính có thể học từ dữ liệu và trả lời câu hỏi, nhưng nó không phải là con người thật.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21414,7 +21414,7 @@
       "dapAn": 1,
       "giaiThich": "AI có thể đưa ra câu trả lời sai, vì vậy em luôn cần kiểm tra lại với sách hoặc hỏi thầy cô.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21434,7 +21434,7 @@
       "dapAn": 2,
       "giaiThich": "Khi câu trả lời của AI nghe lạ, em cần kiểm chứng lại bằng sách hoặc hỏi thầy cô.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21454,7 +21454,7 @@
       "dapAn": 1,
       "giaiThich": "AI có thể tạo ra hình ảnh sai lệch, không giống thực tế, nên em không nên tin mọi hình ảnh do AI tạo ra.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21474,7 +21474,7 @@
       "dapAn": 2,
       "giaiThich": "Tên, địa chỉ và tên trường là thông tin cá nhân, không đưa cho công cụ AI khi chưa được người lớn cho phép.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21494,7 +21494,7 @@
       "dapAn": 1,
       "giaiThich": "Không đưa thông tin cá nhân của em cho công cụ AI khi chưa được cha mẹ hoặc thầy cô cho phép.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21503,7 +21503,7 @@
       "bai": "6",
       "chuDe": "Chủ đề B: Mạng máy tính và Internet",
       "yeuCau": "Nhận biết được nhờ AI viết hộ cả bài rồi nộp là không trung thực",
-      "mucDo": "Vận dụng",
+      "mucDo": "Kết nối",
       "cauHoi": "Cô giáo giao bài: “Hãy kể về nghề nghiệp em yêu thích.” Bạn Bình nhờ AI viết hộ cả bài rồi nộp như bài của mình. Việc làm của Bình thế nào?",
       "luaChon": [
         "Đúng, vì bài viết rất hay",
@@ -21514,7 +21514,7 @@
       "dapAn": 2,
       "giaiThich": "Nhờ AI viết hộ cả bài rồi nhận là bài của mình là không trung thực; em chỉ nên nhờ AI gợi ý rồi tự viết.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21534,7 +21534,7 @@
       "dapAn": 1,
       "giaiThich": "AI có thể trả lời sai một cách rất tự tin; khi thấy điều vô lí, em cần kiểm chứng lại.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21554,7 +21554,7 @@
       "dapAn": 1,
       "giaiThich": "AI chỉ là công cụ hỗ trợ học tập, không thể thay thế thầy cô và cha mẹ.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21574,7 +21574,7 @@
       "dapAn": 1,
       "giaiThich": "Khi chưa chắc chắn về câu trả lời của AI, em nên hỏi thầy cô hoặc cha mẹ.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21594,7 +21594,7 @@
       "dapAn": 1,
       "giaiThich": "Chatbot là chương trình trí tuệ nhân tạo có thể trò chuyện và trả lời câu hỏi của con người.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21614,7 +21614,7 @@
       "dapAn": 1,
       "giaiThich": "AI học từ dữ liệu trên mạng, mà trên mạng có cả thông tin đúng và thông tin sai, nên câu trả lời của AI có thể sai.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21634,7 +21634,7 @@
       "dapAn": 1,
       "giaiThich": "Kết quả của AI cần được kiểm chứng bằng sách hoặc nguồn đáng tin trước khi dùng.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21654,7 +21654,7 @@
       "dapAn": 2,
       "giaiThich": "Họ tên, tên lớp và hình ảnh là thông tin cá nhân, không đưa vào công cụ AI khi chưa được người lớn cho phép.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21674,14 +21674,14 @@
       "dapAn": 2,
       "giaiThich": "Dùng AI để làm bài trong giờ kiểm tra là gian lận, không trung thực.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
       "id": "M-20261213-G4B4-06",
-      "lop": 4,
-      "bai": "4",
-      "chuDe": "Chủ đề B: Mạng máy tính và Internet",
+      "lop": 5,
+      "bai": "3",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
       "yeuCau": "Nhận biết được AI có thể trả lời thiên lệch vì dữ liệu nó học có sẵn sự lệch lạc",
       "mucDo": "Kết nối",
       "cauHoi": "AI có thể “thiên lệch” nghĩa là gì?",
@@ -21694,7 +21694,7 @@
       "dapAn": 1,
       "giaiThich": "AI học từ dữ liệu do con người tạo ra, nếu dữ liệu đó lệch lạc thì câu trả lời của AI cũng có thể lệch lạc.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21714,7 +21714,7 @@
       "dapAn": 1,
       "giaiThich": "Dùng AI minh bạch là nói rõ phần nào mình đã nhờ AI giúp, và bài làm chính vẫn do em tự suy nghĩ.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21723,7 +21723,7 @@
       "bai": "4",
       "chuDe": "Chủ đề B: Mạng máy tính và Internet",
       "yeuCau": "Nhận biết được AI có thể tạo video giả mạo giống người thật",
-      "mucDo": "Vận dụng",
+      "mucDo": "Nhận biết",
       "cauHoi": "Em thấy một video trên mạng có người nổi tiếng nói những điều rất lạ. Có thể video đó do AI tạo ra để giả mạo không?",
       "luaChon": [
         "Không, video trên mạng luôn là thật",
@@ -21734,7 +21734,7 @@
       "dapAn": 1,
       "giaiThich": "AI có thể tạo ra hình ảnh và video giả mạo giống người thật, nên em cần kiểm chứng trước khi tin.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21754,7 +21754,7 @@
       "dapAn": 1,
       "giaiThich": "Nếu việc gì cũng nhờ AI, em sẽ dần mất khả năng tự suy nghĩ; AI chỉ nên là công cụ hỗ trợ.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21774,14 +21774,14 @@
       "dapAn": 1,
       "giaiThich": "AI không thật sự hiểu cảm xúc của con người, nó chỉ đoán dựa trên câu chữ; khi buồn hay lo lắng, em nên nói với người thân.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
       "id": "M-20261213-G5B3-01",
       "lop": 5,
       "bai": "3",
-      "chuDe": "Chủ đề B: Mạng máy tính và Internet",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
       "yeuCau": "Nhận biết được vì sao AI có thể trả lời thiên lệch",
       "mucDo": "Nhận biết",
       "cauHoi": "Vì sao AI có thể trả lời thiên lệch?",
@@ -21794,14 +21794,14 @@
       "dapAn": 1,
       "giaiThich": "AI học từ dữ liệu do con người tạo ra; nếu dữ liệu đó có định kiến thì câu trả lời của AI cũng có thể thiên lệch.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
       "id": "M-20261213-G5B3-02",
       "lop": 5,
       "bai": "3",
-      "chuDe": "Chủ đề B: Mạng máy tính và Internet",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
       "yeuCau": "Biết kiểm chứng câu trả lời của AI bằng nguồn đáng tin khi thấy khác với sách",
       "mucDo": "Kết nối",
       "cauHoi": "AI trả lời một câu hỏi và đưa ra thông tin rất chi tiết, nghe rất thuyết phục, nhưng em kiểm tra trong sách thì thấy khác. Em nên tin bên nào?",
@@ -21814,14 +21814,14 @@
       "dapAn": 1,
       "giaiThich": "AI có thể tự tạo ra câu trả lời nghe rất thuyết phục nhưng không đúng sự thật, nên em phải kiểm chứng bằng nguồn đáng tin.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
       "id": "M-20261213-G5B3-03",
       "lop": 5,
       "bai": "3",
-      "chuDe": "Chủ đề B: Mạng máy tính và Internet",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
       "yeuCau": "Biết dữ liệu học sinh không được đưa vào AI khi chưa được phép",
       "mucDo": "Kết nối",
       "cauHoi": "Một ứng dụng AI xin phép dùng ảnh và bài làm của cả lớp em để “huấn luyện”. Em nên làm gì?",
@@ -21834,14 +21834,14 @@
       "dapAn": 1,
       "giaiThich": "Dữ liệu học sinh không được đưa vào công cụ AI khi chưa được phép; em cần báo thầy cô.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
       "id": "M-20261213-G5B3-04",
       "lop": 5,
       "bai": "3",
-      "chuDe": "Chủ đề B: Mạng máy tính và Internet",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
       "yeuCau": "Nhận biết được dùng AI tra đáp án trong giờ kiểm tra là gian lận",
       "mucDo": "Vận dụng",
       "cauHoi": "Trong giờ làm bài kiểm tra, bạn Hùng dùng AI để tra đáp án. Hùng nói “AI chỉ là công cụ tra cứu như sách”. Hùng đúng hay sai?",
@@ -21854,16 +21854,16 @@
       "dapAn": 1,
       "giaiThich": "Trong giờ kiểm tra, dùng AI để tra đáp án là gian lận, khác với việc dùng sách theo quy định của thầy cô.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
       "id": "M-20261213-G5B3-05",
       "lop": 5,
       "bai": "3",
-      "chuDe": "Chủ đề B: Mạng máy tính và Internet",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
       "yeuCau": "Biết so sánh kết quả AI với ít nhất một nguồn đáng tin khác trước khi dùng",
-      "mucDo": "Nhận biết",
+      "mucDo": "Kết nối",
       "cauHoi": "Trước khi dùng kết quả AI để giải quyết vấn đề, em nên làm gì?",
       "luaChon": [
         "Dùng ngay",
@@ -21874,14 +21874,14 @@
       "dapAn": 1,
       "giaiThich": "Kết quả của AI cần được kiểm chứng bằng nguồn đáng tin khác trước khi dùng để giải quyết vấn đề.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
       "id": "M-20261213-G5B3-06",
       "lop": 5,
       "bai": "3",
-      "chuDe": "Chủ đề B: Mạng máy tính và Internet",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
       "yeuCau": "Nhận biết được nhờ AI gợi ý rồi tự làm bài là cách dùng AI đúng",
       "mucDo": "Kết nối",
       "cauHoi": "Bạn Mai gặp bài khó, Mai hỏi AI gợi ý cách làm, sau đó tự suy nghĩ và tự làm bài. Cách dùng AI của Mai thế nào?",
@@ -21894,34 +21894,34 @@
       "dapAn": 1,
       "giaiThich": "Nhờ AI gợi ý cách làm rồi tự suy nghĩ và tự làm bài là cách dùng AI đúng và không phụ thuộc.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
       "id": "M-20261213-G5B3-07",
       "lop": 5,
       "bai": "3",
-      "chuDe": "Chủ đề B: Mạng máy tính và Internet",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
       "yeuCau": "Biết AI có thể giả mạo giọng nói của người thật nên phải kiểm chứng yêu cầu chuyển tiền",
       "mucDo": "Vận dụng",
-      "cauHoi": "Em nhận được một đoạn ghi âm giọng nói của thầy hiệu trưởng nhờ chuyển tiền. Giọng nói nghe rất giống thầy. Em nên nghĩ gì?",
+      "cauHoi": "Em nhận được một đoạn ghi âm giọng nói rất giống mẹ nhờ đọc mã xác nhận hoặc chuyển tiền gấp trên điện thoại của bà. Em nên nghĩ gì?",
       "luaChon": [
         "Tin ngay vì giọng rất giống",
-        "Có thể là giả mạo do AI tạo ra, cần kiểm chứng với thầy cô trước",
+        "Có thể là giả mạo do AI tạo ra, cần gọi trực tiếp cho mẹ hoặc hỏi người lớn kiểm chứng trước",
         "Chuyển tiền ngay",
         "Gửi đoạn ghi âm cho cả lớp"
       ],
       "dapAn": 1,
-      "giaiThich": "AI có thể giả mạo giọng nói của người thật; khi nhận yêu cầu chuyển tiền, em phải kiểm chứng với người lớn trước.",
+      "giaiThich": "AI có thể giả mạo giọng nói của người thật; khi nhận yêu cầu đọc mã xác nhận hoặc chuyển tiền, em cần gọi trực tiếp cho mẹ hoặc hỏi người lớn kiểm chứng trước.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
       "id": "M-20261213-G5B3-08",
       "lop": 5,
       "bai": "3",
-      "chuDe": "Chủ đề B: Mạng máy tính và Internet",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
       "yeuCau": "Biết dùng AI minh bạch là ghi chú rõ phần nào mình đã nhờ AI gợi ý",
       "mucDo": "Kết nối",
       "cauHoi": "Khi trình bày bài làm có phần nhờ AI gợi ý, em nên làm gì để minh bạch?",
@@ -21934,14 +21934,14 @@
       "dapAn": 1,
       "giaiThich": "Dùng AI minh bạch là nói rõ phần nào mình đã nhờ AI giúp, để người đọc biết đúng sự thật.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
       "id": "M-20261213-G5B3-09",
       "lop": 5,
       "bai": "3",
-      "chuDe": "Chủ đề B: Mạng máy tính và Internet",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
       "yeuCau": "Nhận biết được dùng AI để tra cứu, gợi ý rồi tự làm là cách giúp học tốt hơn",
       "mucDo": "Nhận biết",
       "cauHoi": "AI có thể giúp em học tốt hơn trong trường hợp nào?",
@@ -21954,14 +21954,14 @@
       "dapAn": 1,
       "giaiThich": "AI giúp học tốt khi em dùng nó để tra cứu và gợi ý, rồi tự suy nghĩ và tự làm bài.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
       "id": "M-20261213-G5B3-10",
       "lop": 5,
       "bai": "3",
-      "chuDe": "Chủ đề B: Mạng máy tính và Internet",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
       "yeuCau": "Biết không làm theo nội dung xấu do AI tạo ra mà báo cho người lớn",
       "mucDo": "Vận dụng",
       "cauHoi": "AI đưa ra một bài viết có nội dung xấu, kêu gọi làm điều không tốt. Em nên làm gì?",
@@ -21974,7 +21974,7 @@
       "dapAn": 2,
       "giaiThich": "Nội dung xấu do AI tạo ra cũng nguy hiểm như nội dung xấu khác; em không làm theo mà cần báo cho người lớn.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T7"
     },
     {
@@ -21994,7 +21994,7 @@
       "dapAn": 0,
       "giaiThich": "Trong nhóm chat, em cũng cần nói lời lịch sự và tôn trọng bạn như khi nói chuyện trực tiếp.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22014,7 +22014,7 @@
       "dapAn": 1,
       "giaiThich": "Khi đang giận, em nên dừng lại, bình tĩnh rồi xin lỗi bạn thay vì nhắn lời không hay.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22034,7 +22034,7 @@
       "dapAn": 2,
       "giaiThich": "Tin nhắn riêng của bạn là thông tin riêng tư, không được chụp lại và chia sẻ khi chưa được phép.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22054,7 +22054,7 @@
       "dapAn": 2,
       "giaiThich": "Khi thấy bạn bị trêu chọc trong nhóm chat, em nên nhắc các bạn dừng lại và báo thầy cô nếu cần.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22074,7 +22074,7 @@
       "dapAn": 0,
       "giaiThich": "Chơi trò chơi trực tuyến cũng cần tuân thủ luật chơi và tôn trọng bạn chơi cùng.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22094,7 +22094,7 @@
       "dapAn": 1,
       "giaiThich": "Khi lỡ nói lời không hay, em nên xin lỗi bạn và không lặp lại việc đó.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22114,8 +22114,8 @@
       "dapAn": 1,
       "giaiThich": "Liên kết lạ có thể nguy hiểm; em nên nhắc các bạn không bấm và báo thầy cô.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
-      "chuDe6206": "T2"
+      "trangThai": "Đã duyệt",
+      "chuDe6206": "T1"
     },
     {
       "id": "M-20261213-G3B10-08",
@@ -22134,7 +22134,7 @@
       "dapAn": 1,
       "giaiThich": "Đặt biệt danh xấu cho bạn là không tôn trọng bạn, dù bạn có biết hay không.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22154,7 +22154,7 @@
       "dapAn": 1,
       "giaiThich": "Bắt nạt trên mạng là dùng tin nhắn hoặc bình luận để trêu chọc, đe doạ hay làm người khác buồn trên mạng.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22174,7 +22174,7 @@
       "dapAn": 1,
       "giaiThich": "Khi bị trêu chọc trên mạng, em nên giữ lại tin nhắn làm bằng chứng và nói với người lớn, không nên nhắn lại lời khó nghe.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22194,7 +22194,7 @@
       "dapAn": 1,
       "giaiThich": "Người lạ tặng quà rồi rủ gặp riêng có thể là dụ dỗ; em tuyệt đối không gặp riêng và phải báo ngay cho người lớn.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22214,7 +22214,7 @@
       "dapAn": 1,
       "giaiThich": "Tin xấu, không đúng sự thật về bạn khác thì không được lan truyền; em nên nhắc bạn gỡ xuống và báo thầy cô.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22234,7 +22234,7 @@
       "dapAn": 0,
       "giaiThich": "Bình luận trên mạng cũng cần tôn trọng và đúng sự thật như khi nói chuyện trực tiếp.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22254,8 +22254,8 @@
       "dapAn": 1,
       "giaiThich": "Khi bạn bị trêu chọc trên mạng, em nên an ủi bạn, khuyên bạn nói với người lớn và không lan truyền lời trêu chọc.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
-      "chuDe6206": "T2"
+      "trangThai": "Đã duyệt",
+      "chuDe6206": "T8"
     },
     {
       "id": "M-20261213-G4B3-07",
@@ -22274,7 +22274,7 @@
       "dapAn": 1,
       "giaiThich": "Lời nói trên mạng cũng có thể làm người khác buồn như lời nói trực tiếp, nên em cần cẩn thận khi viết.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22294,7 +22294,7 @@
       "dapAn": 1,
       "giaiThich": "Tham gia nhóm chat nói xấu bạn là việc làm không đúng, dù bạn đó có trong nhóm hay không.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22314,7 +22314,7 @@
       "dapAn": 0,
       "giaiThich": "Tôn trọng danh dự của bạn trên mạng là không đăng điều sai sự thật hoặc làm xấu hình ảnh của bạn.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22334,7 +22334,7 @@
       "dapAn": 1,
       "giaiThich": "Video có cảnh không hay về bạn thì không được lan truyền; em nên báo cho thầy cô.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22354,7 +22354,7 @@
       "dapAn": 1,
       "giaiThich": "Khi ảnh của em bị dùng để chế giễu trên mạng, em nên nhờ người lớn hỗ trợ yêu cầu gỡ xuống.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22366,7 +22366,7 @@
       "mucDo": "Kết nối",
       "cauHoi": "Có tin đồn không đúng sự thật về một bạn trong lớp lan truyền trên mạng. Em nên làm gì?",
       "luaChon": [
-        "Chia sẻ tiếp vì tin rất hot",
+        "Chia sẻ tiếp vì nhiều người đang chú ý",
         "Không lan truyền, nói với bạn đó và thầy cô",
         "Thêm thắt cho tin hấp dẫn hơn",
         "Giả vờ không biết"
@@ -22374,7 +22374,7 @@
       "dapAn": 1,
       "giaiThich": "Tin đồn không đúng sự thật thì không được lan truyền; em nên nói với bạn đó và thầy cô.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22384,17 +22384,17 @@
       "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
       "yeuCau": "Nhận biết được chơi trò chơi trực tuyến văn minh là tuân thủ luật chơi và không nói lời khó nghe",
       "mucDo": "Nhận biết",
-      "cauHoi": "Khi chơi trò chơi trực tuyến, ứng xử văn minh là gì?",
+      "cauHoi": "Khi chơi trò chơi trực tuyến, nếu có người rủ em dùng phần mềm gian lận để thắng nhanh hoặc nói lời thô tục với đối thủ, em nên làm gì?",
       "luaChon": [
-        "Gian lận để thắng nhanh",
-        "Tuân thủ luật chơi, không nói lời khó nghe với người chơi cùng",
-        "Giành hết vật phẩm của bạn",
-        "Chơi thật lâu không nghỉ"
+        "Làm theo để nhanh thắng",
+        "Từ chối gian lận, giữ lời nói lịch sự và tôn trọng luật chơi",
+        "Chỉ gian lận khi không ai biết",
+        "Nhắn lại những lời khó nghe hơn"
       ],
       "dapAn": 1,
-      "giaiThich": "Chơi trò chơi trực tuyến văn minh là tuân thủ luật chơi và không nói lời khó nghe với người chơi cùng.",
+      "giaiThich": "Ứng xử văn minh khi chơi trò chơi trực tuyến là trung thực, không gian lận và luôn giữ lời nói lịch sự.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22414,7 +22414,7 @@
       "dapAn": 2,
       "giaiThich": "Đoạn trò chuyện riêng của bạn là thông tin riêng tư, không được chụp màn hình rồi khoe khi chưa được phép.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22434,7 +22434,7 @@
       "dapAn": 1,
       "giaiThich": "Khi lỡ làm bạn buồn trên mạng, em nên xoá bình luận, xin lỗi bạn và không lặp lại.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22454,7 +22454,7 @@
       "dapAn": 1,
       "giaiThich": "Công dân số tốt là người ứng xử văn minh, tôn trọng người khác và lan toả điều hay, điều tốt trên mạng.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T2"
     },
     {
@@ -22474,7 +22474,7 @@
       "dapAn": 1,
       "giaiThich": "Cha mẹ và thầy cô là những người tin cậy nhất mà em có thể tìm đến khi gặp chuyện không hay trên mạng.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22494,7 +22494,7 @@
       "dapAn": 1,
       "giaiThich": "Khi nội dung trên mạng khiến em sợ hãi, em nên dừng xem ngay và nói với cha mẹ hoặc thầy cô.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22514,7 +22514,7 @@
       "dapAn": 1,
       "giaiThich": "Người lớn có kinh nghiệm và có thể giúp em xử lí an toàn, nên em không nên giấu khi gặp chuyện không hay trên mạng.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22523,7 +22523,7 @@
       "bai": "6",
       "chuDe": "Chủ đề B: Mạng máy tính và Internet",
       "yeuCau": "Biết kể với cha mẹ hoặc thầy cô để được giúp đỡ khi buồn vì chuyện trên mạng",
-      "mucDo": "Nhận biết",
+      "mucDo": "Kết nối",
       "cauHoi": "Khi em buồn vì chuyện xảy ra trên mạng, em nên làm gì?",
       "luaChon": [
         "Giấu trong lòng một mình",
@@ -22534,7 +22534,7 @@
       "dapAn": 1,
       "giaiThich": "Khi buồn vì chuyện trên mạng, em nên kể với cha mẹ hoặc thầy cô để được lắng nghe và giúp đỡ.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22554,7 +22554,7 @@
       "dapAn": 1,
       "giaiThich": "Khi bạn sợ vì nội dung trên mạng, em nên an ủi bạn, khuyên bạn dừng xem và cùng bạn nói với thầy cô.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22563,7 +22563,7 @@
       "bai": "6",
       "chuDe": "Chủ đề B: Mạng máy tính và Internet",
       "yeuCau": "Biết nói ngay với thầy cô để được giúp đỡ kịp thời khi ở trường gặp chuyện không hay trên mạng",
-      "mucDo": "Nhận biết",
+      "mucDo": "Kết nối",
       "cauHoi": "Khi ở trường và gặp chuyện không hay trên mạng, em nên làm gì ngay?",
       "luaChon": [
         "Chạy ra khỏi lớp",
@@ -22574,7 +22574,7 @@
       "dapAn": 1,
       "giaiThich": "Khi ở trường và gặp chuyện không hay trên mạng, em nên nói ngay với thầy cô để được giúp đỡ kịp thời.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22594,7 +22594,7 @@
       "dapAn": 1,
       "giaiThich": "Tổng đài 111 là tổng đài quốc gia bảo vệ trẻ em; khi gặp chuyện không an toàn, trẻ em có thể gọi 111 để được giúp đỡ.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22614,7 +22614,7 @@
       "dapAn": 1,
       "giaiThich": "Khi bị đe doạ trên mạng, em có thể tìm cán bộ tư vấn ở trường hoặc gọi tổng đài 111 để được giúp đỡ.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22634,7 +22634,7 @@
       "dapAn": 1,
       "giaiThich": "Cán bộ tư vấn trong trường lắng nghe và giúp đỡ học sinh khi gặp chuyện buồn hoặc nguy hiểm, kể cả chuyện trên mạng.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22654,7 +22654,7 @@
       "dapAn": 1,
       "giaiThich": "Khi bị lừa đảo trên mạng, em cần nói ngay với người lớn để được giúp đỡ và báo cáo, không tự xử lí một mình.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22674,7 +22674,7 @@
       "dapAn": 1,
       "giaiThich": "Khi báo cáo sự việc xấu trên mạng, em nên kể đúng và đủ những gì đã xảy ra để người lớn giúp em chính xác.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22683,7 +22683,7 @@
       "bai": "3",
       "chuDe": "Chủ đề B: Mạng máy tính và Internet",
       "yeuCau": "Nhận biết được báo cáo kịp thời giúp người lớn bảo vệ em và cả các bạn khác",
-      "mucDo": "Vận dụng",
+      "mucDo": "Kết nối",
       "cauHoi": "Vì sao việc báo cáo kịp thời khi gặp nguy hiểm trên mạng lại quan trọng?",
       "luaChon": [
         "Vì báo cáo giúp người lớn bảo vệ em và cả các bạn khác khỏi nguy hiểm đó",
@@ -22694,7 +22694,7 @@
       "dapAn": 0,
       "giaiThich": "Báo cáo kịp thời giúp người lớn bảo vệ em và cả các bạn khác khỏi nguy hiểm trên mạng.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22703,18 +22703,18 @@
       "bai": "5",
       "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
       "yeuCau": "Biết an ủi bạn bị trêu chọc trên mạng và khuyên bạn nói với thầy cô",
-      "mucDo": "Nhận biết",
-      "cauHoi": "Khi bạn buồn vì bị trêu chọc trên mạng, em có thể giúp bạn bằng cách nào?",
+      "mucDo": "Kết nối",
+      "cauHoi": "Sau khi một bạn vừa gặp sự cố trên mạng và rất ngại giao tiếp, em nên giúp bạn thế nào?",
       "luaChon": [
-        "Cùng trêu bạn cho vui",
-        "An ủi bạn và khuyên bạn nói với thầy cô",
-        "Bảo bạn im lặng chịu đựng",
-        "Kể chuyện của bạn cho cả lớp"
+        "Kể chuyện của bạn cho cả lớp nghe",
+        "Động viên, rủ bạn tham gia lại hoạt động vui chơi cùng lớp và khuyên bạn trao đổi với thầy cô",
+        "Khuyên bạn ở nhà không đến lớp",
+        "Bảo bạn tự chịu một mình"
       ],
       "dapAn": 1,
-      "giaiThich": "Khi bạn buồn vì bị trêu chọc trên mạng, em nên an ủi bạn và khuyên bạn nói với thầy cô.",
+      "giaiThich": "Sau sự cố trên mạng, sự động viên và kết nối lại hoạt động lành mạnh cùng sự hỗ trợ của thầy cô giúp bạn sớm ổn định tâm lí.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22734,7 +22734,7 @@
       "dapAn": 1,
       "giaiThich": "Sau sự cố trên mạng, nói chuyện với người tin cậy và quay lại hoạt động vui vẻ giúp em cảm thấy tốt hơn.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22754,7 +22754,7 @@
       "dapAn": 1,
       "giaiThich": "Em góp phần xây dựng cộng đồng mạng tích cực bằng cách chia sẻ điều hay và nhắc bạn dùng mạng an toàn, văn minh.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22764,9 +22764,9 @@
       "chuDe": "Chủ đề D: Đạo đức, pháp luật và văn hoá trong môi trường số",
       "yeuCau": "Biết an ủi bạn và khuyên bạn nói với thầy cô, cha mẹ khi bạn buồn tới mức muốn nghỉ học vì bị trêu chọc",
       "mucDo": "Vận dụng",
-      "cauHoi": "Bạn em bị các bạn khác trêu chọc trên mạng và muốn nghỉ học. Em nên làm gì?",
+      "cauHoi": "Bạn em bị các bạn khác trêu chọc trên mạng nên rất buồn và ngại đến lớp. Em nên làm gì?",
       "luaChon": [
-        "Đồng ý với bạn là nên nghỉ học",
+        "Đồng ý với bạn là nên ở nhà",
         "An ủi bạn, khuyên bạn nói với thầy cô và cha mẹ để được giúp đỡ",
         "Bảo bạn tự chịu",
         "Trêu bạn cùng các bạn khác"
@@ -22774,7 +22774,7 @@
       "dapAn": 1,
       "giaiThich": "Khi bạn buồn tới mức muốn nghỉ học vì bị trêu chọc trên mạng, em cần an ủi bạn và khuyên bạn nói với thầy cô, cha mẹ để được giúp đỡ.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22794,7 +22794,7 @@
       "dapAn": 1,
       "giaiThich": "Môi trường số tích cực là nơi mọi người ứng xử văn minh, tôn trọng nhau và giúp đỡ nhau khi dùng mạng.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
@@ -22814,14 +22814,14 @@
       "dapAn": 1,
       "giaiThich": "Khi bạn vi phạm quy tắc nhóm chat, em nên nhắc bạn nhớ quy tắc và báo thầy cô nếu bạn vẫn tiếp tục.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T8"
     },
     {
       "id": "M-20261213-G4B13-01",
       "lop": 4,
-      "bai": "13",
-      "chuDe": "Chủ đề E: Ứng dụng tin học",
+      "bai": "2",
+      "chuDe": "Chủ đề A: Máy tính và em",
       "yeuCau": "Nhận biết được chơi trò chơi trên máy tính cần vừa phải theo thời gian người lớn quy định",
       "mucDo": "Nhận biết",
       "cauHoi": "Mỗi ngày, em nên chơi trò chơi trên máy tính trong khoảng thời gian thế nào?",
@@ -22834,19 +22834,19 @@
       "dapAn": 1,
       "giaiThich": "Chơi trò chơi trên máy tính cần vừa phải, theo thời gian người lớn quy định và nghỉ ngơi giữa chừng.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T5"
     },
     {
       "id": "M-20261213-G4B13-02",
       "lop": 4,
-      "bai": "13",
-      "chuDe": "Chủ đề E: Ứng dụng tin học",
+      "bai": "2",
+      "chuDe": "Chủ đề A: Máy tính và em",
       "yeuCau": "Nhận biết được chơi trò chơi quá nhiều tới mức quên học, quên ăn là dấu hiệu lệ thuộc vào trò chơi",
       "mucDo": "Kết nối",
       "cauHoi": "Bạn Nam chơi trò chơi trên máy tính rất nhiều, quên cả làm bài tập và ăn cơm. Nam đang gặp vấn đề gì?",
       "luaChon": [
-        "Nam rất giỏi chơi game",
+        "Nam rất giỏi chơi trò chơi",
         "Nam đang lệ thuộc vào trò chơi, cần người lớn giúp cân bằng lại",
         "Nam không sao cả",
         "Nam nên chơi nhiều hơn"
@@ -22854,14 +22854,14 @@
       "dapAn": 1,
       "giaiThich": "Chơi trò chơi quá nhiều tới mức quên học, quên ăn là dấu hiệu lệ thuộc vào trò chơi, cần người lớn giúp cân bằng lại.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T5"
     },
     {
       "id": "M-20261213-G4B13-03",
       "lop": 4,
-      "bai": "13",
-      "chuDe": "Chủ đề E: Ứng dụng tin học",
+      "bai": "2",
+      "chuDe": "Chủ đề A: Máy tính và em",
       "yeuCau": "Biết dừng lại nghỉ ngơi, vận động nhẹ khi mỏi mắt, mỏi tay vì chơi lâu",
       "mucDo": "Kết nối",
       "cauHoi": "Khi chơi trò chơi trên máy tính lâu, em thấy mỏi mắt và mỏi tay. Em nên làm gì?",
@@ -22874,14 +22874,14 @@
       "dapAn": 1,
       "giaiThich": "Khi mỏi mắt, mỏi tay vì chơi lâu, em nên dừng lại nghỉ ngơi và vận động nhẹ.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T5"
     },
     {
       "id": "M-20261213-G4B13-04",
       "lop": 4,
-      "bai": "13",
-      "chuDe": "Chủ đề E: Ứng dụng tin học",
+      "bai": "2",
+      "chuDe": "Chủ đề A: Máy tính và em",
       "yeuCau": "Biết dừng lại đúng quy định khi hết thời gian chơi dù trò chơi đang hay",
       "mucDo": "Vận dụng",
       "cauHoi": "Gia đình quy định mỗi ngày em chỉ chơi trò chơi 30 phút. Hết 30 phút mà trò chơi đang hay, em nên làm gì?",
@@ -22894,7 +22894,7 @@
       "dapAn": 1,
       "giaiThich": "Hết thời gian chơi đã quy định thì em nên dừng lại, dù trò chơi đang hay.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T5"
     },
     {
@@ -22914,7 +22914,7 @@
       "dapAn": 1,
       "giaiThich": "Dùng thiết bị điện tử quá khuya khiến em khó ngủ và ngủ không đủ giấc, hôm sau sẽ mệt mỏi.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T5"
     },
     {
@@ -22934,7 +22934,7 @@
       "dapAn": 1,
       "giaiThich": "Lượt thích trên mạng xã hội không nói lên giá trị của em; em không nên so sánh mình với người khác để rồi buồn.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T5"
     },
     {
@@ -22954,7 +22954,7 @@
       "dapAn": 1,
       "giaiThich": "Chạy theo lượt thích trên mạng xã hội có thể khiến em áp lực, lo lắng và mất nhiều thời gian.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T5"
     },
     {
@@ -22969,12 +22969,12 @@
         "Chơi nhiều hơn",
         "Giảm thời gian chơi, nhờ cha mẹ giúp lập thời gian biểu cân bằng",
         "Giấu cha mẹ để chơi tiếp",
-        "Bỏ học để chơi game"
+        "Không làm bài tập để chơi trò chơi"
       ],
       "dapAn": 1,
       "giaiThich": "Khi trò chơi chiếm quá nhiều thời gian, em nên giảm thời gian chơi và nhờ cha mẹ giúp lập thời gian biểu cân bằng.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T5"
     },
     {
@@ -22994,7 +22994,7 @@
       "dapAn": 1,
       "giaiThich": "Thói quen số lành mạnh là dùng thiết bị có giờ giấc, xen kẽ nghỉ ngơi, vận động và đọc sách.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T5"
     },
     {
@@ -23014,7 +23014,7 @@
       "dapAn": 1,
       "giaiThich": "Một buổi chiều cân bằng là học bài, vận động ngoài trời rồi mới chơi trò chơi trong thời gian quy định.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T5"
     },
     {
@@ -23034,7 +23034,7 @@
       "dapAn": 1,
       "giaiThich": "Mã QR là hình vuông chứa thông tin; quét mã QR sẽ mở trang web hoặc nội dung mà mã đó dẫn tới.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T1"
     },
     {
@@ -23054,7 +23054,7 @@
       "dapAn": 1,
       "giaiThich": "Mã QR lạ có thể dẫn tới trang xấu hoặc lừa đảo; em không nên quét khi chưa được người lớn cho phép.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T1"
     },
     {
@@ -23074,7 +23074,7 @@
       "dapAn": 1,
       "giaiThich": "Kẻ xấu có thể tạo tài khoản giả danh thầy cô hoặc người nổi tiếng để lừa đảo; em cần báo ngay cho người lớn.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T1"
     },
     {
@@ -23094,14 +23094,14 @@
       "dapAn": 1,
       "giaiThich": "Tin giật gân, không rõ nguồn gốc có thể là tin giả hoặc thao túng cảm xúc; em cần kiểm tra nguồn và hỏi người lớn trước khi chia sẻ.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T1"
     },
     {
       "id": "M-20261213-G5B3-11",
       "lop": 5,
       "bai": "3",
-      "chuDe": "Chủ đề B: Mạng máy tính và Internet",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
       "yeuCau": "Nhận biết được tin giả là thông tin sai sự thật nhưng được trình bày như tin thật",
       "mucDo": "Nhận biết",
       "cauHoi": "“Tin giả” là gì?",
@@ -23114,14 +23114,14 @@
       "dapAn": 1,
       "giaiThich": "Tin giả là thông tin sai sự thật nhưng được trình bày như tin thật để khiến người đọc tin theo.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T1"
     },
     {
       "id": "M-20261213-G5B3-12",
       "lop": 5,
       "bai": "3",
-      "chuDe": "Chủ đề B: Mạng máy tính và Internet",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
       "yeuCau": "Nhận biết được quảng cáo trá hình là quảng cáo viết giống tin tức thật",
       "mucDo": "Kết nối",
       "cauHoi": "Em đọc một bài viết trông như tin tức nhưng cuối bài có dòng chữ nhỏ “Quảng cáo”. Em nên hiểu gì?",
@@ -23134,14 +23134,14 @@
       "dapAn": 1,
       "giaiThich": "Quảng cáo trá hình là quảng cáo được viết giống như tin tức thật; em cần nhận ra và không vội tin.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T1"
     },
     {
       "id": "M-20261213-G5B3-13",
       "lop": 5,
       "bai": "3",
-      "chuDe": "Chủ đề B: Mạng máy tính và Internet",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
       "yeuCau": "Biết không bấm liên kết trong tin nhắn trúng thưởng mà hỏi người lớn",
       "mucDo": "Vận dụng",
       "cauHoi": "Em nhận được tin nhắn: “Chúc mừng em trúng thưởng điện thoại, bấm vào liên kết để nhận quà!” Em nên làm gì?",
@@ -23154,14 +23154,14 @@
       "dapAn": 1,
       "giaiThich": "Tin nhắn trúng thưởng kèm liên kết lạ thường là lừa đảo; em không nên bấm mà cần hỏi người lớn.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T1"
     },
     {
       "id": "M-20261213-G5B3-14",
       "lop": 5,
       "bai": "3",
-      "chuDe": "Chủ đề B: Mạng máy tính và Internet",
+      "chuDe": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
       "yeuCau": "Biết không cung cấp thông tin mà hỏi lại cha mẹ để kiểm chứng người lạ tự xưng là bạn của cha mẹ",
       "mucDo": "Kết nối",
       "cauHoi": "Một người lạ nhắn tin tự xưng là bạn của cha em và hỏi địa chỉ nhà. Em nên làm gì?",
@@ -23174,7 +23174,7 @@
       "dapAn": 1,
       "giaiThich": "Người lạ tự xưng là bạn của cha mẹ có thể là giả danh; em không cung cấp thông tin mà cần hỏi lại cha mẹ để kiểm chứng.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T1"
     },
     {
@@ -23194,7 +23194,7 @@
       "dapAn": 1,
       "giaiThich": "Xác thực nhiều lớp là ngoài mật khẩu còn cần thêm mã xác nhận, giúp tài khoản an toàn hơn.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T4"
     },
     {
@@ -23214,7 +23214,7 @@
       "dapAn": 1,
       "giaiThich": "Cập nhật phần mềm giúp sửa lỗi và vá lỗ hổng, nhờ đó mã độc khó xâm nhập vào máy hơn.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T4"
     },
     {
@@ -23234,7 +23234,7 @@
       "dapAn": 1,
       "giaiThich": "Mã độc là phần mềm xấu có thể làm hỏng máy tính hoặc lấy cắp thông tin của người dùng.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T4"
     },
     {
@@ -23254,7 +23254,7 @@
       "dapAn": 1,
       "giaiThich": "Khi bị quấy rối trên mạng, em nên giữ lại tin nhắn làm bằng chứng, chặn người đó và báo cho người lớn.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T4"
     },
     {
@@ -23274,7 +23274,7 @@
       "dapAn": 1,
       "giaiThich": "Nút chặn giúp ngăn tài khoản xấu tiếp tục nhắn tin hoặc xem thông tin của em.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T4"
     },
     {
@@ -23294,7 +23294,7 @@
       "dapAn": 1,
       "giaiThich": "Khi bị quấy rối nhiều lần trên mạng, em nên chặn tài khoản đó và báo cho người lớn.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T4"
     },
     {
@@ -23314,7 +23314,7 @@
       "dapAn": 1,
       "giaiThich": "Tệp tải về từ Internet có thể chứa mã độc; em nên hỏi người lớn và kiểm tra trước khi mở.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T4"
     },
     {
@@ -23334,7 +23334,7 @@
       "dapAn": 1,
       "giaiThich": "Cập nhật trình duyệt giúp máy an toàn hơn, nhưng em cần nhờ người lớn kiểm tra và cập nhật khi được phép.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T4"
     },
     {
@@ -23354,7 +23354,7 @@
       "dapAn": 1,
       "giaiThich": "Dấu vết số là những thông tin em để lại khi dùng mạng, như trang web đã xem hay tài khoản đã đăng nhập.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T3"
     },
     {
@@ -23374,7 +23374,7 @@
       "dapAn": 1,
       "giaiThich": "Dữ liệu nhạy cảm là dữ liệu riêng tư quan trọng như sức khoẻ, vị trí hay mật khẩu, cần được giữ kín cẩn thận.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T3"
     },
     {
@@ -23394,7 +23394,7 @@
       "dapAn": 1,
       "giaiThich": "Tên tài khoản nên là biệt danh không lộ họ tên, ngày sinh hay địa chỉ, để bảo vệ danh tính số của em.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T3"
     },
     {
@@ -23414,7 +23414,7 @@
       "dapAn": 1,
       "giaiThich": "Trình duyệt có thể lưu lại dấu vết số như các trang em đã xem và từ khoá em đã tìm.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T3"
     },
     {
@@ -23434,7 +23434,7 @@
       "dapAn": 1,
       "giaiThich": "Thông tin sức khoẻ là dữ liệu nhạy cảm, không nhập vào trang web lạ khi chưa được người lớn cho phép.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T3"
     },
     {
@@ -23454,7 +23454,7 @@
       "dapAn": 1,
       "giaiThich": "Em nên tự kiểm tra tài khoản của mình và đăng xuất khỏi máy chung khi không dùng nữa, không nhờ bạn dùng mật khẩu của mình.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T3"
     },
     {
@@ -23469,12 +23469,12 @@
         "Dùng bài hát bất kì, không cần hỏi ai",
         "Chọn bài hát được phép dùng và ghi rõ tên bài hát, tác giả",
         "Ghi tên mình là tác giả bài hát",
-        "Tải bài hát lậu về dùng"
+        "Tải bài hát không có bản quyền khi chưa được phép"
       ],
       "dapAn": 1,
       "giaiThich": "Nhạc trong bài trình chiếu cũng có tác giả; em cần chọn bài được phép dùng và ghi rõ tên bài hát, tác giả.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T6"
     },
     {
@@ -23494,8 +23494,8 @@
       "dapAn": 1,
       "giaiThich": "Bài trình chiếu có hình ảnh của các bạn nên trước khi đăng lên mạng, em cần xin phép thầy cô và các bạn.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
-      "chuDe6206": "T6"
+      "trangThai": "Đã duyệt",
+      "chuDe6206": "T3"
     },
     {
       "id": "M-20261213-G3B11-03",
@@ -23504,17 +23504,17 @@
       "chuDe": "Chủ đề E: Ứng dụng tin học",
       "yeuCau": "Nhận biết được phát tán sách điện tử lậu là vi phạm pháp luật",
       "mucDo": "Vận dụng",
-      "cauHoi": "Bạn em rủ em chia sẻ một cuốn sách điện tử lậu cho cả lớp cùng đọc. Em nên làm gì?",
+      "cauHoi": "Bạn em rủ em chia sẻ một cuốn sách điện tử sao chép trái phép cho cả lớp cùng đọc. Em nên làm gì?",
       "luaChon": [
         "Chia sẻ ngay cho cả lớp",
-        "Không chia sẻ, vì phát tán sách lậu là vi phạm pháp luật",
+        "Không chia sẻ, vì phát tán sách chưa có bản quyền là vi phạm pháp luật",
         "Chia sẻ riêng cho vài bạn",
         "Đổi tên sách rồi chia sẻ"
       ],
       "dapAn": 1,
-      "giaiThich": "Phát tán sách điện tử lậu là vi phạm pháp luật, dù chỉ chia sẻ cho bạn bè.",
+      "giaiThich": "Phát tán sách điện tử sao chép trái phép là vi phạm pháp luật, dù chỉ chia sẻ cho bạn bè.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T6"
     },
     {
@@ -23534,9 +23534,9 @@
       "dapAn": 0,
       "giaiThich": "Bài trình chiếu của em nên dùng nội dung phù hợp lứa tuổi và lành mạnh.",
       "nguon": "Soạn mới — bám CV 6206/BGDĐT-GDPT và SGK KNTT",
-      "trangThai": "Chờ duyệt",
+      "trangThai": "Đã duyệt",
       "chuDe6206": "T6"
     }
   ],
-  "capNhat": "2026-12-13T08:00:00+07:00"
+  "capNhat": "2026-12-14T17:40:00+07:00"
 }
