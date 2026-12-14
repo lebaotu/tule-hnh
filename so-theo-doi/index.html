@@ -2550,8 +2550,11 @@
            .pbg-use và nút "Đang dùng" của chủ đề / nền trang. Mọi ô/nút CHƯA TÁC
            ĐỘNG (tab chưa chọn, chip chưa chọn, thẻ khối, thẻ lớp,
            ô học sinh, nút thường...) để TĨNH hoàn toàn — không gắn
-           ::after. Nhịp CHẬM 8.6s một lượt: ô đứng yên gần 60% chu
-           kỳ rồi vệt sáng mới lướt qua thong thả. Nút nào chuyển
+           ::after. Nhịp CHẬM 14s một lượt (v1.21 — thầy góp ý vệt
+           sáng xẹt qua nhanh quá, chưa kịp thấy vẻ đẹp của nó): ô
+           đứng yên khoảng 42% chu kỳ rồi vệt sáng mới lướt qua
+           chậm rãi suốt hơn 7 giây, tốc độ đều (linear) nên nhìn
+           rõ vệt sáng đi hết bề mặt nút. Nút nào chuyển
            sang được chọn thì tia sáng tự xuất hiện nhờ selector
            trạng thái; bỏ chọn là tia sáng biến mất ngay. Dải sáng
            là background của ::after phủ đúng mặt ô (border-radius:
@@ -2573,16 +2576,16 @@
         .fold-toggle[aria-expanded="true"]::after, .btn.primary::after, .btn.good::after,
         .theme-use::after, .pbg-use::after{
           content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-          background:linear-gradient(105deg, transparent 44%, rgba(255,255,255,.32) 50%, transparent 56%);
+          background:linear-gradient(105deg, transparent 41%, rgba(255,255,255,.34) 50%, transparent 59%);
           background-size:300% 100%; background-repeat:no-repeat;
           background-position:125% 0;
-          animation:appShine 8.6s ease-in-out infinite;
+          animation:appShine 14s linear infinite;
         }
         .chip-pick button[aria-pressed="true"]::after, .muc-pick button[aria-pressed="true"]::after,
-        .tabs button[aria-selected="true"]::after, .theme-seg button[aria-pressed="true"]::after{ animation-delay:.9s; }
+        .tabs button[aria-selected="true"]::after, .theme-seg button[aria-pressed="true"]::after{ animation-delay:1.5s; }
         .mode-btn[aria-pressed="true"]::after, .dd-opt[aria-selected="true"]::after,
-        .btn.primary::after, .btn.good::after{ animation-delay:1.8s; }
-        .theme-use::after, .pbg-use::after{ animation-delay:2.7s; }
+        .btn.primary::after, .btn.good::after{ animation-delay:3s; }
+        .theme-use::after, .pbg-use::after{ animation-delay:4.5s; }
         /* Nút "KHEN CẢ LỚP" (.btn.good, nền màu khen theo tông
            chủ đề — xem mục --praise- ngay dưới đây):
            bổ sung theo góp ý của thầy sau bản thử lần 4 — trước đây
@@ -2590,7 +2593,7 @@
            vệt sáng chạy qua. Nay nằm trong danh sách như mọi nút
            hành động chính có màu, và dải sáng được TĂNG tương phản
            riêng (trắng .58, dải rộng hơn) để nhìn THẤY RÕ trên nền
-           màu khen đậm, vẫn lướt chậm đúng nhịp 8.6s như các nút
+           màu khen đậm, vẫn lướt chậm đúng nhịp 14s như các nút
            khác. Cùng lúc rà soát các nút hành động chính có màu nền
            đậm còn sót: nút "Dùng chủ đề này" (.theme-use) và "Dùng
            nền này" (.pbg-use) cũng vào danh sách luôn. */
@@ -2605,8 +2608,8 @@
         50%{ box-shadow:var(--neu-out-sm), 0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent); }
       }
       @keyframes appShine{
-        0%,58%{ background-position:125% 0; }
-        92%,100%{ background-position:-25% 0; }
+        0%,42%{ background-position:125% 0; }
+        94%,100%{ background-position:-25% 0; }
       }
 
       /* ============================================================
@@ -2624,7 +2627,7 @@
          ngữ nghĩa khác giữ nguyên: --good vẫn dành cho mức "Rất
          tốt", trạng thái đồng bộ... — chỉ riêng nút Khen cả lớp
          (nhóm khen thưởng) đổi theo tông. Tia sáng lướt chậm
-         8,6s trên nút giữ nguyên nhờ selector .btn.good ở mục
+         14s trên nút giữ nguyên nhờ selector .btn.good ở mục
          tia sáng phía trên. */
       :root{ --praise-bg:#a86a04; --praise-ink:#ffffff; }
       html[data-theme="dark"]{ --praise-bg:#bd7f12; --praise-ink:#ffffff; }
@@ -4189,8 +4192,9 @@
          suy từ chính --ink / --bg của chủ đề đang dùng nên đồng bộ
          cả 30 chủ đề, Sáng / Tối / Tự động; 20 nền trang giữ nguyên.
          Không vành bevel đen bóng cứng, không gradient loè loẹt,
-         không phủ kính mờ diện rộng. Tia sáng 8,6 giây trên nút
-         đang chọn / nút có màu ở lớp trên giữ nguyên.
+         không phủ kính mờ diện rộng. Tia sáng trên nút đang
+         chọn / nút có màu ở lớp trên giữ nguyên (v1.21 chậm lại
+         thành chu kỳ 14 giây theo góp ý của thầy).
          ============================================================ */
       html{
         --clay-shade:color-mix(in srgb, var(--ink) 31%, transparent);
@@ -4437,6 +4441,65 @@
         .khoi-card:hover, .class-card:hover, .stu-chip:hover, .watch-chip:hover,
         .crit-btn:hover, .search-item:hover, .btn:hover, .icon-btn:hover,
         .theme-arrow:hover, .cal-nav:hover, .mc-months .mm button:hover{ transform:none; }
+      }
+      /* ============================================================
+         v1.21 — CHẤM TRÒN MÀU TRƯỢT CHỌN NỀN TRANG / CHỦ ĐỀ +
+         TIA SÁNG CHẬM LẠI (14 giây, xem mục tia sáng ở trên).
+         Thầy báo chấm tròn xanh ở băng chuyền Nền trang bấm chọn
+         có độ trễ mới đổi, muốn chấm màu trượt chọn đẹp hơn, có
+         hiệu ứng. Nguyên nhân trễ: bấm chấm xa, băng chuyền cuộn
+         mượt qua từng thẻ ở giữa và sự kiện cuộn ghi đè vị trí
+         chấm theo từng thẻ đi qua, nên chấm xanh bị kéo ngược lại
+         chạy chậm theo băng chuyền thay vì tới ngay chỗ vừa bấm.
+         Nay một chấm tròn màu nhấn (.theme-dot-glider) nằm phủ
+         trên hàng chấm, TRƯỢT mượt từ vị trí cũ sang vị trí mới
+         (kể cả khi hàng chấm xuống dòng ở khổ điện thoại) kèm
+         nảy mềm kiểu đất nặn; chấm gốc bên dưới giữ mặt lún
+         trung tính để không còn hai chấm màu cùng lúc. Phản hồi
+         ngay khi chạm (pointerdown) và khóa đồng bộ lúc cuộn do
+         chương trình điều khiển nằm ở phần JS băng chuyền.
+         Giảm chuyển động: chấm nhảy thẳng tới vị trí mới.
+         ============================================================ */
+      .theme-dots{ position:relative; }
+      .theme-dot{
+        position:relative; z-index:1;
+        -webkit-tap-highlight-color:transparent;
+      }
+      /* Vùng chạm rộng hơn mặt chấm nhìn thấy: chấm nhỏ 11px khó
+         bấm trúng trên điện thoại, bấm hụt cũng thành cảm giác
+         trễ. Vành chạm vô hình 21px vẫn nhỏ hơn khoảng cách hai
+         tâm chấm kề nhau nên không bấm nhầm sang chấm bên cạnh. */
+      .theme-dot::after{
+        content:""; position:absolute; inset:-5px; border-radius:50%;
+      }
+      .theme-dot.on{
+        background:var(--bg); transform:none;
+        box-shadow:inset 2px 2px 5px var(--clay-shade-soft), inset -2px -2px 5px var(--clay-glint-soft);
+      }
+      .theme-dot.on:active{ transform:scale(.85); }
+      .theme-dot-glider{
+        position:absolute; left:0; top:0; z-index:2;
+        width:16px; height:16px; margin:-8px 0 0 -8px;
+        pointer-events:none; will-change:transform;
+        transition:transform .5s cubic-bezier(.34,1.28,.5,1);
+      }
+      .theme-dot-glider i{
+        display:block; width:100%; height:100%; border-radius:50%;
+        background:var(--btn-bg);
+        box-shadow:var(--clay-selected), 0 3px 7px var(--clay-shade-soft);
+      }
+      .theme-dot-glider.go i{ animation:dotGlideSquash .5s cubic-bezier(.34,1.4,.55,1); }
+      .theme-dot-glider.no-anim{ transition:none; }
+      .theme-dot-glider.no-anim i{ animation:none; }
+      @keyframes dotGlideSquash{
+        0%{ transform:scale(.82); }
+        38%{ transform:scale(1.16,.88); }
+        68%{ transform:scale(.94,1.08); }
+        100%{ transform:scale(1); }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .theme-dot-glider{ transition:none; }
+        .theme-dot-glider.go i{ animation:none; }
       }
       @media print{
         .print-doc, .print-doc *{ box-shadow:none !important; }
@@ -4913,7 +4976,7 @@
         <div class="card set-block">
           <h3 data-i18n="infoTitle">Thông tin</h3>
           <p data-i18n-html="infoAuthor">Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, 158 Hà Huy Tập, Phường Thanh Khê, Thành phố Đà Nẵng.<br />
-          Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.20. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.</p>
+          Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.21. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.</p>
           <p data-i18n-html="infoInstall" style="margin-top:10px"><b>Đưa ra màn hình chính</b> — iPhone: mở app bằng Safari → nút Chia sẻ → Thêm vào MH chính. Android: mở bằng Chrome → menu ⋮ → Thêm vào Màn hình chính (hoặc Cài đặt ứng dụng). Sau đó app mở toàn màn hình như app thật.</p>
           <button class="fold-toggle sub" id="basisToggle" type="button" aria-expanded="false" aria-controls="basisBody">
             <span>Cách sổ này bám thông tư</span>
@@ -5277,7 +5340,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         resetDesc:"Xoá toàn bộ lượt ghi nhận, mức tháng và nhận xét của năm học này, giữ nguyên danh sách 21 lớp nạp sẵn để bắt đầu năm mới.",
         btnResetYear:"Xoá dữ liệu năm học này",
         infoTitle:"Thông tin",
-        infoAuthor:"Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, 158 Hà Huy Tập, Phường Thanh Khê, Thành phố Đà Nẵng.<br />Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.20. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.",
+        infoAuthor:"Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, 158 Hà Huy Tập, Phường Thanh Khê, Thành phố Đà Nẵng.<br />Sản phẩm: Sổ theo dõi học sinh môn Tin học 3–5, phiên bản v1.21. Sổ là công cụ làm việc của giáo viên; nhận xét và mức chính thức cuối kỳ vẫn nhập vào CSDL trường theo quy định.",
         infoInstall:"<b>Đưa ra màn hình chính</b> — iPhone: mở app bằng Safari → nút Chia sẻ → Thêm vào MH chính. Android: mở bằng Chrome → menu ⋮ → Thêm vào Màn hình chính (hoặc Cài đặt ứng dụng). Sau đó app mở toàn màn hình như app thật.",
         btnOpenProfile:"Mở hồ sơ của em", close:"Đóng",
         cellMucLbl:"Mức tháng (thầy chốt)", mucRT:"Rất tốt", mucT:"Tốt", mucCG:"Cần cố gắng", mucEmpty:"Để trống (—)",
@@ -5486,7 +5549,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         resetDesc:"Delete all records, monthly levels and comments of this school year, keeping the built-in roster of 21 classes to start the new year.",
         btnResetYear:"Delete this school year's data",
         infoTitle:"About",
-        infoAuthor:"Author: <b>Lê Bảo Tú</b> — ICT teacher, Huỳnh Ngọc Huệ Primary School, 158 Hà Huy Tập, Thanh Khê Ward, Đà Nẵng City.<br />Product: ICT student logbook for grades 3–5, version v1.20. The logbook is the teacher's working tool; official end-of-term comments and levels are still entered into the school database as regulated.",
+        infoAuthor:"Author: <b>Lê Bảo Tú</b> — ICT teacher, Huỳnh Ngọc Huệ Primary School, 158 Hà Huy Tập, Thanh Khê Ward, Đà Nẵng City.<br />Product: ICT student logbook for grades 3–5, version v1.21. The logbook is the teacher's working tool; official end-of-term comments and levels are still entered into the school database as regulated.",
         infoInstall:"<b>Add to Home Screen</b> — iPhone: open the app in Safari → Share button → Add to Home Screen. Android: open in Chrome → ⋮ menu → Add to Home screen (or Install app). After that, the app opens full-screen like a real app.",
         btnOpenProfile:"Open this student's profile", close:"Close",
         cellMucLbl:"Monthly level (your final call)", mucRT:"Excellent", mucT:"Good", mucCG:"Needs effort", mucEmpty:"Leave blank (—)",
@@ -6097,6 +6160,108 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       else document.documentElement.setAttribute("data-pagebg", pageBg);
       renderPageBgPicker();
     }
+    /* ================= v1.21: CHẤM TRƯỢT + KHỬ TRỄ =================
+       Dùng chung cho băng chuyền Chủ đề (30) và Nền trang (20):
+       - bindFastPress: phản hồi ngay khi chạm/bấm xuống
+         (pointerdown) thay vì chờ nhả tay mới có click; click
+         theo sau bị nuốt để không nhảy hai bước, bàn phím
+         (Enter/Space sinh click không có pointerdown) vẫn chạy.
+       - moveDotGlider: chấm tròn màu nhấn trượt từ chấm cũ sang
+         chấm mới, đo đúng tọa độ chấm đích nên hàng chấm xuống
+         dòng vẫn trượt đúng; lần đầu / đổi khổ màn hình / giảm
+         chuyển động thì đặt thẳng, không trượt.
+       - carouselScrollTo: nhảy xa không còn cuộn mượt qua hàng
+         loạt thẻ ở giữa (nguồn gốc cảm giác trễ) mà dịch chuyển
+         tức thì tới thẻ kề thẻ đích rồi trượt đúng một bước;
+         khóa đồng bộ (lock) chặn sự kiện cuộn ghi đè vị trí
+         chấm trong lúc cuộn do chương trình điều khiển, thầy
+         tự vuốt/chạm vào rãnh thẻ là khóa mở ngay. */
+    function reducedMotion(){
+      return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+    function bindFastPress(el, fn){
+      if (!el) return;
+      var fired = false, clearTimer = null;
+      el.addEventListener("pointerdown", function(e){
+        if (e.button !== undefined && e.button > 0) return;
+        fired = true;
+        fn();
+      });
+      el.addEventListener("pointerup", function(){
+        if (clearTimer) clearTimeout(clearTimer);
+        clearTimer = setTimeout(function(){ fired = false; }, 400);
+      });
+      el.addEventListener("pointercancel", function(){ fired = false; });
+      el.addEventListener("click", function(){
+        if (fired){
+          fired = false;
+          if (clearTimer) clearTimeout(clearTimer);
+          return;
+        }
+        fn();
+      });
+    }
+    function moveDotGlider(dots, idx, animate){
+      if (!dots) return;
+      var dot = dots.querySelectorAll(".theme-dot")[idx];
+      if (!dot) return;
+      var g = dots.querySelector(".theme-dot-glider");
+      var fresh = false;
+      if (!g){
+        g = document.createElement("span");
+        g.className = "theme-dot-glider";
+        g.setAttribute("aria-hidden", "true");
+        g.innerHTML = "<i></i>";
+        dots.appendChild(g);
+        fresh = true;
+      }
+      if (!dots.clientWidth){ g.style.opacity = "0"; return; }
+      g.style.opacity = "1";
+      var x = dot.offsetLeft + dot.offsetWidth / 2;
+      var y = dot.offsetTop + dot.offsetHeight / 2;
+      var pos = x + "," + y;
+      var hadPos = g.getAttribute("data-pos");
+      if (hadPos === pos) return;
+      g.setAttribute("data-pos", pos);
+      var target = "translate(" + x + "px," + y + "px)";
+      if (fresh || !hadPos || !animate || reducedMotion()){
+        g.classList.add("no-anim");
+        g.style.transform = target;
+        void g.offsetWidth;
+        g.classList.remove("no-anim");
+      } else {
+        g.style.transform = target;
+        g.classList.remove("go");
+        void g.offsetWidth;
+        g.classList.add("go");
+      }
+    }
+    var themeScrollLock = { until:0, target:-1 };
+    var pageBgScrollLock = { until:0, target:-1 };
+    function carouselScrollTo(track, fromSlide, rawTarget, target, count, lock, instant){
+      lock.target = target;
+      lock.until = Date.now() + 1200;
+      if (!track || !track.clientWidth) return;
+      var w = track.clientWidth;
+      var visual = Math.round(track.scrollLeft / w);
+      function jump(idx){
+        var prev = track.style.scrollBehavior;
+        track.style.scrollBehavior = "auto";
+        track.scrollLeft = idx * w;
+        void track.offsetWidth;
+        track.style.scrollBehavior = prev;
+      }
+      if (visual === target){ lock.until = 0; return; }
+      if (instant || reducedMotion()){ jump(target); lock.until = 0; return; }
+      var dist = target - visual;
+      if (Math.abs(dist) > 2){
+        var dir = rawTarget !== fromSlide ? (rawTarget > fromSlide ? 1 : -1) : (dist > 0 ? 1 : -1);
+        var pre = target - dir;
+        if (pre < 0 || pre > count - 1){ jump(target); lock.until = 0; return; }
+        jump(pre);
+      }
+      track.scrollTo({ left: target * w, behavior: "smooth" });
+    }
     function renderPageBgPicker(){
       var track = $("pageBgTrack"); if (!track) return;
       track.setAttribute("aria-label", tt("pageBgTrackAria"));
@@ -6125,7 +6290,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var dot = document.createElement("button");
           dot.type = "button"; dot.className = "theme-dot";
           dot.setAttribute("aria-label", tf("pageBgDotAria", { i: i+1, name: pageBgName(d) }));
-          dot.addEventListener("click", function(){ goPageBgSlide(i); });
+          bindFastPress(dot, function(){ goPageBgSlide(i); });
           dots.appendChild(dot);
         });
       }
@@ -6155,28 +6320,32 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function updatePageBgDots(){
       var dots = $("pageBgDots");
       if (dots){
-        Array.prototype.forEach.call(dots.children, function(d, i){
+        Array.prototype.forEach.call(dots.querySelectorAll(".theme-dot"), function(d, i){
           d.classList.toggle("on", i===pageBgSlide);
           if (i===pageBgSlide) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
         });
+        moveDotGlider(dots, pageBgSlide, true);
       }
       var cnt = $("pageBgCount");
       if (cnt) cnt.textContent = (pageBgSlide+1) + " / " + PAGEBG_DEFS.length;
     }
     function goPageBgSlide(i, smooth){
       var n = PAGEBG_DEFS.length;
+      var from = pageBgSlide;
       pageBgSlide = ((i % n) + n) % n;
-      var track = $("pageBgTrack");
-      if (track && track.clientWidth > 0){
-        track.scrollTo({ left: pageBgSlide * track.clientWidth, behavior: smooth===false ? "auto" : "smooth" });
-      }
+      /* Chấm màu trượt ngay khi chạm, không chờ băng chuyền cuộn xong */
       updatePageBgDots();
+      carouselScrollTo($("pageBgTrack"), from, i, pageBgSlide, n, pageBgScrollLock, smooth===false);
     }
     (function(){
       var prev = $("pageBgPrev"), next = $("pageBgNext"), track = $("pageBgTrack");
-      if (prev) prev.addEventListener("click", function(){ goPageBgSlide(pageBgSlide-1); });
-      if (next) next.addEventListener("click", function(){ goPageBgSlide(pageBgSlide+1); });
+      bindFastPress(prev, function(){ goPageBgSlide(pageBgSlide-1); });
+      bindFastPress(next, function(){ goPageBgSlide(pageBgSlide+1); });
       if (track){
+        /* Thầy tự vuốt/chạm vào rãnh thẻ: mở khóa để chấm bám theo tay vuốt */
+        ["pointerdown", "touchstart", "wheel"].forEach(function(ev){
+          track.addEventListener(ev, function(){ pageBgScrollLock.until = 0; }, { passive:true });
+        });
         var tick = false;
         track.addEventListener("scroll", function(){
           if (tick) return; tick = true;
@@ -6184,6 +6353,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             tick = false;
             if (!track.clientWidth) return;
             var idx = Math.round(track.scrollLeft / track.clientWidth);
+            if (idx === pageBgScrollLock.target) pageBgScrollLock.until = 0;
+            /* Đang cuộn do bấm chấm/mũi tên: không để thẻ đi qua ở giữa kéo chấm ngược lại */
+            if (Date.now() < pageBgScrollLock.until) return;
             if (idx>=0 && idx<PAGEBG_DEFS.length && idx!==pageBgSlide){ pageBgSlide = idx; updatePageBgDots(); }
           });
         }, { passive:true });
@@ -6222,7 +6394,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var d = document.createElement("button");
           d.type = "button"; d.className = "theme-dot";
           d.setAttribute("aria-label", tf("themeDotAria", { i: i+1, name: themeName(t) }));
-          d.addEventListener("click", function(){ goThemeSlide(i); });
+          bindFastPress(d, function(){ goThemeSlide(i); });
           dots.appendChild(d);
         });
       }
@@ -6261,10 +6433,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function updateThemeDots(){
       var dots = $("themeDots");
       if (dots){
-        Array.prototype.forEach.call(dots.children, function(d, i){
+        Array.prototype.forEach.call(dots.querySelectorAll(".theme-dot"), function(d, i){
           d.classList.toggle("on", i===themeSlide);
           if (i===themeSlide) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
         });
+        moveDotGlider(dots, themeSlide, true);
       }
       var cnt = $("themeCount");
       if (cnt) cnt.textContent = (themeSlide+1) + " / " + THEME_DEFS.length;
@@ -6272,18 +6445,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     function goThemeSlide(i, smooth){
       var n = THEME_DEFS.length;
+      var from = themeSlide;
       themeSlide = ((i % n) + n) % n;
-      var track = $("themeGrid");
-      if (track && track.clientWidth > 0){
-        track.scrollTo({ left: themeSlide * track.clientWidth, behavior: smooth===false ? "auto" : "smooth" });
-      }
+      /* Chấm màu trượt ngay khi chạm, không chờ băng chuyền cuộn xong */
       updateThemeDots();
+      carouselScrollTo($("themeGrid"), from, i, themeSlide, n, themeScrollLock, smooth===false);
     }
     (function(){
       var prev = $("themePrev"), next = $("themeNext"), track = $("themeGrid");
-      if (prev) prev.addEventListener("click", function(){ goThemeSlide(themeSlide-1); });
-      if (next) next.addEventListener("click", function(){ goThemeSlide(themeSlide+1); });
+      bindFastPress(prev, function(){ goThemeSlide(themeSlide-1); });
+      bindFastPress(next, function(){ goThemeSlide(themeSlide+1); });
       if (track){
+        /* Thầy tự vuốt/chạm vào rãnh thẻ: mở khóa để chấm bám theo tay vuốt */
+        ["pointerdown", "touchstart", "wheel"].forEach(function(ev){
+          track.addEventListener(ev, function(){ themeScrollLock.until = 0; }, { passive:true });
+        });
         var tick = false;
         track.addEventListener("scroll", function(){
           if (tick) return; tick = true;
@@ -6291,9 +6467,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             tick = false;
             if (!track.clientWidth) return;
             var idx = Math.round(track.scrollLeft / track.clientWidth);
+            if (idx === themeScrollLock.target) themeScrollLock.until = 0;
+            /* Đang cuộn do bấm chấm/mũi tên: không để thẻ đi qua ở giữa kéo chấm ngược lại */
+            if (Date.now() < themeScrollLock.until) return;
             if (idx>=0 && idx<THEME_DEFS.length && idx!==themeSlide){ themeSlide = idx; updateThemeDots(); }
           });
         }, { passive:true });
+      }
+    })();
+
+    /* Xoay máy / đổi khổ màn hình / mở lại Cài đặt: hàng chấm
+       xếp lại (xuống dòng khác) thì chấm màu bám lại đúng chấm
+       đang chọn ngay, không trượt. */
+    (function(){
+      function reposDotGliders(){
+        moveDotGlider($("themeDots"), themeSlide, false);
+        moveDotGlider($("pageBgDots"), pageBgSlide, false);
+      }
+      window.addEventListener("resize", reposDotGliders);
+      if (window.ResizeObserver){
+        var ro = new ResizeObserver(reposDotGliders);
+        ["themeDots", "pageBgDots"].forEach(function(id){
+          var el = $(id);
+          if (el) ro.observe(el);
+        });
       }
     })();
 
@@ -7499,7 +7696,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
        xét cuối kỳ, chủ đề (giaoDien), ngôn ngữ (ngonNgu) và địa chỉ Apps
        Script (diaChiDongBo). */
     function buildBackupData(){
-      return { app:"so-theo-doi-hoc-sinh", phienBan:"v1.20", namHoc:"2026-2027", xuatLuc:new Date().toISOString(),
+      return { app:"so-theo-doi-hoc-sinh", phienBan:"v1.21", namHoc:"2026-2027", xuatLuc:new Date().toISOString(),
         roster:state.roster, records:state.records, term:state.term,
         giaoDien:uiTheme, ngonNgu:LANG, nenTrang:pageBg, diaChiDongBo:syncUrl };
     }
