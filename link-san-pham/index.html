@@ -60,6 +60,22 @@ h1{font-family:"Baloo 2";font-size:clamp(40px,7vw,64px);margin:2px 0;background:
 [data-theme=dark] .pname{-webkit-text-stroke:1.2px rgba(220,245,232,.55);text-shadow:0 0 0 rgba(220,245,232,.35),1px 0 0 rgba(220,245,232,.45),-1px 0 0 rgba(220,245,232,.45),0 1px 0 rgba(220,245,232,.45),0 -1px 0 rgba(220,245,232,.45),0 6px 16px rgba(0,0,0,.45),0 0 18px rgba(143,216,178,.28);filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
 h1{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.12em .28em;line-height:1.08}h1 .apple{display:inline-flex;align-items:center;gap:.14em;white-space:nowrap}h1 .apple svg{width:.78em;height:.78em;flex:0 0 auto;filter:drop-shadow(0 2px 5px rgba(56,189,248,.35))}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* fix 18/12: no gray tap box, clean long-press, perfect hub circle */
+html{-webkit-tap-highlight-color:transparent}
+body,.ringwrap,.ring,.wedge,.hub,.panel,.open,.tbtn,img,button,a{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.ring,.wedge,.hub,.panel,.open,.tbtn,.nav,img{user-select:none;-webkit-user-select:none}
+img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+.bigwrap img,.reflect img,.hub img{pointer-events:none}
+.wedge,.tbtn,.open{outline:none!important}
+.wedge:focus,.wedge:focus-visible{outline:none!important;filter:brightness(1.18) saturate(1.15) drop-shadow(0 0 8px rgba(56,189,248,.9))}
+.tbtn:focus-visible,.open:focus-visible{outline:none!important;box-shadow:0 0 0 3px rgba(56,189,248,.75),var(--glass-sh)}
+.open{-webkit-touch-callout:none;touch-action:manipulation}
+.open:active{transform:translate(1px,4px) scale(.985);box-shadow:1px 2px 0 #92400e,inset 0 1px 0 rgba(255,255,255,.85),0 8px 18px rgba(245,158,11,.35);filter:brightness(1.05)}
+.ringwrap{aspect-ratio:1/1!important;height:auto!important;flex:none}
+.ring{aspect-ratio:1/1!important}
+.hub{width:34%!important;height:34%!important;aspect-ratio:1/1!important;flex:none!important;border-radius:50%!important}
+.hub img{width:100%!important;height:100%!important;aspect-ratio:1/1;object-fit:cover;border-radius:50%}
 </style></head><body>
 <header>
  <div class="tools"><button class="tbtn" id="soundBtn" aria-label="Bật/tắt âm thanh" title="Âm thanh"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button><button class="tbtn" id="themeBtn" aria-label="Sáng/tối/tự động" title="Sáng/tối/tự động"></button></div>
@@ -122,5 +138,6 @@ function pauseAuto(){autoUntil=Date.now()+7000}
 let tx=null;const panel=document.getElementById('panel');
 panel.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
 panel.addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>45)select(sel+(d<0?1:-1),true);tx=null},{passive:true});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.ring,.wedge,.open,.panel,.tbtn,img'))e.preventDefault()});document.addEventListener('dragstart',e=>e.preventDefault());document.querySelectorAll('img').forEach(i=>i.draggable=false);
 select(sel,false);
 </script></body></html>
