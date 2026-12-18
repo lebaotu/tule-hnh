@@ -90,6 +90,13 @@ h1 .apple svg{filter:drop-shadow(0 2px 5px rgba(91,143,196,.28))!important}
 .logoglass:after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.06) 42%,transparent 60%,rgba(255,255,255,.18));pointer-events:none}
 .logoglass .logo{display:block;border-radius:50%}
 @media (min-width:900px) and (orientation:landscape){.stage{gap:clamp(52px,6vw,84px)!important}.reflect{height:26px!important}.logoglass{padding:5px}}
+
+/* fix phone 18/12: ring-panel breathing room, thin fading logo rim */
+.logoglass{padding:2px!important;border:1px solid rgba(255,255,255,.38)!important;background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.08))!important;box-shadow:0 0 0 1px rgba(120,170,220,.10),0 4px 14px rgba(60,110,180,.12)!important;overflow:visible!important}
+.logoglass:before{content:"";position:absolute;inset:-7px;border-radius:50%;background:radial-gradient(circle,transparent 62%,rgba(150,200,240,.20) 76%,transparent 88%);pointer-events:none}
+.logoglass:after{inset:1px!important;background:linear-gradient(145deg,rgba(255,255,255,.38),rgba(255,255,255,.03) 45%,transparent 62%)!important}
+[data-theme=dark] .logoglass{border-color:rgba(180,220,255,.28)!important;background:linear-gradient(145deg,rgba(160,210,255,.16),rgba(160,210,255,.04))!important;box-shadow:0 0 0 1px rgba(140,200,255,.08),0 4px 14px rgba(0,0,0,.22)!important}
+@media (max-width:899px){.stage{gap:64px!important}.panel{margin-top:18px!important}.ringwrap{margin-bottom:6px!important}}
 </style></head><body>
 <header>
  <div class="tools"><button class="tbtn" id="soundBtn" aria-label="Bật/tắt âm thanh" title="Âm thanh"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button><button class="tbtn" id="themeBtn" aria-label="Sáng/tối/tự động" title="Sáng/tối/tự động"></button></div>
