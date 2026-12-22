@@ -343,4 +343,233 @@
     bang(svg, 108, 24, 90, 100, "#0f9f7b");
     nv(svg, "ban-dong-hanh-1-dung-vay", 204, 78, 112);
   });
+
+  canh("l3-ba-ro", "Ba rổ hiện dần, Rô-bốt nhỏ xếp thẻ", function (svg, buoc) {
+    var b = buoc == null ? 99 : buoc;
+    nen(svg, "#e7f3fb", "#d7c4a3", 158);
+    cua(svg, 8, 12, 64, 70, false);
+    them(svg, "rect", net({ x: 24, y: 118, width: 176, height: 14, rx: 3, fill: "#c4a574" }));
+    them(svg, "rect", { x: 36, y: 132, width: 10, height: 26, fill: "#8a5a32" });
+    them(svg, "rect", { x: 176, y: 132, width: 10, height: 26, fill: "#8a5a32" });
+    nv(svg, "ro-bot-nho-2-buoc", 200, 58, 112);
+    if (b >= 2) {
+      the(svg, 20, 28, "#fff");
+      the(svg, 78, 40, "#fde7c2");
+      the(svg, 48, 72, "#d7eef8");
+    }
+    if (b >= 3) {
+      ro(svg, 12, 112, "#f6d5d8");
+      ro(svg, 86, 112, "#d7ead0");
+      ro(svg, 158, 112, "#d7eef8");
+    }
+    if (b >= 4) {
+      the(svg, 22, 118, "#fff");
+      the(svg, 96, 118, "#d7ead0");
+    }
+  }, "ngang");
+  canh("l3-bang-dem", "Bảng đếm hai buổi, Bạn đồng hành chỉ", function (svg) {
+    nen(svg, "#f8efe0", "#e7d3b0", 164);
+    bang(svg, 16, 18, 150, 120, "#d4445a");
+    them(svg, "rect", { x: 32, y: 70, width: 50, height: 22, fill: "#f2c14e" });
+    them(svg, "rect", { x: 96, y: 86, width: 28, height: 22, fill: "#7ec8e3" });
+    nv(svg, "ban-dong-hanh-3-nhay-vui", 180, 62, 128);
+  });
+  canh("l3-gom-xep", "Ba chồng thẻ đang được gom, Bạn nhỏ", function (svg) {
+    nen(svg, "#e7f3e4", "#c5d3a4", 156);
+    the(svg, 16, 36, "#f6d5d8");
+    the(svg, 24, 70, "#f6d5d8");
+    the(svg, 78, 40, "#d7eef8");
+    the(svg, 86, 76, "#d7eef8");
+    the(svg, 140, 56, "#fde7c2");
+    nv(svg, "ban-nho-1-dung-vay", 196, 58, 118);
+  });
+  canh("l3-thi-dem", "Ba bàn tổ và phiếu đếm, Rô-bốt nhỏ", function (svg) {
+    nen(svg, "#e7eef8", "#d7c4a3", 154);
+    them(svg, "rect", net({ x: 12, y: 118, width: 58, height: 28, rx: 4, fill: "#f2c14e" }));
+    them(svg, "rect", net({ x: 80, y: 118, width: 58, height: 28, rx: 4, fill: "#7ec8e3" }));
+    them(svg, "rect", net({ x: 148, y: 118, width: 58, height: 28, rx: 4, fill: "#f3b4c0" }));
+    danh(svg, 20, 22);
+    nv(svg, "ro-bot-nho-3-nhay-vui", 210, 48, 108);
+  });
+  canh("l3-so-nhom", "Hai chồng mẩu bình và mũ, Bạn nhỏ đếm", function (svg) {
+    nen(svg, "#f7f1df", "#e4c99a", 150);
+    them(svg, "rect", net({ x: 16, y: 36, width: 70, height: 96, rx: 4, fill: "#d7eef8" }));
+    them(svg, "rect", net({ x: 100, y: 64, width: 54, height: 68, rx: 4, fill: "#fde7c2" }));
+    binh(svg, 34, 52);
+    ao(svg, 112, 78);
+    nv(svg, "ban-nho-3-nhay-vui", 186, 56, 124);
+  });
+  canh("l3-ke-xep", "Ba ô chuyện xếp tin, Bạn đồng hành kể", function (svg) {
+    nen(svg, "#f8efe0", "#e4c99a", 148);
+    ban(svg, 148);
+    them(svg, "rect", net({ x: 12, y: 20, width: 48, height: 64, rx: 4, fill: "#fff" }));
+    them(svg, "rect", net({ x: 68, y: 20, width: 48, height: 64, rx: 4, fill: "#d7ead0" }));
+    them(svg, "rect", net({ x: 124, y: 20, width: 48, height: 64, rx: 4, fill: "#d7eef8" }));
+    nv(svg, "ban-dong-hanh-1-dung-vay", 180, 46, 128);
+  });
+  canh("l3-doc-bang", "Bảng số đã đếm, Bạn nhỏ đọc", function (svg) {
+    nen(svg, "#d9e7f7", "#e7d3b0", 162);
+    bang(svg, 16, 16, 140, 130, "#1d4aa8");
+    them(svg, "rect", { x: 36, y: 78, width: 90, height: 16, fill: "#0f9f7b" });
+    them(svg, "rect", { x: 36, y: 102, width: 40, height: 16, fill: "#d99a1e" });
+    nv(svg, "ban-nho-2-buoc", 176, 64, 130);
+  });
+  canh("l3-ket-sai", "Mũi tên sai trên bảng số, Rô-bốt nhỏ", function (svg) {
+    nen(svg, "#efe4cf", "#d7c4a3", 160);
+    bang(svg, 14, 20, 130, 120, "#d4445a");
+    them(svg, "path", { d: "M40 90 H120", stroke: "#d4445a", "stroke-width": "4", fill: "none" });
+    them(svg, "path", { d: "M108 80 l16 10 -16 10 z", fill: "#d4445a" });
+    nv(svg, "ro-bot-nho-1-dung-vay", 168, 58, 136);
+  });
+  canh("l3-noi-ket", "Thẻ số và thẻ câu kết, Bạn đồng hành nối", function (svg) {
+    nen(svg, "#e7eef8", "#d7c4a3", 152);
+    the(svg, 16, 36, "#fff");
+    the(svg, 16, 80, "#d7eef8");
+    the(svg, 16, 124, "#fde7c2");
+    them(svg, "rect", net({ x: 110, y: 40, width: 78, height: 28, rx: 4, fill: "#d7ead0" }));
+    them(svg, "rect", net({ x: 110, y: 84, width: 78, height: 28, rx: 4, fill: "#f6d5d8" }));
+    them(svg, "rect", net({ x: 110, y: 128, width: 78, height: 28, rx: 4, fill: "#fde7c2" }));
+    nv(svg, "ban-dong-hanh-2-buoc", 200, 60, 116);
+  });
+  canh("l3-ba-hop", "Ba hộp giữ, bỏ và hỏi, Bạn nhỏ", function (svg) {
+    nen(svg, "#f7f1df", "#c4a574", 150);
+    ro(svg, 12, 96, "#d7ead0");
+    ro(svg, 86, 96, "#f6d5d8");
+    ro(svg, 158, 96, "#fde7c2");
+    the(svg, 28, 36, "#fff");
+    the(svg, 100, 28, "#d7eef8");
+    nv(svg, "ban-nho-1-dung-vay", 206, 52, 110);
+  });
+  canh("l3-dien-ket", "Dải câu còn trống, Rô-bốt nhỏ", function (svg) {
+    nen(svg, "#e7f3fb", "#e4c99a", 156);
+    them(svg, "rect", net({ x: 16, y: 48, width: 180, height: 64, rx: 8, fill: "#fff" }));
+    them(svg, "rect", { x: 28, y: 70, width: 40, height: 16, fill: "#dfe5f1" });
+    them(svg, "rect", { x: 78, y: 70, width: 40, height: 16, fill: "#dfe5f1" });
+    them(svg, "rect", { x: 128, y: 70, width: 48, height: 16, fill: "#d7ead0" });
+    nv(svg, "ro-bot-nho-2-buoc", 200, 58, 112);
+  });
+  canh("l3-chon-ket", "Bảng giày và dép, Bạn đồng hành", function (svg) {
+    nen(svg, "#f8efe0", "#e7d3b0", 158);
+    bang(svg, 14, 16, 120, 110, "#1d4aa8");
+    giay(svg, 28, 70);
+    them(svg, "path", net({ d: "M78 100 h30 l6 8 h-40 z", fill: "#7ec8e3" }));
+    nv(svg, "ban-dong-hanh-1-dung-vay", 160, 56, 140);
+  });
+  canh("l3-thi-ket", "Bảng chậu ba cột, Bạn nhỏ cầm thẻ", function (svg) {
+    nen(svg, "#e7f3e4", "#c5d3a4", 160);
+    them(svg, "rect", net({ x: 16, y: 28, width: 46, height: 70, rx: 4, fill: "#fff" }));
+    them(svg, "rect", net({ x: 70, y: 28, width: 46, height: 70, rx: 4, fill: "#fff" }));
+    them(svg, "rect", net({ x: 124, y: 28, width: 46, height: 70, rx: 4, fill: "#fff" }));
+    cay(svg, 30, 78);
+    cay(svg, 84, 78);
+    nv(svg, "ban-nho-2-buoc", 186, 62, 122);
+  });
+  canh("l3-go-ket", "Màn hình bảng số và bàn phím, Bạn nhỏ gõ", function (svg) {
+    nen(svg, "#e7eef8", "#d7c4a3", 166);
+    man(svg, 14, 12, 168, 108, false);
+    them(svg, "rect", { x: 32, y: 40, width: 70, height: 10, fill: "#0f9f7b" });
+    them(svg, "rect", { x: 32, y: 58, width: 36, height: 10, fill: "#d99a1e" });
+    phim(svg, 40, 136);
+    nv(svg, "ban-nho-3-nhay-vui", 190, 64, 120);
+  }, "ngang");
+  canh("l3-hoi-ket", "Ghế tổ còn trống cạnh bảng nháp, Rô-bốt nhỏ", function (svg) {
+    nen(svg, "#efe4cf", "#c4a574", 152);
+    danh(svg, 16, 24);
+    them(svg, "rect", net({ x: 110, y: 90, width: 54, height: 46, rx: 6, fill: "#f7f9fd" }));
+    them(svg, "rect", net({ x: 124, y: 70, width: 26, height: 22, rx: 4, fill: "#dfe5f1" }));
+    bien(svg, 180, 24, "#fde7c2");
+    nv(svg, "ro-bot-nho-1-dung-vay", 200, 78, 112);
+  });
+  canh("l3-ke-ket", "Ba ô chuyện kết luận, Bạn đồng hành", function (svg) {
+    nen(svg, "#d9e7f7", "#e4c99a", 146);
+    ban(svg, 146);
+    bang(svg, 12, 16, 52, 70, "#1d4aa8");
+    them(svg, "rect", net({ x: 72, y: 24, width: 48, height: 62, rx: 4, fill: "#fff" }));
+    them(svg, "path", { d: "M80 48 h32 M80 62 h24", stroke: "#d4445a", "stroke-width": "3", fill: "none" });
+    them(svg, "rect", net({ x: 128, y: 24, width: 48, height: 62, rx: 4, fill: "#fde7c2" }));
+    nv(svg, "ban-dong-hanh-3-nhay-vui", 184, 44, 126);
+  });
+  canh("l3-may-giup", "Cả nhóm quay vào loa và bàn phím, Bạn đồng hành", function (svg) {
+    nen(svg, "#e7eef8", "#d7c4a3", 164);
+    them(svg, "rect", net({ x: 70, y: 24, width: 36, height: 52, rx: 4, fill: "#24345f" }));
+    them(svg, "circle", net({ cx: 88, cy: 46, r: 10, fill: "#dfe5f1" }));
+    phim(svg, 120, 48);
+    nv(svg, "ban-nho-2-buoc", 8, 96, 96);
+    nv(svg, "ban-dong-hanh-2-buoc", 200, 78, 112);
+  });
+  canh("l3-bo-phan", "Bàn phím, loa và nút nguồn, Rô-bốt nhỏ", function (svg) {
+    nen(svg, "#f7f1df", "#e4c99a", 158);
+    ban(svg, 158);
+    phim(svg, 12, 108);
+    them(svg, "circle", net({ cx: 78, cy: 78, r: 16, fill: "#d4445a" }));
+    them(svg, "rect", net({ x: 108, y: 48, width: 40, height: 56, rx: 4, fill: "#24345f" }));
+    them(svg, "circle", { cx: 128, cy: 72, r: 12, fill: "#dfe5f1", stroke: "#16244a", "stroke-width": "2" });
+    nv(svg, "ro-bot-nho-3-nhay-vui", 168, 58, 120);
+  });
+  canh("l3-duoc-nho", "Hai khay việc em làm và việc nhờ thầy, Bạn nhỏ", function (svg) {
+    nen(svg, "#e7f3e4", "#c5d3a4", 154);
+    ro(svg, 16, 100, "#d7ead0");
+    ro(svg, 100, 100, "#fde7c2");
+    the(svg, 28, 36, "#fff");
+    the(svg, 112, 40, "#f6d5d8");
+    nv(svg, "ban-nho-1-dung-vay", 190, 52, 122);
+  });
+  canh("l3-hien-may", "Bàn máy hiện dần bàn phím, loa và nút, Bạn đồng hành", function (svg, buoc) {
+    var b = buoc == null ? 99 : buoc;
+    nen(svg, "#d5e2f2", "#e7d3b0", 160);
+    nv(svg, "ban-dong-hanh-1-dung-vay", 214, 62, 102);
+    them(svg, "rect", net({ x: 36, y: 40, width: 128, height: 78, rx: 6, fill: "#24345f" }));
+    them(svg, "rect", { x: 46, y: 50, width: 108, height: 52, fill: "#f7f9fd" });
+    them(svg, "rect", net({ x: 20, y: 126, width: 184, height: 14, rx: 3, fill: "#c4a574" }));
+    them(svg, "rect", { x: 32, y: 140, width: 10, height: 20, fill: "#8a5a32" });
+    them(svg, "rect", { x: 182, y: 140, width: 10, height: 20, fill: "#8a5a32" });
+    if (b >= 2) phim(svg, 56, 102);
+    if (b >= 3) {
+      them(svg, "rect", net({ x: 172, y: 52, width: 34, height: 48, rx: 4, fill: "#24345f" }));
+      them(svg, "circle", { cx: 189, cy: 74, r: 10, fill: "#dfe5f1" });
+    }
+    if (b >= 4) them(svg, "circle", net({ cx: 58, cy: 76, r: 14, fill: "#d4445a" }));
+  }, "ngang");
+  canh("l3-thu-tu-may", "Bốn thẻ việc cạnh bàn máy, Bạn nhỏ", function (svg) {
+    nen(svg, "#e7eef8", "#d7c4a3", 166);
+    the(svg, 12, 28, "#fff");
+    the(svg, 64, 28, "#d7eef8");
+    the(svg, 12, 72, "#fde7c2");
+    the(svg, 64, 72, "#d7ead0");
+    phim(svg, 130, 80);
+    nv(svg, "ban-nho-3-nhay-vui", 196, 64, 116);
+  });
+  canh("l3-cham-sai", "Nút nguồn và loa, Rô-bốt nhỏ giơ thẻ dừng", function (svg) {
+    nen(svg, "#f8efe0", "#e4c99a", 158);
+    them(svg, "circle", net({ cx: 48, cy: 70, r: 22, fill: "#d4445a" }));
+    them(svg, "rect", net({ x: 90, y: 40, width: 40, height: 58, rx: 4, fill: "#24345f" }));
+    them(svg, "circle", { cx: 110, cy: 66, r: 12, fill: "#dfe5f1", stroke: "#16244a", "stroke-width": "2" });
+    the(svg, 150, 36, "#fff");
+    nv(svg, "ro-bot-nho-2-buoc", 188, 70, 120);
+  });
+  canh("l3-thi-may", "Ba tổ đứng trước một máy, Bạn đồng hành", function (svg) {
+    nen(svg, "#d9e7f7", "#e7d3b0", 162);
+    man(svg, 90, 12, 140, 86, false);
+    them(svg, "rect", net({ x: 16, y: 130, width: 70, height: 22, rx: 4, fill: "#f2c14e" }));
+    them(svg, "rect", net({ x: 100, y: 130, width: 70, height: 22, rx: 4, fill: "#7ec8e3" }));
+    them(svg, "rect", net({ x: 184, y: 130, width: 70, height: 22, rx: 4, fill: "#f3b4c0" }));
+    nv(svg, "ban-dong-hanh-2-buoc", 16, 48, 80);
+  });
+  canh("l3-go-ten", "Màn hình chỗ gõ tên tổ, Bạn nhỏ", function (svg) {
+    nen(svg, "#e7f3fb", "#d7c4a3", 166);
+    man(svg, 16, 14, 170, 110, false);
+    them(svg, "rect", { x: 36, y: 48, width: 120, height: 14, rx: 3, fill: "#dfe5f1" });
+    them(svg, "rect", { x: 36, y: 48, width: 64, height: 14, rx: 3, fill: "#1d4aa8" });
+    phim(svg, 48, 138);
+    nv(svg, "ban-nho-2-buoc", 196, 66, 116);
+  }, "ngang");
+  canh("l3-ke-may", "Ghế, dây cắm và hộp máy, Rô-bốt nhỏ kể", function (svg) {
+    nen(svg, "#efe4cf", "#c4a574", 156);
+    them(svg, "rect", net({ x: 16, y: 100, width: 46, height: 36, rx: 4, fill: "#5a6989" }));
+    them(svg, "rect", net({ x: 24, y: 78, width: 30, height: 24, rx: 4, fill: "#dfe5f1" }));
+    them(svg, "path", { d: "M78 150 C96 120 110 130 124 108", stroke: "#16244a", "stroke-width": "4", fill: "none" });
+    them(svg, "rect", net({ x: 128, y: 70, width: 50, height: 62, rx: 4, fill: "#24345f" }));
+    nv(svg, "ro-bot-nho-1-dung-vay", 190, 52, 120);
+  });
+
 })();

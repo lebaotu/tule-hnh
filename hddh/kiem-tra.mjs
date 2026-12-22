@@ -947,34 +947,38 @@ async function xuatPdfChrome(ctx, h) {
   const { gui, chay } = ctx;
   const thu = join(goc, "bang-chung", "chrome");
   mkdirSync(thu, { recursive: true });
-  for (const laDap of [false, true]) {
-    await gui("Emulation.setEmulatedMedia", { media: "print" });
-    await chay(ganPhieu(h.ma, laDap));
-    await chay("new Promise(function (res) { requestAnimationFrame(function () { res(true); }); })");
-    if (!laDap && h.dang === "dien-cho-trong") {
-      const rongO = await chay(
-        "Array.prototype.map.call(document.querySelectorAll('#vung-in .in-tu'), function (n) { return n.getBoundingClientRect().width; })"
-      );
-      if (!rongO.length || Math.max.apply(null, rongO) < 220 || Math.min.apply(null, rongO) < 145) {
-        throw new Error("ô điền hẹp " + rongO.join(","));
+  try {
+    for (const laDap of [false, true]) {
+      await gui("Emulation.setEmulatedMedia", { media: "print" });
+      await chay(ganPhieu(h.ma, laDap));
+      await chay("new Promise(function (res) { requestAnimationFrame(function () { res(true); }); })");
+      if (!laDap && h.dang === "dien-cho-trong") {
+        const rongO = await chay(
+          "Array.prototype.map.call(document.querySelectorAll('#vung-in .in-tu'), function (n) { return n.getBoundingClientRect().width; })"
+        );
+        if (!rongO.length || Math.max.apply(null, rongO) < 220 || Math.min.apply(null, rongO) < 145) {
+          throw new Error("ô điền hẹp " + rongO.join(","));
+        }
       }
+      const van = await chay("document.getElementById('vung-in').innerText");
+      (h.phieu.cau || []).forEach((c) => {
+        if (!c.mo) return;
+        if (laDap) {
+          if (!van.includes("Câu mở") || !van.includes(c.cham)) throw new Error("phiếu giáo viên thiếu gợi ý chấm");
+        } else if (van.includes(c.cham)) throw new Error("phiếu học sinh lộ gợi ý chấm");
+      });
+      if (h.dang === "dien-cho-trong" && laDap && !van.includes("Cách chấm")) throw new Error("phiếu đáp án thiếu cách chấm chỗ tương đương");
+      const pdf = await gui("Page.printToPDF", {
+        printBackground: true,
+        preferCSSPageSize: true,
+        marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0
+      }, 20000);
+      const ten = (laDap ? "gv-" : "hs-") + h.ma + ".pdf";
+      writeFileSync(join(thu, ten), Buffer.from(pdf.data, "base64"));
+      await gui("Emulation.setEmulatedMedia", { media: "screen" });
     }
-    const van = await chay("document.getElementById('vung-in').innerText");
-    (h.phieu.cau || []).forEach((c) => {
-      if (!c.mo) return;
-      if (laDap) {
-        if (!van.includes("Câu mở") || !van.includes(c.cham)) throw new Error("phiếu giáo viên thiếu gợi ý chấm");
-      } else if (van.includes(c.cham)) throw new Error("phiếu học sinh lộ gợi ý chấm");
-    });
-    if (h.dang === "dien-cho-trong" && laDap && !van.includes("Cách chấm")) throw new Error("phiếu đáp án thiếu cách chấm chỗ tương đương");
-    const pdf = await gui("Page.printToPDF", {
-      printBackground: true,
-      preferCSSPageSize: true,
-      marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0
-    }, 20000);
-    const ten = (laDap ? "gv-" : "hs-") + h.ma + ".pdf";
-    writeFileSync(join(thu, ten), Buffer.from(pdf.data, "base64"));
-    await gui("Emulation.setEmulatedMedia", { media: "screen" });
+  } finally {
+    try { await gui("Emulation.setEmulatedMedia", { media: "screen" }); } catch (e) {}
   }
 }
 
