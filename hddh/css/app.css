@@ -605,20 +605,29 @@ body.dang-chieu .khay { display: none; }
 
 .bo-thuc { grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.1fr); }
 .bo-thuc .cot-the { height: 100%; }
-.bo-thuc .vung-hinh { height: 32%; flex: none; }
+.bo-thuc .vung-hinh { height: 46%; flex: none; }
 .bo-thuc .the-mau { flex: 1; overflow: auto; font-size: max(28px, 1.8vw); }
 .bo-thuc .vung-viec { height: 100%; }
 .bo-thuc .nut-lua { flex: 1; }
 
-.bo-to { grid-template-rows: auto auto minmax(0, 1fr) auto; }
-.bo-to .dau-to { display: flex; gap: 0.8rem; align-items: center; }
-.bo-to .dau-to .vung-hinh { width: 220px; height: 120px; flex: none; }
+.bo-to { grid-template-columns: minmax(240px, 0.36fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.bo-to .dau-to { display: contents; }
+.bo-to .vung-hinh { grid-column: 1; grid-row: 1 / -1; width: auto; height: auto; min-height: 0; }
+.bo-to .de-chieu,
+.bo-to .bang-to,
+.bo-to .phu,
+.bo-to .tb,
+.bo-to .luoi-chon,
+.bo-to .vung-viec,
+.bo-to .hop-ket,
+.bo-to .buoc-dung { grid-column: 2; }
 .bo-to .bang-to { grid-template-columns: repeat(4, 1fr); }
 .bo-to .luoi-chon { grid-template-columns: 1fr 1fr; min-height: 0; }
 .bo-to .nut-lua { height: 100%; }
 
-.bo-ke { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
-.bo-ke .vung-hinh { height: 140px; }
+.bo-ke { grid-template-columns: minmax(220px, 0.36fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.bo-ke .vung-hinh { grid-column: 1; grid-row: 1 / -1; height: auto; }
+.bo-ke > *:not(.vung-hinh) { grid-column: 2; }
 .bo-ke .ba-o { grid-template-columns: 1fr 1fr 1fr; min-height: 0; }
 .bo-ke .o-chuyen { min-height: 0; }
 
@@ -709,7 +718,16 @@ body.dang-in .the-in { border-left: 1.4mm solid #d99a1e; padding-left: 3mm; whit
   .chieu .dong-manh,
   .chieu .cau-dien,
   .chieu .ngan-the { grid-column: auto; grid-row: auto; }
-  .chieu .vung-hinh { max-height: 18vh; }
+  .chieu .bo-to .dau-to { display: flex; flex-direction: column; align-items: stretch; }
+  .chieu .bo-to .vung-hinh,
+  .chieu .bo-ke .vung-hinh,
+  .chieu .bo-ke > *:not(.vung-hinh) { grid-column: auto; grid-row: auto; width: auto; }
+  .chieu .vung-hinh,
+  .chieu .khung-tranh { max-height: none; }
+  .chieu .vung-hinh:has(.tranh-doc),
+  .chieu .khung-tranh:has(.tranh-doc) { aspect-ratio: 4 / 5; max-height: 46vh; }
+  .chieu .vung-hinh:has(.tranh-ngang),
+  .chieu .khung-tranh:has(.tranh-ngang) { aspect-ratio: 520 / 240; max-height: 34vh; }
   .bo-doan .luoi-chon,
   .bo-phan .hang-nhom,
   .bo-chon .luoi-chon { grid-template-columns: 1fr; }

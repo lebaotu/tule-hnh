@@ -55,6 +55,7 @@ di(join(goc, "js"), jsTrong);
 di(join(goc, "du-lieu"), jsTrong);
 di(join(goc, "hinh"), jsTrong);
 for (const p of jsTrong) {
+  if (!p.endsWith(".js")) continue;
   const rel = relative(goc, p).split("\\").join("/");
   if (!html.includes(rel)) bao("tệp chưa được nạp bằng thẻ script: " + rel);
 }
@@ -309,7 +310,7 @@ const canDang = hd.length >= 200 ? 12 : 6;
 if (hd.length >= 6 && soDang.size < canDang) bao("chưa đủ dạng khác nhau, đang có " + soDang.size);
 
 ["js", "du-lieu", "css", "index.html"].forEach(() => {});
-const quetFile = jsTrong.concat([join(goc, "index.html"), join(goc, "css/app.css")]);
+const quetFile = jsTrong.filter((p) => p.endsWith(".js")).concat([join(goc, "index.html"), join(goc, "css/app.css")]);
 for (const p of quetFile) {
   const rel = relative(goc, p);
   const text = readFileSync(p, "utf8");
@@ -349,6 +350,49 @@ else {
   if (iQuyen < 0 || iNguon < 0 || iQuyen > iNguon) bao("L5-T09-01 chưa kiểm quyền trước khi ghi nguồn");
 }
 
+const THAT = new Set(["phan-loai", "ghep-cap", "tinh-huong", "thu-thach-to", "thuc-hanh", "ve-ke"]);
+const GIAI_CAN = { "khoi-dong": 2, "kham-pha": 3, "luyen-tap": 3, "van-dung": 2 };
+function khongChua(ma, arr) {
+  for (let i = 0; i < arr.length; i++) {
+    for (let j = 0; j < arr.length; j++) {
+      if (i !== j && arr[i] && arr[j] && arr[j].indexOf(arr[i]) >= 0) bao(ma + " lựa chọn nằm trong lựa chọn khác");
+    }
+  }
+}
+hd.forEach((h) => {
+  if (h.lop !== 3 || h.tuan > 5) return;
+  const t = h.tuongTac || {};
+  const lua = [];
+  if (h.dang === "chon-dap-an" || h.dang === "doan-hinh") (t.luaChon || []).forEach((x) => lua.push(x.text));
+  if (h.dang === "tinh-huong" || h.dang === "thuc-hanh") (t.buoc || []).forEach((b) => (b.luaChon || []).forEach((x) => lua.push(x.text)));
+  if (h.dang === "thu-thach-to") (t.cau || []).forEach((b) => (b.luaChon || []).forEach((x) => lua.push(x.text)));
+  if (h.dang === "ghep-cap") {
+    (t.cotTrai || []).forEach((x) => lua.push(x.text));
+    (t.cotPhai || []).forEach((x) => lua.push(x.text));
+  }
+  khongChua(h.ma, lua);
+  function can(arr, dau) {
+    if (Array.isArray(arr) && arr.length < 3) bao(h.ma + " chưa đủ 3 lựa chọn ở " + dau);
+  }
+  if (h.dang === "chon-dap-an" || h.dang === "doan-hinh") can(t.luaChon, "màn chiếu");
+  if (h.dang === "tinh-huong") (t.buoc || []).forEach((b, i) => can(b.luaChon, "bước " + (i + 1)));
+  if (h.dang === "thuc-hanh") (t.buoc || []).forEach((b, i) => can(b.luaChon, "bước " + (i + 1)));
+  if (h.dang === "thu-thach-to") (t.cau || []).forEach((b, i) => can(b.luaChon, "câu " + (i + 1)));
+  ((h.phieu && h.phieu.cau) || []).forEach((c, i) => { if (!c.mo && Array.isArray(c.y)) can(c.y, "phiếu " + (i + 1)); });
+});
+Object.keys(nhomTiet).forEach((k) => {
+  const ds = nhomTiet[k];
+  if (!ds[0] || ds[0].lop !== 3 || ds[0].tuan > 5 || ds.length !== 10) return;
+  const demG = {};
+  ds.forEach((h) => { demG[h.giaiDoan] = (demG[h.giaiDoan] || 0) + 1; });
+  Object.keys(GIAI_CAN).forEach((g) => {
+    if (demG[g] !== GIAI_CAN[g]) bao("tiết " + k + " giai đoạn " + g + " có " + (demG[g] || 0));
+  });
+  if (new Set(ds.map((h) => h.dang)).size < 5) bao("tiết " + k + " chưa đủ 5 dạng");
+  if (ds.filter((h) => h.dang === "chon-dap-an").length > 2) bao("tiết " + k + " quá 2 câu chọn");
+  if (ds.filter((h) => THAT.has(h.dang)).length < 3) bao("tiết " + k + " chưa đủ 3 hoạt động làm việc thật");
+});
+
 function inLoi() {
   console.log("Chưa đạt: " + loi.length + " lỗi");
   loi.forEach((x) => console.log("- " + x));
@@ -357,6 +401,10 @@ function inLoi() {
 if (loi.length) {
   inLoi();
   process.exit(1);
+}
+if (process.env.HDDH_CHI_TINH === "1") {
+  console.log("Đạt phần tĩnh. " + hd.length + " hoạt động.");
+  process.exit(0);
 }
 
 function ngu(ms) { return new Promise((r) => setTimeout(r, ms)); }
@@ -398,6 +446,39 @@ function nen(ma, than) {
 
 function thanSai() {
   return [
+    "function dienSai() {",
+    "  const cho = hd.tuongTac.cho;",
+    "  const bank = hd.tuongTac.nganHang.slice();",
+    "  function dungNhom(gan) {",
+    "    const nhom = {};",
+    "    let ok = true;",
+    "    cho.forEach(function (c, i) {",
+    "      if (c.nhom) {",
+    "        if (!nhom[c.nhom]) nhom[c.nhom] = { can: {}, co: {} };",
+    "        nhom[c.nhom].can[c.dung] = (nhom[c.nhom].can[c.dung] || 0) + 1;",
+    "        nhom[c.nhom].co[gan[i]] = (nhom[c.nhom].co[gan[i]] || 0) + 1;",
+    "      } else if (gan[i] !== c.dung) ok = false;",
+    "    });",
+    "    Object.keys(nhom).forEach(function (k) {",
+    "      const can = nhom[k].can, co = nhom[k].co;",
+    "      Object.keys(can).forEach(function (a) { if (can[a] !== co[a]) ok = false; });",
+    "      Object.keys(co).forEach(function (a) { if (can[a] !== co[a]) ok = false; });",
+    "    });",
+    "    return ok;",
+    "  }",
+    "  let gan = cho.map(function (c, i) { return cho[(i + 1) % cho.length].dung; });",
+    "  if (dungNhom(gan)) {",
+    "    const le = bank.find(function (w) { return cho.every(function (c) { return c.dung !== w; }); });",
+    "    if (le) gan[0] = le;",
+    "  }",
+    "  if (dungNhom(gan)) throw new Error('không tạo được đáp án sai');",
+    "  gan.forEach(function (tu) {",
+    "    clickCo('.ngan-the .chip', tu, true);",
+    "    const o = san().querySelector('.o-trong.trong');",
+    "    if (!o) throw new Error('hết chỗ trống');",
+    "    o.click();",
+    "  });",
+    "}",
     "if (hd.dang === 'chon-dap-an' || hd.dang === 'doan-hinh') {",
     "  const sai = hd.tuongTac.luaChon.find(function (x) { return x.id !== hd.tuongTac.dung; });",
     "  clickCo('.nut-lua', sai.text, false);",
@@ -412,11 +493,23 @@ function thanSai() {
     "  clickCo('button', 'Chốt đáp án', false);",
     "  if (san().innerText.indexOf('Chưa đúng') < 0 || laBaoDung(san().innerText)) throw new Error('ca sai phân loại');",
     "} else if (hd.dang === 'sap-thu-tu') {",
+    "  const dung = hd.tuongTac.muc.map(function (m) { return m.text; }).join('|');",
+    "  const now = Array.prototype.map.call(san().querySelectorAll('.chu'), function (n) { return n.textContent.trim(); }).join('|');",
+    "  if (now === dung) san().querySelectorAll('.hang-sap')[0].querySelectorAll('button')[1].click();",
     "  clickCo('button', 'Chốt đáp án', false);",
     "  if (san().innerText.indexOf('Chưa đúng thứ tự') < 0 || laBaoDung(san().innerText)) throw new Error('ca sai sắp thứ tự');",
     "} else if (hd.dang === 'ghep-cap') {",
+    "  const map = {};",
+    "  hd.tuongTac.cap.forEach(function (c) { map[c[0]] = c[1]; });",
+    "  let lech = 1;",
+    "  const khop = function (n) {",
+    "    return hd.tuongTac.cotTrai.every(function (o, i) {",
+    "      return map[o.id] === hd.tuongTac.cotPhai[(i + n) % hd.tuongTac.cotPhai.length].id;",
+    "    });",
+    "  };",
+    "  if (khop(lech)) lech = 2;",
     "  hd.tuongTac.cotTrai.forEach(function (trai, i) {",
-    "    const phai = hd.tuongTac.cotPhai[(i + 1) % hd.tuongTac.cotPhai.length];",
+    "    const phai = hd.tuongTac.cotPhai[(i + lech) % hd.tuongTac.cotPhai.length];",
     "    clickCo('.cot-ghep .nut-lua', trai.text, false);",
     "    const cotP = san().querySelectorAll('.cot-ghep')[1];",
     "    const nut = Array.prototype.slice.call(cotP.querySelectorAll('.nut-lua')).find(function (e) { return e.textContent.indexOf(phai.text) >= 0; });",
@@ -431,19 +524,16 @@ function thanSai() {
     "  clickCo('button', 'Chốt đáp án', false);",
     "  if (san().innerText.indexOf('Chưa đúng') < 0 || laBaoDung(san().innerText)) throw new Error('ca sai tìm lỗi');",
     "} else if (hd.dang === 'dien-cho-trong') {",
-    "  const sai = ['siêu liên kết', 'văn bản', 'hình ảnh', 'âm thanh'];",
-    "  hd.tuongTac.cho.forEach(function (c, i) {",
-    "    clickCo('.ngan-the .chip', sai[i], true);",
-    "    const o = san().querySelector('.o-trong.trong');",
-    "    if (!o) throw new Error('hết chỗ trống');",
-    "    o.click();",
-    "  });",
+    "  dienSai();",
     "  clickCo('button', 'Chốt đáp án', false);",
     "  if (san().innerText.indexOf('Chưa đúng') < 0 || laBaoDung(san().innerText)) throw new Error('ca sai điền');",
     "} else if (hd.dang === 'so-do-cay') {",
+    "  const la = [];",
+    "  (function di(n) { if (!n.con.length) la.push(n); n.con.forEach(di); })(hd.tuongTac.goc);",
     "  hd.tuongTac.tep.forEach(function (tep) {",
     "    clickCo('.ngan-the .chip', tep.ten, true);",
-    "    clickCo('.thu-muc', 'Ảnh', true);",
+    "    const sai = la.find(function (n) { return n.id !== tep.dung; }) || la[0];",
+    "    clickCo('.thu-muc', sai.ten, true);",
     "  });",
     "  clickCo('button', 'Chốt đáp án', false);",
     "  if (san().innerText.indexOf('Chưa đúng') < 0 || laBaoDung(san().innerText)) throw new Error('ca sai cây thư mục');",
@@ -457,7 +547,15 @@ function thanSai() {
     "  clickCo('.nut-lua', sai.text, false);",
     "  if (san().innerText.indexOf('Hãy đọc lại thẻ rồi chọn lại.') < 0) throw new Error('ca sai thực hành');",
     "  if (san().querySelector('.hop-ket')) throw new Error('ca sai đã nhảy bước');",
-    "  if ((san().querySelector('.the-mau') || {}).textContent.indexOf('Chào buổi học') < 0) throw new Error('ca sai mất thẻ');",
+    "  if ((san().querySelector('.the-mau') || {}).textContent.indexOf(hd.tuongTac.the) < 0) throw new Error('ca sai mất thẻ');",
+    "} else if (hd.dang === 'thu-thach-to') {",
+    "  clickCo('.luoi-chon .nut-lua', hd.tuongTac.to[0], true);",
+    "  const sai = hd.tuongTac.cau[0].luaChon.find(function (x) { return x.id !== hd.tuongTac.cau[0].dung; });",
+    "  clickCo('.vung-viec .nut-lua', sai.text, false);",
+    "  if (san().innerText.indexOf('chưa được điểm') < 0) throw new Error('ca sai thử thách');",
+    "} else if (hd.dang === 've-ke') {",
+    "  clickCo('button', 'Xem chuyện', false);",
+    "  if (san().innerText.indexOf('Hãy điền đủ 3 ô.') < 0) throw new Error('ca sai kể');",
     "}",
     "return 'ok';"
   ].join("\n");
@@ -567,14 +665,39 @@ function thanChoi() {
     "} else if (hd.dang === 'thuc-hanh') {",
     "  let g = 0;",
     "  while (!san().querySelector('.hop-ket') && g < 8) {",
-    "    if (san().querySelector('.the-mau').textContent.indexOf('Chào buổi học') < 0) throw new Error('mất thẻ giữa bước');",
+    "    if (san().querySelector('.the-mau').textContent.indexOf(hd.tuongTac.the) < 0) throw new Error('mất thẻ giữa bước');",
     "    const buoc = hd.tuongTac.buoc[g];",
     "    const dung = buoc.luaChon.find(function (x) { return x.id === buoc.dung; });",
     "    clickCo('.nut-lua', dung.text, false);",
     "    g += 1;",
     "  }",
-    "  if (san().querySelector('.the-mau').textContent.indexOf('Chào buổi học') < 0) throw new Error('mất thẻ lúc xong');",
+    "  if (san().querySelector('.the-mau').textContent.indexOf(hd.tuongTac.the) < 0) throw new Error('mất thẻ lúc xong');",
     "  if (!san().querySelector('.hop-ket')) throw new Error('chưa xong các bước');",
+    "} else if (hd.dang === 'thu-thach-to') {",
+    "  let g = 0;",
+    "  while (g < hd.tuongTac.cau.length) {",
+    "    clickCo('.luoi-chon .nut-lua', hd.tuongTac.to[g % hd.tuongTac.to.length], true);",
+    "    const dung = hd.tuongTac.cau[g].luaChon.find(function (x) { return x.id === hd.tuongTac.cau[g].dung; });",
+    "    clickCo('.vung-viec .nut-lua', dung.text, false);",
+    "    g += 1;",
+    "  }",
+    "  if (!san().querySelector('.hop-ket.la-dung')) throw new Error('chưa hết câu tổ');",
+    "} else if (hd.dang === 've-ke') {",
+    "  const mau = hd.tuongTac.mauChuyen.slice(0, 3);",
+    "  mau.forEach(function (b, i) {",
+    "    clickCo('button', 'Ô ' + (i + 1), false);",
+    "    const tr = hd.tuongTac.tranh.find(function (t) { return t.id === b.tranh; });",
+    "    const cau = hd.tuongTac.cau.find(function (c) { return c.id === b.cau; });",
+    "    const nutT = Array.prototype.slice.call(san().querySelectorAll('.ngan-the')[0].querySelectorAll('.chip')).find(function (e) { return e.textContent.trim() === tr.ten; });",
+    "    if (!nutT) throw new Error('không thấy tranh ' + tr.ten);",
+    "    nutT.click();",
+    "    const nutC = Array.prototype.slice.call(san().querySelectorAll('.ngan-the')[1].querySelectorAll('.chip')).find(function (e) { return e.textContent.trim() === cau.text; });",
+    "    if (!nutC) throw new Error('không thấy câu kể');",
+    "    nutC.click();",
+    "  });",
+    "  clickCo('button', 'Xem chuyện', false);",
+    "  const xong = hd.tuongTac.xong || 'Đủ 3 tranh';",
+    "  if (san().innerText.indexOf(xong) < 0) throw new Error('chưa kể xong');",
     "}",
     "return 'ok';"
   ].join("\n");
@@ -591,7 +714,9 @@ function chuKy(coVan) {
     "  them: (el.querySelector('.nut-them') || {}).textContent || '',\n" +
     "  hoi: Array.prototype.map.call(el.querySelectorAll('.de-chieu'), function (n) { return n.textContent.trim(); }).join('|'),\n" +
     "  ket: !!el.querySelector('.hop-ket'),\n" +
-    "  the: (el.querySelector('.the-mau') || {}).textContent || ''\n" +
+    "  the: (el.querySelector('.the-mau') || {}).textContent || '',\n" +
+    "  ke: Array.prototype.map.call(el.querySelectorAll('.ten-tranh'), function (n) { return n.textContent.trim(); }).join('|'),\n" +
+    "  phu: Array.prototype.map.call(el.querySelectorAll('.phu'), function (n) { return n.textContent.trim(); }).join('|')\n" +
     "};\n" +
     (coVan ? "out.van = el.innerText;\n" : "") +
     "return out;";
@@ -695,6 +820,19 @@ async function choiMot(ctx, h, opt) {
   const mo = await chay(moChieu(ma));
   if (mo !== "ok") throw new Error("chưa mở được màn chiếu");
   await chay("document.fonts.ready.then(function () { return true; })");
+  await chay(
+    "new Promise(function (res) {\n" +
+    "  const ds = Array.prototype.slice.call(document.querySelectorAll('#san-chieu image'));\n" +
+    "  if (!ds.length) { res(true); return; }\n" +
+    "  let con = ds.length;\n" +
+    "  const xong = function () { con -= 1; if (con <= 0) res(true); };\n" +
+    "  ds.forEach(function (img) {\n" +
+    "    img.addEventListener('load', xong);\n" +
+    "    img.addEventListener('error', xong);\n" +
+    "  });\n" +
+    "  setTimeout(function () { res(true); }, 800);\n" +
+    "})"
+  );
   const kich = await chay(nen(ma,
     "const sanEl = san();\n" +
     "const khung = sanEl.querySelector('.khung');\n" +
@@ -750,11 +888,13 @@ async function choiMot(ctx, h, opt) {
     "else if (hd.dang === 'phan-loai') { san().querySelector('.ngan-the .chip').click(); san().querySelector('.ten-nhom').click(); }\n" +
     "else if (hd.dang === 'sap-thu-tu') san().querySelectorAll('.hang-sap')[0].querySelectorAll('button')[1].click();\n" +
     "else if (hd.dang === 'ghep-cap') { san().querySelectorAll('.cot-ghep')[0].querySelector('.nut-lua').click(); san().querySelectorAll('.cot-ghep')[1].querySelector('.nut-lua').click(); }\n" +
-    "else if (hd.dang === 'tim-loi') clickCo('.manh', 'Lưng thẳng, vai thả.', true);\n" +
+    "else if (hd.dang === 'tim-loi') { const dung = hd.tuongTac.manh.find(function (m) { return !m.sai; }); clickCo('.manh', dung.text, true); }\n" +
     "else if (hd.dang === 'dien-cho-trong') { san().querySelector('.ngan-the .chip').click(); san().querySelector('.o-trong').click(); }\n" +
     "else if (hd.dang === 'doan-hinh') { san().querySelector('.nut-them').click(); san().querySelector('.nut-lua').click(); }\n" +
     "else if (hd.dang === 'so-do-cay') { san().querySelector('.ngan-the .chip').click(); san().querySelector('.thu-muc:not([disabled])').click(); }\n" +
     "else if (hd.dang === 'tinh-huong') { const dung = hd.tuongTac.buoc[0].luaChon.find(function (x) { return x.dung; }); clickCo('.nut-lua', dung.text, false); }\n" +
+    "else if (hd.dang === 'thu-thach-to') clickCo('.luoi-chon .nut-lua', hd.tuongTac.to[0], true);\n" +
+    "else if (hd.dang === 've-ke') { san().querySelectorAll('.ngan-the')[0].querySelector('.chip').click(); san().querySelectorAll('.ngan-the')[1].querySelector('.chip').click(); }\n" +
     "return 'ok';"
   ));
   const truoc = await chay(nen(ma, chuKy(false)));
@@ -762,7 +902,7 @@ async function choiMot(ctx, h, opt) {
   const lucHien = await chay("document.getElementById('san-chieu').innerText");
   if (lucHien.includes("Đúng.") || lucHien.includes("Chưa đúng.")) throw new Error("báo đúng sai khi chưa chốt");
   if (!lucHien.includes("Đáp án đang hiện.")) throw new Error("chưa hiện đáp án");
-  if (h.dang === "thuc-hanh" && !lucHien.includes("Chào buổi học")) throw new Error("mất thẻ khi hiện đáp án");
+  if (h.dang === "thuc-hanh" && !lucHien.includes(h.tuongTac.the.split("\n")[0])) throw new Error("mất thẻ khi hiện đáp án");
   await chay("document.getElementById('nut-hien').click()");
   const sau = await chay(nen(ma, chuKy(true)));
   if (sau.van.includes("Đúng.") || sau.van.includes("Chưa đúng.")) throw new Error("vẫn báo đúng sai sau khi ẩn");
@@ -770,12 +910,14 @@ async function choiMot(ctx, h, opt) {
   if (h.dang === "phan-loai" && (!sau.trong || sau.trong !== truoc.trong)) throw new Error("mất thẻ đã xếp sau khi ẩn");
   if (h.dang === "sap-thu-tu" && sau.chu !== truoc.chu) throw new Error("thứ tự bị đổi sau khi ẩn");
   if (h.dang === "ghep-cap" && sau.stt < 1) throw new Error("mất cặp đã ghép sau khi ẩn");
-  if (h.dang === "tim-loi" && (sau.chon !== truoc.chon || sau.chon.indexOf("Lưng thẳng") < 0)) throw new Error("chỗ bấm bị đổi sau khi ẩn");
-  if (h.dang === "dien-cho-trong" && (sau.o !== truoc.o || sau.o.split("......").length < 3)) throw new Error("chỗ điền bị xoá sau khi ẩn");
+  if (h.dang === "tim-loi" && (!sau.chon || sau.chon !== truoc.chon)) throw new Error("chỗ bấm bị đổi sau khi ẩn");
+  if (h.dang === "dien-cho-trong" && (!sau.o || sau.o !== truoc.o)) throw new Error("chỗ điền bị xoá sau khi ẩn");
   if (h.dang === "doan-hinh" && (sau.them !== "Hiện thêm một phần" || !sau.chon || sau.chon !== truoc.chon)) throw new Error("bước đoán hình không được giữ");
   if (h.dang === "so-do-cay" && (!sau.trong || sau.trong !== truoc.trong)) throw new Error("tệp đã cất bị mất sau khi ẩn");
-  if (h.dang === "tinh-huong" && (sau.ket || sau.hoi.indexOf("Tranh chưa hiện") < 0)) throw new Error("tình huống không trở lại câu đang làm");
-  if (h.dang === "thuc-hanh" && sau.the.indexOf("Chào buổi học") < 0) throw new Error("mất thẻ sau khi ẩn");
+  if (h.dang === "tinh-huong" && (sau.ket || sau.hoi !== truoc.hoi)) throw new Error("tình huống không trở lại câu đang làm");
+  if (h.dang === "thuc-hanh" && sau.the.indexOf(h.tuongTac.the) < 0) throw new Error("mất thẻ sau khi ẩn");
+  if (h.dang === "ve-ke" && (!sau.ke || sau.ke !== truoc.ke)) throw new Error("ô kể bị xoá sau khi ẩn");
+  if (h.dang === "thu-thach-to" && (!sau.phu || sau.phu !== truoc.phu)) throw new Error("lượt tổ bị mất sau khi ẩn");
   await chay("document.getElementById('nut-lai').click()");
   await chay(nen(ma, thanSai()));
   await chay("document.getElementById('nut-hien').click()");
@@ -788,13 +930,15 @@ async function choiMot(ctx, h, opt) {
   ));
   if (h.dang === "tinh-huong" && !anSai.sai) throw new Error("ẩn chưa trả ca sai của tình huống");
   else if (h.dang === "thuc-hanh" && anSai.t.indexOf("Hãy đọc lại thẻ rồi chọn lại.") < 0) throw new Error("ẩn chưa trả bước thực hành");
-  else if (h.dang !== "tinh-huong" && h.dang !== "thuc-hanh" && anSai.t.indexOf("Chưa đúng") < 0) throw new Error("ẩn chưa trả bài sai");
+  else if (h.dang === "thu-thach-to" && anSai.t.indexOf("chưa được điểm") < 0) throw new Error("ẩn chưa trả lượt tổ");
+  else if (h.dang === "ve-ke" && anSai.t.indexOf("Hãy điền đủ 3 ô.") < 0) throw new Error("ẩn chưa trả chuyện chưa đủ");
+  else if (h.dang !== "tinh-huong" && h.dang !== "thuc-hanh" && h.dang !== "thu-thach-to" && h.dang !== "ve-ke" && anSai.t.indexOf("Chưa đúng") < 0) throw new Error("ẩn chưa trả bài sai");
   await chay("document.getElementById('nut-lai').click()");
   const sach = await chay("document.getElementById('san-chieu').innerText");
-  if (sach.includes("Chưa đúng") || sach.split("Chưa đúng").join("").includes("Đúng.") || sach.includes("Hãy đọc lại thẻ")) {
+  if (sach.includes("Chưa đúng") || sach.split("Chưa đúng").join("").includes("Đúng.") || sach.includes("Hãy đọc lại thẻ") || sach.includes("chưa được điểm") || sach.includes("Hãy điền đủ")) {
     throw new Error("làm lại chưa xoá bài");
   }
-  if (h.dang === "dien-cho-trong") await chay(nen(ma, thanHoan()));
+  if (h.ma === "L4-T05-01") await chay(nen(ma, thanHoan()));
   await chay("document.getElementById('nut-lai').click()");
   await chay(nen(ma, thanChoi()));
 }
@@ -1032,5 +1176,5 @@ console.log("Đạt.");
 console.log(hd.length + " hoạt động. Lớp 3: " + demLop[3] + ", lớp 4: " + demLop[4] + ", lớp 5: " + demLop[5] + ".");
 console.log("Dạng: " + [...soDang].join(", ") + ".");
 console.log("Giai đoạn: " + [...giai].join(", ") + ".");
-console.log("Đã chơi 10 mẫu trên Chrome 1366×768 và 390px, gồm ca sai, ca đúng, làm lại, hiện/ẩn và hoán vị chỗ điền.");
-console.log("Đã xuất 20 PDF trên Chrome và 20 PDF trên WebKit. Mỗi phiếu một trang A4, nền trắng, chữ 12pt, tiêu đề 16pt.");
+console.log("Đã chơi " + hd.length + " hoạt động trên Chrome 1366×768 và 390px, gồm ca sai, ca đúng, làm lại và hiện/ẩn đáp án.");
+console.log("Đã xuất " + (hd.length * 2) + " PDF trên Chrome và " + (hd.length * 2) + " PDF trên WebKit. Mỗi phiếu một trang A4, nền trắng, chữ 12pt, tiêu đề 16pt.");

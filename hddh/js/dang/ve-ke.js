@@ -122,7 +122,7 @@
       tb = el("p", { class: "tb", "aria-live": "polite", text: bao });
       xem.addEventListener("click", function () {
         var du = o.every(function (k) { return k.tranh && k.cau; });
-        bao = du ? "Đủ 3 tranh. Chuyện khác vẫn được nếu kể được việc làm với máy tính." : "Hãy điền đủ 3 ô.";
+        bao = du ? (t.xong || "Đủ 3 tranh. Chuyện khác vẫn được nếu kể được việc làm với máy tính.") : "Hãy điền đủ 3 ô.";
         veLai();
       });
       khung.appendChild(el("div", { class: "chan-viec" }, [xem, tb]));
