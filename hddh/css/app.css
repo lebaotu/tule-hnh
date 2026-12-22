@@ -638,13 +638,40 @@ body.dang-chieu .khay { display: none; }
   .in-hinh .tranh { width: 52mm; height: 36mm; max-height: none; }
   .in-hang { display: flex; justify-content: space-between; gap: 6mm; margin: 0 0 1.4mm; }
   .in-hang p { margin: 0; }
-  .in-o { display: inline-block; min-width: 8mm; border-bottom: 0.4mm solid #16244a; text-align: center; }
+  .in-o { display: inline-block; min-width: 14mm; min-height: 8mm; border-bottom: 0.4mm solid #16244a; text-align: center; vertical-align: bottom; }
+  .in-so, .in-chu { min-width: 14mm; }
+  .in-tu { min-height: 9mm; padding: 0 1.5mm; }
+  .in-dong { display: block; min-height: 18mm; border-bottom: 0.4mm solid #16244a; }
+  .goi-cham { margin-top: 1mm; }
   .khoanh { border: 0.5mm solid #d4445a; padding: 0 1mm; }
   .in-cay { margin: 0; padding-left: 4mm; }
   .in-hai { display: flex; gap: 8mm; }
   .in-hai > div { flex: 1; }
   .the-in { border-left: 1.4mm solid #d99a1e; padding-left: 3mm; white-space: pre-line; margin: 0 0 2mm; }
 }
+body.dang-in { height: auto; min-height: 0; margin: 0; background: #fff; }
+body.dang-in > *:not(#vung-in) { display: none !important; }
+body.dang-in #vung-in { display: block !important; width: 210mm; box-sizing: border-box; padding: 10mm; margin: 0; background: #fff !important; }
+body.dang-in #vung-in, body.dang-in #vung-in * { color: #16244a !important; background: #fff !important; }
+body.dang-in .phieu { font-size: 12pt; line-height: 1.3; }
+body.dang-in .phieu-dau { display: flex; gap: 6mm; align-items: center; margin-bottom: 2mm; }
+body.dang-in .phieu-dau img { width: 14mm; height: 14mm; }
+body.dang-in .phieu h1 { font-size: 16pt; margin: 0 0 1mm; }
+body.dang-in .phieu p { margin: 0 0 1.2mm; }
+body.dang-in .in-hinh { width: 52mm; height: 36mm; margin: 0 0 2mm; }
+body.dang-in .in-hinh .tranh { width: 52mm; height: 36mm; max-height: none; }
+body.dang-in .in-hang { display: flex; justify-content: space-between; gap: 6mm; margin: 0 0 1.4mm; }
+body.dang-in .in-hang p { margin: 0; }
+body.dang-in .in-o { display: inline-block; min-width: 14mm; min-height: 8mm; border-bottom: 0.4mm solid #16244a; text-align: center; vertical-align: bottom; }
+body.dang-in .in-so, body.dang-in .in-chu { min-width: 14mm; }
+body.dang-in .in-tu { min-height: 9mm; padding: 0 1.5mm; }
+body.dang-in .in-dong { display: block; min-height: 18mm; border-bottom: 0.4mm solid #16244a; }
+body.dang-in .goi-cham { margin-top: 1mm; }
+body.dang-in .khoanh { border: 0.5mm solid #d4445a; padding: 0 1mm; }
+body.dang-in .in-cay { margin: 0; padding-left: 4mm; }
+body.dang-in .in-hai { display: flex; gap: 8mm; }
+body.dang-in .in-hai > div { flex: 1; }
+body.dang-in .the-in { border-left: 1.4mm solid #d99a1e; padding-left: 3mm; white-space: pre-line; margin: 0 0 2mm; }
 @media (max-width: 980px) {
   .loc { grid-template-columns: 1fr 1fr; }
   .lop, .nen { grid-column: 1 / -1; }
@@ -655,7 +682,24 @@ body.dang-chieu .khay { display: none; }
   .so-tuan { font-size: 4rem; }
 }
 @media (max-width: 720px) {
-  .chieu .khung { grid-template-columns: 1fr; grid-template-rows: auto; }
+  .chieu { overflow: hidden; }
+  #san-chieu { overflow: auto; }
+  .chieu .khung { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; flex: none; }
+  .chieu .nut-lua,
+  .chieu .chip,
+  .chieu .manh,
+  .chieu .ten-nhom,
+  .chieu .thu-muc {
+    min-height: 44px;
+    height: auto;
+    flex: none;
+  }
+  .chieu .luoi-chon { grid-auto-rows: auto; flex: none; }
+  .chieu .bo-chon .nut-lua,
+  .chieu .bo-tinh .nut-lua,
+  .chieu .bo-thuc .nut-lua,
+  .chieu .bo-ghep .cot-ghep .nut-lua,
+  .chieu .bo-to .nut-lua { height: auto; flex: none; min-height: 44px; }
   .chieu .vung-hinh,
   .chieu .de-chieu,
   .chieu .ds-sap,

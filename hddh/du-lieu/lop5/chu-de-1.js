@@ -54,7 +54,7 @@
           y: ["Soạn một đoạn văn.", "Nghe một bài hát.", "Xem một bản đồ."],
           dung: 0
         },
-        { hoi: "Kể một việc khác em làm được bằng máy tính.", mo: true }
+        { hoi: "Kể một việc khác em làm được bằng máy tính.", mo: true, cham: "Chấp nhận một việc máy tính làm được, ví dụ xem ảnh hoặc tính một phép tính." }
       ]
     },
     dapAnThay: "Màn chiếu: Soạn một đoạn văn.\nCâu mở. Chấp nhận một việc máy tính làm được, ví dụ xem ảnh hoặc tính một phép tính."

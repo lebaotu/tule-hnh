@@ -55,7 +55,7 @@
             y: ["Mũ của em màu đỏ.", "Nắng gắt bên ngoài.", "Mũ đang để trên móc."],
             dung: 1
           },
-          { hoi: "Viết một tin giúp em quyết định mang sách Toán.", mo: true }
+          { hoi: "Viết một tin giúp em quyết định mang sách Toán.", mo: true, cham: "Chấp nhận câu cho biết em cần sách Toán, ví dụ ngày mai có tiết Toán." }
         ]
       },
       dapAnThay: "Màn chiếu: Mây đen thường báo trời sắp mưa.\nPhiếu câu 1: Nắng gắt bên ngoài.\nPhiếu câu 2: Câu mở. Chấp nhận câu cho biết em cần sách Toán, ví dụ ngày mai có tiết Toán."
@@ -171,7 +171,7 @@
           { hoi: "Xem trong cặp mình còn quyển Tiếng Việt.", y: ["1", "2", "3", "4"], dung: 1 },
           { hoi: "Quyết định dùng chung một quyển.", y: ["1", "2", "3", "4"], dung: 2 },
           { hoi: "Mở sách ra đúng bài hôm nay.", y: ["1", "2", "3", "4"], dung: 3 },
-          { hoi: "Kể một lần em nhận một tin rồi mới quyết định việc làm.", mo: true }
+          { hoi: "Kể một lần em nhận một tin rồi mới quyết định việc làm.", mo: true, cham: "Chấp nhận một việc em làm sau khi nghe tin." }
         ]
       },
       dapAnThay: "Nghe bạn nói quên sách ở nhà. là 1\nXem trong cặp mình còn quyển Tiếng Việt. là 2\nQuyết định dùng chung một quyển. là 3\nMở sách ra đúng bài hôm nay. là 4\nCâu mở. Chấp nhận một việc em làm sau khi nghe tin."

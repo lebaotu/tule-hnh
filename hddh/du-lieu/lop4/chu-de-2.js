@@ -19,7 +19,7 @@
     chuanBi: "Máy chiếu. Phiếu cho từng em sau phần chiếu.",
     buocThay: [
       "Mở hình trang lớp bị mất tên các phần.",
-      "Em điền lần lượt bốn chỗ trống bằng từ trong ngân hàng.",
+      "Ba chỗ đầu nhận văn bản, hình ảnh hoặc âm thanh. Đổi thứ tự vẫn đúng. Chỗ cuối chỉ là siêu liên kết.",
       "Chốt đáp án và chỉ lại từng phần trên hình."
     ],
     buocTro: [
@@ -39,15 +39,15 @@
       de: "Trang web của lớp bị mất tên các phần. Hãy điền lại cho đúng.",
       mau: "Trên trang có {{1}}, có {{2}}, có {{3}} và có {{4}} để bấm sang trang khác.",
       cho: [
-        { id: "1", dung: "văn bản" },
-        { id: "2", dung: "hình ảnh" },
-        { id: "3", dung: "âm thanh" },
+        { id: "1", dung: "văn bản", nhom: "loai" },
+        { id: "2", dung: "hình ảnh", nhom: "loai" },
+        { id: "3", dung: "âm thanh", nhom: "loai" },
         { id: "4", dung: "siêu liên kết" }
       ],
       nganHang: ["văn bản", "hình ảnh", "âm thanh", "siêu liên kết", "bìa vở"]
     },
     phieu: {
-      huongDan: "Điền loại thông tin vào chỗ trống. Có một từ không dùng.",
+      huongDan: "Điền vào chỗ trống. Ba chỗ đầu nhận văn bản, hình ảnh hoặc âm thanh, đổi thứ tự vẫn đúng. Chỗ cuối chỉ nhận siêu liên kết. Có một từ không dùng.",
       cau: [
         {
           hoi: "Dòng chữ trên trang là loại thông tin nào?",
@@ -61,6 +61,6 @@
         }
       ]
     },
-    dapAnThay: "Chỗ trống: văn bản, hình ảnh, âm thanh, siêu liên kết. Từ không dùng: bìa vở."
+    dapAnThay: "Ba chỗ đầu: văn bản, hình ảnh, âm thanh, đổi thứ tự vẫn đúng. Chỗ bấm sang trang khác: siêu liên kết. Từ không dùng: bìa vở."
   });
 })();

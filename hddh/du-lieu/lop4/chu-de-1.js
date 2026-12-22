@@ -117,7 +117,7 @@
             y: ["Lưng thẳng, vai thả.", "Mắt nhìn sát vào màn hình.", "Hai bàn chân đặt trên sàn."],
             dung: 1
           },
-          { hoi: "Nói một việc em sẽ sửa ở chỗ ngồi gõ của mình.", mo: true }
+          { hoi: "Nói một việc em sẽ sửa ở chỗ ngồi gõ của mình.", mo: true, cham: "Chấp nhận một việc sửa tư thế, ví dụ ngồi lùi ra hoặc dùng nhiều ngón hơn." }
         ]
       },
       dapAnThay: "Chỗ sai: Mắt nhìn sát vào màn hình. Chỉ gõ bằng hai ngón trỏ.\nCâu mở. Chấp nhận một việc sửa tư thế, ví dụ ngồi lùi ra hoặc dùng nhiều ngón hơn."

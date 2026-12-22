@@ -22,14 +22,20 @@
     return el("div", { class: "in-hinh" }, [C().veHinh(id, buoc)]);
   }
 
+  function rongViet(text) {
+    var n = Array.from(String(text || "")).length;
+    return Math.max(22, Math.ceil(n * 4.8)) + "mm";
+  }
+
   function cauMo(el, hd, laDapAn) {
     var ds = [];
     var cau = (hd.phieu && hd.phieu.cau) || [];
     var i;
     for (i = 0; i < cau.length; i++) {
       if (!cau[i].mo) continue;
-      ds.push(el("p", { text: laDapAn ? cau[i].hoi + " — Câu mở." : cau[i].hoi }));
-      if (!laDapAn) ds.push(el("p", { text: "................................................................" }));
+      ds.push(el("p", { text: cau[i].hoi }));
+      if (laDapAn) ds.push(el("p", { class: "goi-cham", text: "Câu mở. " + (cau[i].cham || "") }));
+      else ds.push(el("p", { class: "in-dong" }));
     }
     return ds;
   }
@@ -78,7 +84,7 @@
     (t.muc || []).forEach(function (m, i) { thu[m.id] = String(i + 1); });
     xao.forEach(function (m) {
       var hang = el("p", { class: "in-hang" });
-      hang.appendChild(el("span", { class: "in-o", text: laDapAn ? thu[m.id] : " " }));
+      hang.appendChild(el("span", { class: "in-o in-so", text: laDapAn ? thu[m.id] : " " }));
       hang.appendChild(el("span", { text: m.text }));
       than.push(hang);
     });
@@ -99,7 +105,7 @@
     (t.cotTrai || []).forEach(function (o, i) {
       var hang = el("p", { class: "in-hang" });
       hang.appendChild(el("span", { text: (i + 1) + ". " + o.text }));
-      hang.appendChild(el("span", { class: "in-o", text: laDapAn ? (vi[dung[o.id]] || " ") : " " }));
+      hang.appendChild(el("span", { class: "in-o in-chu", text: laDapAn ? (vi[dung[o.id]] || " ") : " " }));
       cotT.appendChild(hang);
     });
     phai.forEach(function (o, i) {
@@ -126,24 +132,59 @@
     return than;
   }
 
+  function daiNhom(t, o) {
+    var dai = o.dung;
+    var i;
+    if (!o.nhom) return dai;
+    for (i = 0; i < t.cho.length; i++) {
+      if (t.cho[i].nhom === o.nhom && Array.from(t.cho[i].dung).length > Array.from(dai).length) dai = t.cho[i].dung;
+    }
+    return dai;
+  }
+
+  function chuThichDien(t) {
+    var nhom = {};
+    var ds = [];
+    var k;
+    (t.cho || []).forEach(function (c) {
+      if (!c.nhom) return;
+      nhom[c.nhom] = nhom[c.nhom] || [];
+      nhom[c.nhom].push(c.dung);
+    });
+    Object.keys(nhom).forEach(function (id) {
+      if (nhom[id].length > 1) ds.push(nhom[id].join(", ") + ": đổi thứ tự vẫn đúng.");
+    });
+    (t.cho || []).forEach(function (c) {
+      if (!c.nhom) ds.push("«" + c.dung + "» chỉ nhận một đáp án.");
+    });
+    return ds.length ? "Cách chấm: " + ds.join(" ") : "";
+  }
+
   function dien(el, hd, laDapAn, t) {
     var cau = el("p");
     var phan = String(t.mau || "").split(/(\{\{[^}]+\}\})/);
     var than = [hinh(el, hd, null)];
+    var chu;
     if (t.de) than.push(el("p", { text: t.de }));
     phan.forEach(function (doan) {
       var m = doan.match(/^\{\{([^}]+)\}\}$/);
-      var dung, k;
+      var o, k;
       if (!m) {
         cau.appendChild(document.createTextNode(doan));
         return;
       }
-      dung = "";
-      for (k = 0; k < (t.cho || []).length; k++) if (t.cho[k].id === m[1]) dung = t.cho[k].dung;
-      cau.appendChild(laDapAn ? el("span", { class: "khoanh", text: dung }) : el("span", { class: "in-o", text: " " }));
+      o = null;
+      for (k = 0; k < (t.cho || []).length; k++) if (t.cho[k].id === m[1]) o = t.cho[k];
+      if (!o) return;
+      if (laDapAn) cau.appendChild(el("span", { class: "khoanh", text: o.dung }));
+      else cau.appendChild(el("span", { class: "in-o in-tu", style: "min-width:" + rongViet(daiNhom(t, o)) }));
     });
     than.push(cau);
     than.push(el("p", { text: "Từ gợi ý: " + (t.nganHang || []).join(", ") + "." }));
+    if (laDapAn) {
+      chu = chuThichDien(t);
+      if (chu) than.push(el("p", { class: "goi-cham", text: chu }));
+    }
     return than;
   }
 
@@ -154,9 +195,16 @@
       var tep = (t.tep || []).filter(function (tp) { return tp.dung === nut.id; });
       li.appendChild(el("p", { text: nut.ten }));
       if (!nut.con.length) {
-        li.appendChild(el("p", {
-          text: laDapAn ? (tep.length ? tep.map(function (tp) { return tp.ten; }).join(", ") : "—") : "Viết tên tệp: ........................"
-        }));
+        if (laDapAn) {
+          li.appendChild(el("p", { text: tep.length ? tep.map(function (tp) { return tp.ten; }).join(", ") : "—" }));
+        } else {
+          var dai = "Ảnh sân trường";
+          tep.forEach(function (tp) { if (Array.from(tp.ten).length > Array.from(dai).length) dai = tp.ten; });
+          li.appendChild(el("p", { class: "in-hang" }, [
+            "Viết tên tệp: ",
+            el("span", { class: "in-o in-tu", style: "min-width:" + rongViet(dai) })
+          ]));
+        }
       }
       nut.con.forEach(function (c) { li.appendChild(veCay(c)); });
       ul.appendChild(li);
