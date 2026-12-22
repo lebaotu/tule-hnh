@@ -1,9 +1,0 @@
-# Gợi ý theo đề tài — bản thử V3
-
-- Mở Xưởng → Soạn nâng cao → nhập tên sáng kiến → bước 2. Chọn Đủ 10 câu hoặc Rút gọn 4 ý (2/5/6/8). Mỗi câu có 3 phương án theo 13 nhóm nội dung; đề tài chưa khớp dùng khung chung. Chạm mẫu để điền; đổi mẫu nếu ô vẫn giữ nguyên mẫu, còn nội dung đã chỉnh tay thì mẫu mới nối xuống dòng, không mất chữ. Có thể sửa ngay.
-- Mẫu mang nhãn **Mẫu dự kiến**; nếu dữ liệu, ngày áp dụng hoặc minh chứng chưa biết, giữ nhãn bổ sung. Nội dung do máy gợi ý được ghi nguồn `may-sinh`, chưa duyệt. Cờ tùy chọn `phongVan[].mauDeXuat` giữ nguồn cả khi thầy sửa hoặc bỏ tiền tố, tương thích JSON v1 cũ; xóa sạch ô rồi tự nhập mới mới bỏ cờ. Không tạo số liệu hoặc xác nhận tự động.
-- Bước 3: mở Gợi ý theo đề tài của từng mục có nội dung phù hợp, thêm đoạn dự kiến độc lập (không ghi đè đoạn đang có). Mở Sửa nội dung ở đoạn văn để sửa và tự lưu; bấm Lưu sửa để cập nhật phần xem. Mục sửa trực tiếp được giữ khi quay lại chỉnh bước 2. Không tự đánh dấu duyệt.
-- Bước 4: gợi ý rà các mục còn nhãn và nút mở đúng mục bản thảo. Không tự tích bảng kiểm.
-- Bước 5: hướng dẫn chọn Word/JSON, rà dữ liệu theo đề tài, nút mở mục cần kiểm tra. Không thêm bước bắt buộc. Màn chào Soạn sáng kiến một chạm V2 độc lập, không đổi.
-- `interview-samples.mjs` chứa hàm gợi ý, phụ thuộc `topic-bank.mjs`; phần tương ứng được nhúng trực tiếp trong index để chạy offline. `draft.mjs` nhận dạng tiền tố mẫu dự kiến là nội dung máy sinh cần duyệt; đồng bộ đoạn P(), nguồn câu trả lời với bản nhúng.
-- Chạy `node test-interview-samples.mjs` để kiểm nguồn mẫu, nhãn, 10/4 câu, JSON, giữ nội dung đã sửa và Word. Bản thử không tự gộp hay phát hành.
