@@ -106,27 +106,39 @@ $('#build').onclick=()=>{
 };
 $('#oneForm').onsubmit=e=>{
  e.preventDefault();
- if(!ready())return;
  if(!secret.value.trim()){
   $('#oneStatus').textContent='Nhập khoá Gemini hoặc chọn cách dán qua ChatGPT/Gemini.';
-  $('#openAI').focus();return;
+  $('#pasteArea').open=true;
+  openAI(e);return;
  }
+ if(!ready())return;
  startDraft(fromForm());
  runWriter();
 };
 function showProgress(){
- const {totals,items}=report(draft);
+ const {totals,items,measures,missing}=report(draft);
+ const pasted=hasPastedContent(draft);
+ // Older pasted drafts may have a stale finished flag.
+ if(missing)draft.writer.finished=false;
  const completed=items.filter(j=>j.count).length;
  const failures=items.filter(j=>j.issue);
  const total=totals.at(-1);
- $('#meter').max=items.length;
+ const minimum=items.filter(j=>!j.bp).length+measures.count+measures.missing;
+ $('#meter').max=minimum;
  $('#meter').value=completed;
- $('#total').textContent='Mẫu 03 · '+total.count.toLocaleString('vi-VN')+' / 9.310 từ · '+completed+'/'+items.length+' phần viết · Chi tiết';
+ $('#total').textContent='Mẫu 03 · '+total.count.toLocaleString('vi-VN')+' / 9.310 từ · '+completed+
+  (measures.planned?'/'+items.length:'')+' phần viết · Chi tiết';
  const rows=[...totals.filter(t=>!groups.includes(t.id)||t.min),
   ...items.filter(j=>j.bp||j.id==='PL').map(j=>({id:j.key,min:j.bp?320:0,count:j.count}))];
  $('#counts').innerHTML=rows.map(r=>'<span class="'+(r.count<r.min?'short':'')+'">'+r.id+' · '+(r.count?'Đã viết '+r.count:'Chưa viết')+(r.min?' / '+r.min:'')+' từ</span>').join('');
- $('#notice').textContent=running?'Đã lưu từng phần trên máy. Có thể dừng để xem và sửa.':
-  (failures.length?'Cần rà lại — '+failures.map(j=>j.key+' ('+j.issue+')').join(' · '):'Đã đạt mức từ. Kiểm tra dữ kiện, bảng và chữ đỏ trước khi duyệt.');
+ const range=measures.overflow?'Mục 7.3 vượt quá 7 biện pháp. Cần rà lại số thứ tự trong phạm vi 5–7 biện pháp. ':measures.planned?'':'Mục 7.3 có '+measures.count+' biện pháp. Cần 5–7 biện pháp, chưa có dàn ý xác định số lượng.'+
+  (measures.missing?' Còn thiếu ít nhất '+measures.missing+' biện pháp.':'')+' ';
+ const short=totals.filter(t=>t.min&&t.count&&t.count<t.min&&!failures.some(j=>j.key===t.id));
+ const warnings=[...failures,...short.map(t=>({key:t.id,issue:'còn ngắn'}))];
+ const note=running?'Đã lưu từng phần trên máy. Có thể dừng để xem và sửa.':
+  (warnings.length?'Cần rà lại — '+warnings.map(j=>j.key+' ('+j.issue+')').join(' · '):missing||measures.overflow?'':'Đã đạt mức từ. Kiểm tra dữ kiện, bảng và chữ đỏ trước khi duyệt.');
+ $('#notice').textContent=range+note;
+ $('#resume').textContent=pasted&&missing?'Viết tiếp các mục còn thiếu':'Tiếp tục viết';
  $('#stop').hidden=!running;
  $('#resume').hidden=!!running||draft.writer.finished;
  $('#retry').hidden=!!running||!lastFailure;
@@ -148,7 +160,7 @@ async function runWriter(only,instruction){
  try{
   await writeArticle(draft,{ask:request(running.signal,notify),status,only,instruction,
    save(){saveLocalDraft(draft);showProgress()}});
-  message=only?'Đã viết lại '+only:'Đã viết và rà soát bản thảo';
+  message=only?'Đã viết lại '+only:draft.writer.finished?'Đã viết và rà soát bản thảo':'Bản thảo còn thiếu mục';
  }catch(e){
   lastFailure={only,instruction};
   message=phase+' · '+(running.signal.aborted?'Đã dừng.':e.name==='QuotaExceededError'?'Bộ nhớ đầy. Hãy tải JSON.':e.message);

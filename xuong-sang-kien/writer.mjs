@@ -50,14 +50,25 @@ function textOf(k){
  return k.text??k.items?.join(' ')??(k.hang?[k.tenBang,...k.cot,...k.hang.flat()].join(' '):k.chuThich);
 }
 const words = blocks=>blocks.map(textOf).join(' ').match(/\S+/g)?.length||0;
+// Without a plan we know which numbers are present, not the final length.
+function measureStatus(d){
+ const blocks=section(d,'7.3').khoi;
+ const present=new Set(blocks.filter(k=>k.bp&&words([k])).map(k=>k.bp));
+ const planned=d.writer.plan?.measures.length;
+ const required=Array.from({length:planned??Math.max(0,...present)},(_,i)=>i+1);
+ const gaps=required.filter(n=>!present.has(n));
+ const missing=planned?gaps.length:Math.max(5-present.size,gaps.length);
+ const overflow=blocks.some(k=>/^[*\s]*Biện pháp\s+(?:[89]|\d{2,})\b/iu.test(k.text));
+ return {planned,required,count:present.size,missing,overflow};
+}
 export function jobs(d){
  const result=[];
  for(const m of [...d.banMoTa.muc,section(d,'PL')]){
   const id=m.so;
   if(groups.includes(id)||fixed.includes(id))continue;
   if(id==='7.3'){
-   const n=d.writer.plan?.measures.length||Math.max(5,...m.khoi.map(k=>k.bp||0));
-   for(let bp=1;bp<=n;bp++)result.push({id,bp,key:id+'.'+bp,title:'Biện pháp '+bp,target:Math.ceil(4450/n)});
+   const {planned,required}=measureStatus(d);
+   for(const bp of required)result.push({id,bp,key:id+'.'+bp,title:'Biện pháp '+bp,target:planned?Math.ceil(4450/planned):320});
   }else result.push({id,key:id,title:m.tieuDe,target:limits[id]||targets[id]||0});
  }
  return result;
@@ -93,23 +104,49 @@ export function report(d){
   }
   j.issue=[...new Set(issues)].join(', ');
  }
- return {totals,items};
+ const measures=measureStatus(d);
+ const missing=items.some(j=>!j.count)||measures.missing>0;
+ return {totals,items,measures,missing};
 }
 
-// Conservatively mark unsupported numeric claims, including numbers inside cells.
-function guard(value){
- return value.normalize('NFC').replace(/\[(?:CẦN SỐ LIỆU|CHƯA XÁC NHẬN|MINH CHỨNG BỔ SUNG)(?::[^\]\n]*)?\]|(?:Bước|Hình|Biện pháp|lớp|khối|mục|Bảng) +\d+(?:\.\d+)*\b(?![%/])|^\d+[.)] +|\d+(?:[.,:/–-]\d+)*(?:\s*%|\/[\p{L}\d/-]+)?/gimu,
-  token=>/^\d/.test(token)&&!/^\d+[.)] +$/.test(token)?(/[\/–-]/.test(token)?unknown:dataGap):token)
-  .replace(/(?:đã (?:đạt|giảm|tăng|triển khai|thực hiện|áp dụng|hoàn thành)|kết quả (?:khảo sát|cho thấy)|theo (?:quyết định|thông tư|công văn))[^.!?\n]*/giu,
-    claim=>claim.includes('[')?claim:unknown+' '+claim);
+// Mask factual claims, not quantities in instructions or product names.
+// Keep existing placeholders intact and put a single verification note at the end.
+const documentCode=/\b\d+(?:\/\d{4})?\/\p{Lu}[\p{Lu}\d/-]*/gu;
+const calendarDate=/\b(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{4}|\d{1,2}[/-]\d{1,2}[/-]\d{2}|\d{1,2}\/\d{4})\b|(?:ngày\s+\d{1,2}(?:\s+tháng\s+|\/)\d{1,2}(?:(?:\s+năm\s+|\/)\d{2,4})?|tháng\s+\d{1,2}\s+năm\s+\d{4})\b/giu;
+const schoolYear=/(năm học\s+)\d{4}(?:\s*[-–—/]\s*\d{4})?|\b(?:19|20)\d{2}\s*[-–—]\s*(?:19|20)\d{2}\b/giu;
+const application=/áp dụng|triển khai|thực nghiệm|thí điểm|vận dụng/iu;
+const survey=/khảo sát|thống kê|kết quả|ghi nhận|đo được|trước khi áp dụng|sau khi áp dụng/iu;
+function guard(value,timeColumn=false){
+ let verify=false;
+ const redact=()=>{verify=true;return '…'};
+ const text=value.normalize('NFC').split(/(\[(?:CẦN SỐ LIỆU|CHƯA XÁC NHẬN|MINH CHỨNG BỔ SUNG)(?::[^\]\n]*)?\])/iu)
+  .map((part,i)=>i%2?part:part.split(/(?<=[.!?])\s+(?=\p{Lu})/u).map(sentence=>{
+   let s=sentence.replace(documentCode,redact)
+    .replace(/((?:quyết định|nghị định|thông tư|công văn|nghị quyết|(?:kế hoạch|văn bản)\s+số)\s+(?:số\s+)?)\d+\b/giu,(_,prefix)=>prefix+redact())
+    .replace(calendarDate,redact)
+    .replace(/\d+(?:[.,]\d+)?\s*(?:%|phần trăm)/giu,dataGap);
+   if(timeColumn===true||application.test(s)){
+    s=s.replace(schoolYear,(_,prefix)=>(prefix||'')+redact())
+     .replace(/((?:từ|vào|trong|đến|bắt đầu)\s+(?:năm\s+)?|áp dụng năm\s+)\d{4}\b/giu,(_,prefix)=>prefix+redact());
+   }
+   s=s.replace(/\b\d+\s*\/\s*\d+(?=\s*(?:học sinh|em|người|giáo viên|phiếu))/giu,dataGap)
+    .replace(/\b\d+(?:\s*\/\s*\d+)?(?=\s*(?:em|học sinh|giáo viên|người)\s+(?:đã |đều )?(?:đạt|hoàn thành|trả lời|làm đúng|tiến bộ|đồng ý))/giu,dataGap)
+    .replace(/((?:đã đạt|đạt được|tăng|giảm|tiết kiệm được|điểm trung bình(?: là)?)\s+)\d+(?:[.,]\d+)?(?=\s*(?:điểm|phút|giờ|đồng|em|học sinh|lần))/giu,'$1'+dataGap);
+   if(survey.test(s)){
+    s=s.replace(/\b\d+\s*\/\s*\d+\b|\b\d+(?:[.,]\d+)?(?=\s*(?:học sinh|em(?!\p{L})|giáo viên|phiếu|người|điểm|phút|giờ|lượt|đồng))/giu,
+     (value,index)=>/nhóm\s+(?:(?:có|gồm|từ)\s+)?$/iu.test(s.slice(0,index))?value:dataGap);
+   }
+   return s;
+  }).join(' ')).join('');
+ return verify&&!text.includes('[CHƯA XÁC NHẬN')?text+' '+unknown:text;
 }
 const generated={nguon:'may-sinh',daDuyet:false};
 function paragraph(text){return {loai:'doan',text,...generated}}
 function makeTable(id,rows,cols){
  const t=tables.get(id);
- const cot=t?.cot||cols.map(guard);
+ const cot=t?.cot||cols.map(s=>guard(s));
  const hang=rows.map(row=>row.map((s,i)=>{
-  if(id==='7.1'&&i===0&&!s.startsWith('['))return unknown;
+  if(id==='7.1'&&i===0&&!s.startsWith('['))return guard(s,true)||unknown;
   if((id==='9.3'&&(i===2||i===3))||(id==='6.4'&&i===1)||(['9.1','9.2'].includes(id)&&i>0))return s.startsWith('[')?guard(s):dataGap;
   return guard(s)||unknown;
  }));
@@ -145,10 +182,10 @@ export function parseArticle(d,source){
    }
    const width=tables.get(m.so)?.cot.length||cols.length;
    if(width<=12&&cols.length===width&&rows.length&&rows.every(r=>r.length===width))block=makeTable(m.so,rows,cols);
-   else block=paragraph(unknown+' '+guard([cols,...rows].map(r=>r.join(' | ')).join('\n')));
+   else block=paragraph(guard([cols,...rows].map(r=>r.join(' | ')).join('\n'))+' '+unknown);
   }else{
-   const number=line.match(/^[*\s]*Biện pháp\s+([1-7])\b/iu);
-   if(m.so==='7.3'&&number)bp=+number[1];
+   const number=line.match(/^[*\s]*Biện pháp\s+(\d+)\b/iu);
+   if(m.so==='7.3'&&number)bp=+number[1]<=7?+number[1]:0;
    const img=line.match(/^\**Hình\s+\d+[.:]\s*(.+)/iu);
    block=img?figure(img[1]):paragraph(guard(line));
   }
@@ -156,7 +193,7 @@ export function parseArticle(d,source){
   m.khoi.push({...block,nguon:'dan-tu-agent'});
  }
  renumber(d);
- d.writer.finished=true;
+ d.writer.finished=!report(d).missing;
  return d;
 }
 
@@ -181,7 +218,10 @@ function replacePart(d,j,p){
   blocks.unshift(paragraph('* Biện pháp '+j.bp+'. '+name));
   blocks.push(figure(p.figure));
   for(const b of blocks)b.bp=j.bp;
-  m.khoi=m.khoi.filter(b=>b.bp!==j.bp).concat(blocks).sort((a,b)=>(a.bp||0)-(b.bp||0));
+  const keep=m.khoi.filter(b=>b.bp!==j.bp);
+  const next=keep.findIndex(b=>b.bp>j.bp);
+  keep.splice(next<0?keep.length:next,0,...blocks);
+  m.khoi=keep;
  }else m.khoi.splice(0,m.khoi.length,...blocks);
  renumber(d);
 }
@@ -235,14 +275,27 @@ function summary(d,full=false){
   return text?j.key+' '+(full?text:text.slice(0,400)):'';
  }).filter(Boolean).join('\n');
 }
+function hasPastedContent(d){
+ return [...d.banMoTa.muc,section(d,'PL')].some(m=>m.khoi.some(k=>k.nguon==='dan-tu-agent'));
+}
 export async function writeArticle(d,{ask,save,status,only,instruction=''}){
  const w=d.writer;
+ const pasted=hasPastedContent(d);
  const base=[rules,context(d),schemaText].join('\n');
  if(!w.plan){
   status('Lập dàn ý');
-  const supplied=section(d,'7.3').khoi.filter(k=>k.bp&&/^\**\s*Biện pháp /iu.test(k.text||'')).map(k=>k.text);
-  const existing=supplied.length?'Giữ đúng tên và thứ tự các biện pháp của bản dán: '+JSON.stringify(supplied):'';
-  w.plan=await ask(base+existing+'\nLập dàn ý JSON {"approach":"hướng tiếp cận","measures":[{"name":"tên việc","idea":"ý chính"}],"tables":["tên bảng"],"facts":["dữ kiện cần xác nhận"]}. Chọn 5–7 biện pháp.',p=>validPlan(p)&&(!(supplied.length>=5&&supplied.length<=7)||p.measures.length===supplied.length));
+  const measures=measureStatus(d);
+  const existing=pasted?'\nBản dán (trích các mục đã có):\n'+summary(d)+
+   '\nGiữ đúng tên, số thứ tự và ý của các biện pháp đã dán. Bổ sung vị trí còn trống, không đổi số.':'';
+  const min=measures.required.length;
+  const size=min>=5?'Giữ đủ các vị trí 1 đến '+min+', chọn tổng từ '+min+' đến 7 biện pháp.':'Chọn 5–7 biện pháp.';
+  w.plan=await ask(base+existing+'\nLập dàn ý JSON {"approach":"hướng tiếp cận","measures":[{"name":"tên việc","idea":"ý chính"}],"tables":["tên bảng"],"facts":["dữ kiện cần xác nhận"]}. '+size,
+   p=>validPlan(p)&&p.measures.length>=min);
+  for(const bp of measures.required){
+   const title=section(d,'7.3').khoi.find(k=>k.bp===bp)?.text;
+   const name=title?.replace(/^[*\s]*Biện pháp\s+\d+[.:\s*-]*/iu,'').replace(/\*+$/,'').trim();
+   if(name)w.plan.measures[bp-1].name=name;
+  }
   save();
  }
  const shared=base+'\nDàn ý: '+JSON.stringify(w.plan);
@@ -262,9 +315,12 @@ export async function writeArticle(d,{ask,save,status,only,instruction=''}){
   replacePart(d,j,result);
   save();
  }
- const selected=j=>!only||only===j.key||only===j.id;
+ // The audit may suggest a rewrite of a short pasted section. Keep the same
+ // set of eligible sections throughout this run, including both review rounds.
+ const preserved=new Set(pasted&&!only?jobs(d).filter(j=>words(parts(d,j))).map(j=>j.key):[]);
+ const selected=j=>only?only===j.key||only===j.id:!preserved.has(j.key);
  for(const j of jobs(d).filter(selected)){
-  if(only||!parts(d,j).length)await write(j,only?instruction||'Làm rõ cách thực hiện':'');
+  if(only||!words(parts(d,j)))await write(j,only?instruction||'Làm rõ cách thực hiện':'');
  }
  status('Rà soát thuật ngữ, đối tượng và biện pháp');
  const audit=await ask(shared+'\nKiểm tra tính thống nhất với đề tài, lớp, thuật ngữ, tên và thứ tự biện pháp, câu trùng, dữ kiện không có căn cứ. Chỉ trả JSON {"fixes":[{"key":"mã mục cần sửa, ví dụ 7.3.1","reason":"lý do"}]}, không lỗi trả fixes rỗng.\n'+summary(d,true),
@@ -276,6 +332,6 @@ export async function writeArticle(d,{ask,save,status,only,instruction=''}){
    if(reason)await write(j,reason);
   }
  }
- if(!only)w.finished=true;
+ w.finished=!report(d).missing;
  save();
 }

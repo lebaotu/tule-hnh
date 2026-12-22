@@ -79,3 +79,63 @@ assert.equal(pasted.writer.appendix[0].text,'Phiếu phản hồi');
 assert.equal(pasted.banMoTa.muc.find(m=>m.so==='6.4').khoi[0].hang[0][1],'[CẦN SỐ LIỆU]');
 assert.equal(pasted.banMoTa.muc.find(m=>m.so==='7.3').khoi[1].soHinh,1);
 console.log('OK: retries, validation, audit, limits, figures, paste, v1 and Word');
+
+function filtered(line){
+ return parseArticle(blankArticle(topic,{}),'## 1. Tên\n'+line).banMoTa.muc[0].khoi[0].text;
+}
+for(const line of [
+ 'Tôi chia 4 nhóm, mỗi nhóm 5 em, trong 2 tiết với 3 bước.',
+ 'Theo GDPT 2018, tôi hướng dẫn lớp 4 dùng Scratch 3 và phiên bản 3.1.12.',
+ 'Tôi áp dụng chương trình GDPT 2018 trong 2 tiết.',
+ 'Tôi lập kế hoạch 2 tiết để khảo sát 4 nhóm, mỗi nhóm 5 em.',
+ 'Học sinh mở Scratch 3.0 để tạo 5 nhân vật.',
+ 'Tôi dùng 3 bước. [CHƯA XÁC NHẬN: số hiệu, ngày ban hành]'
+])assert.equal(filtered(line),line);
+for(const line of [
+ 'Tôi áp dụng từ năm học 2028–2029 tại lớp 4.',
+ 'Ngày 02/03/2030, lớp dùng Scratch 3.',
+ 'Theo Thông tư số 32/2018/TT-ABC, tôi tổ chức 4 nhóm.',
+ 'Triển khai ngày 15 tháng 8 năm 2028.'
+]){
+ const text=filtered(line);
+ assert.doesNotMatch(text,/2028|2029|2030|32\/2018/);
+ assert.equal(text.indexOf('[CHƯA XÁC NHẬN]'),text.length-'[CHƯA XÁC NHẬN]'.length);
+}
+assert.equal(filtered('Khảo sát cho thấy 23/35 học sinh hoàn thành, đạt 65,7%.'),
+ 'Khảo sát cho thấy [CẦN SỐ LIỆU] học sinh hoàn thành, đạt [CẦN SỐ LIỆU].');
+
+const four=[1,2,3,4].map(n=>'* Biện pháp '+n+'. Việc '+n+'\na) Nội dung đã nhập '+n);
+const withMeasures=lines=>parseArticle(blankArticle(topic,{}),
+ '## 7.2. Mục đích\nĐoạn đã sửa.\n## 7.3. Các biện pháp\n'+lines.join('\n'));
+const partial=withMeasures(four);
+assert.equal(partial.writer.finished,false);
+assert.equal(report(partial).measures.planned,undefined);
+assert.equal(report(partial).measures.missing,1);
+assert.equal(report(withMeasures([...four,'* Biện pháp 5. Thử'])).measures.missing,0);
+const gap=report(withMeasures([...four,'* Biện pháp 6. Thử']));
+assert.equal(gap.measures.missing,1);
+assert.equal(gap.items.find(j=>j.key==='7.3.5').issue,'thiếu');
+counts.clear();
+await writeArticle(partial,{...run,ask(prompt,valid){
+ if(prompt.includes('Lập dàn ý JSON')){
+  assert.match(prompt,/Việc 4/);
+  assert.match(prompt,/Nội dung đã nhập 1/);
+ }
+ return ask(prompt,valid);
+}});
+assert.ok(partial.writer.finished);
+assert.equal(partial.writer.plan.measures[3].name,'Việc 4');
+assert.ok(counts.has('7.3.5')&&counts.has('7.3.6'));
+assert.ok(!counts.has('7.2')&&!counts.has('7.3.1'));
+assert.equal(report(partial).missing,false);
+console.log('OK: numerical context, incomplete paste, measure range and protected sections');
+
+const fullPaste=lines=>parseArticle(blankArticle(topic,{}),
+ report(partial).items.filter(j=>!j.bp).map(j=>'## '+(j.id==='PL'?'Phụ lục':j.id+'. Mục')+'\nNội dung').join('\n')+
+ '\n## 7.3. Biện pháp\n'+lines.join('\n'));
+assert.equal(fullPaste(four).writer.finished,false);
+for(const n of [5,6,7,8]){
+ const article=fullPaste(Array.from({length:n},(_,i)=>'* Biện pháp '+(i+1)+'. Mẫu'));
+ assert.equal(report(article).measures.overflow,n===8);
+ if(n<=7)assert.ok(article.writer.finished);
+}

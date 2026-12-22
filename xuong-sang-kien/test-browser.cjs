@@ -79,6 +79,18 @@ async function main(browser){
  await shots('welcome');
  await title();
  await shots('title','#oneTitle');
+ await click('#oneCompose');
+ await wait('#settingsPop');
+ assert.ok(await p.locator('#secret').evaluate(el=>el===document.activeElement));
+ assert.ok(await p.locator('#pasteArea').evaluate(el=>el.open));
+ const box=await p.locator('#remember').boundingBox();
+ assert.ok(box.width>=44&&box.height>=44);
+ await click('label[for=remember]');
+ assert.ok(await p.isChecked('#remember'));
+ await click('label[for=remember]');
+ assert.ok(!await p.isChecked('#remember'));
+ await p.keyboard.press('Escape');
+ await click('#pasteArea summary');
  for(const [width,height] of [[375,812],[1024,1366],[1366,1024],[1440,1000]]){
   await p.setViewportSize({width,height});await check();
  }
@@ -146,9 +158,31 @@ async function main(browser){
  await title();await click('#pasteArea summary');await click('#copyFull');
  assert.ok(await p.evaluate(()=>copied.includes('4450')&&copied.includes('## 10.4')));
  await p.context().setOffline(true);
- await p.fill('#pasted','## 1. Tên\nMô tả\n## 6.4. Số liệu\n| Nội dung | Số | Đo |\n|---|---|---|\n| Phân nhóm | [CẦN SỐ LIỆU] | Quan sát |');
+ await p.fill('#pasted','## 1. Tên\nMô tả\n## 6.4. Số liệu\n| Nội dung | Số | Đo |\n|---|---|---|\n| Phân nhóm | [CẦN SỐ LIỆU] | Quan sát |\n## 7.3. Biện pháp\n'+
+  [1,2,3,4].map(n=>'* Biện pháp '+n+'. Nghe âm thanh '+n+'\na) Tôi chia 4 nhóm, mỗi nhóm 5 em.').join('\n'));
  assert.match(await download('#build'),/Phân nhóm/);
  assert.match(await read('#notice'),/2 \(thiếu/);
+ assert.match(await read('#notice'),/4 biện pháp.*5–7.*thiếu ít nhất 1 biện pháp/);
+ await wait('#resume');
+ assert.equal(await read('#resume'),'Viết tiếp các mục còn thiếu');
+ const before=JSON.parse(await download('#getJson'));
+ assert.equal(before.writer.finished,false);
+ await p.context().setOffline(false);
+ await click('#resume');await wait('#settingsPop');
+ await p.fill('#secret',token);
+ await p.keyboard.press('Escape');
+ await p.evaluate(()=>calls.length=0);
+ await click('#resume');await wait('#getWord');
+ const after=JSON.parse(await download('#getJson'));
+ const written=await p.evaluate(()=>calls.slice());
+ assert.ok(written.includes('2')&&written.includes('7.3.5'));
+ assert.ok(!written.some(k=>['1','6.4','7.3.1','7.3.2','7.3.3','7.3.4'].includes(k)));
+ assert.ok(after.writer.finished);
+ assert.ok(await p.locator('#resume').isHidden());
+ for(const original of before.banMoTa.muc.filter(m=>m.khoi.length)){
+  const current=after.banMoTa.muc.find(m=>m.so===original.so);
+  assert.deepEqual(current.khoi.slice(0,original.khoi.length),original.khoi);
+ }
  await check();
  const {createDraft,exportJson}=await import('./draft.mjs');
  const legacy=exportJson(createDraft({deTai:{ten:topic},phongVan:[{id:2,traLoi:'Gợi ý cũ',mauDeXuat:true}]}));
