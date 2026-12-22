@@ -15,8 +15,8 @@ const titles=[
 'Khám phá phương pháp chưa biết'
 ];
 assert.match(html, /id="oneForm"/);
-assert.match(script, /quickResult=makeOneClickDraft/);
-assert.match(script, /doOneWord\(\);/);
+assert.match(script, /startDraft\(fromForm\(\)\);\s*runWriter\(\);/);
+assert.match(script, /docxBlob\(currentDraft\(\)\)/);
 for(const title of titles){
  const r=run.makeOneClickDraft(title);
  const d=r.draft;

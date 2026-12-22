@@ -1,19 +1,19 @@
-# Xưởng Sáng Kiến — soạn từ một tên đề tài (bản thử offline)
+# Soạn sáng kiến đầy đủ
 
-## Luồng chính
-Mở **index.html** bằng trình duyệt, nhập tên đề tài, bấm **Soạn sáng kiến · Tải Word**. Mỗi lần nhấn tạo một bản nháp mới, không hỏi phỏng vấn, không yêu cầu duyệt từng bước. Tác giả có thể tải JSON để mở trong công cụ soạn nâng cao, hoặc sửa nội dung trong Word. Luồng nâng cao và bản nháp trước đó vẫn giữ nguyên. Metadata tác giả lấy từ bản nháp cũ nếu đã nhập, không gắn mặc định tên tác giả ứng dụng vào hồ sơ mới. Không đưa dữ liệu thực nghiệm của đề tài trước sang đề tài mới.
+Mở `index.html`. Trong Cài đặt → AI viết bài, nhập khoá Gemini của mình và kiểm tra khoá. Sau đó chỉ cần nhập tên đề tài rồi bấm **Soạn sáng kiến đầy đủ**. Kiểm tra thông tin mặc định trong **Thông tin thêm** trước khi gửi nếu cần đổi tác giả, đơn vị, môn hoặc năm học.
 
-## Nội dung
-Tạo nội dung theo kho chủ đề Tin học tiểu học soạn sẵn; đây **không phải mô hình AI sinh tự do** hoặc dịch vụ trực tuyến. Đề tài chưa khớp chủ đề dùng phương án dự kiến theo khung chung và được thông báo rõ. Mỗi mục có đoạn văn, biện pháp, quy trình và tiêu chí thực hiện cụ thể. Word có bìa, Mẫu 01, Mẫu 03 đủ 11 mục chính/34 mục, bảng và phụ lục theo khuôn. Chỉ số, ngày áp dụng, minh chứng, xác nhận chưa biết giữ nhãn đỏ/vàng; nội dung do máy soạn chưa được duyệt vẫn có màu đỏ. Phải kiểm chứng và thay thông tin thật trước khi nộp.
+- Viết tự động cần mạng và gọi nhiều lượt, có thể phát sinh chi phí hoặc chạm giới hạn của tài khoản. Khi báo không tìm thấy mô hình, chọn mô hình khác trong Cài đặt.
+- Dùng trên máy riêng. Khoá mặc định lưu trong phiên của tab. Các trang cùng nguồn có thể truy cập bộ nhớ trình duyệt. Chỉ chọn ghi nhớ nếu tin cậy các trang đó. Nút **Xoá khoá** xoá khoá lưu lâu dài và khoá phiên ở tab này.
+- Đây là công cụ cho giáo viên. Đề tài, thông tin tác giả, ghi chú và nội dung các phần viết được gửi trực tiếp đến Gemini khi viết hoặc viết lại. Ở bậc miễn phí Google có thể dùng dữ liệu để cải thiện sản phẩm. Không đưa tên học sinh, thông tin riêng tư hay tài liệu mật vào bài.
+- Mở **Chi tiết** để xem số từ, gồm cả chữ trong bảng. **Dừng** giữ phần đã xong. Sau khi mở lại, chọn **Tiếp tục bản nháp cũ** rồi **Tiếp tục viết**. Một bản trước khi soạn đề tài mới có thể tải ở màn chào. Nên tải JSON riêng cho từng đề tài.
+- Xem lại từng đoạn, bấm vào ô bảng để sửa, duyệt khi đã kiểm chứng. Dòng đỏ và nhãn tô vàng cần kiểm tra. Rà soát tự động có thể bỏ sót dữ kiện hoặc đánh dấu cả số hợp lệ. Độ dài không bảo đảm chất lượng hay số trang. Đơn, mục thông tin thực tế, lời cam đoan và vị trí ký dùng khuôn cố định. Kiểm tra thẩm quyền tiếp nhận và các xác nhận trước khi nộp.
 
-## Nguồn / kiểm tra
-- `topic-bank.mjs`: kho văn bản và bộ nhận diện chủ đề.
-- `python-detail.mjs`, `scratch-detail.mjs`, `digital-detail.mjs`, `logic-detail.mjs`: nội dung mở rộng cho các nhóm trọng điểm Bảng A/Python, Scratch, an toàn số và Toán Logic/M1.
-- `oneclick.mjs`: logic tạo bản nháp từ tên, phụ thuộc các hàm `createDraft`, `normalizeDraft`, `chooseTopic`, `CHECKS` và kho nội dung (có trong index).
-- `index.html`: nhúng các nguồn trên, không tải module ngoài; mở trực tiếp khi ngắt mạng. Khi sửa nguồn cần đồng bộ phần nhúng tương ứng.
-- `node test-oneclick.mjs /tmp/bang-a.docx`: kiểm 5 tiêu đề, số mục và bảng, tiêu đề, nhãn, JSON, entries OOXML, tạo .docx Bảng A để kiểm bản in. Độ dài đo theo từ tách khoảng trắng; số trang phụ thuộc Word và minh chứng, không cam kết số trang nếu chưa render.
+## Không có khoá
 
-- `python-extra.mjs`, `scratch-extra.mjs`, `digital-extra.mjs`, `logic-extra.mjs`: minh họa quy trình tiết học, nhiệm vụ, kiểm thử và rubric. `topic-examples.mjs`: bảng minh họa có dữ kiện đề bài giả lập và tiêu chí, không phải số liệu học sinh.
+Trong **Dùng cách dán qua ChatGPT/Gemini**, chép yêu cầu, gửi cho trợ lý và dán nối các phần trả lời theo thứ tự. Giữ các tiêu đề dạng `## 6.4. Số liệu ban đầu`, bảng Markdown có dấu | hai bên, dòng `* Biện pháp 1. …` và `Hình 1. …`. **Dựng bài và tạo Word** vẫn xuất được khi còn thiếu mục. Việc chép, dán, sửa và xuất tệp chạy tại máy. Chỉ dịch vụ AI cần mạng.
 
-## Độ sâu bản thử
-Bảng A/Python, Scratch, an toàn số và M1/Toán Logic có bộ nội dung chuyên sâu. 9 nhóm còn lại tạo bản nháp ngắn hơn; tiêu đề ngoài kho được xác định rõ là bản dự kiến. Chưa cam kết mọi đề tài đạt 29–39 trang. Không dùng số trang giả hoặc kéo giãn định dạng để tăng độ dài.
+## Bảo trì
+
+Chạy `node sync.mjs` trong thư mục này sau khi sửa draft.mjs, word.mjs, writer.mjs hoặc compose.mjs. Commit cả index.html để bản tải về không cần cài đặt. Các mô-đun chủ đề cũ phục vụ luồng nâng cao và kiểm thử tương thích.
+
+Chạy `node test-writer.mjs`, `node test-oneclick.mjs`, `node test-interview-samples.mjs`. Với Playwright và Chromium, chạy `node test-browser.cjs` (biến CHROMIUM chỉ đường dẫn trình duyệt, TEST_FILE=1 để mở trực tiếp nếu trình duyệt cho phép). Đối số tuỳ chọn là thư mục ảnh có sẵn. Kiểm thử dùng phản hồi giả lập, không cần khoá.

@@ -34,7 +34,7 @@ function table(cols,rows,o={}){
  const n=cols.length||rows[0]?.length||1;
  const widths=o.widths||Array.from({length:n},(_,i)=>Math.floor(9072/n)+(i===n-1?9072%n:0));
  const lines=o.borderless?'':('<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="4" w:color="000000"/>').join('')+'</w:tblBorders>');
- const cell=(t,i,h)=>'<w:tc><w:tcPr><w:tcW w:w="'+widths[i]+'" w:type="dxa"/>'+((h||o.evidence)?'<w:shd w:val="clear" w:fill="'+(h?'D9E2F3':'FFF2CC')+'"/>':'')+'<w:vAlign w:val="center"/></w:tcPr>'+para(t,{size:o.size||24,bold:h,align:(h||o.center)?'center':'left',after:40})+'</w:tc>';
+ const cell=(t,i,h)=>'<w:tc><w:tcPr><w:tcW w:w="'+widths[i]+'" w:type="dxa"/>'+((h||o.evidence)?'<w:shd w:val="clear" w:fill="'+(h?'D9E2F3':'FFF2CC')+'"/>':'')+'<w:vAlign w:val="center"/></w:tcPr>'+para(t,{size:o.size||24,bold:h,red:o.red,align:(h||o.center)?'center':'left',after:40})+'</w:tc>';
  const row=(a,h)=>'<w:tr><w:trPr><w:cantSplit/>'+(h?'<w:tblHeader/>':'')+'</w:trPr>'+widths.map((_,i)=>cell(a[i]??'',i,h)).join('')+'</w:tr>';
  return '<w:tbl><w:tblPr><w:tblW w:w="9072" w:type="dxa"/>'+lines+'<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="80" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+widths.map(v=>'<w:gridCol w:w="'+v+'"/>').join('')+'</w:tblGrid>'+(cols.length?row(cols,true):'')+rows.map(a=>row(a,false)).join('')+'</w:tbl>';
 }
@@ -43,12 +43,13 @@ const caption=t=>centered(t,{size:26,bold:true,keep:true,before:100});
 const fmt=Object.freeze({school:'Trường Tiểu học Huỳnh Ngọc Huệ',ward:'UBND phường Thanh Khê'});
 function republic(){return centered('CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM',{bold:true,size:26,keep:true})+centered('Độc lập - Tự do - Hạnh phúc',{bold:true,keep:true})+centered('───────────────',{size:20,keep:true});}
 function cover(d,authors){
- return centered(fmt.ward.toUpperCase(),{keep:true})+centered(fmt.school.toUpperCase(),{bold:true,keep:true})+
+ const school=d.writer?val(authors[0]?.noiCongTac):fmt.school;
+ return centered(fmt.ward.toUpperCase(),{keep:true})+centered(school.toUpperCase(),{bold:true,keep:true})+
  centered('SÁNG KIẾN',{size:56,bold:true,before:1200,after:480,keep:true})+
  centered('ĐỀ TÀI: '+val(d.deTai?.ten).toLocaleUpperCase('vi'),{size:32,bold:true,after:480})+
  para([['Tác giả: ',{bold:true}],[authors.map(a=>val(a.hoTen)).join('; ')]],{indent:1417})+
- para([['Giảng dạy bộ môn: ',{bold:true}],['Tin học']],{indent:1417})+
- para([['Đơn vị: ',{bold:true}],[fmt.school]],{indent:1417})+
+ para([['Giảng dạy bộ môn: ',{bold:true}],[d.writer?val(d.deTai.linhVuc):'Tin học']],{indent:1417})+
+ para([['Đơn vị: ',{bold:true}],[school]],{indent:1417})+
  centered('NĂM HỌC '+val(d.phamVi?.namHoc).replace(/^(\d{4})-(\d{4})$/,'$1 - $2'),{bold:true,before:650});
 }
 function form01(d,a,j,authors){
@@ -83,15 +84,15 @@ function block(b){
  if(b.loai==='doan'){
    const t=val(b.text);
    if(/^\[MINH CHỨNG BỔ SUNG(?:\s*:[^\]]*)?\]$/iu.test(t))return slot(t);
-   return body(t,{red:pending});
+   return body(t.split('**').map((part,i)=>[part,{bold:i%2===1}]),{red:pending});
  }
  if(b.loai==='gach-dau-dong')return bullets(list(b.items).map(t=>val(typeof t==='object'?t?.text:t)),{red:pending});
  if(b.loai==='bang'){
   const cols=list(b.cot), h=list(b.hang).map(list);
   const label=Number.isInteger(b.soBang)?'Bảng '+b.soBang+'. '+val(b.tenBang):str(b.tenBang).trim();
-  return (label?caption(label):'')+table(cols,h);
+  return (label?caption(label):'')+table(cols,h,{red:pending});
  }
- if(b.loai==='hinh')return slot(val(b.thieu,E))+centered('Hình '+val(b.soHinh)+'. '+val(b.chuThich),{size:26,italic:true});
+ if(b.loai==='hinh')return slot(val(b.thieu,E))+centered('Hình '+val(b.soHinh)+'. '+val(b.chuThich),{red:pending,size:26,italic:true});
  return '';
 }
 function description(d,authors){
@@ -118,6 +119,7 @@ function appendix(d){
  const alt=t=>typeof t==='object'?val(t?.chuThich??t?.noiDung??t?.url??t?.text):val(t);
  const refs=list(p.taiLieuThamKhao).map(alt), imgs=list(p.danhMucHinh).map(alt), links=list(p.maQR).map(alt), evidence=list(p.minhChungCanBoSung), opinion=list(p.phieuYKien).map(alt);
  return centered('PHỤ LỤC',{size:30,bold:true,breakBefore:true,keep:true})+
+ list(d.writer?.appendix).map(block).join('')+
  title('Danh mục hình ảnh')+(imgs.length?bullets(imgs):slot(E))+
  (links.length?title('Mã QR / Đường dẫn sản phẩm')+bullets(links):'')+
  title('Mẫu phiếu ý kiến')+(opinion.length?bullets(opinion):para('Gợi ý phiếu (chưa thu thập): phạm vi áp dụng thử; điểm dễ dùng; vướng mắc; đề xuất điều chỉnh.',{red:true})+slot(E))+

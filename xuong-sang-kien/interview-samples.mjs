@@ -17,7 +17,7 @@ const INTERVIEW_SAMPLE_METRICS={
  foundation:['mức sử dụng bàn phím, chuột và quản lý tệp','khả năng nhận biết và tự sửa lỗi thao tác','thời gian thực hiện nhiệm vụ thao tác máy']
 };
 export function lowerSampleStart(t){return t?t.charAt(0).toLocaleLowerCase('vi')+t.slice(1):t;}
-function sampleContext(title){
+export function sampleContext(title){
  const p=chooseTopic(String(title||''));
  const subject=p?lowerSampleStart(p.title):(String(title||'').trim()||'nhiệm vụ Tin học tiểu học');
  const measures=p?p.measures.map(m=>m.name):['xác định nhiệm vụ phù hợp','thiết kế học liệu và tổ chức thực hành','quan sát, phản hồi và điều chỉnh'];
