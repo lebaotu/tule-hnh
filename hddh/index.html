@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi" data-nen="sang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hoạt động dạy học · Tin học 3–5</title>
+  <link rel="icon" href="assets/logo-truong-huynh-ngoc-hue.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a class="bo-qua" href="#noi-dung">Tới nội dung</a>
+  <div class="vien-tren"></div>
+  <header class="dau">
+    <div class="tem">
+      <img src="assets/logo-truong-huynh-ngoc-hue.png" width="64" height="64" alt="Logo Trường Tiểu học Huỳnh Ngọc Huệ">
+      <div class="ten-truong">
+        <span>TRƯỜNG TIỂU HỌC</span>
+        <strong>HUỲNH NGỌC HUỆ</strong>
+      </div>
+    </div>
+    <div class="ten-sp">
+      <p class="kicker">Tin học 3 · 4 · 5</p>
+      <h1>Hoạt động dạy học</h1>
+    </div>
+    <div class="nen" role="group" aria-label="Nền">
+      <button type="button" data-nen="tu-dong">Tự động</button>
+      <button type="button" data-nen="sang" aria-pressed="true">Sáng</button>
+      <button type="button" data-nen="toi">Tối</button>
+    </div>
+  </header>
+
+  <div class="loc">
+    <div class="lop" role="group" aria-label="Lớp">
+      <button type="button" data-lop="3" aria-pressed="true">Lớp 3</button>
+      <button type="button" data-lop="4">Lớp 4</button>
+      <button type="button" data-lop="5">Lớp 5</button>
+    </div>
+    <label>Tuần
+      <select id="tuan"></select>
+    </label>
+    <label>Bài
+      <select id="bai"></select>
+    </label>
+    <label>Giai đoạn
+      <select id="giai">
+        <option value="tat-ca">Tất cả</option>
+        <option value="khoi-dong">Khởi động</option>
+        <option value="kham-pha">Khám phá</option>
+        <option value="luyen-tap">Luyện tập</option>
+        <option value="van-dung">Vận dụng</option>
+      </select>
+    </label>
+    <label class="tim">Tìm
+      <input id="tim" type="search" placeholder="Mã, tên, bài" autocomplete="off">
+    </label>
+    <button type="button" class="nut" id="loc-dau" aria-pressed="false">Đã đánh dấu</button>
+  </div>
+  <div class="thuoc" id="thuoc" aria-label="Thước tuần"></div>
+
+  <main id="noi-dung" class="so">
+    <section class="cot-ds" aria-label="Danh sách hoạt động">
+      <div class="dau-so" id="dau-so"></div>
+      <ol id="ds"></ol>
+    </section>
+    <section class="cot-bai" id="trang-bai" aria-label="Nội dung hoạt động"></section>
+  </main>
+
+  <div class="khay" id="khay" hidden>
+    <div>
+      <strong id="khay-tong">Ghép tiết</strong>
+      <div class="khay-ds" id="khay-ds"></div>
+    </div>
+    <div class="khay-nut">
+      <button type="button" class="nut nut-chinh" id="khay-chieu">Chiếu tiết</button>
+      <button type="button" class="nut" id="khay-xoa">Xoá tiết</button>
+    </div>
+  </div>
+
+  <footer class="chan">
+    <p>Tác giả: Lê Bảo Tú</p>
+    <p>Chức vụ: Giáo viên Tin học</p>
+  </footer>
+
+  <div id="chieu" class="chieu" hidden>
+    <div class="chieu-tren">
+      <p id="chieu-meta"></p>
+      <div class="dong-ho">
+        <span id="chieu-gio">0:00</span>
+        <button type="button" class="nut" id="nut-gio">Đếm giờ</button>
+      </div>
+      <button type="button" class="nut" id="nut-thoat">Đóng</button>
+    </div>
+    <h2 id="chieu-ten"></h2>
+    <div id="san-chieu"></div>
+    <div class="chieu-duoi">
+      <button type="button" class="nut" id="nut-truoc">Trước</button>
+      <button type="button" class="nut" id="nut-lai">Làm lại</button>
+      <button type="button" class="nut nut-chinh" id="nut-hien">Hiện đáp án</button>
+      <button type="button" class="nut" id="nut-goi">Gợi ý</button>
+      <button type="button" class="nut" id="nut-sau">Sau</button>
+    </div>
+    <p class="phim-chu">Phím: A đáp án, R làm lại, phím cách đếm giờ, mũi tên chuyển hoạt động, Esc đóng.</p>
+    <aside id="chieu-goi" class="goi" hidden></aside>
+  </div>
+  <div id="vung-in"></div>
+
+  <script src="js/chung.js"></script>
+  <script src="js/ke-hoach.js"></script>
+  <script src="js/dang/chon-dap-an.js"></script>
+  <script src="js/dang/dien-cho-trong.js"></script>
+  <script src="js/dang/doan-hinh.js"></script>
+  <script src="js/dang/ghep-cap.js"></script>
+  <script src="js/dang/phan-loai.js"></script>
+  <script src="js/dang/sap-thu-tu.js"></script>
+  <script src="js/dang/so-do-cay.js"></script>
+  <script src="js/dang/thuc-hanh.js"></script>
+  <script src="js/dang/thu-thach-to.js"></script>
+  <script src="js/dang/tim-loi.js"></script>
+  <script src="js/dang/tinh-huong.js"></script>
+  <script src="js/dang/ve-ke.js"></script>
+  <script src="du-lieu/lop3/chu-de-1.js"></script>
+  <script src="du-lieu/lop4/chu-de-1.js"></script>
+  <script src="du-lieu/lop4/chu-de-2.js"></script>
+  <script src="du-lieu/lop5/chu-de-1.js"></script>
+  <script src="du-lieu/lop5/chu-de-3.js"></script>
+  <script src="du-lieu/lop5/chu-de-4.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
