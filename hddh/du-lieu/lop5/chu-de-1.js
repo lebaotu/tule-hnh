@@ -3,7 +3,7 @@
   window.HDDH_DU_LIEU = window.HDDH_DU_LIEU || [];
   window.HDDH_DU_LIEU.push({
     ma: "L5-T01-01",
-    ten: "Máy này đang làm gì",
+    ten: "Đoán việc trên màn hình",
     lop: 5,
     tuan: 1,
     chuDe: "Chủ đề 1. Máy tính và em",
@@ -13,49 +13,50 @@
     hinhThuc: "ca-lop",
     loaiTiet: "LT",
     may: false,
-    mucTieu: "Em nhìn các phần của hình và nói được việc đang làm trên máy là soạn một đoạn văn.",
+    hinh: "may-soan",
+    mucTieu: "Em nhìn các phần của hình và đoán được bạn đang dùng máy tính để soạn văn bản.",
     nangLuc: ["2.3.CB2a"],
-    chuanBi: "Máy chiếu. Hình vẽ sẵn trong hoạt động, không cần ảnh bên ngoài.",
+    chuanBi: "Máy chiếu. Phiếu phát sau khi lớp đoán xong.",
     buocThay: [
-      "Hiện phần đầu của hình. Để em đoán trước khi hiện thêm.",
-      "Mỗi lần cả lớp chia ý, bấm Hiện thêm một phần.",
-      "Khi đã đủ hình, chốt đáp án và hỏi hình nào đã loại hai ý kia."
+      "Để hình chỉ hiện cái máy trước. Hỏi em đoán được gì.",
+      "Bấm hiện thêm từng phần: dòng chữ, tiêu đề, rồi vạch nhấp nháy.",
+      "Cả lớp chọn việc bạn đang làm và chốt."
     ],
     buocTro: [
-      "Nói mình đang đoán việc gì và dựa vào phần nào của hình.",
-      "Sửa đoán khi hình hiện thêm dòng chữ.",
-      "Chốt một ý và chỉ vào phần hình chứng minh cho ý đó."
+      "Nhìn phần đang hiện, nói em thấy gì.",
+      "Xin hiện thêm một phần nếu chưa đủ để đoán.",
+      "Chọn việc khớp với hình, không chọn việc không có dấu hiệu."
     ],
     cauHoi: [
-      "Trên màn hình đang có dòng chữ hay có bản đồ?",
-      "Câu mở: Em còn dùng máy tính để làm việc gì khác?"
+      "Phần nào của hình giúp em đoán ra việc soạn văn?",
+      "Nếu trên màn hình chỉ có bản đồ, em sẽ đoán khác đi thế nào?"
     ],
-    sanPham: "Cả lớp chốt đúng việc soạn đoạn văn.",
-    hoTro: "Dừng ở phần có các dòng chữ. Hỏi: dòng chữ xếp như một trang bài thì đang làm việc gì?",
-    moRong: "Em kể thêm hai việc khác máy tính làm được, mỗi việc một câu, không trùng việc trên hình.",
+    sanPham: "Cả lớp chọn đúng việc soạn một đoạn văn.",
+    hoTro: "Khi đã hiện tiêu đề và vạch nhấp nháy, hỏi: vạch đó thường đứng ở cuối câu đang gõ.",
+    moRong: "Em kể một việc khác máy tính làm được mà hình này chưa cho thấy.",
     dang: "doan-hinh",
     tuongTac: {
-      hinh: "soan-van",
+      hinh: "may-soan",
       buoc: 4,
-      de: "Hình đang hiện dần. Bạn đang dùng máy tính để làm gì?",
+      de: "Bạn đang ngồi trước máy. Hãy hiện dần hình rồi đoán bạn đang làm gì.",
       luaChon: [
         { id: "a", text: "Soạn một đoạn văn." },
         { id: "b", text: "Nghe một bài hát." },
-        { id: "c", text: "Xem bản đồ đường đi." }
+        { id: "c", text: "Xem một bản đồ." }
       ],
       dung: "a"
     },
     phieu: {
-      huongDan: "Khoanh một ý ở câu 1. Câu 2 là câu mở, em viết một câu.",
+      huongDan: "Nhìn hình còn vài phần. Khoanh việc bạn đang làm.",
       cau: [
         {
-          hoi: "Hình thầy chiếu là một trang chữ trên màn hình. Bạn đang làm gì?",
-          y: ["Soạn một đoạn văn.", "Nghe một bài hát.", "Xem bản đồ đường đi."],
+          hoi: "Bạn đang dùng máy tính để làm gì?",
+          y: ["Soạn một đoạn văn.", "Nghe một bài hát.", "Xem một bản đồ."],
           dung: 0
         },
-        { hoi: "Viết một việc khác em làm được nhờ máy tính.", mo: true }
+        { hoi: "Kể một việc khác em làm được bằng máy tính.", mo: true }
       ]
     },
-    dapAnThay: "Soạn một đoạn văn.\nPhiếu câu 1: Soạn một đoạn văn.\nCâu mở. Chấp nhận một việc cụ thể như xem tranh, tính toán, gõ văn bản."
+    dapAnThay: "Màn chiếu: Soạn một đoạn văn.\nCâu mở. Chấp nhận một việc máy tính làm được, ví dụ xem ảnh hoặc tính một phép tính."
   });
 })();

@@ -37,21 +37,25 @@
     var hien = false;
     var daChot = false;
 
-    function dungCua(id) {
-      var i;
-      for (i = 0; i < t.the.length; i++) if (t.the[i].id === id) return t.the[i].nhom;
-      return "";
-    }
-
     function veLai() {
-      var ngan, hang, tb, chot, theHien;
+      var ngan, hang, tb, chot, theHien, lop, du, dungHet, i;
       xoa(hop);
-      hop.appendChild(el("p", { class: "loi-dan", text: "Chọn một thẻ, rồi bấm nhóm của thẻ đó." }));
-      if (t.de) hop.appendChild(el("p", { class: "de-chieu", text: t.de }));
+      du = true;
+      dungHet = true;
+      for (i = 0; i < t.the.length; i++) {
+        if (!dat[t.the[i].id]) du = false;
+        else if (dat[t.the[i].id] !== t.the[i].nhom) dungHet = false;
+      }
+      lop = "khung bo-phan";
+      if (!hien && daChot && du) lop += dungHet ? " hieu-dung hieu-xong" : " hieu-sai";
+      var khung = el("div", { class: lop });
+      khung.appendChild(el("div", { class: "vung-hinh" }, [C().veHinh(hd.hinh)]));
+      if (t.de) khung.appendChild(el("p", { class: "de-chieu", text: t.de }));
       ngan = el("div", { class: "ngan-the" });
       theHien = C().xaoKhac(t.the, hd.ma + "-" + lan, function (x) { return x.id; });
       theHien.forEach(function (the) {
-        if (dat[the.id]) return;
+        if (!hien && dat[the.id]) return;
+        if (hien) return;
         var b = el("button", { type: "button", class: "chip" + (chon === the.id ? " dang-chon" : ""), text: the.text });
         b.addEventListener("click", function () {
           if (hien) return;
@@ -61,8 +65,8 @@
         });
         ngan.appendChild(b);
       });
-      if (!ngan.firstChild) ngan.appendChild(el("p", { class: "phu", text: "Đã xếp hết thẻ." }));
-      hop.appendChild(ngan);
+      if (!ngan.firstChild) ngan.appendChild(el("p", { class: "phu", text: hien ? "Đáp án đang hiện." : "Đã xếp hết thẻ." }));
+      khung.appendChild(ngan);
       hang = el("div", { class: "hang-nhom" });
       t.nhom.forEach(function (n) {
         var cot = el("section", { class: "cot-nhom" });
@@ -76,9 +80,11 @@
         });
         cot.appendChild(dau);
         t.the.forEach(function (the) {
-          if (dat[the.id] !== n.id) return;
+          var thuoc = hien ? the.nhom : dat[the.id];
+          if (thuoc !== n.id) return;
           var roi = el("button", { type: "button", class: "chip trong-nhom", text: the.text });
-          if (hien || daChot) roi.classList.add(dat[the.id] === dungCua(the.id) ? "la-dung" : "la-sai");
+          if (hien) roi.classList.add("goi-dap");
+          else if (daChot) roi.classList.add(dat[the.id] === the.nhom ? "la-dung" : "la-sai");
           roi.addEventListener("click", function () {
             if (hien) return;
             delete dat[the.id];
@@ -89,7 +95,7 @@
         });
         hang.appendChild(cot);
       });
-      hop.appendChild(hang);
+      khung.appendChild(hang);
       chot = el("button", { type: "button", class: "nut nut-chinh", text: "Chốt đáp án" });
       tb = el("p", { class: "tb", "aria-live": "polite" });
       chot.addEventListener("click", function () {
@@ -97,33 +103,16 @@
         daChot = true;
         veLai();
       });
-      hop.appendChild(chot);
       if (hien) tb.textContent = "Đáp án đang hiện.";
-      else if (daChot) {
-        var du = true;
-        var dungHet = true;
-        var i;
-        for (i = 0; i < t.the.length; i++) {
-          if (!dat[t.the[i].id]) du = false;
-          else if (dat[t.the[i].id] !== t.the[i].nhom) dungHet = false;
-        }
-        if (!du) tb.textContent = "Còn thẻ chưa xếp.";
-        else tb.textContent = dungHet ? "Đúng." : "Chưa đúng. Bấm thẻ trong nhóm để xếp lại.";
-      }
-      hop.appendChild(tb);
+      else if (daChot && !du) tb.textContent = "Còn thẻ chưa xếp.";
+      else if (daChot) tb.textContent = dungHet ? "Đúng." : "Chưa đúng. Bấm thẻ trong nhóm để xếp lại.";
+      khung.appendChild(el("div", { class: "chan-viec" }, [chot, tb]));
+      hop.appendChild(khung);
     }
 
     veLai();
     return {
-      hien: function (bat) {
-        var i;
-        hien = bat;
-        if (bat) {
-          for (i = 0; i < t.the.length; i++) dat[t.the[i].id] = t.the[i].nhom;
-          daChot = true;
-        }
-        veLai();
-      },
+      hien: function (bat) { hien = bat; veLai(); },
       lai: function () {
         lan += 1;
         chon = null;
@@ -140,16 +129,16 @@
     ve: ve,
     hopLe: hopLe,
     mau: {
-      de: "Xếp mỗi thẻ vào đúng nhóm.",
+      de: "Xếp mỗi câu vào đúng nhóm.",
       nhom: [
         { id: "tin", ten: "Là thông tin" },
-        { id: "vat", ten: "Là đồ vật" }
+        { id: "qd", ten: "Là quyết định" }
       ],
       the: [
-        { id: "1", text: "Chiều nay có mưa", nhom: "tin" },
-        { id: "2", text: "Mai được nghỉ", nhom: "tin" },
-        { id: "3", text: "Cái thước", nhom: "vat" },
-        { id: "4", text: "Chiếc ghế", nhom: "vat" }
+        { id: "1", text: "Chiều nay có mưa.", nhom: "tin" },
+        { id: "2", text: "Mai được nghỉ.", nhom: "tin" },
+        { id: "3", text: "Em mang áo mưa.", nhom: "qd" },
+        { id: "4", text: "Cả lớp ở lại lớp.", nhom: "qd" }
       ]
     }
   };

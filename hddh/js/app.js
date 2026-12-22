@@ -425,46 +425,9 @@
   }
 
   function inAn(hd, laDapAn) {
-    if (!hd.phieu) return;
     var v = document.getElementById("vung-in");
-    var bai = el("article", { class: "phieu" });
     C.xoa(v);
-    bai.appendChild(el("header", { class: "phieu-dau" }, [
-      el("img", { src: "assets/logo-truong-huynh-ngoc-hue.png", alt: "", width: "56", height: "56" }),
-      el("div", {}, [
-        el("p", { class: "phieu-truong", text: "TRƯỜNG TIỂU HỌC HUỲNH NGỌC HUỆ" }),
-        el("p", { text: laDapAn ? "Đáp án — dành cho giáo viên" : "Phiếu hoạt động · Tin học" }),
-        el("p", { text: "Tác giả: Lê Bảo Tú · Giáo viên Tin học" })
-      ])
-    ]));
-    bai.appendChild(el("h1", { text: hd.ten }));
-    bai.appendChild(el("p", { text: hd.ma + " · Lớp " + hd.lop + " · Tuần " + hd.tuan + " · " + hd.phut + " phút" }));
-    bai.appendChild(el("p", { text: hd.bai }));
-    if (!laDapAn) bai.appendChild(el("p", { text: "Họ và tên: ................................    Lớp: ........" }));
-    bai.appendChild(el("p", { text: hd.phieu.huongDan }));
-    var ol = el("ol");
-    hd.phieu.cau.forEach(function (c) {
-      var li = el("li", { class: "cau" });
-      li.appendChild(el("p", { text: c.hoi }));
-      if (c.y) {
-        c.y.forEach(function (y, i) {
-          var chu = String.fromCharCode(65 + i) + ". " + y;
-          if (laDapAn && c.dung === i) chu += "  ← đáp án";
-          li.appendChild(el("p", { text: chu }));
-        });
-      }
-      if (c.mo) li.appendChild(el("p", { text: laDapAn ? "Câu mở." : "................................................................" }));
-      else if (!c.y && !laDapAn) li.appendChild(el("p", { class: "dong-ke", text: "................................................................" }));
-      ol.appendChild(li);
-    });
-    bai.appendChild(ol);
-    if (laDapAn) {
-      bai.appendChild(el("h2", { text: "Phần thầy giữ" }));
-      String(hd.dapAnThay || "").split("\n").forEach(function (dong) {
-        if (dong.trim()) bai.appendChild(el("p", { text: dong }));
-      });
-    }
-    v.appendChild(bai);
+    if (window.HDDH_IN) v.appendChild(window.HDDH_IN(hd, laDapAn));
     window.print();
   }
 

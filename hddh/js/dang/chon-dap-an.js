@@ -29,11 +29,15 @@
     var hien = false;
 
     function veLai() {
-      var luoi, tb, chot, nuts;
+      var luoi, chot, tb, lop, nuts;
       xoa(hop);
       nuts = [];
-      hop.appendChild(el("p", { class: "loi-dan", text: "Chọn một ý, rồi bấm Chốt đáp án." }));
-      hop.appendChild(el("p", { class: "de-chieu", text: t.de }));
+      lop = "khung bo-chon";
+      if (!hien && daChot && chon) lop += chon === t.dung ? " hieu-dung hieu-xong" : " hieu-sai";
+      var khung = el("div", { class: lop });
+      khung.appendChild(el("div", { class: "vung-hinh" }, [C().veHinh(hd.hinh)]));
+      var viec = el("div", { class: "vung-viec" });
+      viec.appendChild(el("p", { class: "de-chieu", text: t.de }));
       luoi = el("div", { class: "luoi-chon", role: "group", "aria-label": "Các đáp án" });
       t.luaChon.forEach(function (lc, i) {
         var b = el("button", { type: "button", class: "nut-lua", "data-id": lc.id }, [
@@ -41,7 +45,8 @@
           el("span", { text: lc.text })
         ]);
         if (chon === lc.id) b.classList.add("dang-chon");
-        if (hien || daChot) {
+        if (hien && lc.id === t.dung) b.classList.add("goi-dap");
+        else if (!hien && daChot) {
           if (lc.id === t.dung) b.classList.add("la-dung");
           else if (chon === lc.id) b.classList.add("la-sai");
         }
@@ -54,33 +59,30 @@
         nuts.push(b);
         luoi.appendChild(b);
       });
-      hop.appendChild(luoi);
+      viec.appendChild(luoi);
       chot = el("button", { type: "button", class: "nut nut-chinh", text: "Chốt đáp án" });
+      tb = el("p", { class: "tb", "aria-live": "polite" });
       chot.addEventListener("click", function () {
         if (hien) return;
-        if (!chon) {
-          tb.textContent = "Hãy chọn một ý.";
-          return;
-        }
         daChot = true;
-        tb.textContent = chon === t.dung ? "Đúng." : "Chưa đúng.";
         veLai();
       });
-      hop.appendChild(chot);
-      tb = el("p", { class: "tb", "aria-live": "polite" });
       if (hien) tb.textContent = "Đáp án đang hiện.";
+      else if (daChot && !chon) tb.textContent = "Hãy chọn một ý.";
       else if (daChot) tb.textContent = chon === t.dung ? "Đúng." : "Chưa đúng.";
-      hop.appendChild(tb);
+      viec.appendChild(el("div", { class: "chan-viec" }, [chot, tb]));
+      khung.appendChild(viec);
+      hop.appendChild(khung);
       hop._nuts = nuts;
     }
 
     veLai();
     return {
-      hien: function (bat) { hien = bat; if (bat) daChot = true; veLai(); },
+      hien: function (bat) { hien = bat; veLai(); },
       lai: function () { chon = null; daChot = false; hien = false; veLai(); },
       phim: function (ev) {
         var n = Number(ev.key);
-        if (n >= 1 && n <= t.luaChon.length && hop._nuts[n - 1]) hop._nuts[n - 1].click();
+        if (!hien && n >= 1 && n <= t.luaChon.length && hop._nuts[n - 1]) hop._nuts[n - 1].click();
       }
     };
   }

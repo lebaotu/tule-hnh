@@ -42,42 +42,48 @@
     var hien = false;
 
     function veLai() {
-      var i, b, ket, dungChon;
+      var i, b, ket, dungChon, lop, viec;
       xoa(hop);
-      hop.appendChild(el("p", { class: "loi-dan", text: "Đọc tình huống và chọn việc em làm." }));
-      hop.appendChild(el("p", { class: "de-chieu", text: t.boiCanh }));
+      lop = "khung bo-tinh";
+      if (!hien && t.ket[tai]) lop += t.ket[tai].dung ? " hieu-dung hieu-xong" : " hieu-sai";
+      var khung = el("div", { class: lop });
+      khung.appendChild(el("div", { class: "vung-hinh" }, [C().veHinh(hd.hinh)]));
+      viec = el("div", { class: "vung-viec" });
+      viec.appendChild(el("p", { class: "de-chieu", text: t.boiCanh }));
       if (hien) {
         for (i = 0; i < t.buoc.length; i++) {
           dungChon = null;
           for (var j = 0; j < t.buoc[i].luaChon.length; j++) if (t.buoc[i].luaChon[j].dung) dungChon = t.buoc[i].luaChon[j];
-          hop.appendChild(el("p", { class: "buoc-dung" }, [
-            el("strong", { text: "Bước " + (i + 1) + ". " }),
-            t.buoc[i].hoi + " ",
-            el("span", { class: "la-chu-dung", text: dungChon ? dungChon.text : "" })
-          ]));
+          viec.appendChild(el("p", { class: "buoc-dung", text: t.buoc[i].hoi + " " + (dungChon ? dungChon.text : "") }));
         }
-        hop.appendChild(el("p", { class: "tb", text: t.ket.xong.text }));
+        viec.appendChild(el("p", { class: "tb", text: "Đáp án đang hiện." }));
+        khung.appendChild(viec);
+        hop.appendChild(khung);
         return;
       }
       if (t.ket[tai]) {
         ket = t.ket[tai];
-        hop.appendChild(el("p", { class: "hop-ket " + (ket.dung ? "la-dung" : "la-sai"), text: ket.text }));
+        viec.appendChild(el("p", { class: "hop-ket " + (ket.dung ? "la-dung" : "la-sai"), text: ket.text }));
         b = el("button", { type: "button", class: "nut nut-chinh", text: "Làm lại từ đầu" });
         b.addEventListener("click", function () { tai = t.buoc[0].id; veLai(); });
-        hop.appendChild(b);
+        viec.appendChild(b);
+        khung.appendChild(viec);
+        hop.appendChild(khung);
         return;
       }
       for (i = 0; i < t.buoc.length; i++) if (t.buoc[i].id === tai) {
-        hop.appendChild(el("p", { class: "de-chieu", text: t.buoc[i].hoi }));
+        viec.appendChild(el("p", { class: "de-chieu", text: t.buoc[i].hoi }));
         t.buoc[i].luaChon.forEach(function (lc, idx) {
           var nut = el("button", { type: "button", class: "nut-lua" }, [
             el("span", { class: "stt", text: String(idx + 1) }),
             el("span", { text: lc.text })
           ]);
           nut.addEventListener("click", function () { tai = lc.di; veLai(); });
-          hop.appendChild(nut);
+          viec.appendChild(nut);
         });
       }
+      khung.appendChild(viec);
+      hop.appendChild(khung);
     }
 
     veLai();
@@ -104,9 +110,9 @@
         },
         {
           id: "b2",
-          hoi: "Thầy bảo bật màn hình. Em làm gì?",
+          hoi: "Thầy bảo nhìn lại màn hình. Em làm gì?",
           luaChon: [
-            { id: "a", text: "Bấm nút nguồn màn hình.", dung: true, di: "xong" },
+            { id: "a", text: "Ngồi vào chỗ và chờ thầy.", dung: true, di: "xong" },
             { id: "b", text: "Tắt điện cả phòng.", dung: false, di: "sai" }
           ]
         }

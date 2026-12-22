@@ -3,7 +3,7 @@
   window.HDDH_DU_LIEU = window.HDDH_DU_LIEU || [];
   window.HDDH_DU_LIEU.push({
     ma: "L5-T09-01",
-    ten: "Dùng bài hát cho bài tập",
+    ten: "Đọc thẻ bài hát",
     lop: 5,
     tuan: 9,
     chuDe: "Chủ đề 4. Đạo đức, pháp luật và văn hoá trong môi trường số",
@@ -13,80 +13,83 @@
     hinhThuc: "cap",
     loaiTiet: "LT",
     may: false,
-    mucTieu: "Em làm đủ ba bước: xem tên tác giả, xem điều kiện dùng, rồi ghi nguồn trước khi đưa bài hát vào bài tập.",
+    hinh: "the-bai-hat",
+    mucTieu: "Em đọc được thẻ nguồn của một bài hát và biết ghi tên tác giả khi dùng lại.",
     nangLuc: ["3.3.CB2a", "5.B1.1.b"],
-    chuanBi: "Máy chiếu. Thẻ trong hoạt động chỉ để tập, không mở bài hát trên mạng.",
+    chuanBi: "Máy chiếu. Phiếu có thẻ mẫu cho từng cặp.",
     buocThay: [
-      "Nói rõ thẻ là mẫu để tập, không phải một bài hát có thật.",
-      "Để từng cặp làm một bước. Sai thì ở lại bước đó, không nhảy bước.",
-      "Khi xong, một em đọc dòng nguồn sẽ ghi ở cuối bài tập."
+      "Giao việc: cặp chuẩn bị một bài hát cho tiết chào cờ, thẻ mẫu để sẵn suốt ba bước.",
+      "Chỉ cho sang bước sau khi cặp chọn đúng việc của bước đang làm.",
+      "Khi xong, hỏi em sẽ ghi gì nếu đưa bài này vào bài chào cờ."
     ],
     buocTro: [
-      "Đọc cả thẻ trước khi chọn.",
-      "Chọn ý và nói điều kiện được dùng là gì.",
-      "Viết với bạn một dòng nguồn đủ tên bài, tên tác giả và nguồn."
+      "Đọc thẻ trước khi chọn.",
+      "Trả lời đúng bước đang hỏi, không nhảy cóc.",
+      "Giữ thẻ trong tầm mắt đến bước cuối."
     ],
     cauHoi: [
-      "Thẻ cho phép dùng khi em làm thêm việc gì?",
-      "Câu mở: Nếu không thấy tên tác giả, em sẽ hỏi ai trước khi dùng?"
+      "Thẻ bài hát ghi nguồn để làm gì?",
+      "Nếu muốn dùng bài này, em cần chép những dòng nào?"
     ],
-    sanPham: "Cặp hoàn thành ba bước và có một dòng nguồn đủ ý.",
-    hoTro: "Đọc to dòng Cho phép. Gạch sẵn cụm ghi tên tác giả và nguồn để em thấy điều kiện.",
-    moRong: "Nếu thẻ ghi không có bản quyền và cấm dùng, em nói mình sẽ không đưa bài hát vào bài tập.",
+    sanPham: "Cặp làm đủ ba bước và nói được cách ghi nguồn.",
+    hoTro: "Đọc hộ dòng tác giả nếu em chưa tìm thấy. Hỏi dòng đó đang viết tên ai.",
+    moRong: "Nếu bài hát không có bản quyền, em không đưa vào bài chào cờ của lớp.",
     dang: "thuc-hanh",
     tuongTac: {
-      de: "Làm lần lượt với thẻ mẫu. Thẻ này chỉ để tập, không phải bài hát có thật.",
+      de: "Cặp em được giao một bài hát cho tiết chào cờ. Làm lần lượt ba bước, thẻ mẫu luôn để trước mặt.",
+      the: "Bài hát: Chào buổi học\nTác giả: Câu lạc bộ Âm nhạc\nNguồn: Trang nhạc của nhà trường\nCho phép: Dùng trong tiết học nếu ghi nguồn.",
       buoc: [
         {
           id: "1",
-          ten: "Xem tác giả",
-          huongDan: "Đọc thẻ từ trên xuống. Tìm dòng tác giả và dòng nguồn.",
-          the: "Thẻ mẫu\nBài hát: Chào buổi học\nTác giả: Câu lạc bộ Âm nhạc\nNguồn: Trang nhạc của nhà trường\nCho phép: Dùng trong bài tập trên lớp nếu ghi tên tác giả và nguồn.",
-          hoi: "Trên thẻ này, em thấy gì?",
+          ten: "Xem tên bài",
+          huongDan: "Đọc dòng tên bài trên thẻ.",
+          hoi: "Bài hát tên là gì?",
           luaChon: [
-            { id: "a", text: "Có tên tác giả và có nguồn." },
-            { id: "b", text: "Không có dòng nào về tác giả." },
-            { id: "c", text: "Thẻ chỉ có một bức ảnh." }
+            { id: "a", text: "Chào buổi học." },
+            { id: "b", text: "Bài hát không tên." }
           ],
           dung: "a"
         },
         {
           id: "2",
-          ten: "Xem điều kiện dùng",
-          huongDan: "Đọc dòng Cho phép trên thẻ.",
-          hoi: "Em có được đưa bài hát này vào bài tập của lớp không?",
+          ten: "Xem tác giả",
+          huongDan: "Đọc dòng tác giả trên thẻ.",
+          hoi: "Ai là tác giả?",
           luaChon: [
-            { id: "a", text: "Được, nếu em ghi tên tác giả và nguồn." },
-            { id: "b", text: "Được, rồi xoá tên tác giả cho gọn." },
-            { id: "c", text: "Không bao giờ được dùng bài hát ở lớp." }
+            { id: "a", text: "Câu lạc bộ Âm nhạc." },
+            { id: "b", text: "Không có ai làm." }
           ],
           dung: "a"
         },
         {
           id: "3",
-          ten: "Ghi vào bài",
-          huongDan: "Viết dòng nguồn ở cuối bài tập.",
-          hoi: "Em ghi gì ở cuối bài?",
+          ten: "Ghi nguồn",
+          huongDan: "Đọc dòng nguồn và dòng cho phép.",
+          hoi: "Em ghi gì khi dùng bài này?",
           luaChon: [
-            { id: "a", text: "Tên bài hát, tên tác giả và nguồn." },
-            { id: "b", text: "Chỉ ghi lấy trên mạng." },
-            { id: "c", text: "Không cần ghi thêm gì." }
+            { id: "a", text: "Tên bài, tác giả và nguồn." },
+            { id: "b", text: "Chỉ ghi em thích bài hát." }
           ],
           dung: "a"
         }
       ]
     },
     phieu: {
-      huongDan: "Đọc thẻ mẫu ở trên lớp rồi khoanh.",
+      huongDan: "Đọc thẻ rồi khoanh câu trả lời.",
       cau: [
         {
-          hoi: "Muốn dùng bài hát trong thẻ cho bài tập, em phải làm gì?",
-          y: ["Ghi tên tác giả và nguồn.", "Xoá dòng tác giả.", "Chỉ ghi lấy trên mạng."],
+          hoi: "Bài hát tên là gì?",
+          y: ["Chào buổi học.", "Bài hát không tên."],
           dung: 0
         },
-        { hoi: "Vì sao em không dùng một bài khi không biết ai là tác giả?", mo: true }
+        {
+          hoi: "Ai là tác giả?",
+          y: ["Câu lạc bộ Âm nhạc.", "Không có ai làm."],
+          dung: 0
+        },
+        { hoi: "Nếu muốn dùng bài hát này trong tiết chào cờ, em ghi những gì?", mo: true }
       ]
     },
-    dapAnThay: "Có tên tác giả và có nguồn.\nĐược, nếu em ghi tên tác giả và nguồn.\nTên bài hát, tên tác giả và nguồn.\nPhiếu câu 1: Ghi tên tác giả và nguồn.\nCâu mở. Chấp nhận ý: chưa rõ người làm ra thì chưa đủ điều kiện để dùng."
+    dapAnThay: "Bước 1: Chào buổi học.\nBước 2: Câu lạc bộ Âm nhạc.\nBước 3: Tên bài, tác giả và nguồn.\nCâu mở. Chấp nhận câu có tên bài, tên tác giả và nguồn trên thẻ."
   });
 })();

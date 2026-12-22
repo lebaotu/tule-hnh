@@ -75,6 +75,21 @@
     return s;
   }
 
+  function veHinh(id, buoc) {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    var h = window.HDDH_HINH && window.HDDH_HINH[id];
+    svg.setAttribute("viewBox", "0 0 320 220");
+    svg.setAttribute("class", "tranh");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    if (h && h.ve) {
+      svg.setAttribute("aria-label", h.moTa || "");
+      h.ve(svg, buoc == null ? 99 : buoc);
+    }
+    return svg;
+  }
+
   window.HDDH_DANG = {};
-  window.HDDH_CHUNG = { el: el, xoa: xoa, xao: xao, xaoKhac: xaoKhac, svg: svg };
+  window.HDDH_HINH = window.HDDH_HINH || {};
+  window.HDDH_CHUNG = { el: el, xoa: xoa, xao: xao, xaoKhac: xaoKhac, svg: svg, veHinh: veHinh };
 })();

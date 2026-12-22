@@ -52,41 +52,41 @@
       return "";
     }
 
-    function tenPhai(id) {
-      var i;
-      for (i = 0; i < t.cotPhai.length; i++) if (t.cotPhai[i].id === id) return t.cotPhai[i].text;
-      return "";
-    }
-
-    function soCua(idPhai) {
-      var i = 1;
-      var id;
-      for (id in cap) {
-        if (cap[id] === idPhai) return i;
-        i += 1;
-      }
-      return 0;
+    function capDangXem(idTrai) {
+      if (hien) return dungCua(idTrai);
+      return cap[idTrai] || "";
     }
 
     function veLai() {
-      var bang, cotT, cotP, phai, tb, chot, stt;
+      var bang, cotT, cotP, phai, tb, chot, stt, du, ok, id, lop;
       xoa(hop);
-      hop.appendChild(el("p", { class: "loi-dan", text: "Bấm một ô bên trái, rồi bấm ô bên phải để ghép. Bấm lại ô trái để bỏ ghép." }));
-      if (t.de) hop.appendChild(el("p", { class: "de-chieu", text: t.de }));
+      du = 0;
+      ok = true;
+      for (id in cap) {
+        du += 1;
+        if (cap[id] !== dungCua(id)) ok = false;
+      }
+      lop = "khung bo-ghep";
+      if (!hien && daChot && du === t.cotTrai.length) lop += ok ? " hieu-dung hieu-xong" : " hieu-sai";
+      var khung = el("div", { class: lop });
+      khung.appendChild(el("div", { class: "vung-hinh" }, [C().veHinh(hd.hinh)]));
+      if (t.de) khung.appendChild(el("p", { class: "de-chieu", text: t.de }));
       bang = el("div", { class: "hai-cot-ghep" });
       cotT = el("div", { class: "cot-ghep" });
       cotP = el("div", { class: "cot-ghep" });
       stt = {};
       t.cotTrai.forEach(function (o, i) {
-        if (cap[o.id]) stt[cap[o.id]] = i + 1;
+        if (capDangXem(o.id)) stt[capDangXem(o.id)] = i + 1;
       });
       t.cotTrai.forEach(function (o, i) {
+        var so = capDangXem(o.id) ? String(i + 1) : "";
         var b = el("button", { type: "button", class: "nut-lua" }, [
-          el("span", { class: "stt", text: cap[o.id] ? String(i + 1) : "" }),
+          el("span", { class: "stt", text: so }),
           el("span", { text: o.text })
         ]);
-        if (chonTrai === o.id) b.classList.add("dang-chon");
-        if ((hien || daChot) && cap[o.id]) b.classList.add(cap[o.id] === dungCua(o.id) ? "la-dung" : "la-sai");
+        if (!hien && chonTrai === o.id) b.classList.add("dang-chon");
+        if (hien && so) b.classList.add("goi-dap");
+        else if (!hien && daChot && cap[o.id]) b.classList.add(cap[o.id] === dungCua(o.id) ? "la-dung" : "la-sai");
         b.addEventListener("click", function () {
           if (hien) return;
           if (cap[o.id]) delete cap[o.id];
@@ -98,16 +98,19 @@
       });
       phai = C().xaoKhac(t.cotPhai, hd.ma + "-p-" + lan, function (x) { return x.id; });
       phai.forEach(function (o) {
-        var so = "";
-        var idTrai;
-        for (idTrai in cap) if (cap[idTrai] === o.id) so = String(stt[o.id] || "");
+        var so = stt[o.id] ? String(stt[o.id]) : "";
+        var chu = o.text;
+        if ((hien || daChot) && o.nhom) chu = o.text + " · " + o.nhom;
         var b = el("button", { type: "button", class: "nut-lua" }, [
           el("span", { class: "stt", text: so }),
-          el("span", { text: o.text })
+          el("span", { text: chu })
         ]);
-        if ((hien || daChot) && so) {
-          var idDung = dungCua(Object.keys(cap).filter(function (id) { return cap[id] === o.id; })[0]);
-          b.classList.add(idDung === o.id ? "la-dung" : "la-sai");
+        if (hien && so) b.classList.add("goi-dap");
+        else if (!hien && daChot && so) {
+          var idTrai = "";
+          var idTim;
+          for (idTim in cap) if (cap[idTim] === o.id) idTrai = idTim;
+          b.classList.add(dungCua(idTrai) === o.id ? "la-dung" : "la-sai");
         }
         b.addEventListener("click", function () {
           var idCu;
@@ -122,7 +125,7 @@
       });
       bang.appendChild(cotT);
       bang.appendChild(cotP);
-      hop.appendChild(bang);
+      khung.appendChild(bang);
       chot = el("button", { type: "button", class: "nut nut-chinh", text: "Chốt đáp án" });
       tb = el("p", { class: "tb", "aria-live": "polite" });
       chot.addEventListener("click", function () {
@@ -130,33 +133,16 @@
         daChot = true;
         veLai();
       });
-      hop.appendChild(chot);
       if (hien) tb.textContent = "Đáp án đang hiện.";
-      else if (daChot) {
-        var ok = true;
-        var du = 0;
-        var id;
-        for (id in cap) {
-          du += 1;
-          if (cap[id] !== dungCua(id)) ok = false;
-        }
-        if (du < t.cotTrai.length) tb.textContent = "Còn ô chưa ghép.";
-        else tb.textContent = ok ? "Đúng." : "Chưa đúng. Bấm ô trái để ghép lại.";
-      }
-      hop.appendChild(tb);
+      else if (daChot && du < t.cotTrai.length) tb.textContent = "Còn ô chưa ghép.";
+      else if (daChot) tb.textContent = ok ? "Đúng." : "Chưa đúng. Bấm ô trái để ghép lại.";
+      khung.appendChild(el("div", { class: "chan-viec" }, [chot, tb]));
+      hop.appendChild(khung);
     }
 
     veLai();
     return {
-      hien: function (bat) {
-        var i;
-        hien = bat;
-        if (bat) {
-          cap = {};
-          for (i = 0; i < t.cap.length; i++) cap[t.cap[i][0]] = t.cap[i][1];
-        }
-        veLai();
-      },
+      hien: function (bat) { hien = bat; veLai(); },
       lai: function () {
         lan += 1;
         chonTrai = null;
@@ -180,9 +166,9 @@
         { id: "c", text: "Phần mềm vẽ" }
       ],
       cotPhai: [
-        { id: "1", text: "Phần cứng. Dùng để xem." },
-        { id: "2", text: "Phần cứng. Dùng để gõ." },
-        { id: "3", text: "Phần mềm. Dùng để vẽ." }
+        { id: "1", text: "Dùng để xem.", nhom: "Phần cứng" },
+        { id: "2", text: "Dùng để gõ.", nhom: "Phần cứng" },
+        { id: "3", text: "Dùng để vẽ.", nhom: "Phần mềm" }
       ],
       cap: [["a", "1"], ["b", "2"], ["c", "3"]]
     }

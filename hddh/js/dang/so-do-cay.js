@@ -31,7 +31,7 @@
         if (ids[t.tep[i].id]) loi.push("trùng mã tệp");
         ids[t.tep[i].id] = true;
         if (!thay[t.tep[i].dung]) loi.push("thư mục đích không có trên cây");
-        if (t.tep[i].dung === t.goc.id) loi.push("không đặt tệp trực tiếp ở gốc");
+        if (t.goc && t.tep[i].dung === t.goc.id) loi.push("không đặt tệp trực tiếp ở gốc");
       }
     }
     return loi;
@@ -46,6 +46,7 @@
     var dat = {};
     var hien = false;
     var daChot = false;
+    var bao = "";
 
     function dungCua(id) {
       var i;
@@ -53,14 +54,28 @@
       return "";
     }
 
+    function dangO(id) {
+      if (hien) return dungCua(id);
+      return dat[id] || "";
+    }
+
     function veNut(nut) {
       var li = el("li");
+      var la = !nut.con.length;
       var b = el("button", { type: "button", class: "thu-muc", text: nut.ten });
+      if (!la) b.disabled = true;
       b.addEventListener("click", function () {
-        if (hien || !chon || nut.id === t.goc.id) return;
+        if (hien || !chon || !la) {
+          if (!hien && chon && !la) {
+            bao = "Hãy chọn thư mục con.";
+            veLai();
+          }
+          return;
+        }
         dat[chon] = nut.id;
         chon = null;
         daChot = false;
+        bao = "";
         veLai();
       });
       li.appendChild(b);
@@ -68,14 +83,16 @@
       var i, tep;
       for (i = 0; i < t.tep.length; i++) {
         tep = t.tep[i];
-        if (dat[tep.id] !== nut.id) continue;
+        if (dangO(tep.id) !== nut.id) continue;
         (function (tp) {
           var xep = el("button", { type: "button", class: "chip trong-nhom", text: tp.ten });
-          if (hien || daChot) xep.classList.add(dat[tp.id] === dungCua(tp.id) ? "la-dung" : "la-sai");
+          if (hien) xep.classList.add("goi-dap");
+          else if (daChot) xep.classList.add(dat[tp.id] === dungCua(tp.id) ? "la-dung" : "la-sai");
           xep.addEventListener("click", function () {
             if (hien) return;
             delete dat[tp.id];
             daChot = false;
+            bao = "";
             veLai();
           });
           con.appendChild(el("li", {}, [xep]));
@@ -87,64 +104,65 @@
     }
 
     function veLai() {
-      var ngan, tb, chot;
+      var ngan, tb, chot, du, ok, i, lop;
       xoa(hop);
-      hop.appendChild(el("p", { class: "loi-dan", text: "Chọn một tệp, rồi bấm thư mục sẽ chứa tệp. Không đặt ở gốc cây." }));
-      hop.appendChild(el("p", { class: "de-chieu", text: t.de }));
+      du = true;
+      ok = true;
+      for (i = 0; i < t.tep.length; i++) {
+        if (!dat[t.tep[i].id]) du = false;
+        else if (dat[t.tep[i].id] !== t.tep[i].dung) ok = false;
+      }
+      lop = "khung bo-cay";
+      if (!hien && daChot && du) lop += ok ? " hieu-dung hieu-xong" : " hieu-sai";
+      var khung = el("div", { class: lop });
+      khung.appendChild(el("p", { class: "de-chieu", text: t.de }));
+      var cot = el("div", { class: "cot-tep" });
+      cot.appendChild(el("div", { class: "vung-hinh" }, [C().veHinh(hd.hinh)]));
       ngan = el("div", { class: "ngan-the" });
-      C().xaoKhac(t.tep, hd.ma + "-" + lan, function (x) { return x.id; }).forEach(function (tep) {
-        if (dat[tep.id]) return;
-        var b = el("button", { type: "button", class: "chip" + (chon === tep.id ? " dang-chon" : ""), text: tep.ten });
-        b.addEventListener("click", function () {
-          if (hien) return;
-          chon = tep.id;
-          daChot = false;
-          veLai();
+      if (!hien) {
+        C().xaoKhac(t.tep, hd.ma + "-" + lan, function (x) { return x.id; }).forEach(function (tep) {
+          if (dat[tep.id]) return;
+          var b = el("button", { type: "button", class: "chip" + (chon === tep.id ? " dang-chon" : ""), text: tep.ten });
+          b.addEventListener("click", function () {
+            if (hien) return;
+            chon = tep.id;
+            daChot = false;
+            bao = "";
+            veLai();
+          });
+          ngan.appendChild(b);
         });
-        ngan.appendChild(b);
-      });
-      if (!ngan.firstChild) ngan.appendChild(el("p", { class: "phu", text: "Đã đặt hết tệp." }));
-      hop.appendChild(ngan);
-      hop.appendChild(el("ul", { class: "cay" }, [veNut(t.goc)]));
+      }
+      if (!ngan.firstChild) ngan.appendChild(el("p", { class: "phu", text: hien ? "Đáp án đang hiện." : "Đã đặt hết tệp." }));
+      cot.appendChild(ngan);
+      khung.appendChild(cot);
+      khung.appendChild(el("ul", { class: "cay" }, [veNut(t.goc)]));
       chot = el("button", { type: "button", class: "nut nut-chinh", text: "Chốt đáp án" });
       tb = el("p", { class: "tb", "aria-live": "polite" });
       chot.addEventListener("click", function () {
         if (hien) return;
         daChot = true;
+        bao = "";
         veLai();
       });
-      hop.appendChild(chot);
       if (hien) tb.textContent = "Đáp án đang hiện.";
-      else if (daChot) {
-        var ok = true;
-        var du = true;
-        var i;
-        for (i = 0; i < t.tep.length; i++) {
-          if (!dat[t.tep[i].id]) du = false;
-          else if (dat[t.tep[i].id] !== t.tep[i].dung) ok = false;
-        }
-        if (!du) tb.textContent = "Còn tệp chưa đặt.";
-        else tb.textContent = ok ? "Đúng." : "Chưa đúng. Bấm tệp trong thư mục để đặt lại.";
-      }
-      hop.appendChild(tb);
+      else if (bao) tb.textContent = bao;
+      else if (daChot && !du) tb.textContent = "Còn tệp chưa đặt.";
+      else if (daChot) tb.textContent = ok ? "Đúng." : "Chưa đúng. Bấm tệp trong thư mục để đặt lại.";
+      khung.appendChild(el("div", { class: "chan-viec" }, [chot, tb]));
+      hop.appendChild(khung);
     }
 
     veLai();
     return {
-      hien: function (bat) {
-        var i;
-        hien = bat;
-        if (bat) {
-          for (i = 0; i < t.tep.length; i++) dat[t.tep[i].id] = t.tep[i].dung;
-        }
-        veLai();
-      },
+      hien: function (bat) { hien = bat; veLai(); },
       lai: function () {
         lan += 1;
         chon = null;
         dat = {};
         hien = false;
         daChot = false;
+        bao = "";
         veLai();
       },
       phim: function () {}

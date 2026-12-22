@@ -3,7 +3,7 @@
   window.HDDH_DU_LIEU = window.HDDH_DU_LIEU || [];
   window.HDDH_DU_LIEU.push({
     ma: "L4-T05-01",
-    ten: "Trang web có những gì",
+    ten: "Sửa trang web của lớp",
     lop: 4,
     tuan: 5,
     chuDe: "Chủ đề 2. Mạng máy tính và Internet",
@@ -13,43 +13,54 @@
     hinhThuc: "ca-nhan",
     loaiTiet: "LT",
     may: false,
-    mucTieu: "Em điền đúng ba bộ phận thường thấy trên trang web: tiêu đề, nội dung và hình ảnh.",
+    hinh: "trang-web",
+    mucTieu: "Em gọi đúng tên bốn loại thông tin trên trang web: văn bản, hình ảnh, âm thanh và siêu liên kết.",
     nangLuc: ["1.1.CB2b", "1.3CB2a"],
-    chuanBi: "Máy chiếu. Chưa cần mở trình duyệt ở hoạt động này.",
+    chuanBi: "Máy chiếu. Phiếu cho từng em sau phần chiếu.",
     buocThay: [
-      "Đọc câu có chỗ trống. Nhắc ngân hàng từ có một từ không dùng.",
-      "Một em lên điền. Em khác được sửa trước khi chốt.",
-      "Hiện đáp án. Hỏi từ nào là bẫy và vì sao không đặt vào trang đang đọc."
+      "Mở hình trang lớp bị mất tên các phần.",
+      "Em điền lần lượt bốn chỗ trống bằng từ trong ngân hàng.",
+      "Chốt đáp án và chỉ lại từng phần trên hình."
     ],
     buocTro: [
-      "Đọc cả câu trước khi chọn từ.",
-      "Điền từng chỗ và đọc lại câu cho trôi.",
-      "Chỉ ra từ còn lại và nói từ đó không phải phần em đọc trên trang."
+      "Nhìn dòng chữ, bức ảnh, loa và dòng được gạch chân.",
+      "Bấm một từ rồi bấm chỗ trống còn thiếu.",
+      "Đọc lại cả câu trước khi thầy chốt."
     ],
     cauHoi: [
-      "Chỗ này đang nói về dòng chữ lớn ở trên, hay về bức tranh?",
-      "Câu mở: Trang web em từng thấy còn có thêm phần gì?"
+      "Siêu liên kết khác hình ảnh ở điểm nào?",
+      "Trên trang của lớp, em bấm vào đâu để sang trang khác?"
     ],
-    sanPham: "Ba chỗ trống đúng trên màn hình.",
-    hoTro: "Che ngân hàng, hỏi lần lượt: dòng trên cùng gọi là gì, phần chữ gọi là gì, bức tranh gọi là gì. Rồi mới cho nhìn từ.",
-    moRong: "Em viết một câu mô tả trang web của nhà trường bằng ba từ vừa điền.",
+    sanPham: "Câu điền đủ bốn loại thông tin.",
+    hoTro: "Chỉ vào hình: dòng chữ là văn bản, khung ảnh là hình ảnh, loa là âm thanh, chữ gạch chân là siêu liên kết.",
+    moRong: "Em tìm trên một trang khác trong sách một siêu liên kết và đọc địa chỉ nó dẫn tới, nếu trang có ghi.",
     dang: "dien-cho-trong",
     tuongTac: {
-      mau: "Phía trên trang thường có {{1}}. Phần chữ em đọc là {{2}}. Bức tranh trên trang là {{3}}.",
+      de: "Trang web của lớp bị mất tên các phần. Hãy điền lại cho đúng.",
+      mau: "Trên trang có {{1}}, có {{2}}, có {{3}} và có {{4}} để bấm sang trang khác.",
       cho: [
-        { id: "1", dung: "tiêu đề" },
-        { id: "2", dung: "nội dung" },
-        { id: "3", dung: "hình ảnh" }
+        { id: "1", dung: "văn bản" },
+        { id: "2", dung: "hình ảnh" },
+        { id: "3", dung: "âm thanh" },
+        { id: "4", dung: "siêu liên kết" }
       ],
-      nganHang: ["tiêu đề", "nội dung", "hình ảnh", "mật khẩu máy"]
+      nganHang: ["văn bản", "hình ảnh", "âm thanh", "siêu liên kết", "bìa vở"]
     },
     phieu: {
-      huongDan: "Điền tiêu đề hoặc nội dung. Từ thừa, không điền: địa chỉ thư.",
+      huongDan: "Điền loại thông tin vào chỗ trống. Có một từ không dùng.",
       cau: [
-        { hoi: "Dòng chữ lớn cho biết trang nói về việc gì là ..............", y: ["tiêu đề", "nội dung", "địa chỉ thư"], dung: 0 },
-        { hoi: "Đoạn chữ em đọc ở thân trang là ..............", y: ["tiêu đề", "nội dung", "địa chỉ thư"], dung: 1 }
+        {
+          hoi: "Dòng chữ trên trang là loại thông tin nào?",
+          y: ["văn bản", "bìa vở", "siêu liên kết"],
+          dung: 0
+        },
+        {
+          hoi: "Chỗ bấm để sang trang khác là loại nào?",
+          y: ["hình ảnh", "siêu liên kết", "âm thanh"],
+          dung: 1
+        }
       ]
     },
-    dapAnThay: "tiêu đề\nnội dung\nhình ảnh\nPhiếu câu 1: tiêu đề\nPhiếu câu 2: nội dung\nTừ không dùng trên màn chiếu: mật khẩu máy."
+    dapAnThay: "Chỗ trống: văn bản, hình ảnh, âm thanh, siêu liên kết. Từ không dùng: bìa vở."
   });
 })();

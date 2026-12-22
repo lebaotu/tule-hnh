@@ -5,7 +5,7 @@
   window.HDDH_DU_LIEU.push(
     {
       ma: "L4-T01-01",
-      ten: "Phần cứng hay phần mềm",
+      ten: "Thẻ rơi dưới sàn",
       lop: 4,
       tuan: 1,
       chuDe: C1,
@@ -15,51 +15,55 @@
       hinhThuc: "ca-lop",
       loaiTiet: "LT",
       may: false,
-      mucTieu: "Em ghép đúng bốn thứ với nhóm phần cứng hoặc phần mềm và việc nó làm.",
+      hinh: "phong-may",
+      mucTieu: "Em ghép được mỗi thiết bị hoặc phần mềm với đúng việc nó làm trong phòng máy.",
       nangLuc: ["4.1.CB2a", "1.2CB2a"],
-      chuanBi: "Máy chiếu. Nên có bàn phím và màn hình thật để chỉ khi chốt.",
+      chuanBi: "Máy chiếu. Phiếu in sau khi lớp ghép xong trên màn hình.",
       buocThay: [
-        "Nhắc quy ước: phần cứng là thứ em sờ được, phần mềm là thứ chạy bên trong máy.",
-        "Mời từng cặp ghép một dòng trên màn hình.",
-        "Chốt. Chỉ vào bàn phím và màn hình thật để đối chiếu hai dòng phần cứng."
+        "Kể: thẻ tên trong phòng máy rơi xuống sàn, cần ghép lại với việc nó làm.",
+        "Lớp bấm một thẻ bên trái rồi bấm việc bên phải. Chưa đọc nhóm phần cứng hay phần mềm.",
+        "Chốt đáp án. Lúc đó mới hiện nhóm của từng thẻ."
       ],
       buocTro: [
-        "Đọc ô trái và tìm ô phải cùng nói về một thứ.",
-        "Ghép đủ bốn dòng.",
-        "Nói lại một câu: thứ này thuộc nhóm nào và dùng để làm gì."
+        "Đọc tên thẻ và việc bên cạnh.",
+        "Ghép thẻ với việc, không đoán nhóm trước.",
+        "Sửa cặp ghép nhầm trước khi thầy chốt."
       ],
       cauHoi: [
-        "Thứ này em có cầm được không?",
-        "Câu mở: Em còn biết phần mềm nào khác trên máy ở lớp?"
+        "Thẻ này đang làm việc gì trong phòng máy?",
+        "Việc nào cần một vật em chạm được, việc nào cần chương trình trên máy?"
       ],
       sanPham: "Bốn cặp đúng trên màn hình.",
-      hoTro: "Chia đôi bảng: hai dòng có chữ Phần cứng, hai dòng có chữ Phần mềm. Em chỉ cần nối trong đúng nửa.",
-      moRong: "Em tự nêu một phần cứng nữa và một phần mềm nữa, mỗi thứ một câu việc dùng.",
+      hoTro: "Che cột phải. Hỏi: em dùng thứ này để làm gì, rồi mới tìm câu đó.",
+      moRong: "Em thêm một thẻ khác trong phòng máy và nói việc nó làm, chưa cần gọi tên nhóm.",
       dang: "ghep-cap",
       tuongTac: {
-        de: "Ghép mỗi thứ với nhóm của nó và việc nó làm.",
+        de: "Thẻ tên trong phòng máy rơi xuống sàn. Hãy ghép mỗi thẻ với đúng việc.",
         cotTrai: [
-          { id: "bp", text: "Bàn phím" },
-          { id: "mh", text: "Màn hình" },
+          { id: "phim", text: "Bàn phím" },
+          { id: "man", text: "Màn hình" },
           { id: "ve", text: "Phần mềm vẽ" },
-          { id: "ke", text: "Phần mềm kể chuyện" }
+          { id: "doc", text: "Phần mềm đọc truyện" }
         ],
         cotPhai: [
-          { id: "p1", text: "Phần cứng. Dùng để gõ chữ." },
-          { id: "p2", text: "Phần cứng. Dùng để xem hình và chữ." },
-          { id: "p3", text: "Phần mềm. Dùng để vẽ trên máy." },
-          { id: "p4", text: "Phần mềm. Dùng để đọc truyện trên máy." }
+          { id: "go", text: "Dùng để gõ chữ.", nhom: "Phần cứng" },
+          { id: "xem", text: "Dùng để xem hình và chữ.", nhom: "Phần cứng" },
+          { id: "but", text: "Dùng để vẽ trên máy.", nhom: "Phần mềm" },
+          { id: "truyen", text: "Dùng để đọc truyện trên máy.", nhom: "Phần mềm" }
         ],
-        cap: [["bp", "p1"], ["mh", "p2"], ["ve", "p3"], ["ke", "p4"]]
+        cap: [["phim", "go"], ["man", "xem"], ["ve", "but"], ["doc", "truyen"]]
       },
       phieu: {
-        huongDan: "Nối mỗi dòng bên trái với một dòng bên phải.",
+        huongDan: "Viết chữ cái của việc vào ô cạnh mỗi thẻ.",
         cau: [
-          { hoi: "Chuột", y: ["Phần cứng. Dùng để điều khiển con trỏ.", "Phần mềm. Dùng để tính.", "Phần cứng. Dùng để in ra giấy."], dung: 0 },
-          { hoi: "Phần mềm học toán", y: ["Phần cứng. Dùng để điều khiển con trỏ.", "Phần mềm. Dùng để làm phép tính trên máy.", "Phần cứng. Dùng để in ra giấy."], dung: 1 }
+          {
+            hoi: "Bàn phím dùng để làm gì?",
+            y: ["Dùng để gõ chữ.", "Dùng để xem hình và chữ.", "Dùng để vẽ trên máy.", "Dùng để đọc truyện trên máy."],
+            dung: 0
+          }
         ]
       },
-      dapAnThay: "Bàn phím — Phần cứng. Dùng để gõ chữ.\nMàn hình — Phần cứng. Dùng để xem hình và chữ.\nPhần mềm vẽ — Phần mềm. Dùng để vẽ trên máy.\nPhần mềm kể chuyện — Phần mềm. Dùng để đọc truyện trên máy.\nPhiếu: Chuột — Phần cứng. Dùng để điều khiển con trỏ.\nPhiếu: Phần mềm học toán — Phần mềm. Dùng để làm phép tính trên máy."
+      dapAnThay: "Bàn phím — Dùng để gõ chữ.\nMàn hình — Dùng để xem hình và chữ.\nPhần mềm vẽ — Dùng để vẽ trên máy.\nPhần mềm đọc truyện — Dùng để đọc truyện trên máy.\nSau khi chốt: bàn phím và màn hình là phần cứng, hai phần mềm là phần mềm."
     },
     {
       ma: "L4-T03-01",
@@ -73,46 +77,50 @@
       hinhThuc: "cap",
       loaiTiet: "LT",
       may: false,
-      mucTieu: "Em chỉ ra được hai chỗ sai trong cách ngồi và cách gõ bàn phím.",
+      hinh: "ngoi-go",
+      mucTieu: "Em chỉ ra được chỗ ngồi và cách gõ chưa đúng khi làm việc với bàn phím.",
       nangLuc: ["4.3.CB2a", "4.1CB2a"],
-      chuanBi: "Máy chiếu. Không cần mở phần mềm gõ ở hoạt động này.",
+      chuanBi: "Máy chiếu. Phiếu cho từng cặp sau phần chiếu.",
       buocThay: [
-        "Đọc cả đoạn trước khi cho bấm.",
-        "Các cặp thì thầm tìm chỗ sai, rồi một cặp lên bấm.",
-        "Chốt. Cả lớp làm lại tư thế ngồi: lưng thẳng, mắt xa màn hình, gõ bằng các ngón."
+        "Chỉ hình bạn đang ngồi gõ, mắt gần sát màn hình.",
+        "Cặp tìm những câu chưa đúng rồi bấm các câu đó.",
+        "Chốt đáp án. Nhắc lưng thẳng, chân trên sàn, cổ tay thẳng, mắt không áp vào màn hình."
       ],
       buocTro: [
-        "Đọc từng câu.",
-        "Bấm câu mình cho là sai và nói câu đúng thay vào.",
-        "Giữ tư thế đúng trong một phút để cả lớp nhìn."
+        "Đọc từng câu bạn Minh khoe.",
+        "Bấm câu chưa đúng. Câu đã đúng thì để yên.",
+        "Nói một câu em sẽ nhắc bạn."
       ],
       cauHoi: [
-        "Mắt để sát màn hình thì có điều gì không tốt?",
-        "Câu mở: Ở nhà em thường gõ bằng mấy ngón?"
+        "Chỗ nào khiến mắt bạn bị mỏi?",
+        "Nếu chỉ gõ bằng hai ngón trỏ thì tay bạn sẽ thế nào?"
       ],
-      sanPham: "Hai chỗ sai được đánh dấu đúng trên màn hình.",
-      hoTro: "Khoanh giúp em hai việc: mắt và số ngón tay. Bảo em đọc lại chỉ hai câu đó.",
-      moRong: "Em sửa miệng hai câu sai thành câu đúng, không nhìn phiếu.",
+      sanPham: "Hai chỗ sai được bấm trên màn hình.",
+      hoTro: "Đọc chậm câu về mắt và câu về số ngón tay. Hỏi câu đó có nên làm không.",
+      moRong: "Cặp đặt thêm một câu ngồi đúng mà bạn Minh chưa kể.",
       dang: "tim-loi",
       tuongTac: {
-        de: "Bạn kể cách ngồi khi gõ bàn phím. Bấm vào chỗ sai.",
+        de: "Bạn Minh khoe tư thế gõ. Hãy bấm những câu chưa đúng.",
         manh: [
           { id: "lung", text: "Lưng thẳng, vai thả.", sai: false },
+          { id: "chan", text: "Hai bàn chân đặt trên sàn.", sai: false },
+          { id: "co", text: "Cổ tay để thẳng.", sai: false },
           { id: "mat", text: "Mắt nhìn sát vào màn hình.", sai: true },
-          { id: "chan", text: "Hai chân đặt trên sàn.", sai: false },
-          { id: "ngon", text: "Chỉ gõ bằng hai ngón trỏ.", sai: true },
-          { id: "tay", text: "Cổ tay để thẳng, không gập.", sai: false }
+          { id: "ngon", text: "Chỉ gõ bằng hai ngón trỏ.", sai: true }
         ]
       },
       phieu: {
-        huongDan: "Gạch dưới chỗ sai. Mỗi câu có thể đúng hoặc sai.",
+        huongDan: "Khoanh những chỗ chưa đúng.",
         cau: [
-          { hoi: "Ngồi thẳng, không nằm lên bàn.", y: ["Đúng", "Sai"], dung: 0 },
-          { hoi: "Đưa mặt sát màn hình cho rõ chữ.", y: ["Đúng", "Sai"], dung: 1 },
-          { hoi: "Gõ chủ yếu bằng hai ngón trỏ cho nhanh.", y: ["Đúng", "Sai"], dung: 1 }
+          {
+            hoi: "Câu nào chưa đúng khi ngồi gõ?",
+            y: ["Lưng thẳng, vai thả.", "Mắt nhìn sát vào màn hình.", "Hai bàn chân đặt trên sàn."],
+            dung: 1
+          },
+          { hoi: "Nói một việc em sẽ sửa ở chỗ ngồi gõ của mình.", mo: true }
         ]
       },
-      dapAnThay: "Mắt nhìn sát vào màn hình.\nChỉ gõ bằng hai ngón trỏ.\nPhiếu: Ngồi thẳng, không nằm lên bàn. — Đúng\nPhiếu: Đưa mặt sát màn hình cho rõ chữ. — Sai\nPhiếu: Gõ chủ yếu bằng hai ngón trỏ cho nhanh. — Sai"
+      dapAnThay: "Chỗ sai: Mắt nhìn sát vào màn hình. Chỉ gõ bằng hai ngón trỏ.\nCâu mở. Chấp nhận một việc sửa tư thế, ví dụ ngồi lùi ra hoặc dùng nhiều ngón hơn."
     }
   );
 })();

@@ -54,6 +54,7 @@
     var o = [{ tranh: "", cau: "" }, { tranh: "", cau: "" }, { tranh: "", cau: "" }];
     var hien = false;
     var dangO = 0;
+    var bao = "";
 
     function daDung(loai, id, tru) {
       var i;
@@ -65,74 +66,76 @@
     }
 
     function veLai() {
-      var hang, tb, xem;
+      var hang, tb, xem, lop;
       xoa(hop);
-      hop.appendChild(el("p", { class: "loi-dan", text: "Mỗi ô chọn một tranh và một câu. Rồi bấm Xem chuyện. Câu mở: chuyện khác vẫn được nếu kể được việc làm với máy tính." }));
-      hop.appendChild(el("p", { class: "de-chieu", text: t.de }));
+      lop = "khung bo-ke";
+      if (!hien && o.every(function (k) { return k.tranh && k.cau; }) && bao) lop += " hieu-xong";
+      var khung = el("div", { class: lop });
+      khung.appendChild(el("p", { class: "de-chieu", text: t.de }));
+      khung.appendChild(el("div", { class: "vung-hinh" }, [C().veHinh(hd.hinh)]));
       hang = el("div", { class: "ba-o" });
-      o.forEach(function (khung, i) {
+      o.forEach(function (khungO, i) {
         var the = el("section", { class: "o-chuyen" + (dangO === i ? " dang-chon" : "") });
         var chon = el("button", { type: "button", class: "nut nut-nho", text: "Ô " + (i + 1) });
-        chon.addEventListener("click", function () { dangO = i; veLai(); });
+        chon.addEventListener("click", function () { if (!hien) { dangO = i; veLai(); } });
         the.appendChild(chon);
-        the.appendChild(el("p", { class: "ten-tranh", text: khung.tranh ? tenTranh(t, khung.tranh) : "Chưa có tranh" }));
-        the.appendChild(el("p", { text: khung.cau ? loiCau(t, khung.cau) : "Chưa có câu" }));
+        the.appendChild(el("p", { class: "ten-tranh", text: khungO.tranh ? tenTranh(t, khungO.tranh) : "Chưa có tranh" }));
+        the.appendChild(el("p", { text: khungO.cau ? loiCau(t, khungO.cau) : "Chưa có câu" }));
         hang.appendChild(the);
       });
-      hop.appendChild(hang);
-      hop.appendChild(el("p", { class: "phu", text: "Đang chọn cho ô " + (dangO + 1) }));
+      khung.appendChild(hang);
+      if (hien) {
+        var mau = t.mauChuyen.map(function (b, i) {
+          return (i + 1) + ". " + tenTranh(t, b.tranh) + " — " + loiCau(t, b.cau);
+        }).join(" ");
+        khung.appendChild(el("p", { class: "buoc-dung", text: "Chuyện mẫu: " + mau }));
+        khung.appendChild(el("p", { class: "tb", text: "Đáp án đang hiện." }));
+        hop.appendChild(khung);
+        return;
+      }
+      khung.appendChild(el("p", { class: "phu", text: "Đang chọn cho ô " + (dangO + 1) }));
       var tranhHang = el("div", { class: "ngan-the" });
       t.tranh.forEach(function (tr) {
         var b = el("button", { type: "button", class: "chip", text: tr.ten });
-        b.disabled = hien || daDung("tranh", tr.id, dangO);
+        b.disabled = daDung("tranh", tr.id, dangO);
         b.addEventListener("click", function () {
-          if (hien) return;
           o[dangO].tranh = tr.id;
+          bao = "";
           veLai();
         });
         tranhHang.appendChild(b);
       });
-      hop.appendChild(tranhHang);
+      khung.appendChild(tranhHang);
       var cauHang = el("div", { class: "ngan-the" });
       t.cau.forEach(function (c) {
         var b = el("button", { type: "button", class: "chip", text: c.text });
-        b.disabled = hien || daDung("cau", c.id, dangO);
+        b.disabled = daDung("cau", c.id, dangO);
         b.addEventListener("click", function () {
-          if (hien) return;
           o[dangO].cau = c.id;
+          bao = "";
           veLai();
         });
         cauHang.appendChild(b);
       });
-      hop.appendChild(cauHang);
+      khung.appendChild(cauHang);
       xem = el("button", { type: "button", class: "nut nut-chinh", text: "Xem chuyện" });
-      tb = el("p", { class: "tb", "aria-live": "polite" });
+      tb = el("p", { class: "tb", "aria-live": "polite", text: bao });
       xem.addEventListener("click", function () {
         var du = o.every(function (k) { return k.tranh && k.cau; });
-        if (!du) {
-          tb.textContent = "Hãy điền đủ 3 ô.";
-          return;
-        }
-        tb.textContent = "Đủ 3 tranh. Câu mở: chuyện khác vẫn được nếu kể được việc làm với máy tính.";
+        bao = du ? "Đủ 3 tranh. Chuyện khác vẫn được nếu kể được việc làm với máy tính." : "Hãy điền đủ 3 ô.";
+        veLai();
       });
-      hop.appendChild(xem);
-      if (hien) tb.textContent = "Câu mở: đây là chuyện mẫu để đối chiếu.";
-      hop.appendChild(tb);
+      khung.appendChild(el("div", { class: "chan-viec" }, [xem, tb]));
+      hop.appendChild(khung);
     }
 
     veLai();
     return {
-      hien: function (bat) {
-        hien = bat;
-        if (bat) {
-          var i;
-          for (i = 0; i < 3; i++) o[i] = { tranh: t.mauChuyen[i].tranh, cau: t.mauChuyen[i].cau };
-        }
-        veLai();
-      },
+      hien: function (bat) { hien = bat; veLai(); },
       lai: function () {
         hien = false;
         dangO = 0;
+        bao = "";
         o = [{ tranh: "", cau: "" }, { tranh: "", cau: "" }, { tranh: "", cau: "" }];
         veLai();
       },

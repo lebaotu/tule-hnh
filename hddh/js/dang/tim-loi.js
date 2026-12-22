@@ -30,16 +30,26 @@
     var hien = false;
     var daChot = false;
 
+    function hetDung() {
+      var i;
+      for (i = 0; i < t.manh.length; i++) if (!!danh[t.manh[i].id] !== t.manh[i].sai) return false;
+      return true;
+    }
+
     function veLai() {
-      var dong, tb, chot;
+      var dong, tb, chot, lop;
       xoa(hop);
-      hop.appendChild(el("p", { class: "loi-dan", text: "Bấm vào những chỗ sai." }));
-      hop.appendChild(el("p", { class: "de-chieu", text: t.de }));
+      lop = "khung bo-loi";
+      if (!hien && daChot) lop += hetDung() ? " hieu-dung hieu-xong" : " hieu-sai";
+      var khung = el("div", { class: lop });
+      khung.appendChild(el("div", { class: "vung-hinh" }, [C().veHinh(hd.hinh)]));
+      khung.appendChild(el("p", { class: "de-chieu", text: t.de }));
       dong = el("div", { class: "dong-manh" });
       t.manh.forEach(function (m) {
         var b = el("button", { type: "button", class: "manh", text: m.text });
-        if (danh[m.id] || (hien && m.sai)) b.classList.add("dang-chon");
-        if (hien || daChot) {
+        if (danh[m.id]) b.classList.add("dang-chon");
+        if (hien && m.sai) b.classList.add("goi-dap");
+        else if (!hien && daChot) {
           if (m.sai) b.classList.add("la-dung");
           else if (danh[m.id]) b.classList.add("la-sai");
         }
@@ -52,7 +62,7 @@
         });
         dong.appendChild(b);
       });
-      hop.appendChild(dong);
+      khung.appendChild(dong);
       chot = el("button", { type: "button", class: "nut nut-chinh", text: "Chốt đáp án" });
       tb = el("p", { class: "tb", "aria-live": "polite" });
       chot.addEventListener("click", function () {
@@ -60,30 +70,15 @@
         daChot = true;
         veLai();
       });
-      hop.appendChild(chot);
-      if (hien) tb.textContent = "Đáp án đang hiện. Chỗ sai được bấm sẵn.";
-      else if (daChot) {
-        var ok = true;
-        var i;
-        for (i = 0; i < t.manh.length; i++) {
-          if (!!danh[t.manh[i].id] !== t.manh[i].sai) ok = false;
-        }
-        tb.textContent = ok ? "Đúng." : "Chưa đúng. Chỗ sai cần được bấm, chỗ đúng thì không.";
-      }
-      hop.appendChild(tb);
+      if (hien) tb.textContent = "Đáp án đang hiện.";
+      else if (daChot) tb.textContent = hetDung() ? "Đúng." : "Chưa đúng. Chỗ sai cần được bấm, chỗ đúng thì không.";
+      khung.appendChild(el("div", { class: "chan-viec" }, [chot, tb]));
+      hop.appendChild(khung);
     }
 
     veLai();
     return {
-      hien: function (bat) {
-        var i;
-        hien = bat;
-        if (bat) {
-          danh = {};
-          for (i = 0; i < t.manh.length; i++) if (t.manh[i].sai) danh[t.manh[i].id] = true;
-        }
-        veLai();
-      },
+      hien: function (bat) { hien = bat; veLai(); },
       lai: function () {
         danh = {};
         hien = false;

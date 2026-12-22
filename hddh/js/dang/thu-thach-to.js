@@ -38,6 +38,7 @@
     var toChon = null;
     var hien = false;
     var bao = "";
+    var lac = false;
     var i;
     for (i = 0; i < t.to.length; i++) diem.push(0);
 
@@ -50,39 +51,50 @@
     }
 
     function veLai() {
-      var cauNay, tb;
+      var cauNay, tb, lop, viec;
       xoa(hop);
-      hop.appendChild(el("p", { class: "loi-dan", text: "Thầy bấm tổ đang giành lượt, rồi chọn câu trả lời của tổ." }));
-      hop.appendChild(el("p", { class: "de-chieu", text: t.de }));
-      hop.appendChild(veBang());
+      lop = "khung bo-to";
+      if (!hien && lac) lop += " hieu-sai";
+      else if (!hien && cau >= t.cau.length) lop += " hieu-dung hieu-xong";
+      var khung = el("div", { class: lop });
+      var dau = el("div", { class: "dau-to" });
+      dau.appendChild(el("div", { class: "vung-hinh" }, [C().veHinh(hd.hinh)]));
+      dau.appendChild(el("p", { class: "de-chieu", text: t.de }));
+      khung.appendChild(dau);
+      khung.appendChild(veBang());
       if (hien) {
         t.cau.forEach(function (c, idx) {
           var dung = "";
           var j;
           for (j = 0; j < c.luaChon.length; j++) if (c.luaChon[j].id === c.dung) dung = c.luaChon[j].text;
-          hop.appendChild(el("p", { class: "buoc-dung", text: "Câu " + (idx + 1) + ". " + c.hoi + " " + dung }));
+          khung.appendChild(el("p", { class: "buoc-dung", text: "Câu " + (idx + 1) + ". " + c.hoi + " " + dung }));
         });
+        khung.appendChild(el("p", { class: "tb", text: "Đáp án đang hiện." }));
+        hop.appendChild(khung);
         return;
       }
       if (cau >= t.cau.length) {
-        hop.appendChild(el("p", { class: "hop-ket la-dung", text: "Hết câu. Xem điểm các tổ ở trên." }));
+        khung.appendChild(el("p", { class: "hop-ket la-dung", text: "Hết câu. Xem điểm các tổ ở trên." }));
+        hop.appendChild(khung);
         return;
       }
       cauNay = t.cau[cau];
-      hop.appendChild(el("p", { class: "phu", text: "Câu " + (cau + 1) + "/" + t.cau.length }));
-      if (bao) hop.appendChild(el("p", { class: "tb", text: bao }));
-      hop.appendChild(el("p", { class: "de-chieu", text: cauNay.hoi }));
+      khung.appendChild(el("p", { class: "phu", text: "Câu " + (cau + 1) + "/" + t.cau.length }));
+      if (bao) khung.appendChild(el("p", { class: "tb", text: bao }));
+      khung.appendChild(el("p", { class: "de-chieu", text: cauNay.hoi }));
       if (toChon == null) {
         var hang = el("div", { class: "luoi-chon" });
         t.to.forEach(function (ten, idx) {
           var b = el("button", { type: "button", class: "nut-lua", text: ten });
-          b.addEventListener("click", function () { toChon = idx; veLai(); });
+          b.addEventListener("click", function () { toChon = idx; lac = false; veLai(); });
           hang.appendChild(b);
         });
-        hop.appendChild(hang);
+        khung.appendChild(hang);
+        hop.appendChild(khung);
         return;
       }
-      hop.appendChild(el("p", { class: "phu", text: t.to[toChon] + " đang trả lời." }));
+      viec = el("div", { class: "vung-viec" });
+      viec.appendChild(el("p", { class: "phu", text: t.to[toChon] + " đang trả lời." }));
       tb = el("p", { class: "tb", "aria-live": "polite" });
       cauNay.luaChon.forEach(function (lc, idx) {
         var b = el("button", { type: "button", class: "nut-lua" }, [
@@ -92,15 +104,21 @@
         b.addEventListener("click", function () {
           if (lc.id === cauNay.dung) {
             diem[toChon] += 1;
-            bao = "Câu trước: đúng.";
-          } else bao = "Câu trước: chưa đúng.";
+            bao = "Câu trước được một điểm.";
+            lac = false;
+          } else {
+            bao = "Câu trước chưa được điểm.";
+            lac = true;
+          }
           toChon = null;
           cau += 1;
           veLai();
         });
-        hop.appendChild(b);
+        viec.appendChild(b);
       });
-      hop.appendChild(tb);
+      viec.appendChild(tb);
+      khung.appendChild(viec);
+      hop.appendChild(khung);
     }
 
     veLai();
@@ -112,6 +130,7 @@
         cau = 0;
         toChon = null;
         bao = "";
+        lac = false;
         for (k = 0; k < diem.length; k++) diem[k] = 0;
         veLai();
       },
