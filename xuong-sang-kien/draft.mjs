@@ -105,6 +105,31 @@ export function normalizeDraft(input){
  base.capNhatLuc=typeof input.capNhatLuc==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(input.capNhatLuc)?input.capNhatLuc:base.capNhatLuc;
  base.thongKeNhan=countLabels(base);return base;
 }
+// Làm mới theo dữ liệu biểu mẫu mà không làm mất phần đã sửa trong bản nháp.
+export function updateDraft(input, previous){
+ const fresh=createDraft(input);
+ if(!previous){
+  if(Array.isArray(input?.bangKiem))fresh.bangKiem=input.bangKiem;
+  return normalizeDraft(fresh);
+ }
+ const old=normalizeDraft(previous);
+ const bySo=d=>new Map(d.banMoTa.muc.map(m=>[m.so,m.khoi]));
+ const original=bySo(createDraft(old)), edited=bySo(old);
+ const signature=k=>JSON.stringify(block({...k,daDuyet:false}));
+ for(const m of fresh.banMoTa.muc){
+  const before=edited.get(m.so), baseline=original.get(m.so);
+  // Giữ cả mục đã chỉnh: không dùng vị trí khối để ghép nhầm đoạn, bảng hoặc hình.
+  if(before.length!==baseline.length||before.some((k,i)=>signature(k)!==signature(baseline[i]))){
+   m.khoi=before;
+   continue;
+  }
+  const approved=new Set(before.filter(k=>k.daDuyet===true).map(signature));
+  m.khoi.forEach(k=>{if(approved.has(signature(k)))k.daDuyet=true;});
+ }
+ fresh.bangKiem=Array.isArray(input?.bangKiem)?input.bangKiem:old.bangKiem;
+ if(input?.phuLuc==null)fresh.phuLuc=old.phuLuc;
+ return normalizeDraft(fresh);
+}
 export const exportJson=input=>JSON.stringify(normalizeDraft(input),null,2);
 export function importJson(text){if(typeof text!=='string'||text.length>MAX)throw new RangeError('Tệp JSON không hợp lệ hoặc quá lớn');return normalizeDraft(JSON.parse(text.replace(/^\uFEFF/,'')));}
 export function buildWritingPrompt(input){

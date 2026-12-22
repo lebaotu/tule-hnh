@@ -219,7 +219,7 @@ html[data-skin="ubuntu"][data-theme="dark"] .suggest,html[data-skin="ubuntu"][da
 /* Lõi của D (draft.mjs + word.mjs trên main ban-chung) nhúng nguyên logic vào một tệp
    để mở trực tiếp bằng file:// không bị CORS chặn module. Khi D sửa lõi và vào main,
    nhúng lại bản mới nhất theo đúng cách này. */
-const {createDraft,normalizeDraft,exportJson,importJson,countLabels,buildWritingPrompt,SHORT_QUESTION_IDS,saveLocalDraft,loadLocalDraft,clearLocalDraft}=(()=>{
+const {createDraft,updateDraft,normalizeDraft,exportJson,importJson,countLabels,buildWritingPrompt,SHORT_QUESTION_IDS,saveLocalDraft,loadLocalDraft,clearLocalDraft}=(()=>{
 const SCHEMA='xuong-sang-kien/v1';
 const PHAM_VI=Object.freeze({capHoc:'tieu-hoc',mon:'tin-hoc',namHoc:'2026-2027',phienBanQuyTac:'KH105-2026'});
 const LABELS=Object.freeze({canSoLieu:'[CẦN SỐ LIỆU]',chuaXacNhan:'[CHƯA XÁC NHẬN]',minhChungBoSung:'[MINH CHỨNG BỔ SUNG]'});
@@ -327,6 +327,31 @@ function normalizeDraft(input){
  base.capNhatLuc=typeof input.capNhatLuc==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(input.capNhatLuc)?input.capNhatLuc:base.capNhatLuc;
  base.thongKeNhan=countLabels(base);return base;
 }
+// Làm mới theo dữ liệu biểu mẫu mà không làm mất phần đã sửa trong bản nháp.
+function updateDraft(input, previous){
+ const fresh=createDraft(input);
+ if(!previous){
+  if(Array.isArray(input?.bangKiem))fresh.bangKiem=input.bangKiem;
+  return normalizeDraft(fresh);
+ }
+ const old=normalizeDraft(previous);
+ const bySo=d=>new Map(d.banMoTa.muc.map(m=>[m.so,m.khoi]));
+ const original=bySo(createDraft(old)), edited=bySo(old);
+ const signature=k=>JSON.stringify(block({...k,daDuyet:false}));
+ for(const m of fresh.banMoTa.muc){
+  const before=edited.get(m.so), baseline=original.get(m.so);
+  // Giữ cả mục đã chỉnh: không dùng vị trí khối để ghép nhầm đoạn, bảng hoặc hình.
+  if(before.length!==baseline.length||before.some((k,i)=>signature(k)!==signature(baseline[i]))){
+   m.khoi=before;
+   continue;
+  }
+  const approved=new Set(before.filter(k=>k.daDuyet===true).map(signature));
+  m.khoi.forEach(k=>{if(approved.has(signature(k)))k.daDuyet=true;});
+ }
+ fresh.bangKiem=Array.isArray(input?.bangKiem)?input.bangKiem:old.bangKiem;
+ if(input?.phuLuc==null)fresh.phuLuc=old.phuLuc;
+ return normalizeDraft(fresh);
+}
 const exportJson=input=>JSON.stringify(normalizeDraft(input),null,2);
 function importJson(text){if(typeof text!=='string'||text.length>MAX)throw new RangeError('Tệp JSON không hợp lệ hoặc quá lớn');return normalizeDraft(JSON.parse(text.replace(/^\uFEFF/,'')));}
 function buildWritingPrompt(input){
@@ -343,7 +368,7 @@ function saveLocalDraft(draft,storage=globalThis.localStorage){storage.setItem(K
 function loadLocalDraft(storage=globalThis.localStorage){const data=storage.getItem(KEY);return data==null?null:importJson(data);}
 function clearLocalDraft(storage=globalThis.localStorage){storage.removeItem(KEY);}
 
-return {createDraft,normalizeDraft,exportJson,importJson,countLabels,buildWritingPrompt,SHORT_QUESTION_IDS,saveLocalDraft,loadLocalDraft,clearLocalDraft};
+return {createDraft,updateDraft,normalizeDraft,exportJson,importJson,countLabels,buildWritingPrompt,SHORT_QUESTION_IDS,saveLocalDraft,loadLocalDraft,clearLocalDraft};
 })();
 const {docxBlob}=(()=>{
 /* Printable, editable OOXML. Uses only browser-native TextEncoder and typed arrays. */
@@ -410,6 +435,8 @@ function form01(d,a,j,authors){
  'Văn bản chấp thuận của cơ quan có thẩm quyền (nếu có).',
  'Các tài liệu liên quan khác (nếu có).'
  ];
+ const supplied=list(own.taiLieuKemTheo).map(t=>val(t));
+ const hasEvidenceLabel=supplied.some(t=>/\[MINH CHỨNG BỔ SUNG(?:\s*:[^\]\r\n]*)?\]/iu.test(t));
  return right('Mẫu số 01: Đối với cá nhân',{size:26,bold:true,italic:true,keep:true,breakBefore:true})+republic()+
  centered('ĐƠN YÊU CẦU CÔNG NHẬN SÁNG KIẾN NĂM HỌC '+year,{size:30,bold:true,before:160,keep:true})+
  centered('Kính gửi: '+fmt.ward,{bold:true,after:160})+
@@ -418,7 +445,7 @@ function form01(d,a,j,authors){
  body('Là '+(authors.length>1?'đồng tác giả':'tác giả')+' của sáng kiến: '+val(d.deTai?.ten))+
  body('Tôi làm đơn này đề nghị UBND phường Thanh Khê xét công nhận tác dụng, ảnh hưởng của sáng kiến nêu trên.')+
  title('4. Các tài liệu kèm theo')+bullets(attachments)+
- bullets(list(own.taiLieuKemTheo).map(t=>val(t)))+slot(E)+
+ bullets(supplied)+(hasEvidenceLabel?'':slot(E))+
  right(val(a.noiNgayKy,val(own.noiNgayKy,'Thanh Khê, ngày … tháng … năm 20…')),{italic:true,before:150})+
  (authors.length>1?table([],[[ 'Đồng tác giả đồng ý nộp đơn và cùng ký xác nhận\n(Kí và ghi rõ họ tên)\n\n\n','Người nộp đơn\n(Kí và ghi rõ họ tên)\n\n\n']],{borderless:true,center:true,size:28}):
  centered('Người nộp đơn\n(Kí và ghi rõ họ tên)\n\n\n',{bold:true,before:100}));
@@ -443,7 +470,7 @@ function block(b){
 function description(d,authors){
  let out=right('Mẫu số 03',{size:26,bold:true,italic:true,keep:true,breakBefore:true})+republic()+
  centered('BẢN MÔ TẢ',{size:30,bold:true,before:180,keep:true})+
- centered('HIỆU QUẢ ÁP DỤNG, KHẢ NĂNG NHÂN RỘNG CỦA SÁNG KIẾN\nTRONG PHƯỜNG THANH KHÊ',{size:30,bold:true,after:180,keep:true});
+ centered('HIỆU QUẢ ÁP DỤNG, KHẢ NĂNG NHÂN RỘNG\nCỦA SÁNG\u00a0KIẾN TRONG PHƯỜNG THANH KHÊ',{size:30,bold:true,after:180,keep:true});
  for(const s of list(d.banMoTa?.muc)){
   const k=str(s.so);
   out+=title(k+'. '+val(s.tieuDe),{italic:k.includes('.')});
@@ -557,7 +584,7 @@ function suggestions(){
   const t=$("#ten").value.trim(); if(!t)return[];
   let core=t.replace(/\s+/g," ");
   // bỏ tiền tố quen thuộc để không lặp "Biện pháp ứng dụng Ứng dụng…"
-  core=core.replace(/^(biện pháp|giải pháp)(\s+|$)/i,"").replace(/^(ứng dụng|sử dụng)(\s+|$)/i,"").trim();
+  let prev; do{prev=core;core=core.replace(/^(biện pháp|giải pháp|ứng dụng|sử dụng)(\s+|$)/i,"").trim()}while(core!==prev);
   if(!core)return[];
   const low=core.charAt(0).toLowerCase()+core.slice(1);
   const out=[];
@@ -588,23 +615,9 @@ function collectInput(){
     bangKiem:CHECKS.map((c,i)=>({nhom:c[0],muc:c[1],xong:!!document.querySelector(`[data-check="${i}"]`)?.checked}))
   };
 }
-// Lõi D là nguồn duy nhất sinh banMoTa. Khi nhập lại JSON/agent đã dán nội dung,
-// giữ nguyên mục có khối dan-tu-agent và giữ dấu duyệt cho khối trùng nguyên văn.
+// Lõi D là nguồn duy nhất sinh banMoTa; updateDraft giữ nội dung sửa tay/dán từ trợ lý.
 function rebuildDraft(){
-  const old=draft, input=collectInput();
-  let fresh=createDraft(input);
-  fresh.bangKiem=input.bangKiem;
-  if(old?.phuLuc)fresh.phuLuc=old.phuLuc;
-  if(old?.banMoTa?.muc){
-    const oldBySo=new Map(old.banMoTa.muc.map(m=>[m.so,m]));
-    for(const muc of fresh.banMoTa.muc){
-      const om=oldBySo.get(muc.so); if(!om)continue;
-      if(om.khoi.some(k=>k.nguon==="dan-tu-agent")){muc.khoi=om.khoi;continue}
-      const approvedTexts=new Set(om.khoi.filter(k=>k.loai==="doan"&&k.daDuyet).map(k=>k.text));
-      muc.khoi.forEach(k=>{if(k.loai==="doan"&&approvedTexts.has(k.text))k.daDuyet=true});
-    }
-  }
-  draft=normalizeDraft(fresh); inputsDirty=false; return draft;
+  draft=updateDraft(collectInput(),draft); inputsDirty=false; return draft;
 }
 function currentDraft(){return inputsDirty||!draft?rebuildDraft():draft}
 function save(){
@@ -626,9 +639,10 @@ function renderSteps(){
 function go(n){step=n;$$(".panel").forEach(p=>p.classList.toggle("active",+p.dataset.panel===n));
   renderSteps();if(n===3)renderDraft();if(n===4)renderStats();if(n===5)renderExport();
   save();window.scrollTo({top:0,behavior:"smooth"})}
-function renderQuestions(){
-  // ghi lại ô đang hiện vào bộ nhớ trước khi vẽ lại, câu ẩn giữ nguyên trong answers
-  $$("[data-q]").forEach(t=>answers[+t.dataset.q]=t.value);
+function renderQuestions(syncDom=true){
+  // Ghi lại ô đang hiện trước khi vẽ lại khi đổi chế độ; khi vừa nhập JSON/nạp nháp
+  // phải vẽ từ answers mới, không để ô cũ trên màn hình ghi đè dữ liệu vừa nhập.
+  if(syncDom)$$("[data-q]").forEach(t=>answers[+t.dataset.q]=t.value);
   $("#questions").innerHTML=QUESTIONS.filter(q=>!quick||SHORT_QUESTION_IDS.includes(q.id)).map(q=>
     `<div class="q"><div class="meta">Câu ${q.id} · Đổ vào ${q.into}</div><h3>${esc(q.q)}</h3><textarea data-q="${q.id}" placeholder="Trả lời cụt cũng được, bỏ trống thì giữ nhãn chờ bổ sung.">${esc(answers[q.id]||"")}</textarea></div>`).join("");
   $$("[data-q]").forEach(t=>t.oninput=()=>{answers[+t.dataset.q]=t.value;markDirty()});
@@ -695,7 +709,7 @@ function fillForm(d){
   $("#hoTen").value=/^\[CHƯA XÁC NHẬN/.test(d.tacGia[0]?.hoTen||"")?"":(d.tacGia[0]?.hoTen||"");
   $("#noiCongTac").value=/^\[CHƯA XÁC NHẬN/.test(d.tacGia[0]?.noiCongTac||"")?"Trường Tiểu học Huỳnh Ngọc Huệ":(d.tacGia[0]?.noiCongTac||"");
   QUESTIONS.forEach(q=>answers[q.id]=d.phongVan.find(p=>p.id===q.id)?.traLoi||"");
-  renderQuestions();
+  renderQuestions(false);
   // bảng kiểm: khớp theo nội dung mục, bộ 19 của khuôn; JSON cũ 11 mục của lõi vẫn tick đúng chỗ trùng
   const doneSet=new Set((d.bangKiem||[]).filter(c=>c.xong).map(c=>c.muc));
   $$("[data-check]").forEach((box,i)=>{box.checked=doneSet.has(CHECKS[i][1]);

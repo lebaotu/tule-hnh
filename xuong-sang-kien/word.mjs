@@ -62,6 +62,8 @@ function form01(d,a,j,authors){
  'Văn bản chấp thuận của cơ quan có thẩm quyền (nếu có).',
  'Các tài liệu liên quan khác (nếu có).'
  ];
+ const supplied=list(own.taiLieuKemTheo).map(t=>val(t));
+ const hasEvidenceLabel=supplied.some(t=>/\[MINH CHỨNG BỔ SUNG(?:\s*:[^\]\r\n]*)?\]/iu.test(t));
  return right('Mẫu số 01: Đối với cá nhân',{size:26,bold:true,italic:true,keep:true,breakBefore:true})+republic()+
  centered('ĐƠN YÊU CẦU CÔNG NHẬN SÁNG KIẾN NĂM HỌC '+year,{size:30,bold:true,before:160,keep:true})+
  centered('Kính gửi: '+fmt.ward,{bold:true,after:160})+
@@ -70,7 +72,7 @@ function form01(d,a,j,authors){
  body('Là '+(authors.length>1?'đồng tác giả':'tác giả')+' của sáng kiến: '+val(d.deTai?.ten))+
  body('Tôi làm đơn này đề nghị UBND phường Thanh Khê xét công nhận tác dụng, ảnh hưởng của sáng kiến nêu trên.')+
  title('4. Các tài liệu kèm theo')+bullets(attachments)+
- bullets(list(own.taiLieuKemTheo).map(t=>val(t)))+slot(E)+
+ bullets(supplied)+(hasEvidenceLabel?'':slot(E))+
  right(val(a.noiNgayKy,val(own.noiNgayKy,'Thanh Khê, ngày … tháng … năm 20…')),{italic:true,before:150})+
  (authors.length>1?table([],[[ 'Đồng tác giả đồng ý nộp đơn và cùng ký xác nhận\n(Kí và ghi rõ họ tên)\n\n\n','Người nộp đơn\n(Kí và ghi rõ họ tên)\n\n\n']],{borderless:true,center:true,size:28}):
  centered('Người nộp đơn\n(Kí và ghi rõ họ tên)\n\n\n',{bold:true,before:100}));
@@ -95,7 +97,7 @@ function block(b){
 function description(d,authors){
  let out=right('Mẫu số 03',{size:26,bold:true,italic:true,keep:true,breakBefore:true})+republic()+
  centered('BẢN MÔ TẢ',{size:30,bold:true,before:180,keep:true})+
- centered('HIỆU QUẢ ÁP DỤNG, KHẢ NĂNG NHÂN RỘNG CỦA SÁNG KIẾN\nTRONG PHƯỜNG THANH KHÊ',{size:30,bold:true,after:180,keep:true});
+ centered('HIỆU QUẢ ÁP DỤNG, KHẢ NĂNG NHÂN RỘNG\nCỦA SÁNG\u00a0KIẾN TRONG PHƯỜNG THANH KHÊ',{size:30,bold:true,after:180,keep:true});
  for(const s of list(d.banMoTa?.muc)){
   const k=str(s.so);
   out+=title(k+'. '+val(s.tieuDe),{italic:k.includes('.')});
