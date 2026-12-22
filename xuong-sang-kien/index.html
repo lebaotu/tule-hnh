@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="vi" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xưởng Sáng Kiến — Soạn đúng khuôn, số thật của mình</title>
+<meta name="description" content="Soạn sáng kiến Tin học tiểu học đúng khuôn Mẫu 01, Mẫu 03 theo Kế hoạch 105. Không bịa số liệu, không bịa minh chứng.">
+<style>
+:root{--ink:#16244a;--bg:#f2f5fb;--card:#fff;--primary:#1d4aa8;--primary2:#2f6ad9;--muted:#5b6b8c;--line:#d7e0f2;--soft:#e8eefb;--red:#c00000;--yellow:#fff3b0;--ok:#137547;--warn:#9a6200;--radius:16px;--shadow:0 8px 24px rgba(22,36,74,.08)}
+html[data-theme="dark"]{--ink:#eef3ff;--bg:#0d1730;--card:#16244a;--primary:#7aa7f5;--primary2:#2f6ad9;--muted:#b9c6e4;--line:#2c4170;--soft:#1d3160;--yellow:#5a4a00;--ok:#5fd598;--warn:#ffcf6b;--shadow:none}
+@media(prefers-color-scheme:dark){html[data-theme="auto"]{--ink:#eef3ff;--bg:#0d1730;--card:#16244a;--primary:#7aa7f5;--muted:#b9c6e4;--line:#2c4170;--soft:#1d3160;--yellow:#5a4a00;--ok:#5fd598;--warn:#ffcf6b;--shadow:none}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.topin{max-width:1080px;margin:auto;display:flex;gap:12px;align-items:center}
+.mark{width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--primary2));display:grid;place-items:center;color:#fff}
+.mark svg{width:28px;height:28px}.school{font-size:12px;letter-spacing:.04em;color:var(--muted);font-weight:700;text-transform:uppercase}
+h1{font-size:22px;line-height:1.2;margin:0}.tag{color:var(--muted);font-size:14px}
+.theme{margin-left:auto;display:flex;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px}
+.theme button{border:0;background:transparent;padding:7px 11px;border-radius:999px;font-size:14px;font-weight:650;color:var(--muted)}
+.theme button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(22,36,74,.14)}
+.wrap{max-width:1080px;margin:auto;padding:18px 16px 110px}
+.hero{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+.hero h2{margin:0 0 8px;font-size:clamp(25px,5vw,38px);line-height:1.18}.hero p{margin:0;max-width:720px;opacity:.94}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.pill{border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:5px 11px;font-size:14px;font-weight:650}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}
+.step{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 8px;text-align:center;color:var(--muted);font-weight:700;font-size:14px;transition:transform .15s}
+.step b{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 5px;border-radius:50%;background:var(--soft);color:var(--primary)}
+.step.active{border-color:var(--primary2);color:var(--ink);box-shadow:var(--shadow)}.step.active b{background:var(--primary);color:#fff}
+.step:active,.btn:active{transform:translate(1px,2px)}
+.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.panel.active{display:block}.panel h2{margin:0 0 6px;font-size:25px}.lead{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{margin-bottom:16px}.field.full{grid-column:1/-1}
+label{display:block;font-weight:750;margin-bottom:6px}.hint{font-size:14px;color:var(--muted);margin-top:5px}
+input,textarea,select{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 13px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--primary2);box-shadow:0 0 0 3px var(--soft)}textarea{min-height:96px;resize:vertical}
+.suggest{background:var(--soft);border:1px dashed var(--primary2);border-radius:14px;padding:14px;margin:14px 0}.suggest button{margin:6px 6px 0 0}
+.btn{border:0;border-radius:13px;padding:12px 18px;font-weight:800;background:var(--soft);color:var(--ink);transition:transform .12s,filter .12s}
+.btn.primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;box-shadow:0 8px 18px rgba(29,74,168,.25)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line)}.btn.small{padding:8px 12px;font-size:14px}.btn:disabled{opacity:.55;cursor:not-allowed}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.mode{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.mode button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 14px;font-weight:750;color:var(--muted)}
+.mode button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+.q{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;background:var(--bg)}
+.q .meta{font-size:13px;color:var(--primary);font-weight:800;text-transform:uppercase;letter-spacing:.03em}.q h3{margin:4px 0 10px;font-size:17px}
+.draft-note,.alert{border-radius:14px;padding:14px;margin-bottom:16px;background:var(--yellow);color:var(--ink);border:1px solid #e5c542}
+.sec{border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:14px;background:var(--bg)}
+.sec h3{margin:0 0 8px;font-size:18px}.sec p{margin:0;white-space:pre-wrap}.machine{color:var(--red)}.label{background:var(--yellow);color:var(--red);font-weight:800;padding:1px 5px;border-radius:5px}
+.sec .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}.approved{color:var(--ok);font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}.stat{background:var(--soft);border-radius:15px;padding:15px;text-align:center}.stat b{display:block;font-size:27px}.stat span{font-size:14px;color:var(--muted);font-weight:700}
+.progress{height:12px;background:var(--soft);border-radius:999px;overflow:hidden;margin:8px 0 18px}.bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary2));width:0;transition:width .25s}
+.group{margin:20px 0 8px;color:var(--primary);font-size:15px;text-transform:uppercase;letter-spacing:.05em}
+.check{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:13px;margin-bottom:9px;cursor:pointer}
+.check input{width:22px;height:22px;flex:0 0 22px;accent-color:var(--primary);margin-top:2px}.check.done span{text-decoration:line-through;color:var(--muted)}
+.export-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.export{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}.export h3{margin-top:0}
+footer{max-width:1080px;margin:auto;padding:0 16px 34px;color:var(--muted);font-size:14px;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:750;z-index:50;transition:transform .25s;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:760px){.topin{align-items:center}.school,.tag{display:none}h1{font-size:18px;white-space:nowrap}.theme{flex:0 0 auto}.theme button{padding:6px 7px;font-size:12.5px;white-space:nowrap}.mark{width:40px;height:40px;flex-basis:40px}.wrap{padding:14px 12px 90px}.hero{padding:19px}.steps{gap:5px}.step{font-size:11.5px;padding:9px 3px}.step b{width:27px;height:27px}.panel{padding:17px 14px}.grid,.export-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.nav .btn{flex:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+<div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M9 20v-6h6v6"/><path d="m12 7 .7 1.5L14.2 9l-1.1 1 .3 1.5L12 10.7l-1.4.8.3-1.5-1.1-1 1.5-.5z" fill="currentColor" stroke="none"/></svg></div>
+<div><div class="school">Trường Tiểu học Huỳnh Ngọc Huệ</div><h1>Xưởng Sáng Kiến</h1><div class="tag">Soạn đúng khuôn · Số thật của mình</div></div>
+<div class="theme" role="group" aria-label="Giao diện"><button data-theme-btn="auto">Tự động</button><button data-theme-btn="light">Sáng</button><button data-theme-btn="dark">Tối</button></div>
+</div></header>
+
+<main class="wrap">
+<section class="hero"><h2>Từ tên đề tài tới hồ sơ đúng khuôn Mẫu 01, Mẫu 03.</h2>
+<p>Dành riêng cho sáng kiến Tin học tiểu học theo Kế hoạch 105. Xưởng soạn khung và lời, không bịa số liệu hay minh chứng; chỗ còn thiếu giữ nhãn rõ để thầy bổ sung.</p>
+<div class="pills"><span class="pill">Tin học tiểu học</span><span class="pill">Kế hoạch 105</span><span class="pill">Nháp lưu trên máy</span><span class="pill">Không gửi dữ liệu đi</span></div></section>
+
+<nav class="steps" aria-label="Năm bước soạn sáng kiến" id="steps"></nav>
+
+<section class="panel" data-panel="1"><h2>1. Tên đề tài</h2><p class="lead">Chỉ nhập tên cũng mở được khung đầy đủ. Tên gợi ý chỉ để thầy sửa và chốt, không tự thành việc đã làm.</p>
+<div class="grid">
+<div class="field full"><label for="ten">Tên sáng kiến</label><input id="ten" placeholder="Ví dụ: Biện pháp ứng dụng … cho học sinh lớp … tại Trường Tiểu học Huỳnh Ngọc Huệ"><div class="hint">Mẫu tên đã dùng: Biện pháp + ứng dụng/giải pháp + đối tượng + tại đơn vị.</div></div>
+<div class="field"><label for="namHoc">Năm học</label><select id="namHoc"><option>2026-2027</option><option>2027-2028</option></select></div>
+<div class="field"><label for="linhVuc">Lĩnh vực áp dụng</label><input id="linhVuc" value="Giáo dục tiểu học – Tin học"></div>
+<div class="field full"><label for="vanDe">Vấn đề sáng kiến giải quyết</label><textarea id="vanDe" placeholder="Một câu ngắn, đúng việc thật trong lớp hoặc phòng Tin."></textarea></div>
+<div class="field"><label for="hoTen">Họ tên tác giả</label><input id="hoTen" autocomplete="name" placeholder="[CHƯA XÁC NHẬN]"></div>
+<div class="field"><label for="noiCongTac">Nơi công tác</label><input id="noiCongTac" value="Trường Tiểu học Huỳnh Ngọc Huệ"></div>
+</div>
+<div class="suggest"><strong>Gợi ý chỉnh tên</strong><div id="suggestions" class="hint">Nhập tên đề tài, xưởng gợi ý ba cách viết gọn để thầy chọn hoặc tự sửa.</div></div>
+<div class="nav"><span></span><button class="btn primary" data-go="2">Tiếp: Phỏng vấn ngắn</button></div></section>
+
+<section class="panel" data-panel="2"><h2>2. Phỏng vấn ngắn</h2><p class="lead">Trả lời cụt cũng được, bỏ trống cũng được. Câu bỏ trống sẽ nhận nhãn giữ chỗ ở bản thảo, không bị điền thay.</p>
+<div class="mode"><button id="mode10" aria-pressed="true">Đủ 10 câu</button><button id="mode4" aria-pressed="false">Rút gọn 4 ý</button></div>
+<div id="questions"></div>
+<div class="nav"><button class="btn ghost" data-go="1">Quay lại</button><button class="btn primary" data-go="3">Tiếp: Xem bản thảo</button></div></section>
+
+<section class="panel" data-panel="3"><h2>3. Bản thảo đúng khuôn</h2><p class="lead">Đủ Mẫu 01 và 11 mục Mẫu 03 đúng thứ tự. Phần máy sinh để chữ đỏ tới khi thầy duyệt; nhãn vàng là chỗ cần số thật hoặc minh chứng.</p>
+<div class="draft-note"><strong>Nguyên tắc trung thực:</strong> gợi ý không viết như việc “đã làm”. Chưa đo thì giữ <span class="label">[CẦN SỐ LIỆU]</span>, chưa chắc thì <span class="label">[CHƯA XÁC NHẬN]</span>, thiếu ảnh/phiếu thì <span class="label">[MINH CHỨNG BỔ SUNG]</span>.</div>
+<div id="draft"></div>
+<div class="nav"><button class="btn ghost" data-go="2">Quay lại</button><button class="btn primary" data-go="4">Tiếp: Bảng kiểm</button></div></section>
+
+<section class="panel" data-panel="4"><h2>4. Còn thiếu gì trước khi nộp?</h2><p class="lead">Tick dần tới hạn nộp. Còn nhãn giữ chỗ thì vẫn xuất được bản nháp, nhưng chưa nên nộp bản chính.</p>
+<div class="stats"><div class="stat"><b id="doneCount">0/19</b><span>Mục đã xong</span></div><div class="stat"><b id="nSo">0</b><span>[CẦN SỐ LIỆU]</span></div><div class="stat"><b id="nXn">0</b><span>[CHƯA XÁC NHẬN]</span></div><div class="stat"><b id="nMc">0</b><span>[MINH CHỨNG BỔ SUNG]</span></div></div>
+<div class="progress" aria-label="Tiến độ bảng kiểm"><div class="bar" id="bar"></div></div>
+<div id="checks"></div>
+<p class="hint">Mốc Kế hoạch 105: nộp Tổ chuyên môn 01/02–10/02/2027; Hội đồng trường 11/02–18/02/2027; hồ sơ 02 bộ giấy và 01 PDF.</p>
+<div class="nav"><button class="btn ghost" data-go="3">Quay lại</button><button class="btn primary" data-go="5">Tiếp: Xuất hồ sơ</button></div></section>
+
+<section class="panel" data-panel="5"><h2>5. Xuất hồ sơ</h2><p class="lead">Pha 1 chốt giao diện và dữ liệu chuẩn. Bộ xuất Word đúng thể thức là phần bạn D nối ở pha sau, nên nút Word chưa mở để tránh xuất sai form.</p>
+<div class="alert" id="exportAlert"></div>
+<div class="export-grid">
+<div class="export"><h3>Bản nháp JSON</h3><p>Chuẩn <strong>xuong-sang-kien/v1</strong> để chuyển giữa MacBook, iPad, iPhone và máy phòng Tin.</p><button class="btn primary" id="exportJson">Xuất JSON</button> <label class="btn ghost" for="importJson" style="display:inline-block">Nhập JSON</label><input id="importJson" type="file" accept="application/json,.json" hidden></div>
+<div class="export"><h3>Chép yêu cầu viết nháp</h3><p>Tạo sẵn yêu cầu kèm khuôn để dán vào trợ lý đang dùng, rồi dán kết quả về rà. Không cần khóa API.</p><button class="btn primary" id="copyPrompt">Chép yêu cầu</button></div>
+<div class="export"><h3>Word đúng thể thức</h3><p>A4, Times New Roman 14, lề trái 3 cm, phải/trên/dưới 2 cm, giãn dòng 1,2. Đang chờ bộ xuất của bạn D kiểm so khuôn.</p><button class="btn" disabled>Xuất Word — pha sau</button></div>
+<div class="export"><h3>Lưu trên máy này</h3><p id="savedAt">Nháp tự lưu trên trình duyệt này, không gửi lên máy chủ.</p><button class="btn ghost" id="clearDraft">Xóa nháp trên máy</button></div>
+</div>
+<div class="nav"><button class="btn ghost" data-go="4">Quay lại</button><button class="btn primary" data-go="1">Về bước 1</button></div></section>
+</main>
+<footer>Xưởng Sáng Kiến v1 · Tin học tiểu học · Căn cứ Kế hoạch 105/KH-THHNH<br>Tác giả: Lê Bảo Tú — Giáo viên Tin học</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const QUESTIONS=[
+{id:1,q:"Sáng kiến này dành cho ai (khối/lớp, giáo viên, phòng Tin) và thuộc lĩnh vực nào?",into:"Mục 2, bìa",quick:false},
+{id:2,q:"Trước đây việc gì khó khăn, mất thời gian hoặc chưa hiệu quả? Kể 2–3 việc cụ thể.",into:"Mục 6.2, 6.3",quick:true},
+{id:3,q:"Trước khi áp dụng, thầy đã đo hoặc ghi nhận được gì? Lấy từ đâu?",into:"Mục 6.4, Bảng 1",quick:false},
+{id:4,q:"Trước đây mọi người thường giải quyết bằng cách nào, cách đó còn hạn chế gì?",into:"Mục 6.6, 8.3",quick:false},
+{id:5,q:"Thầy đã làm gì? Liệt kê các biện pháp hoặc chức năng chính theo thứ tự.",into:"Mục 7.3",quick:true},
+{id:6,q:"Bắt đầu áp dụng từ khi nào, ở đâu, kéo dài bao lâu?",into:"Mục 5, 7.1, 10.1",quick:true},
+{id:7,q:"Cách làm này khác cái đã có ở điểm nào? Có ai ở trường làm tương tự chưa?",into:"Mục 8.1, 8.2",quick:false},
+{id:8,q:"Sau khi áp dụng, kết quả thay đổi thế nào? Có số đo trước – sau không?",into:"Mục 7.5, 9.1, 9.2",quick:true},
+{id:9,q:"Thầy đã có minh chứng nào? Còn thiếu gì?",into:"Mục 7.3, 9.3, Phụ lục 4",quick:false},
+{id:10,q:"Có đồng tác giả không? Ai có thể áp dụng thử để nhân rộng? Có thông tin cần bảo mật không?",into:"Mục 3, 10.3, 11",quick:false}];
+const CHECKS=[
+["Thể thức","Đủ Mẫu 01 + Mẫu 03, đúng tên và thứ tự 11 mục"],
+["Thể thức","A4, TNR 14, lề trái 3 – phải 2 – trên 2 – dưới 2 cm, giãn dòng 1,2, số trang giữa chân trang"],
+["Thể thức","Tên bảng trên bảng, chú thích hình dưới hình, đánh số liên tục"],
+["Thông tin tác giả","Bảng tác giả đủ chức vụ, trình độ, tỉ lệ đóng góp (mỗi người ≥ 30%), điện thoại, email"],
+["Thông tin tác giả","Mục “Chủ đầu tư” đã xác nhận theo hướng dẫn nhà trường"],
+["Thời điểm","Thời điểm áp dụng lần đầu có thật; còn trong thời hiệu 01 năm tính đến ngày nộp"],
+["Số liệu","Không còn [CẦN SỐ LIỆU] trong Bảng 1, 5, 6"],
+["Số liệu","Có số liệu đối chứng trước và sau, cùng cách đo, ghi rõ nguồn"],
+["Xác nhận","Không còn [CHƯA XÁC NHẬN]; mọi phần chữ đỏ do máy sinh đã được duyệt"],
+["Minh chứng","Ảnh tiết dạy/sản phẩm (chỉ dùng ảnh khi được đồng ý, hạn chế chụp rõ mặt học sinh)"],
+["Minh chứng","Ảnh chụp màn hình ứng dụng/kết quả, bản in, tệp xuất (nếu có)"],
+["Minh chứng","Kế hoạch bài dạy của tiết minh hoạ"],
+["Minh chứng","Phiếu ý kiến đồng nghiệp/BGH/Tổ chuyên môn đã tổng hợp"],
+["Minh chứng","Danh sách tập thể, cá nhân áp dụng thử có xác nhận của đơn vị"],
+["Chữ ký","Đơn Mẫu 01 có chữ ký người nộp đơn; đồng tác giả cùng ký (nếu có)"],
+["Chữ ký","Mục xác nhận nộp đơn: đơn vị ký, đóng dấu; tác giả (chủ trì) ký"],
+["Tính mới","Nội dung tự viết, không sao chép; có ghi nguồn học liệu/ảnh bên ngoài"],
+["Bảo mật","Không lộ tên, dữ liệu cá nhân học sinh; mục 11 đã ghi"],
+["Hồ sơ nộp","02 bộ giấy + 01 PDF Họ_tên_THHuynhNgocHue.PDF; nộp Tổ 01/02–10/02/2027"]];
+const STEP_NAMES=["Tên đề tài","Phỏng vấn","Bản thảo","Bảng kiểm","Xuất hồ sơ"];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let step=1, quick=false, approved={};
+const state=()=>({
+ schema:"xuong-sang-kien/v1",
+ phamVi:{capHoc:"tieu-hoc",mon:"tin-hoc",namHoc:$("#namHoc").value,phienBanQuyTac:"KH105-2026"},
+ deTai:{ten:$("#ten").value.trim(),tenGoiY:suggestions(),linhVuc:$("#linhVuc").value.trim(),vanDeGiaiQuyet:$("#vanDe").value.trim()},
+ tacGia:[{hoTen:$("#hoTen").value.trim()||"[CHƯA XÁC NHẬN]",noiCongTac:$("#noiCongTac").value.trim()||"[CHƯA XÁC NHẬN]",chucVu:"Giáo viên Tin học",trinhDo:"[CHƯA XÁC NHẬN]",tiLe:"[CHƯA XÁC NHẬN]",dienThoaiEmail:"[CHƯA XÁC NHẬN]",vaiTro:"chu-tri"}],
+ donMau01:{diaChi:"[CHƯA XÁC NHẬN]",dienThoai:"[CHƯA XÁC NHẬN]",email:"[CHƯA XÁC NHẬN]",taiLieuKemTheo:["Bản mô tả sáng kiến (Mẫu số 03)","[MINH CHỨNG BỔ SUNG: quyết định/giấy chứng nhận của cơ sở, nếu có]"],noiNgayKy:""},
+ phongVan:QUESTIONS.map(x=>({id:x.id,cauHoi:x.q,traLoi:(document.querySelector(`[data-q="${x.id}"]`)?.value||"").trim()})),
+ banMoTa:{muc:draftSections().map(s=>({so:s.so,tieuDe:s.tieuDe,khoi:[{loai:"doan",text:s.text,nguon:s.machine?"may-sinh":"tu-nhap",daDuyet:!!approved[s.so]}]}))},
+ phuLuc:{danhMucHinh:[],maQR:[],phieuYKien:[],minhChungCanBoSung:[{stt:1,noiDung:"Ảnh tiết dạy/sản phẩm",daCo:false},{stt:2,noiDung:"Phiếu ý kiến đã tổng hợp",daCo:false},{stt:3,noiDung:"Xác nhận của đơn vị áp dụng thử",daCo:false}],taiLieuThamKhao:[]},
+ bangKiem:CHECKS.map((c,i)=>({nhom:c[0],muc:c[1],xong:!!document.querySelector(`[data-check="${i}"]`)?.checked})),
+ thongKeNhan:labelCounts(), capNhatLuc:new Date().toISOString()
+});
+function suggestions(){const t=$("#ten").value.trim();if(!t)return[];const core=t.replace(/^biện pháp\s+/i,"");return[`Biện pháp ${core}`,`Biện pháp ứng dụng ${core} trong dạy học Tin học tiểu học`,`Biện pháp ${core} tại Trường Tiểu học Huỳnh Ngọc Huệ`].filter((v,i,a)=>a.indexOf(v)===i)}
+function ans(id){return document.querySelector(`[data-q="${id}"]`)?.value.trim()||""}
+function draftSections(){const ten=$("#ten").value.trim()||"[CHƯA XÁC NHẬN: tên sáng kiến]",lv=$("#linhVuc").value.trim()||"[CHƯA XÁC NHẬN]",vd=$("#vanDe").value.trim();
+return[
+{so:"01",tieuDe:"Mẫu số 01 — Đơn yêu cầu công nhận sáng kiến",text:`Kính gửi: UBND phường Thanh Khê.\nTôi tên là: ${$("#hoTen").value.trim()||"[CHƯA XÁC NHẬN]"}.\nLà tác giả của sáng kiến: ${ten}.\nTài liệu kèm theo: Bản mô tả sáng kiến (Mẫu số 03); [MINH CHỨNG BỔ SUNG: quyết định/giấy chứng nhận của cơ sở, nếu có].`,machine:true},
+{so:"1",tieuDe:"1. Tên sáng kiến",text:ten},
+{so:"2",tieuDe:"2. Lĩnh vực áp dụng sáng kiến",text:`${lv}.\nVấn đề sáng kiến giải quyết: ${vd||ans(1)||"[CHƯA XÁC NHẬN]"}`,machine:!vd},
+{so:"3",tieuDe:"3. Tác giả/đồng tác giả sáng kiến",text:`${$("#hoTen").value.trim()||"[CHƯA XÁC NHẬN]"} · ${$("#noiCongTac").value.trim()||"[CHƯA XÁC NHẬN]"} · Giáo viên Tin học · Trình độ: [CHƯA XÁC NHẬN] · Tỉ lệ đóng góp: [CHƯA XÁC NHẬN] · Điện thoại, email: [CHƯA XÁC NHẬN]. ${ans(10)}`,machine:true},
+{so:"4",tieuDe:"4. Chủ đầu tư tạo ra sáng kiến",text:"[CHƯA XÁC NHẬN: xác nhận mục “Chủ đầu tư” theo hướng dẫn của nhà trường]",machine:true},
+{so:"5",tieuDe:"5. Thời điểm sáng kiến được áp dụng lần đầu",text:ans(6)||"[CHƯA XÁC NHẬN: tháng/năm áp dụng lần đầu]",machine:!ans(6)},
+{so:"6",tieuDe:"6. Thực trạng trước khi áp dụng sáng kiến",text:`6.2. Khó khăn, vướng mắc: ${ans(2)||"[CHƯA XÁC NHẬN]"}\n6.4. Số liệu ban đầu: ${ans(3)||"[CẦN SỐ LIỆU: số liệu trước khi áp dụng và cách lấy số liệu]"}\n6.6. Hạn chế của giải pháp đã biết: ${ans(4)||"[CHƯA XÁC NHẬN]"}`,machine:true},
+{so:"7",tieuDe:"7. Nội dung sáng kiến",text:`7.3. Các biện pháp: ${ans(5)||"[Gợi ý biện pháp — chờ thầy xác nhận]"}\n7.5. Kết quả đạt được: ${ans(8)||"[CẦN SỐ LIỆU: kết quả đã quan sát được]"}\nMinh hoạ: ${ans(9)||"[MINH CHỨNG BỔ SUNG: ảnh tiết dạy/sản phẩm]"}`,machine:true},
+{so:"8",tieuDe:"8. Tính mới của sáng kiến",text:ans(7)||"[CHƯA XÁC NHẬN: điểm mới so với giải pháp đã có tại đơn vị]",machine:!ans(7)},
+{so:"9",tieuDe:"9. Hiệu quả mang lại",text:ans(8)?`${ans(8)}\nBảng trước – sau: [CẦN SỐ LIỆU: số đo trước và sau, cùng cách đo]`:"[CẦN SỐ LIỆU: hiệu quả thời gian, kết quả học tập/khảo sát trước – sau]\n[MINH CHỨNG BỔ SUNG: phiếu ý kiến đã tổng hợp]",machine:true},
+{so:"10",tieuDe:"10. Đánh giá khả năng nhân rộng sáng kiến",text:`Phạm vi, thời điểm đã áp dụng: ${ans(6)||"[CHƯA XÁC NHẬN]"}\nDanh sách áp dụng thử: ${ans(10)||"[CHƯA XÁC NHẬN]"} · [MINH CHỨNG BỔ SUNG: xác nhận của đơn vị áp dụng]`,machine:true},
+{so:"11",tieuDe:"11. Những thông tin cần được bảo mật (nếu có)",text:"Không. Không đưa tên, dữ liệu cá nhân học sinh vào bản mô tả.",machine:true},
+{so:"PL",tieuDe:"Phụ lục",text:"Danh mục hình · Mã QR/đường dẫn sản phẩm (nếu có) · Mẫu phiếu ý kiến · Danh mục minh chứng cần bổ sung · Tài liệu tham khảo.\n[MINH CHỨNG BỔ SUNG: ảnh, phiếu ý kiến, xác nhận]",machine:true}]}
+function labelCounts(){const all=draftSections().map(s=>s.text).join("\n");const count=x=>(all.match(new RegExp(x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g"))||[]).length;return{canSoLieu:count("[CẦN SỐ LIỆU"),chuaXacNhan:count("[CHƯA XÁC NHẬN"),minhChungBoSung:count("[MINH CHỨNG BỔ SUNG")}}
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function mark(s){return esc(s).replace(/\[(CẦN SỐ LIỆU|CHƯA XÁC NHẬN|MINH CHỨNG BỔ SUNG)([^\]]*)\]/g,'<span class="label">[$1$2]</span>')}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
+function save(){try{localStorage.setItem("xuong-sang-kien-v1",JSON.stringify(state()));$("#savedAt").textContent="Đã lưu nháp trên máy này lúc "+new Date().toLocaleTimeString("vi-VN")+". Không gửi lên máy chủ."}catch(e){}}
+function renderSteps(){$("#steps").innerHTML=STEP_NAMES.map((n,i)=>`<button class="step ${step===i+1?"active":""}" data-go="${i+1}" aria-current="${step===i+1?"step":"false"}"><b>${i+1}</b>${n}</button>`).join("");$$("[data-go]").forEach(b=>b.onclick=()=>go(+b.dataset.go))}
+function go(n){step=n;$$(".panel").forEach(p=>p.classList.toggle("active",+p.dataset.panel===n));renderSteps();if(n===3)renderDraft();if(n===4)renderStats();if(n===5)renderExport();save();window.scrollTo({top:0,behavior:"smooth"})}
+function renderQuestions(){const old={};QUESTIONS.forEach(q=>old[q.id]=ans(q.id));$("#questions").innerHTML=QUESTIONS.filter(q=>!quick||q.quick).map(q=>`<div class="q"><div class="meta">Câu ${q.id} · Đổ vào ${q.into}</div><h3>${q.q}</h3><textarea data-q="${q.id}" placeholder="Trả lời cụt cũng được, bỏ trống thì giữ nhãn chờ bổ sung.">${esc(old[q.id]||"")}</textarea></div>`).join("");$$("[data-q]").forEach(t=>t.oninput=save)}
+function renderSuggestions(){const s=suggestions();$("#suggestions").innerHTML=s.length?s.map(x=>`<button class="btn small ghost" data-suggest="${esc(x)}">${esc(x)}</button>`).join(""):"Nhập tên đề tài, xưởng gợi ý ba cách viết gọn để thầy chọn hoặc tự sửa.";$$("[data-suggest]").forEach(b=>b.onclick=()=>{$("#ten").value=b.dataset.suggest;renderSuggestions();save()})}
+function renderDraft(){$("#draft").innerHTML=draftSections().map(s=>`<article class="sec"><h3>${esc(s.tieuDe)}</h3><p class="${s.machine&&!approved[s.so]?"machine":""}">${mark(s.text)}</p><div class="row">${s.machine?`<button class="btn small ${approved[s.so]?"ghost":"primary"}" data-approve="${s.so}">${approved[s.so]?"Bỏ duyệt":"Duyệt phần này"}</button>`:""}${approved[s.so]?'<span class="approved">Đã duyệt</span>':s.machine?'<span class="hint">Chữ đỏ: phần máy sinh, chờ thầy duyệt.</span>':""}</div></article>`).join("");$$("[data-approve]").forEach(b=>b.onclick=()=>{approved[b.dataset.approve]=!approved[b.dataset.approve];renderDraft();save()})}
+function renderChecks(){let last="";$("#checks").innerHTML=CHECKS.map((c,i)=>`${c[0]!==last?`<h3 class="group">${c[0]}</h3>`:""}<label class="check" data-row="${i}"><input type="checkbox" data-check="${i}"><span>${mark(c[1])}</span></label>${(last=c[0],"")}`).join("");$$("[data-check]").forEach(c=>c.onchange=()=>{c.closest(".check").classList.toggle("done",c.checked);renderStats();save()})}
+function renderStats(){const done=$$("[data-check]:checked").length,c=labelCounts();$("#doneCount").textContent=done+"/19";$("#bar").style.width=(done/19*100)+"%";$("#nSo").textContent=c.canSoLieu;$("#nXn").textContent=c.chuaXacNhan;$("#nMc").textContent=c.minhChungBoSung}
+function renderExport(){const c=labelCounts(),total=c.canSoLieu+c.chuaXacNhan+c.minhChungBoSung;$("#exportAlert").innerHTML=total?`Còn <strong>${total} nhãn giữ chỗ</strong> (${c.canSoLieu} cần số liệu, ${c.chuaXacNhan} chưa xác nhận, ${c.minhChungBoSung} minh chứng bổ sung). Xuất bản nháp được, chưa nên nộp bản chính.`:"Không còn nhãn giữ chỗ. Rà bảng kiểm và chữ ký trước khi nộp."}
+function applyTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("xuong-theme",t);$$("[data-theme-btn]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeBtn===t))}
+function load(){try{const d=JSON.parse(localStorage.getItem("xuong-sang-kien-v1")||"null");if(!d||d.schema!=="xuong-sang-kien/v1")return;$("#ten").value=d.deTai?.ten||"";$("#namHoc").value=d.phamVi?.namHoc||"2026-2027";$("#linhVuc").value=d.deTai?.linhVuc||$("#linhVuc").value;$("#vanDe").value=d.deTai?.vanDeGiaiQuyet||"";$("#hoTen").value=(d.tacGia?.[0]?.hoTen||"").replace("[CHƯA XÁC NHẬN]","");$("#noiCongTac").value=d.tacGia?.[0]?.noiCongTac||$("#noiCongTac").value;renderQuestions();(d.phongVan||[]).forEach(p=>{const t=document.querySelector(`[data-q="${p.id}"]`);if(t)t.value=p.traLoi||""});(d.bangKiem||[]).forEach((c,i)=>{const box=document.querySelector(`[data-check="${i}"]`);if(box){box.checked=!!c.xong;box.closest(".check").classList.toggle("done",box.checked)}});(d.banMoTa?.muc||[]).forEach(m=>{if(m.khoi?.[0]?.daDuyet)approved[m.so]=true})}catch(e){}}
+$("#mode10").onclick=()=>{quick=false;$("#mode10").setAttribute("aria-pressed","true");$("#mode4").setAttribute("aria-pressed","false");renderQuestions()};
+$("#mode4").onclick=()=>{quick=true;$("#mode4").setAttribute("aria-pressed","true");$("#mode10").setAttribute("aria-pressed","false");renderQuestions();toast("Chế độ rút gọn 4 ý: vấn đề, đã làm gì, áp dụng ở đâu/khi nào, kiểm chứng.")};
+$$("[data-theme-btn]").forEach(b=>b.onclick=()=>applyTheme(b.dataset.themeBtn));
+["ten","namHoc","linhVuc","vanDe","hoTen","noiCongTac"].forEach(id=>$("#"+id).addEventListener("input",()=>{if(id==="ten")renderSuggestions();save()}));
+$("#exportJson").onclick=()=>{const blob=new Blob([JSON.stringify(state(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="xuong-sang-kien-nhap.json";a.click();URL.revokeObjectURL(a.href);toast("Đã xuất bản nháp JSON chuẩn xuong-sang-kien/v1.")};
+$("#importJson").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(d.schema!=="xuong-sang-kien/v1")throw new Error("schema");localStorage.setItem("xuong-sang-kien-v1",JSON.stringify(d));load();renderSuggestions();renderDraft();renderStats();renderExport();toast("Đã nhập bản nháp JSON.")}).catch(()=>toast("Tệp không đúng chuẩn xuong-sang-kien/v1."))};
+$("#copyPrompt").onclick=async()=>{const d=state();const text=`Hãy soạn bản nháp sáng kiến Tin học tiểu học đúng khuôn Mẫu 01 và Mẫu 03 theo Kế hoạch 105.\nTên đề tài: ${d.deTai.ten||"[CHƯA XÁC NHẬN]"}\nLĩnh vực: ${d.deTai.linhVuc}\nVấn đề giải quyết: ${d.deTai.vanDeGiaiQuyet||"[CHƯA XÁC NHẬN]"}\nPhỏng vấn:\n${d.phongVan.map(p=>`${p.id}. ${p.cauHoi}\nTrả lời: ${p.traLoi||"[CHƯA XÁC NHẬN]"}`).join("\n")}\nQuy tắc bắt buộc: không bịa số liệu, kết quả, minh chứng, ngày tháng hay chữ ký. Thiếu số dùng [CẦN SỐ LIỆU], thiếu dữ kiện dùng [CHƯA XÁC NHẬN], thiếu ảnh/phiếu dùng [MINH CHỨNG BỔ SUNG]. Phân biệt rõ đã làm với gợi ý/dự kiến. Giọng sư phạm, thực tế, ngôi thứ nhất.`;try{await navigator.clipboard.writeText(text);toast("Đã chép yêu cầu viết nháp.")}catch(e){toast("Trình duyệt chưa cho chép tự động.")}};
+$("#clearDraft").onclick=()=>{if(confirm("Xóa bản nháp lưu trên máy này?")){localStorage.removeItem("xuong-sang-kien-v1");location.reload()}};
+applyTheme(localStorage.getItem("xuong-theme")||"auto");renderQuestions();renderChecks();load();renderSuggestions();go(1);
+</script>
+</body>
+</html>
