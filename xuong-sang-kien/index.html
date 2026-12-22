@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi" data-theme="auto">
+<html lang="vi" data-theme="auto" data-skin="ubuntu" data-accent="cam">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -58,19 +58,114 @@ footer{max-width:1080px;margin:auto;padding:0 16px 34px;color:var(--muted);font-
 .toast.show{transform:translate(-50%,0)}
 @media(max-width:760px){.topin{align-items:center}.school,.tag{display:none}h1{font-size:18px;white-space:nowrap}.theme{flex:0 0 auto}.theme button{padding:6px 7px;font-size:12.5px;white-space:nowrap}.mark{width:40px;height:40px;flex-basis:40px}.wrap{padding:14px 12px 90px}.hero{padding:19px}.steps{gap:5px}.step{font-size:11.5px;padding:9px 3px}.step b{width:27px;height:27px}.panel{padding:17px 14px}.grid,.export-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.nav .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Chủ đề chọn được: Soạn đề Tin (gốc Pha 1) / phong cách Ubuntu (Vanilla 4 + Yaru) */
+.controls{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.skin{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px}
+.skin button{border:0;background:transparent;padding:7px 11px;border-radius:999px;font-size:14px;font-weight:700;color:var(--muted)}
+.skin button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(22,36,74,.14)}
+.theme{margin-left:0}
+.activity,.dock,.accent-row,.ubuntu-note{display:none}
+html[data-skin="ubuntu"]{--accent:#E95420;--aubergine:#77216F;--ink:#111;--bg:#F2F2F2;--card:#fff;--primary:#008013;--primary2:#0E8420;--muted:#555;--line:#D9D9D9;--soft:#EFE7E2;--yellow:#FFF3D6;--shadow:none}
+html[data-skin="ubuntu"][data-accent="tim"]{--accent:#77216F}
+html[data-skin="ubuntu"][data-accent="duong"]{--accent:#007AA6}
+html[data-skin="ubuntu"][data-accent="la"]{--accent:#0E8420}
+html[data-skin="ubuntu"][data-accent="vang"]{--accent:#B26A00}
+html[data-skin="ubuntu"] body{font-family:Ubuntu,"Segoe UI",system-ui,sans-serif;background:radial-gradient(900px 600px at 85% -10%,#77216F 0,transparent 60%),radial-gradient(800px 500px at -10% 110%,#E95420 0,transparent 55%),linear-gradient(135deg,#2C001E,#5E2750 55%,#77216F);min-height:100vh}
+html[data-skin="ubuntu"] .top{background:rgba(20,0,14,.92);color:#fff;border-bottom:0}
+html[data-skin="ubuntu"] .school{color:#F4C7B8}html[data-skin="ubuntu"] .tag{color:rgba(255,255,255,.78)}
+html[data-skin="ubuntu"] .activity{display:inline-flex;align-items:center;gap:8px;font-weight:650;font-size:14px;margin-right:2px}
+html[data-skin="ubuntu"] .activity i{width:9px;height:9px;border-radius:50%;background:var(--accent);display:inline-block}
+html[data-skin="ubuntu"] .mark{border-radius:12px;background:var(--accent)}
+html[data-skin="ubuntu"] .skin,html[data-skin="ubuntu"] .theme{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);border-radius:2px}
+html[data-skin="ubuntu"] .skin button,html[data-skin="ubuntu"] .theme button{border-radius:2px;color:rgba(255,255,255,.82)}
+html[data-skin="ubuntu"] .skin button[aria-pressed="true"],html[data-skin="ubuntu"] .theme button[aria-pressed="true"]{background:#fff;color:#2C001E;box-shadow:none}
+html[data-skin="ubuntu"] .dock{display:flex;position:fixed;left:0;top:0;bottom:0;width:64px;z-index:30;background:rgba(20,0,14,.55);flex-direction:column;align-items:center;padding:86px 0 14px;gap:14px}
+html[data-skin="ubuntu"] .dock a{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px;text-decoration:none;position:relative}
+html[data-skin="ubuntu"] .dock a.on{background:var(--accent)}
+html[data-skin="ubuntu"] .dock a.on::before{content:"";position:absolute;left:-10px;width:4px;height:22px;border-radius:4px;background:var(--accent)}
+html[data-skin="ubuntu"] .wrap{max-width:1080px;margin:22px auto 18px;background:#F2F2F2;border-radius:8px;box-shadow:0 24px 60px rgba(0,0,0,.45);padding:26px 28px 42px}
+html[data-skin="ubuntu"] footer{color:rgba(255,255,255,.86)}
+html[data-skin="ubuntu"] .hero{background:#fff;color:#111;border:1px solid #D9D9D9;border-top:3px solid var(--accent);border-radius:2px;box-shadow:none;padding:26px 28px}
+html[data-skin="ubuntu"] .hero h2{font-weight:300;letter-spacing:-.5px}
+html[data-skin="ubuntu"] .hero p{color:#444;opacity:1}
+html[data-skin="ubuntu"] .pill{border:1.5px solid var(--aubergine);color:var(--aubergine);border-radius:2px;background:#fff}
+html[data-skin="ubuntu"] .accent-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;font-size:14px;color:#555}
+html[data-skin="ubuntu"] .accent-row button{border:1.5px solid var(--aubergine);background:#fff;color:var(--aubergine);border-radius:2px;padding:6px 13px;font-weight:650}
+html[data-skin="ubuntu"] .accent-row button[aria-pressed="true"]{background:var(--aubergine);color:#fff}
+html[data-skin="ubuntu"] .step{border-radius:2px;background:#fff}
+html[data-skin="ubuntu"] .step b{background:#fff;border:2px solid var(--accent);color:var(--accent)}
+html[data-skin="ubuntu"] .step.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:none}
+html[data-skin="ubuntu"] .step.active b{background:#fff;border-color:#fff;color:var(--accent)}
+html[data-skin="ubuntu"] .panel{border-radius:2px;box-shadow:none}
+html[data-skin="ubuntu"] .panel h2{font-weight:300;letter-spacing:-.4px}
+html[data-skin="ubuntu"] input,html[data-skin="ubuntu"] textarea,html[data-skin="ubuntu"] select{border-radius:2px;background:#fff}
+html[data-skin="ubuntu"] input:focus,html[data-skin="ubuntu"] textarea:focus,html[data-skin="ubuntu"] select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 32%,transparent)}
+html[data-skin="ubuntu"] .btn{border-radius:2px}
+html[data-skin="ubuntu"] .btn.primary{background:#008013;box-shadow:none}
+html[data-skin="ubuntu"] .mode button{border-radius:2px;background:#fff}
+html[data-skin="ubuntu"] .mode button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+html[data-skin="ubuntu"] .q,html[data-skin="ubuntu"] .sec,html[data-skin="ubuntu"] .check,html[data-skin="ubuntu"] .export{border-radius:2px;background:#fff}
+html[data-skin="ubuntu"] .stat{border-radius:2px}
+html[data-skin="ubuntu"] .progress{border-radius:2px}
+html[data-skin="ubuntu"] .bar{background:var(--accent)}
+html[data-skin="ubuntu"] .ubuntu-note{display:block;margin-top:10px;font-size:13px;color:#777}
+html[data-skin="ubuntu"] .btn.primary,html[data-skin="ubuntu"] .step.active,html[data-skin="ubuntu"] .mode button[aria-pressed="true"],html[data-skin="ubuntu"] .accent-row button[aria-pressed="true"],html[data-skin="ubuntu"] .dock a.on{position:relative;overflow:hidden;isolation:isolate}
+html[data-skin="ubuntu"] .btn.primary::after,html[data-skin="ubuntu"] .step.active::after,html[data-skin="ubuntu"] .mode button[aria-pressed="true"]::after,html[data-skin="ubuntu"] .accent-row button[aria-pressed="true"]::after,html[data-skin="ubuntu"] .dock a.on::after{content:"";position:absolute;top:-60%;bottom:-60%;left:-30%;width:38%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-22deg) translateX(-220%);animation:xuong-sweep 3.2s ease-in-out infinite;pointer-events:none}
+html[data-skin="ubuntu"] .step.active::after{animation-delay:.7s}
+html[data-skin="ubuntu"] .mode button[aria-pressed="true"]::after{animation-delay:1.4s}
+html[data-skin="ubuntu"] .dock a.on::after{animation-delay:2.1s}
+@keyframes xuong-sweep{0%,55%{transform:skewX(-22deg) translateX(-220%)}85%,100%{transform:skewX(-22deg) translateX(520%)}}
+html[data-skin="ubuntu"][data-theme="dark"]{--ink:#FFF7F2;--bg:#2C001E;--card:#3A1533;--muted:#E4C9DC;--line:#6B3A60;--soft:#4A2142;--yellow:#5A3A00;--ok:#7DE2A8;--warn:#FFCF6B}
+@media(prefers-color-scheme:dark){html[data-skin="ubuntu"][data-theme="auto"]{--ink:#FFF7F2;--bg:#2C001E;--card:#3A1533;--muted:#E4C9DC;--line:#6B3A60;--soft:#4A2142;--yellow:#5A3A00;--ok:#7DE2A8;--warn:#FFCF6B}}
+html[data-skin="ubuntu"][data-theme="dark"] .wrap{background:#2C001E}
+html[data-skin="ubuntu"][data-theme="dark"] .hero,html[data-skin="ubuntu"][data-theme="dark"] .step,html[data-skin="ubuntu"][data-theme="dark"] .q,html[data-skin="ubuntu"][data-theme="dark"] .sec,html[data-skin="ubuntu"][data-theme="dark"] .check,html[data-skin="ubuntu"][data-theme="dark"] .export,html[data-skin="ubuntu"][data-theme="dark"] input,html[data-skin="ubuntu"][data-theme="dark"] textarea,html[data-skin="ubuntu"][data-theme="dark"] select,html[data-skin="ubuntu"][data-theme="dark"] .mode button,html[data-skin="ubuntu"][data-theme="dark"] .accent-row button{background:#3A1533;color:#FFF7F2}
+html[data-skin="ubuntu"][data-theme="dark"] .hero p,html[data-skin="ubuntu"][data-theme="dark"] .accent-row,html[data-skin="ubuntu"][data-theme="dark"] .ubuntu-note{color:#E4C9DC}
+html[data-skin="ubuntu"][data-theme="dark"] .pill{background:#3A1533;color:#FFB59D;border-color:#FFB59D}
+html[data-skin="ubuntu"][data-theme="dark"] .accent-row button{border-color:#C99AC0;color:#F2D7EC}
+html[data-skin="ubuntu"][data-theme="dark"] .accent-row button[aria-pressed="true"]{background:#77216F;color:#fff}
+html[data-skin="ubuntu"][data-theme="dark"] .step.active{background:var(--accent);color:#fff}
+@media(prefers-color-scheme:dark){
+html[data-skin="ubuntu"][data-theme="auto"] .step.active{background:var(--accent);color:#fff}
+html[data-skin="ubuntu"][data-theme="auto"] .wrap{background:#2C001E}
+html[data-skin="ubuntu"][data-theme="auto"] .hero,html[data-skin="ubuntu"][data-theme="auto"] .step,html[data-skin="ubuntu"][data-theme="auto"] .q,html[data-skin="ubuntu"][data-theme="auto"] .sec,html[data-skin="ubuntu"][data-theme="auto"] .check,html[data-skin="ubuntu"][data-theme="auto"] .export,html[data-skin="ubuntu"][data-theme="auto"] input,html[data-skin="ubuntu"][data-theme="auto"] textarea,html[data-skin="ubuntu"][data-theme="auto"] select,html[data-skin="ubuntu"][data-theme="auto"] .mode button,html[data-skin="ubuntu"][data-theme="auto"] .accent-row button{background:#3A1533;color:#FFF7F2}
+html[data-skin="ubuntu"][data-theme="auto"] .hero p,html[data-skin="ubuntu"][data-theme="auto"] .accent-row,html[data-skin="ubuntu"][data-theme="auto"] .ubuntu-note{color:#E4C9DC}
+html[data-skin="ubuntu"][data-theme="auto"] .pill{background:#3A1533;color:#FFB59D;border-color:#FFB59D}
+html[data-skin="ubuntu"][data-theme="auto"] .accent-row button{border-color:#C99AC0;color:#F2D7EC}
+html[data-skin="ubuntu"][data-theme="auto"] .accent-row button[aria-pressed="true"]{background:#77216F;color:#fff}
+}
+@media(min-width:900px){html[data-skin="ubuntu"] body{padding-left:64px}}
+@media(max-width:899px){html[data-skin="ubuntu"] .dock{display:none}}
+@media(max-width:760px){
+ .controls{width:100%;justify-content:flex-start;margin-left:0}
+ .topin{flex-wrap:wrap}
+ .skin button,.theme button{padding:6px 8px;font-size:12.5px;white-space:nowrap}
+ html[data-skin="ubuntu"] .activity{display:none}
+ html[data-skin="ubuntu"] .wrap{margin:10px;padding:16px 12px 34px}
+ html[data-skin="ubuntu"] .hero{padding:19px}
+}
+@media(prefers-reduced-motion:reduce){html[data-skin="ubuntu"] .btn.primary::after,html[data-skin="ubuntu"] .step.active::after,html[data-skin="ubuntu"] .mode button[aria-pressed="true"]::after,html[data-skin="ubuntu"] .accent-row button[aria-pressed="true"]::after,html[data-skin="ubuntu"] .dock a.on::after{animation:none;display:none}}
 </style>
 </head>
 <body>
 <header class="top"><div class="topin">
 <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M9 20v-6h6v6"/><path d="m12 7 .7 1.5L14.2 9l-1.1 1 .3 1.5L12 10.7l-1.4.8.3-1.5-1.1-1 1.5-.5z" fill="currentColor" stroke="none"/></svg></div>
 <div><div class="school">Trường Tiểu học Huỳnh Ngọc Huệ</div><h1>Xưởng Sáng Kiến</h1><div class="tag">Soạn đúng khuôn · Số thật của mình</div></div>
-<div class="theme" role="group" aria-label="Giao diện"><button data-theme-btn="auto">Tự động</button><button data-theme-btn="light">Sáng</button><button data-theme-btn="dark">Tối</button></div>
+<div class="controls"><span class="activity"><i></i>Hoạt động</span><div class="skin" role="group" aria-label="Chủ đề"><button data-skin-btn="tin">Soạn đề Tin</button><button data-skin-btn="ubuntu">Ubuntu</button></div><div class="theme" role="group" aria-label="Giao diện"><button data-theme-btn="auto">Tự động</button><button data-theme-btn="light">Sáng</button><button data-theme-btn="dark">Tối</button></div></div>
 </div></header>
+<nav class="dock" aria-label="Sản phẩm Tin học trẻ">
+<a class="on" href="#" aria-current="page" title="Xưởng Sáng Kiến">X</a>
+<a href="https://lebaotu.github.io/tule68/tht-a/" style="background:#77216F" title="Bảng A">A</a>
+<a href="https://lebaotu.github.io/tule68/tht-d1/" style="background:#0E8420" title="Bảng D1">D1</a>
+<a href="https://lebaotu.github.io/tule68/tht-m1/" style="background:#77216F" title="Bảng M1">M1</a>
+</nav>
 
 <main class="wrap">
 <section class="hero"><h2>Từ tên đề tài tới hồ sơ đúng khuôn Mẫu 01, Mẫu 03.</h2>
 <p>Dành riêng cho sáng kiến Tin học tiểu học theo Kế hoạch 105. Xưởng soạn khung và lời, không bịa số liệu hay minh chứng; chỗ còn thiếu giữ nhãn rõ để thầy bổ sung.</p>
-<div class="pills"><span class="pill">Tin học tiểu học</span><span class="pill">Kế hoạch 105</span><span class="pill">Nháp lưu trên máy</span><span class="pill">Không gửi dữ liệu đi</span></div></section>
+<div class="pills"><span class="pill">Tin học tiểu học</span><span class="pill">Kế hoạch 105</span><span class="pill">Nháp lưu trên máy</span><span class="pill">Không gửi dữ liệu đi</span></div>
+<div class="accent-row"><span>Màu nhấn Yaru:</span><button data-accent-btn="cam">Cam</button><button data-accent-btn="tim">Tím</button><button data-accent-btn="duong">Xanh dương</button><button data-accent-btn="la">Xanh lá</button><button data-accent-btn="vang">Vàng</button></div>
+<p class="ubuntu-note">Phong cách lấy cảm hứng Ubuntu (Vanilla 4 + Yaru): góc vuông, nền giấy, nút chính xanh lá, cam làm điểm nhấn. Không dùng logo hay tên Ubuntu làm thương hiệu sản phẩm.</p></section>
 
 <nav class="steps" aria-label="Năm bước soạn sáng kiến" id="steps"></nav>
 
@@ -195,16 +290,20 @@ function renderChecks(){let last="";$("#checks").innerHTML=CHECKS.map((c,i)=>`${
 function renderStats(){const done=$$("[data-check]:checked").length,c=labelCounts();$("#doneCount").textContent=done+"/19";$("#bar").style.width=(done/19*100)+"%";$("#nSo").textContent=c.canSoLieu;$("#nXn").textContent=c.chuaXacNhan;$("#nMc").textContent=c.minhChungBoSung}
 function renderExport(){const c=labelCounts(),total=c.canSoLieu+c.chuaXacNhan+c.minhChungBoSung;$("#exportAlert").innerHTML=total?`Còn <strong>${total} nhãn giữ chỗ</strong> (${c.canSoLieu} cần số liệu, ${c.chuaXacNhan} chưa xác nhận, ${c.minhChungBoSung} minh chứng bổ sung). Xuất bản nháp được, chưa nên nộp bản chính.`:"Không còn nhãn giữ chỗ. Rà bảng kiểm và chữ ký trước khi nộp."}
 function applyTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("xuong-theme",t);$$("[data-theme-btn]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeBtn===t))}
+function applySkin(k){document.documentElement.dataset.skin=k;localStorage.setItem("xuong-skin",k);$$("[data-skin-btn]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.skinBtn===k))}
+function applyAccent(a){document.documentElement.dataset.accent=a;localStorage.setItem("xuong-accent",a);$$("[data-accent-btn]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.accentBtn===a))}
 function load(){try{const d=JSON.parse(localStorage.getItem("xuong-sang-kien-v1")||"null");if(!d||d.schema!=="xuong-sang-kien/v1")return;$("#ten").value=d.deTai?.ten||"";$("#namHoc").value=d.phamVi?.namHoc||"2026-2027";$("#linhVuc").value=d.deTai?.linhVuc||$("#linhVuc").value;$("#vanDe").value=d.deTai?.vanDeGiaiQuyet||"";$("#hoTen").value=(d.tacGia?.[0]?.hoTen||"").replace("[CHƯA XÁC NHẬN]","");$("#noiCongTac").value=d.tacGia?.[0]?.noiCongTac||$("#noiCongTac").value;renderQuestions();(d.phongVan||[]).forEach(p=>{const t=document.querySelector(`[data-q="${p.id}"]`);if(t)t.value=p.traLoi||""});(d.bangKiem||[]).forEach((c,i)=>{const box=document.querySelector(`[data-check="${i}"]`);if(box){box.checked=!!c.xong;box.closest(".check").classList.toggle("done",box.checked)}});(d.banMoTa?.muc||[]).forEach(m=>{if(m.khoi?.[0]?.daDuyet)approved[m.so]=true})}catch(e){}}
 $("#mode10").onclick=()=>{quick=false;$("#mode10").setAttribute("aria-pressed","true");$("#mode4").setAttribute("aria-pressed","false");renderQuestions()};
 $("#mode4").onclick=()=>{quick=true;$("#mode4").setAttribute("aria-pressed","true");$("#mode10").setAttribute("aria-pressed","false");renderQuestions();toast("Chế độ rút gọn 4 ý: vấn đề, đã làm gì, áp dụng ở đâu/khi nào, kiểm chứng.")};
 $$("[data-theme-btn]").forEach(b=>b.onclick=()=>applyTheme(b.dataset.themeBtn));
+$$("[data-skin-btn]").forEach(b=>b.onclick=()=>applySkin(b.dataset.skinBtn));
+$$("[data-accent-btn]").forEach(b=>b.onclick=()=>applyAccent(b.dataset.accentBtn));
 ["ten","namHoc","linhVuc","vanDe","hoTen","noiCongTac"].forEach(id=>$("#"+id).addEventListener("input",()=>{if(id==="ten")renderSuggestions();save()}));
 $("#exportJson").onclick=()=>{const blob=new Blob([JSON.stringify(state(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="xuong-sang-kien-nhap.json";a.click();URL.revokeObjectURL(a.href);toast("Đã xuất bản nháp JSON chuẩn xuong-sang-kien/v1.")};
 $("#importJson").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(d.schema!=="xuong-sang-kien/v1")throw new Error("schema");localStorage.setItem("xuong-sang-kien-v1",JSON.stringify(d));load();renderSuggestions();renderDraft();renderStats();renderExport();toast("Đã nhập bản nháp JSON.")}).catch(()=>toast("Tệp không đúng chuẩn xuong-sang-kien/v1."))};
 $("#copyPrompt").onclick=async()=>{const d=state();const text=`Hãy soạn bản nháp sáng kiến Tin học tiểu học đúng khuôn Mẫu 01 và Mẫu 03 theo Kế hoạch 105.\nTên đề tài: ${d.deTai.ten||"[CHƯA XÁC NHẬN]"}\nLĩnh vực: ${d.deTai.linhVuc}\nVấn đề giải quyết: ${d.deTai.vanDeGiaiQuyet||"[CHƯA XÁC NHẬN]"}\nPhỏng vấn:\n${d.phongVan.map(p=>`${p.id}. ${p.cauHoi}\nTrả lời: ${p.traLoi||"[CHƯA XÁC NHẬN]"}`).join("\n")}\nQuy tắc bắt buộc: không bịa số liệu, kết quả, minh chứng, ngày tháng hay chữ ký. Thiếu số dùng [CẦN SỐ LIỆU], thiếu dữ kiện dùng [CHƯA XÁC NHẬN], thiếu ảnh/phiếu dùng [MINH CHỨNG BỔ SUNG]. Phân biệt rõ đã làm với gợi ý/dự kiến. Giọng sư phạm, thực tế, ngôi thứ nhất.`;try{await navigator.clipboard.writeText(text);toast("Đã chép yêu cầu viết nháp.")}catch(e){toast("Trình duyệt chưa cho chép tự động.")}};
 $("#clearDraft").onclick=()=>{if(confirm("Xóa bản nháp lưu trên máy này?")){localStorage.removeItem("xuong-sang-kien-v1");location.reload()}};
-applyTheme(localStorage.getItem("xuong-theme")||"auto");renderQuestions();renderChecks();load();renderSuggestions();go(1);
+applyTheme(localStorage.getItem("xuong-theme")||"auto");applySkin(localStorage.getItem("xuong-skin")||"ubuntu");applyAccent(localStorage.getItem("xuong-accent")||"cam");renderQuestions();renderChecks();load();renderSuggestions();go(1);
 </script>
 </body>
 </html>
