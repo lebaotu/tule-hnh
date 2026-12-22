@@ -1559,6 +1559,7 @@ function chooseTopic(title) {
  for(const topic of TOPICS){const priority=(strong[topic.id]||[]).some(k=>normalized.includes(' '+k+' '))?100:0;const score=priority+topic.keywords.reduce((sum,keyword)=>{const k=normalizeTopicText(keyword);return normalized.includes(' '+k+' ')?sum+(k.includes(' ')?k.length+10:3):sum;},0); if(score>max){max=score;best=topic;}}
  return best;
 }
+
 // Bổ sung chuyên sâu Scratch/D1. Các tình huống là minh họa, không phải chứng cứ đã áp dụng.
 const SCRATCH_DETAIL = Object.freeze({
   "6.1": [
@@ -1637,6 +1638,7 @@ const SCRATCH_DETAIL = Object.freeze({
     "Hướng phát triển có thể củng cố ngân hàng nhiệm vụ theo mô hình tư duy, tăng số ca thử mẫu, bổ sung phiếu tự kiểm ngắn và tài liệu giải thích khối lệnh cho học sinh mới học. Ưu tiên tính thực hành, dễ mở và lưu qua các máy phổ biến trước khi thêm hình ảnh hoặc hiệu ứng phức tạp. Nếu dùng công cụ tự động hỗ trợ chấm, cần giữ khả năng kiểm bằng Scratch thật và quyền đánh giá cuối cùng của giáo viên. Mọi đề nghị hỗ trợ thiết bị, thời gian và nhân lực dựa trên điều kiện đã khảo sát, không mặc định đã được đơn vị đồng ý."
   ]
 });
+
 const DIGITAL_DETAIL = {
   "11": [
     "Thông tin cá nhân và tình huống thật của học sinh không phải là thành phần bắt buộc trong học liệu. Nội dung mô phỏng dùng nhân vật hư cấu; số liệu dùng trong sáng kiến là dữ liệu tổng hợp, hạn chế khả năng nhận dạng và chỉ phục vụ mục đích đánh giá phù hợp. Phần cần bảo mật cụ thể phải được xác định từ dữ liệu, hồ sơ và minh chứng thực tế của tác giả [CHƯA XÁC NHẬN: thông tin cần bảo mật]."
@@ -1734,7 +1736,9 @@ const DIGITAL_DETAIL = {
     "Hướng phát triển là mở rộng ngân hàng tình huống theo từng kỹ năng, nâng dần mức độ phân hóa, thiết kế hình thức đánh giá chuyển giao và cập nhật nội dung khi điều kiện sử dụng công nghệ thay đổi. Học liệu có thể bổ sung mô tả hỗ trợ đọc, chế độ in, cách điều chỉnh theo thời lượng tiết học và hướng dẫn xử lý tình huống phát sinh trong giờ. Việc cải tiến cần ưu tiên chất lượng phản hồi và tính đúng đắn của chuyên môn thay vì số lượng hiệu ứng hay câu hỏi."
   ]
 };
-const PYTHON_DETAIL = {"11":["Dữ liệu học sinh và bài làm được sử dụng trong phạm vi chuyên môn được giao, ẩn thông tin nhận diện khi đưa vào minh chứng. Không đưa thông tin truy cập, khóa hoặc dữ liệu chấm chưa công bố vào tài liệu chia sẻ. [CHƯA XÁC NHẬN: danh mục nội dung bảo mật thực tế]."],"6.1":["Việc bồi dưỡng lập trình Python ở tiểu học bắt đầu từ khả năng mô tả quy tắc xử lý dữ liệu. Một em học sinh hiểu cách xếp bút vào hộp biết rằng có một số hộp đầy và có thể còn dư bút; để chuyển câu chuyện đó thành chương trình, em phải nhận diện chính xác hai số đầu vào, phép chia nguyên và phép lấy dư, cùng thứ tự in hai kết quả. Phép tính bằng tay chỉ xác nhận một tình huống cụ thể, còn chương trình phải thực hiện cùng quy tắc với mọi dữ liệu được phép. Giải pháp tổ chức luyện tập từ sự chuyển đổi giữa ngôn ngữ đời sống và thuật toán này, không đồng nhất khả năng thuộc câu lệnh với khả năng giải quyết vấn đề.","Đề bài và bộ kiểm thử có vai trò bổ sung cho nhau. Đề diễn đạt điều cần thực hiện, bộ kiểm thử đưa ra những ví dụ có tính phân biệt để quan sát chương trình thực hiện điều đó đến đâu. Khi kết quả chưa đúng, học sinh dự đoán lại, đọc trạng thái biến, thử một ca nhỏ và giải thích lý do thay đổi mã. Chu trình đọc, lập kế hoạch, viết, kiểm, sửa rồi kiểm lại là nội dung rèn luyện; điểm cuối cùng chỉ là một phần thông tin đánh giá. Hoạt động được tổ chức như bồi dưỡng học sinh có nhu cầu, không thay thế yêu cầu chương trình Tin học tiểu học."],"6.2":["Một trở ngại có thể xuất hiện là việc quản lý yêu cầu đề và dữ liệu chấm ở nhiều tệp. Khi sửa đề đếm số chẵn thành đếm số lẻ, nếu chỉ sửa mô tả mà không đổi đầu ra kỳ vọng, lời giải đúng theo đề mới sẽ bị chấm sai. Giáo viên cần kiểm tra đồng thời nội dung, giới hạn dữ liệu, ví dụ và chương trình tham chiếu. Công việc này lặp lại ở mỗi lần tạo hoặc chỉnh đề, vì vậy số lượng câu hỏi có sẵn không đủ để mô tả khối lượng công tác.","Học sinh mới học thường chạy chương trình bằng ví dụ đã in rồi cho rằng đã hoàn thành. Trong bài tính tiền theo ngưỡng giảm giá, so sánh lớn hơn thay cho lớn hơn hoặc bằng có thể chỉ sai ở đúng ngưỡng quy định. Nếu không có ca thử ấy, lỗi hiểu sai điều kiện bị che lấp. Những bài tổng dãy dễ làm lộ một dạng sai khác: biến tổng được đặt lại bên trong vòng lặp khiến chỉ còn kết quả lượt cuối. Việc chữa bài cần làm rõ vai trò biến và điểm đặt câu lệnh, chứ không chỉ đưa phiên bản code đúng.","Khi đồng thời tổ chức nhiều máy, chương trình có thể không chạy được vì môi trường thực thi hoặc tệp dữ liệu, không nhất thiết vì năng lực thuật toán. Một đề không phù hợp trình độ cũng có thể làm học sinh mất thời gian ở thao tác ngoài mục tiêu bài. Cần phân biệt trục trặc kỹ thuật, bài chưa nộp, lỗi cú pháp, kết quả chưa đúng và trường hợp đạt. Mức độ xuất hiện của các trở ngại trên tại đơn vị được xác định khi khảo sát [CẦN SỐ LIỆU]."],"6.3":["Nguyên nhân chuyên môn nằm ở khoảng cách giữa cách học sinh suy nghĩ bằng lời và cách máy thực hiện từng câu lệnh. Khi học sinh viết phép cộng dồn, một bảng giá trị của biến trước và sau từng lượt thực hiện cho thấy vì sao biến tổng phải được khởi tạo một lần. Khi viết điều kiện, tính tay tại hai phía của ngưỡng và đúng ngưỡng giúp nhìn ra ranh giới mỗi nhánh. Việc quan sát có định hướng như vậy khó tổ chức đều nếu không có đề phân tầng và ca thử tập trung đúng kỹ năng.","Nguyên nhân tổ chức liên quan sự thống nhất quy ước đề, mã bài, dữ liệu vào ra, lời giải, ca thử và cách đánh giá. Nếu quy trình tạo đề phụ thuộc việc sao chép tay nhiều tệp, mỗi lần đổi cấu hình lại có nguy cơ nhầm nội dung. Điều kiện thiết bị và kết nối cũng ảnh hưởng chu trình luyện tập. Giải pháp hướng đến chuẩn dữ liệu chung và kịch bản vận hành ngoại tuyến rõ ràng, đồng thời giữ công việc xác nhận đề bài và đánh giá sư phạm ở giáo viên."],"6.4":["Khảo sát đầu vào có thể dùng ma trận với các yêu cầu riêng: đọc số và in đúng định dạng; chọn biểu thức phù hợp; quyết định nhánh ở điểm biên; cập nhật biến qua các lượt; giải thích một ca sai. Các đề khảo sát phải có mức khó vừa sức và không yêu cầu tri thức ngoài kỹ năng đang đo. Ngoài điểm tổng, bảng quan sát ghi số học sinh tham gia đủ, số bài nhận được, tỷ lệ đạt từng tiêu chí, lỗi phổ biến và tình trạng thiết bị. Thời gian giáo viên soạn, rà, phát và xử lý bài được ghi riêng theo phút cho từng công đoạn. [CẦN SỐ LIỆU: các giá trị thực đo và số người có đủ dữ liệu khảo sát]."],"6.5":["Giải pháp tập trung liên kết đề và quá trình đánh giá theo một tiến trình học có mục tiêu. Ngân hàng cung cấp nội dung cho ma trận cần luyện, công cụ tạo đề giúp giảm sao chép lặp, phòng thực hành hỗ trợ thử chương trình, còn kết quả từng nhóm kiểm thử giúp giáo viên chọn hoạt động củng cố. Không dùng số bài trong ngân hàng làm thước đo trình độ học sinh hay thay thế việc giáo viên xem xét sự phù hợp của đề."],"6.6":["Đề giấy có ưu điểm dễ đọc và tạo cơ hội tư duy trước khi dùng máy, nhưng phần ca thử, lời giải và kết quả cần quản lý bằng phương thức khác. Trình soạn thảo lập trình giúp chạy chương trình nhưng không mặc nhiên tổ hợp đề hay phân tích kết quả theo nhóm yêu cầu. Công cụ trực tuyến có thuận lợi chia sẻ nhưng cần điều kiện kết nối. Việc tích hợp kế thừa các ưu điểm đó, đồng thời tổ chức dữ liệu và quy trình có thể thử độc lập ở điều kiện ngoại tuyến trước khi quyết định sử dụng tại phòng Tin."],"7.1":["Trình tự thực hiện dự kiến gồm xác định nhu cầu bồi dưỡng, thiết kế ma trận kỹ năng và độ khó, rà nội dung cùng dữ liệu chấm, thử tạo đề theo cấu hình, kiểm phòng thực hành và thu bài, sau đó tổ chức thực nghiệm trước–sau. Giai đoạn đầu cần chốt cấu trúc mã và phiên bản đề để thay đổi nội dung không làm lẫn hồ sơ đánh giá. Giai đoạn thử kỹ thuật cần tách riêng kiểm công cụ với quan sát học tập. Giai đoạn đánh giá dùng hai bộ đề có ma trận tương đương nhưng không lặp nguyên câu. [CHƯA XÁC NHẬN: lịch triển khai theo giai đoạn và đối tượng tham gia]."],"7.2":["Mục đích đối với học sinh là hình thành cách tự giải quyết bài toán, diễn giải được thuật toán, thử trường hợp thường và đặc biệt, phát hiện nguyên nhân sai rồi sửa. Đối với giáo viên, hệ thống hướng đến giảm thao tác biên soạn và xử lý kết quả lặp lại, giúp truy lại yêu cầu đề từ mã bài và phân tích lỗi theo nhóm kỹ năng. Đối với tổ chuyên môn, mục tiêu là xây dựng quy trình có thể chuyển giao, có dữ liệu theo phiên bản và đánh giá nhất quán. Mức đạt của các mục tiêu được xác nhận bằng thực nghiệm."],"7.3":["Biện pháp xây dựng ma trận và ngân hàng đề. Mỗi đề cần có mã, phiên bản, nhóm kỹ năng chính, độ khó, mô tả tình huống, thông tin đọc vào, thông tin cần xuất, miền dữ liệu, ví dụ và cơ chế kiểm thử. Phân loại theo kỹ năng tạo điều kiện chọn đề đúng mục tiêu. Hai đề chỉ thay tên nhân vật và số lượng mà cùng dùng một biểu thức không tạo hai cơ chế tư duy khác nhau; bài kế tiếp có thể thêm quyết định về lượng còn dư hoặc ngưỡng quy định để tăng mức thách thức thực sự.","Ví dụ bài xếp n bút vào hộp sức chứa k, với k dương, yêu cầu số hộp đầy và số bút còn dư. Phép chia nguyên và phép dư trực tiếp mô hình hóa tình huống. Ca chia hết, ca n nhỏ hơn k, ca không có bút nếu miền dữ liệu cho phép và ca gần giới hạn cho thấy cách giải có xử lý đủ trường hợp. Có thể mở rộng thành số hộp tối thiểu cần dùng; khi còn dư phải cộng thêm một hộp. Sự thay đổi yêu cầu buộc học sinh phân biệt hai khái niệm thay vì ghi nhớ một công thức.","Ở nhóm rẽ nhánh, bài tính phí theo ngưỡng cần ca ngay dưới, đúng và ngay trên ngưỡng. Khi mở rộng thành mức phí áp dụng theo từng phần số trang, học sinh phải phân chia phần giá trị thay vì áp một mức giá cho mọi đơn vị. Ở nhóm vòng lặp, đề tổng dãy có thể dùng ví dụ 3, 0, 5 để quan sát biến tổng lần lượt nhận 3, 3, 8. Đề đếm phần tử dương vẫn dùng vòng lặp nhưng cập nhật biến khác. Hoạt động đối chiếu làm rõ vai trò biến hơn việc học thuộc câu lệnh chung.","Ở nhóm xử lý dãy, bài tìm phần tử lớn nhất cần lưu ý miền giá trị âm: khởi tạo bằng không có thể sai nếu mọi phần tử đều nhỏ hơn không. Một ca toàn số âm trở thành phản ví dụ. Khi bài yêu cầu vị trí xuất hiện đầu tiên của cực đại, hai giá trị lớn nhất bằng nhau ở vị trí khác nhau giúp kiểm quy tắc lựa chọn. Khi đề chỉ yêu cầu giá trị thì không đòi hỏi thêm vị trí, tránh chấm nội dung ngoài yêu cầu.","Ngân hàng sản phẩm Bảng A có quy mô được xác nhận 2.000 đề. Đây là dữ liệu về tài nguyên sẵn có, không phải số đề đã phát cho học sinh hoặc số bài được giải đúng. Việc khai thác cần căn cứ ma trận, độ phù hợp và phiên bản. Những trường hợp đề được chỉnh hoặc phát hiện mơ hồ có thể tạm ngừng dùng, lưu lý do và kiểm lại ca thử tương ứng để kết quả trước đây còn truy vết được.","Biện pháp xây dựng và kiểm định Test/Subtest. Ca điển hình giúp xác định yêu cầu; ca biên kiểm giới hạn hoặc điều kiện; ca đặc biệt làm lộ sai lầm thường gặp; ca hiệu suất được dùng khi giới hạn đề đòi hỏi. Để rà chất lượng, giáo viên xác minh kết quả kỳ vọng từ chương trình tham chiếu và tính hoặc lập luận tay với mẫu nhỏ. Nếu lời giải tham chiếu sai thì kết quả tự sinh từ nó cũng có nguy cơ sai. Chạy tự động không thay thế việc xác minh nội dung thuật toán.","Kiểm phản chứng bằng một lời giải sai có chủ đích như sai phép chia, thiếu điều kiện, khởi tạo sai hoặc nhầm thứ tự in cho biết bộ thử có thực sự phân biệt được lỗi không. Nếu lời giải sai vẫn vượt mọi ca, cần xem xét bổ sung dữ liệu đặc trưng. Trong bài đếm số đạt điều kiện, ca không có phần tử đạt giúp kiểm giá trị khởi tạo; ca tất cả đều đạt giúp kiểm số lượt; ca ở ranh giới điều kiện làm rõ dấu so sánh. Các ca này có chức năng khác nhau, không đơn giản tăng số lượng dữ liệu.","Test/Subtest được phân nhóm theo yêu cầu của bài; mỗi nhóm cần có tiêu chí, trọng số và quy tắc đạt rõ ràng. Từ kết quả nhóm, giáo viên có thể nhận biết chương trình làm được dữ liệu thông thường nhưng chưa xử lý điều kiện biên. Việc một nhóm có kết quả đạt không chứng minh toàn bài đúng. Hồ sơ kiểm định lưu mã đề, phiên bản, quy tắc nhóm và ca phân biệt lỗi; khi sửa đề, chạy kiểm lại trước khi phát phiên bản mới.","Biện pháp tạo đề theo cấu hình. Trước khi chọn bài, giáo viên xác định thời lượng, nhóm kỹ năng, mức phân hóa và số nhiệm vụ phù hợp. Đề củng cố đọc và xuất dữ liệu không đưa nhiều bài lặp nâng cao chỉ vì chúng có sẵn. Đề rèn điều kiện có thể phối hợp nhiệm vụ tính trực tiếp, xử lý ngưỡng, và tình huống nhiều bước. Chọn ngẫu nhiên trong nhóm chỉ có ích sau khi ma trận đã xác định mục tiêu. Hai đề đánh giá tương đương phải kiểm mức độ nhận thức, không chỉ có cùng nhãn.","Tệp đề cần giữ mã để gắn với bộ chấm đúng. Ví dụ đầu vào và đầu ra phải khớp câu hỏi. Tài nguyên lời giải được giữ ở phía giáo viên; nếu sửa đề riêng thì xác minh ca thử lại trước khi xuất. Khi có thắc mắc về điểm, mã và phiên bản cho phép truy từ bài làm về yêu cầu, bộ thử, nguyên tắc điểm và kết luận. Giáo viên duyệt cấu hình trước khi sử dụng; công cụ không tự quyết định đề nào phù hợp với học sinh.","Biện pháp tổ chức luyện tập và phản hồi lỗi. Học sinh đọc đề, xác định dữ liệu, nói cách giải, dự đoán kết quả ngắn, rồi mới viết Python. Sau khi chạy thử, các em so sánh dự đoán với kết quả. Giáo viên giúp phân loại lỗi: lỗi cú pháp, lỗi khi thực thi, định dạng đầu ra hoặc lỗi thuật toán. Khi chương trình không chạy, xem lại thông báo và bước nhập trước; khi chạy nhưng sai, kiểm một ca nhỏ và diễn tiến biến. Việc chọn biện pháp sửa dựa trên loại lỗi, không thử thay mã ngẫu nhiên.","Ví dụ bài cộng dồn có thể quan sát biến bằng cách in giá trị tạm ở mỗi lượt. Khi hiểu nguyên nhân sai, học sinh bỏ lệnh in tạm để tệp nộp chỉ xuất kết quả đúng định dạng. Bài điều kiện có thể giải thích bằng bảng các tình huống dưới, tại và trên ngưỡng. Nếu nhóm nhiều em mắc cùng lỗi, giáo viên xem lại đề có đủ quy định hay không; chỉ khi yêu cầu rõ mới kết luận lỗi chuyên môn. Bài củng cố kế tiếp dùng tình huống khác nhưng đo cùng cơ chế để tránh việc nhớ lại đoạn mã.","Biện pháp tổ chức thực hành ngoại tuyến và thu bài. Giáo viên chuẩn bị tài nguyên trình thực thi phù hợp với máy, mã đề, thư mục thu bài và quy tắc đặt tên. Kiểm trước giờ bằng một chương trình đơn giản; kiểm lưu và mở lại bài. Khi có máy gặp lỗi, tách nguyên nhân môi trường khỏi chất lượng chương trình. Tệp bài làm được tập hợp bằng phương thức do giáo viên quản lý, đối chiếu mã đề và phiên bản; các trường hợp không nộp được ghi riêng thay vì quy thành lỗi thuật toán.","Thử ngoại tuyến phải được thực hiện ở trạng thái thực sự ngắt mạng. Một kịch bản gồm mở gói, viết chương trình thử, xem kết quả, xuất tệp bài nộp, chuyển sang máy giáo viên và đọc được tệp. Sau đó kiểm làm mới trang, khởi động lại trình duyệt và chạy lại. Nếu gói còn tải tài nguyên từ mạng, cần hoàn thiện đóng gói hoặc ghi rõ giới hạn. Khả năng hoạt động trên tất cả máy phòng Tin chưa được xác nhận. [MINH CHỨNG BỔ SUNG: biên bản chạy thử trên thiết bị của trường].","Biện pháp dùng kết quả chấm làm thông tin dạy học. Giáo viên rà bài theo nhóm kiểm thử để chọn hoạt động củng cố. Học sinh chỉ sai ở điều kiện biên cần luyện phản ví dụ ở ranh giới; học sinh chưa chạy được chương trình cần xác định nguyên nhân cú pháp hay môi trường. Điểm tổng không thể phản ánh đầy đủ hai tình trạng này. Khi thay đổi cách giải, học sinh giải thích bằng một ca khác và chạy lại để cho thấy hiểu rõ quy tắc. Việc đánh giá trước–sau dùng tiêu chí đã thống nhất từ trước, không xem số lần sửa trong buổi luyện là biểu thị năng lực thấp.","Biện pháp chuyển giao và duy trì chất lượng. Ngân hàng được tổ chức có mã phiên bản, cơ chế rà trùng nội dung theo kỹ năng và quy trình sửa đề có kiểm thử lại. Gói chuyển giao mô tả cách chọn đề, chạy thử, phát đề, nhận bài, kiểm kết quả và phục hồi dữ liệu trong điều kiện ngoại tuyến. Đồng nghiệp thử theo tài liệu và ghi phản hồi tại bước thực tế gây khó khăn. Tư liệu dùng làm minh chứng có thể là mẫu đề, sơ đồ quy trình, ảnh phần mềm, ca thử và sản phẩm học sinh đã được ẩn danh nếu được phép; không dựng ảnh mô phỏng quá trình đã triển khai."],"7.4":["Điều kiện vận hành gồm trình duyệt và môi trường thực thi Python tương thích, bộ tài nguyên đã chuẩn bị, cách lưu và chuyển tệp do giáo viên kiểm soát, lịch bồi dưỡng phù hợp với năng lực nhóm học sinh. Tài liệu tiếng Việt cần rõ cách đọc đề, nhập dữ liệu, lưu bài và xem phản hồi. Khi phòng Tin có thiết bị lỗi, học sinh có thể tiếp tục thiết kế thuật toán trên giấy hoặc dùng phương án thay thế theo tổ chức của giáo viên. Điều kiện sẵn sàng ở từng nhóm máy phải kiểm thực tế."],"7.5":["Sản phẩm Bảng A hiện có tài nguyên 2.000 đề. Đây là kết quả về xây dựng công cụ, chưa phải hiệu quả đối với người học. Kết quả cần xác nhận sau khi áp dụng gồm đề theo ma trận có bộ chấm đã kiểm, hồ sơ bài làm, kết quả từng nhóm thử và dữ liệu theo dõi năng lực. [CẦN SỐ LIỆU: kết quả đạt thực tế và phạm vi đã sử dụng]."],"8.1":["Tính mới tại đơn vị cần đối chiếu với công cụ và cách tổ chức đã dùng trước đây. Không coi Python hay kiểm thử tự động nói chung là phát minh. Phạm vi cải tiến dự kiến là liên kết ma trận, đề, bộ chấm, phòng luyện và thông tin chữa bài thành một quy trình có thể truy vết. [CHƯA XÁC NHẬN: đối chiếu và xác nhận của tổ chuyên môn]."],"8.2":["Điểm mới về quy trình là gắn kết nội dung đến kết quả bằng mã đề và nhóm thử, qua đó phản hồi có thể dùng để chọn bài tiếp theo. Điểm mới về sư phạm là phân tích lỗi và phản ví dụ thay cho chỉ đưa tổng điểm hay đáp án, giúp học sinh hiểu sự khác nhau giữa tình huống đã thử và thuật toán tổng quát. Điểm mới về tổ chức dự kiến là phương án đóng gói, nhận bài và chuyển giao khi phòng Tin không có mạng, được xác nhận bằng kịch bản chạy thử thực tế."],"8.4":["Việc đánh giá tính mới cần xem mức cải tiến so với quy trình cũ, minh chứng vận hành và tính phù hợp với điều kiện đơn vị. Số lượng đề và giao diện chỉ phản ánh quy mô tài nguyên cùng cách trình bày, không tự xác lập tính mới. Những bước đọc đề, rà đáp án, nhận xét học sinh và duyệt kết quả vẫn cần giáo viên. Sáng kiến không tự chấm điểm thay Hội đồng."],"9.1":["Thời gian soạn và chấm được đo trên nhiệm vụ tương đương. Ghi riêng thời gian chọn nội dung, rà, chuẩn bị bộ thử, xuất đề, thu và xử lý bài. Nếu phát sinh thao tác chuyển tệp hoặc kiểm lại đề, vẫn tính vào quy trình. Tách thời gian làm quen phần mềm và xử lý sự cố để giải thích dữ liệu. [CẦN SỐ LIỆU: thời gian từng công đoạn trước và sau]."],"9.2":["Đánh giá học tập trước–sau dùng hai bộ đề tương đương ma trận nhưng không lặp nguyên đề. Cả hai lượt ghi thời lượng và điều kiện máy. Tỷ lệ đạt được tính theo những người có dữ liệu phù hợp; bài chưa nhận, thiếu lượt khảo sát hoặc lỗi máy ghi riêng. Tiêu chí có thể gồm chạy đúng ca thường, xử lý biên, hoàn thành toàn bài và diễn giải được nguyên nhân sai. Mức tiến bộ có thể chịu ảnh hưởng số buổi luyện, điều kiện học và độ khó đề, nên không tự quy tất cả thay đổi về công cụ. [CẦN SỐ LIỆU: dữ liệu trước và sau theo từng tiêu chí]."],"9.3":["Hiệu quả đối với chuyên môn được kiểm bằng tình huống cụ thể: giáo viên tìm được đề theo mục tiêu, rà bộ ca, đọc kết quả, xác minh khi có thắc mắc và phục hồi bài nộp. Phiếu ý kiến tập trung bước vận hành, thời gian và vấn đề gặp phải, không chỉ thăm dò cảm nhận giao diện. [MINH CHỨNG BỔ SUNG: phiếu nhận xét đã tổng hợp]."],"9.4":["Chi phí và công sức nếu đo được cần tính cả khâu xây dựng, kiểm định, cập nhật, in ấn và chuyển giao. Không tự quy đổi phút thành tiền khi chưa có căn cứ và không ghi số kinh phí tiết kiệm giả định. [CẦN SỐ LIỆU: số liệu chi phí thực tế]."],"10.1":["Giải pháp hướng tới công tác bồi dưỡng Tin học trẻ Bảng A trong trường tiểu học. Phạm vi áp dụng thực tế cần ghi thời gian, nhóm học sinh, lịch luyện, mã phiên bản và điều kiện thiết bị. Sản phẩm đã xây dựng không mặc nhiên đồng nghĩa đã hoàn tất thực nghiệm. [CHƯA XÁC NHẬN: thời gian và phạm vi áp dụng]."],"10.2":["Việc chuyển giao nên bắt đầu từ một đề mẫu và quy trình đủ từ chọn đến nhận kết quả. Đồng nghiệp thử trên máy đại diện, ghi phản hồi, sau đó mới mở rộng nhóm học sinh hoặc nội dung. Ở trường khác cần rà thời lượng, môi trường thực thi và mức độ phù hợp của đề. Chỉ kết luận nhân rộng trên cơ sở người dùng thực tế cùng minh chứng xác nhận."],"10.3":["Danh sách áp dụng thử được điền từ xác nhận thực tế, không đưa tên, lớp hoặc trường chưa có minh chứng. Hồ sơ bài làm được ẩn danh khi dùng cho mục đích minh họa. [MINH CHỨNG BỔ SUNG: danh sách và xác nhận áp dụng thử]."],"10.4":["Hướng hoàn thiện gồm kiểm thử gói ngoại tuyến trên máy phòng Tin, rà độ phân hóa và Test/Subtest, bổ sung tài nguyên theo lỗi thực tế, chuẩn hóa tài liệu hướng dẫn và thử kế hoạch đo trước–sau. Các cải tiến giữ phiên bản riêng và ghi rõ nội dung thay đổi. Việc hoàn thiện hồ sơ bổ sung bài mẫu, ảnh được phép sử dụng, phiếu quan sát và số liệu thật thay vì ảnh hoặc kết quả mô phỏng."]};// Bổ sung M1 logic/toán; ví dụ minh họa mới, không phải câu hỏi chính thức; không xác nhận số liệu áp dụng.
+
+const PYTHON_DETAIL = {"11":["Dữ liệu học sinh và bài làm được sử dụng trong phạm vi chuyên môn được giao, ẩn thông tin nhận diện khi đưa vào minh chứng. Không đưa thông tin truy cập, khóa hoặc dữ liệu chấm chưa công bố vào tài liệu chia sẻ. [CHƯA XÁC NHẬN: danh mục nội dung bảo mật thực tế]."],"6.1":["Việc bồi dưỡng lập trình Python ở tiểu học bắt đầu từ khả năng mô tả quy tắc xử lý dữ liệu. Một em học sinh hiểu cách xếp bút vào hộp biết rằng có một số hộp đầy và có thể còn dư bút; để chuyển câu chuyện đó thành chương trình, em phải nhận diện chính xác hai số đầu vào, phép chia nguyên và phép lấy dư, cùng thứ tự in hai kết quả. Phép tính bằng tay chỉ xác nhận một tình huống cụ thể, còn chương trình phải thực hiện cùng quy tắc với mọi dữ liệu được phép. Giải pháp tổ chức luyện tập từ sự chuyển đổi giữa ngôn ngữ đời sống và thuật toán này, không đồng nhất khả năng thuộc câu lệnh với khả năng giải quyết vấn đề.","Đề bài và bộ kiểm thử có vai trò bổ sung cho nhau. Đề diễn đạt điều cần thực hiện, bộ kiểm thử đưa ra những ví dụ có tính phân biệt để quan sát chương trình thực hiện điều đó đến đâu. Khi kết quả chưa đúng, học sinh dự đoán lại, đọc trạng thái biến, thử một ca nhỏ và giải thích lý do thay đổi mã. Chu trình đọc, lập kế hoạch, viết, kiểm, sửa rồi kiểm lại là nội dung rèn luyện; điểm cuối cùng chỉ là một phần thông tin đánh giá. Hoạt động được tổ chức như bồi dưỡng học sinh có nhu cầu, không thay thế yêu cầu chương trình Tin học tiểu học."],"6.2":["Một trở ngại có thể xuất hiện là việc quản lý yêu cầu đề và dữ liệu chấm ở nhiều tệp. Khi sửa đề đếm số chẵn thành đếm số lẻ, nếu chỉ sửa mô tả mà không đổi đầu ra kỳ vọng, lời giải đúng theo đề mới sẽ bị chấm sai. Giáo viên cần kiểm tra đồng thời nội dung, giới hạn dữ liệu, ví dụ và chương trình tham chiếu. Công việc này lặp lại ở mỗi lần tạo hoặc chỉnh đề, vì vậy số lượng câu hỏi có sẵn không đủ để mô tả khối lượng công tác.","Học sinh mới học thường chạy chương trình bằng ví dụ đã in rồi cho rằng đã hoàn thành. Trong bài tính tiền theo ngưỡng giảm giá, so sánh lớn hơn thay cho lớn hơn hoặc bằng có thể chỉ sai ở đúng ngưỡng quy định. Nếu không có ca thử ấy, lỗi hiểu sai điều kiện bị che lấp. Những bài tổng dãy dễ làm lộ một dạng sai khác: biến tổng được đặt lại bên trong vòng lặp khiến chỉ còn kết quả lượt cuối. Việc chữa bài cần làm rõ vai trò biến và điểm đặt câu lệnh, chứ không chỉ đưa phiên bản code đúng.","Khi đồng thời tổ chức nhiều máy, chương trình có thể không chạy được vì môi trường thực thi hoặc tệp dữ liệu, không nhất thiết vì năng lực thuật toán. Một đề không phù hợp trình độ cũng có thể làm học sinh mất thời gian ở thao tác ngoài mục tiêu bài. Cần phân biệt trục trặc kỹ thuật, bài chưa nộp, lỗi cú pháp, kết quả chưa đúng và trường hợp đạt. Mức độ xuất hiện của các trở ngại trên tại đơn vị được xác định khi khảo sát [CẦN SỐ LIỆU]."],"6.3":["Nguyên nhân chuyên môn nằm ở khoảng cách giữa cách học sinh suy nghĩ bằng lời và cách máy thực hiện từng câu lệnh. Khi học sinh viết phép cộng dồn, một bảng giá trị của biến trước và sau từng lượt thực hiện cho thấy vì sao biến tổng phải được khởi tạo một lần. Khi viết điều kiện, tính tay tại hai phía của ngưỡng và đúng ngưỡng giúp nhìn ra ranh giới mỗi nhánh. Việc quan sát có định hướng như vậy khó tổ chức đều nếu không có đề phân tầng và ca thử tập trung đúng kỹ năng.","Nguyên nhân tổ chức liên quan sự thống nhất quy ước đề, mã bài, dữ liệu vào ra, lời giải, ca thử và cách đánh giá. Nếu quy trình tạo đề phụ thuộc việc sao chép tay nhiều tệp, mỗi lần đổi cấu hình lại có nguy cơ nhầm nội dung. Điều kiện thiết bị và kết nối cũng ảnh hưởng chu trình luyện tập. Giải pháp hướng đến chuẩn dữ liệu chung và kịch bản vận hành ngoại tuyến rõ ràng, đồng thời giữ công việc xác nhận đề bài và đánh giá sư phạm ở giáo viên."],"6.4":["Khảo sát đầu vào có thể dùng ma trận với các yêu cầu riêng: đọc số và in đúng định dạng; chọn biểu thức phù hợp; quyết định nhánh ở điểm biên; cập nhật biến qua các lượt; giải thích một ca sai. Các đề khảo sát phải có mức khó vừa sức và không yêu cầu tri thức ngoài kỹ năng đang đo. Ngoài điểm tổng, bảng quan sát ghi số học sinh tham gia đủ, số bài nhận được, tỷ lệ đạt từng tiêu chí, lỗi phổ biến và tình trạng thiết bị. Thời gian giáo viên soạn, rà, phát và xử lý bài được ghi riêng theo phút cho từng công đoạn. [CẦN SỐ LIỆU: các giá trị thực đo và số người có đủ dữ liệu khảo sát]."],"6.5":["Giải pháp tập trung liên kết đề và quá trình đánh giá theo một tiến trình học có mục tiêu. Ngân hàng cung cấp nội dung cho ma trận cần luyện, công cụ tạo đề giúp giảm sao chép lặp, phòng thực hành hỗ trợ thử chương trình, còn kết quả từng nhóm kiểm thử giúp giáo viên chọn hoạt động củng cố. Không dùng số bài trong ngân hàng làm thước đo trình độ học sinh hay thay thế việc giáo viên xem xét sự phù hợp của đề."],"6.6":["Đề giấy có ưu điểm dễ đọc và tạo cơ hội tư duy trước khi dùng máy, nhưng phần ca thử, lời giải và kết quả cần quản lý bằng phương thức khác. Trình soạn thảo lập trình giúp chạy chương trình nhưng không mặc nhiên tổ hợp đề hay phân tích kết quả theo nhóm yêu cầu. Công cụ trực tuyến có thuận lợi chia sẻ nhưng cần điều kiện kết nối. Việc tích hợp kế thừa các ưu điểm đó, đồng thời tổ chức dữ liệu và quy trình có thể thử độc lập ở điều kiện ngoại tuyến trước khi quyết định sử dụng tại phòng Tin."],"7.1":["Trình tự thực hiện dự kiến gồm xác định nhu cầu bồi dưỡng, thiết kế ma trận kỹ năng và độ khó, rà nội dung cùng dữ liệu chấm, thử tạo đề theo cấu hình, kiểm phòng thực hành và thu bài, sau đó tổ chức thực nghiệm trước–sau. Giai đoạn đầu cần chốt cấu trúc mã và phiên bản đề để thay đổi nội dung không làm lẫn hồ sơ đánh giá. Giai đoạn thử kỹ thuật cần tách riêng kiểm công cụ với quan sát học tập. Giai đoạn đánh giá dùng hai bộ đề có ma trận tương đương nhưng không lặp nguyên câu. [CHƯA XÁC NHẬN: lịch triển khai theo giai đoạn và đối tượng tham gia]."],"7.2":["Mục đích đối với học sinh là hình thành cách tự giải quyết bài toán, diễn giải được thuật toán, thử trường hợp thường và đặc biệt, phát hiện nguyên nhân sai rồi sửa. Đối với giáo viên, hệ thống hướng đến giảm thao tác biên soạn và xử lý kết quả lặp lại, giúp truy lại yêu cầu đề từ mã bài và phân tích lỗi theo nhóm kỹ năng. Đối với tổ chuyên môn, mục tiêu là xây dựng quy trình có thể chuyển giao, có dữ liệu theo phiên bản và đánh giá nhất quán. Mức đạt của các mục tiêu được xác nhận bằng thực nghiệm."],"7.3":["Biện pháp xây dựng ma trận và ngân hàng đề. Mỗi đề cần có mã, phiên bản, nhóm kỹ năng chính, độ khó, mô tả tình huống, thông tin đọc vào, thông tin cần xuất, miền dữ liệu, ví dụ và cơ chế kiểm thử. Phân loại theo kỹ năng tạo điều kiện chọn đề đúng mục tiêu. Hai đề chỉ thay tên nhân vật và số lượng mà cùng dùng một biểu thức không tạo hai cơ chế tư duy khác nhau; bài kế tiếp có thể thêm quyết định về lượng còn dư hoặc ngưỡng quy định để tăng mức thách thức thực sự.","Ví dụ bài xếp n bút vào hộp sức chứa k, với k dương, yêu cầu số hộp đầy và số bút còn dư. Phép chia nguyên và phép dư trực tiếp mô hình hóa tình huống. Ca chia hết, ca n nhỏ hơn k, ca không có bút nếu miền dữ liệu cho phép và ca gần giới hạn cho thấy cách giải có xử lý đủ trường hợp. Có thể mở rộng thành số hộp tối thiểu cần dùng; khi còn dư phải cộng thêm một hộp. Sự thay đổi yêu cầu buộc học sinh phân biệt hai khái niệm thay vì ghi nhớ một công thức.","Ở nhóm rẽ nhánh, bài tính phí theo ngưỡng cần ca ngay dưới, đúng và ngay trên ngưỡng. Khi mở rộng thành mức phí áp dụng theo từng phần số trang, học sinh phải phân chia phần giá trị thay vì áp một mức giá cho mọi đơn vị. Ở nhóm vòng lặp, đề tổng dãy có thể dùng ví dụ 3, 0, 5 để quan sát biến tổng lần lượt nhận 3, 3, 8. Đề đếm phần tử dương vẫn dùng vòng lặp nhưng cập nhật biến khác. Hoạt động đối chiếu làm rõ vai trò biến hơn việc học thuộc câu lệnh chung.","Ở nhóm xử lý dãy, bài tìm phần tử lớn nhất cần lưu ý miền giá trị âm: khởi tạo bằng không có thể sai nếu mọi phần tử đều nhỏ hơn không. Một ca toàn số âm trở thành phản ví dụ. Khi bài yêu cầu vị trí xuất hiện đầu tiên của cực đại, hai giá trị lớn nhất bằng nhau ở vị trí khác nhau giúp kiểm quy tắc lựa chọn. Khi đề chỉ yêu cầu giá trị thì không đòi hỏi thêm vị trí, tránh chấm nội dung ngoài yêu cầu.","Ngân hàng sản phẩm Bảng A có quy mô được xác nhận 2.000 đề. Đây là dữ liệu về tài nguyên sẵn có, không phải số đề đã phát cho học sinh hoặc số bài được giải đúng. Việc khai thác cần căn cứ ma trận, độ phù hợp và phiên bản. Những trường hợp đề được chỉnh hoặc phát hiện mơ hồ có thể tạm ngừng dùng, lưu lý do và kiểm lại ca thử tương ứng để kết quả trước đây còn truy vết được.","Biện pháp xây dựng và kiểm định Test/Subtest. Ca điển hình giúp xác định yêu cầu; ca biên kiểm giới hạn hoặc điều kiện; ca đặc biệt làm lộ sai lầm thường gặp; ca hiệu suất được dùng khi giới hạn đề đòi hỏi. Để rà chất lượng, giáo viên xác minh kết quả kỳ vọng từ chương trình tham chiếu và tính hoặc lập luận tay với mẫu nhỏ. Nếu lời giải tham chiếu sai thì kết quả tự sinh từ nó cũng có nguy cơ sai. Chạy tự động không thay thế việc xác minh nội dung thuật toán.","Kiểm phản chứng bằng một lời giải sai có chủ đích như sai phép chia, thiếu điều kiện, khởi tạo sai hoặc nhầm thứ tự in cho biết bộ thử có thực sự phân biệt được lỗi không. Nếu lời giải sai vẫn vượt mọi ca, cần xem xét bổ sung dữ liệu đặc trưng. Trong bài đếm số đạt điều kiện, ca không có phần tử đạt giúp kiểm giá trị khởi tạo; ca tất cả đều đạt giúp kiểm số lượt; ca ở ranh giới điều kiện làm rõ dấu so sánh. Các ca này có chức năng khác nhau, không đơn giản tăng số lượng dữ liệu.","Test/Subtest được phân nhóm theo yêu cầu của bài; mỗi nhóm cần có tiêu chí, trọng số và quy tắc đạt rõ ràng. Từ kết quả nhóm, giáo viên có thể nhận biết chương trình làm được dữ liệu thông thường nhưng chưa xử lý điều kiện biên. Việc một nhóm có kết quả đạt không chứng minh toàn bài đúng. Hồ sơ kiểm định lưu mã đề, phiên bản, quy tắc nhóm và ca phân biệt lỗi; khi sửa đề, chạy kiểm lại trước khi phát phiên bản mới.","Biện pháp tạo đề theo cấu hình. Trước khi chọn bài, giáo viên xác định thời lượng, nhóm kỹ năng, mức phân hóa và số nhiệm vụ phù hợp. Đề củng cố đọc và xuất dữ liệu không đưa nhiều bài lặp nâng cao chỉ vì chúng có sẵn. Đề rèn điều kiện có thể phối hợp nhiệm vụ tính trực tiếp, xử lý ngưỡng, và tình huống nhiều bước. Chọn ngẫu nhiên trong nhóm chỉ có ích sau khi ma trận đã xác định mục tiêu. Hai đề đánh giá tương đương phải kiểm mức độ nhận thức, không chỉ có cùng nhãn.","Tệp đề cần giữ mã để gắn với bộ chấm đúng. Ví dụ đầu vào và đầu ra phải khớp câu hỏi. Tài nguyên lời giải được giữ ở phía giáo viên; nếu sửa đề riêng thì xác minh ca thử lại trước khi xuất. Khi có thắc mắc về điểm, mã và phiên bản cho phép truy từ bài làm về yêu cầu, bộ thử, nguyên tắc điểm và kết luận. Giáo viên duyệt cấu hình trước khi sử dụng; công cụ không tự quyết định đề nào phù hợp với học sinh.","Biện pháp tổ chức luyện tập và phản hồi lỗi. Học sinh đọc đề, xác định dữ liệu, nói cách giải, dự đoán kết quả ngắn, rồi mới viết Python. Sau khi chạy thử, các em so sánh dự đoán với kết quả. Giáo viên giúp phân loại lỗi: lỗi cú pháp, lỗi khi thực thi, định dạng đầu ra hoặc lỗi thuật toán. Khi chương trình không chạy, xem lại thông báo và bước nhập trước; khi chạy nhưng sai, kiểm một ca nhỏ và diễn tiến biến. Việc chọn biện pháp sửa dựa trên loại lỗi, không thử thay mã ngẫu nhiên.","Ví dụ bài cộng dồn có thể quan sát biến bằng cách in giá trị tạm ở mỗi lượt. Khi hiểu nguyên nhân sai, học sinh bỏ lệnh in tạm để tệp nộp chỉ xuất kết quả đúng định dạng. Bài điều kiện có thể giải thích bằng bảng các tình huống dưới, tại và trên ngưỡng. Nếu nhóm nhiều em mắc cùng lỗi, giáo viên xem lại đề có đủ quy định hay không; chỉ khi yêu cầu rõ mới kết luận lỗi chuyên môn. Bài củng cố kế tiếp dùng tình huống khác nhưng đo cùng cơ chế để tránh việc nhớ lại đoạn mã.","Biện pháp tổ chức thực hành ngoại tuyến và thu bài. Giáo viên chuẩn bị tài nguyên trình thực thi phù hợp với máy, mã đề, thư mục thu bài và quy tắc đặt tên. Kiểm trước giờ bằng một chương trình đơn giản; kiểm lưu và mở lại bài. Khi có máy gặp lỗi, tách nguyên nhân môi trường khỏi chất lượng chương trình. Tệp bài làm được tập hợp bằng phương thức do giáo viên quản lý, đối chiếu mã đề và phiên bản; các trường hợp không nộp được ghi riêng thay vì quy thành lỗi thuật toán.","Thử ngoại tuyến phải được thực hiện ở trạng thái thực sự ngắt mạng. Một kịch bản gồm mở gói, viết chương trình thử, xem kết quả, xuất tệp bài nộp, chuyển sang máy giáo viên và đọc được tệp. Sau đó kiểm làm mới trang, khởi động lại trình duyệt và chạy lại. Nếu gói còn tải tài nguyên từ mạng, cần hoàn thiện đóng gói hoặc ghi rõ giới hạn. Khả năng hoạt động trên tất cả máy phòng Tin chưa được xác nhận. [MINH CHỨNG BỔ SUNG: biên bản chạy thử trên thiết bị của trường].","Biện pháp dùng kết quả chấm làm thông tin dạy học. Giáo viên rà bài theo nhóm kiểm thử để chọn hoạt động củng cố. Học sinh chỉ sai ở điều kiện biên cần luyện phản ví dụ ở ranh giới; học sinh chưa chạy được chương trình cần xác định nguyên nhân cú pháp hay môi trường. Điểm tổng không thể phản ánh đầy đủ hai tình trạng này. Khi thay đổi cách giải, học sinh giải thích bằng một ca khác và chạy lại để cho thấy hiểu rõ quy tắc. Việc đánh giá trước–sau dùng tiêu chí đã thống nhất từ trước, không xem số lần sửa trong buổi luyện là biểu thị năng lực thấp.","Biện pháp chuyển giao và duy trì chất lượng. Ngân hàng được tổ chức có mã phiên bản, cơ chế rà trùng nội dung theo kỹ năng và quy trình sửa đề có kiểm thử lại. Gói chuyển giao mô tả cách chọn đề, chạy thử, phát đề, nhận bài, kiểm kết quả và phục hồi dữ liệu trong điều kiện ngoại tuyến. Đồng nghiệp thử theo tài liệu và ghi phản hồi tại bước thực tế gây khó khăn. Tư liệu dùng làm minh chứng có thể là mẫu đề, sơ đồ quy trình, ảnh phần mềm, ca thử và sản phẩm học sinh đã được ẩn danh nếu được phép; không dựng ảnh mô phỏng quá trình đã triển khai."],"7.4":["Điều kiện vận hành gồm trình duyệt và môi trường thực thi Python tương thích, bộ tài nguyên đã chuẩn bị, cách lưu và chuyển tệp do giáo viên kiểm soát, lịch bồi dưỡng phù hợp với năng lực nhóm học sinh. Tài liệu tiếng Việt cần rõ cách đọc đề, nhập dữ liệu, lưu bài và xem phản hồi. Khi phòng Tin có thiết bị lỗi, học sinh có thể tiếp tục thiết kế thuật toán trên giấy hoặc dùng phương án thay thế theo tổ chức của giáo viên. Điều kiện sẵn sàng ở từng nhóm máy phải kiểm thực tế."],"7.5":["Sản phẩm Bảng A hiện có tài nguyên 2.000 đề. Đây là kết quả về xây dựng công cụ, chưa phải hiệu quả đối với người học. Kết quả cần xác nhận sau khi áp dụng gồm đề theo ma trận có bộ chấm đã kiểm, hồ sơ bài làm, kết quả từng nhóm thử và dữ liệu theo dõi năng lực. [CẦN SỐ LIỆU: kết quả đạt thực tế và phạm vi đã sử dụng]."],"8.1":["Tính mới tại đơn vị cần đối chiếu với công cụ và cách tổ chức đã dùng trước đây. Không coi Python hay kiểm thử tự động nói chung là phát minh. Phạm vi cải tiến dự kiến là liên kết ma trận, đề, bộ chấm, phòng luyện và thông tin chữa bài thành một quy trình có thể truy vết. [CHƯA XÁC NHẬN: đối chiếu và xác nhận của tổ chuyên môn]."],"8.2":["Điểm mới về quy trình là gắn kết nội dung đến kết quả bằng mã đề và nhóm thử, qua đó phản hồi có thể dùng để chọn bài tiếp theo. Điểm mới về sư phạm là phân tích lỗi và phản ví dụ thay cho chỉ đưa tổng điểm hay đáp án, giúp học sinh hiểu sự khác nhau giữa tình huống đã thử và thuật toán tổng quát. Điểm mới về tổ chức dự kiến là phương án đóng gói, nhận bài và chuyển giao khi phòng Tin không có mạng, được xác nhận bằng kịch bản chạy thử thực tế."],"8.4":["Việc đánh giá tính mới cần xem mức cải tiến so với quy trình cũ, minh chứng vận hành và tính phù hợp với điều kiện đơn vị. Số lượng đề và giao diện chỉ phản ánh quy mô tài nguyên cùng cách trình bày, không tự xác lập tính mới. Những bước đọc đề, rà đáp án, nhận xét học sinh và duyệt kết quả vẫn cần giáo viên. Sáng kiến không tự chấm điểm thay Hội đồng."],"9.1":["Thời gian soạn và chấm được đo trên nhiệm vụ tương đương. Ghi riêng thời gian chọn nội dung, rà, chuẩn bị bộ thử, xuất đề, thu và xử lý bài. Nếu phát sinh thao tác chuyển tệp hoặc kiểm lại đề, vẫn tính vào quy trình. Tách thời gian làm quen phần mềm và xử lý sự cố để giải thích dữ liệu. [CẦN SỐ LIỆU: thời gian từng công đoạn trước và sau]."],"9.2":["Đánh giá học tập trước–sau dùng hai bộ đề tương đương ma trận nhưng không lặp nguyên đề. Cả hai lượt ghi thời lượng và điều kiện máy. Tỷ lệ đạt được tính theo những người có dữ liệu phù hợp; bài chưa nhận, thiếu lượt khảo sát hoặc lỗi máy ghi riêng. Tiêu chí có thể gồm chạy đúng ca thường, xử lý biên, hoàn thành toàn bài và diễn giải được nguyên nhân sai. Mức tiến bộ có thể chịu ảnh hưởng số buổi luyện, điều kiện học và độ khó đề, nên không tự quy tất cả thay đổi về công cụ. [CẦN SỐ LIỆU: dữ liệu trước và sau theo từng tiêu chí]."],"9.3":["Hiệu quả đối với chuyên môn được kiểm bằng tình huống cụ thể: giáo viên tìm được đề theo mục tiêu, rà bộ ca, đọc kết quả, xác minh khi có thắc mắc và phục hồi bài nộp. Phiếu ý kiến tập trung bước vận hành, thời gian và vấn đề gặp phải, không chỉ thăm dò cảm nhận giao diện. [MINH CHỨNG BỔ SUNG: phiếu nhận xét đã tổng hợp]."],"9.4":["Chi phí và công sức nếu đo được cần tính cả khâu xây dựng, kiểm định, cập nhật, in ấn và chuyển giao. Không tự quy đổi phút thành tiền khi chưa có căn cứ và không ghi số kinh phí tiết kiệm giả định. [CẦN SỐ LIỆU: số liệu chi phí thực tế]."],"10.1":["Giải pháp hướng tới công tác bồi dưỡng Tin học trẻ Bảng A trong trường tiểu học. Phạm vi áp dụng thực tế cần ghi thời gian, nhóm học sinh, lịch luyện, mã phiên bản và điều kiện thiết bị. Sản phẩm đã xây dựng không mặc nhiên đồng nghĩa đã hoàn tất thực nghiệm. [CHƯA XÁC NHẬN: thời gian và phạm vi áp dụng]."],"10.2":["Việc chuyển giao nên bắt đầu từ một đề mẫu và quy trình đủ từ chọn đến nhận kết quả. Đồng nghiệp thử trên máy đại diện, ghi phản hồi, sau đó mới mở rộng nhóm học sinh hoặc nội dung. Ở trường khác cần rà thời lượng, môi trường thực thi và mức độ phù hợp của đề. Chỉ kết luận nhân rộng trên cơ sở người dùng thực tế cùng minh chứng xác nhận."],"10.3":["Danh sách áp dụng thử được điền từ xác nhận thực tế, không đưa tên, lớp hoặc trường chưa có minh chứng. Hồ sơ bài làm được ẩn danh khi dùng cho mục đích minh họa. [MINH CHỨNG BỔ SUNG: danh sách và xác nhận áp dụng thử]."],"10.4":["Hướng hoàn thiện gồm kiểm thử gói ngoại tuyến trên máy phòng Tin, rà độ phân hóa và Test/Subtest, bổ sung tài nguyên theo lỗi thực tế, chuẩn hóa tài liệu hướng dẫn và thử kế hoạch đo trước–sau. Các cải tiến giữ phiên bản riêng và ghi rõ nội dung thay đổi. Việc hoàn thiện hồ sơ bổ sung bài mẫu, ảnh được phép sử dụng, phiếu quan sát và số liệu thật thay vì ảnh hoặc kết quả mô phỏng."]};
+// Bổ sung M1 logic/toán; ví dụ minh họa mới, không phải câu hỏi chính thức; không xác nhận số liệu áp dụng.
 const LOGIC_DETAIL = Object.freeze({
   "6.1": [
     "Tư duy logic của học sinh tiểu học có thể được nhận biết qua việc các em chuyển lời văn thành thông tin có cấu trúc, xác định quan hệ giữa các dữ kiện, chọn chiến lược giải phù hợp và kiểm chứng lời giải. Khi liên hệ với Tin học, các thao tác phân rã nhiệm vụ, nhận diện quy luật, xây dựng trình tự thực hiện và kiểm tra trường hợp đặc biệt cũng là nền tảng của tư duy tính toán. Nội dung bồi dưỡng không nhất thiết phải biến mọi vấn đề thành chương trình trên máy. Một bài sắp xếp thẻ, tìm đường đi trên lưới, giải câu đố điều kiện hoặc mô tả thuật toán bằng lời vẫn tạo cơ hội để học sinh thực hành các thao tác tư duy cần thiết.",
@@ -1816,6 +1820,716 @@ const LOGIC_DETAIL = Object.freeze({
   ]
 });
 
+const PYTHON_EXTRA={"6.4":["Thiết kế phiếu quan sát ban đầu có thể phân biệt bốn biểu hiện của quá trình giải bài. Biểu hiện thứ nhất là học sinh đọc và nói lại đúng yêu cầu: dữ liệu được biết là gì, dữ liệu nào thay đổi qua các lần chạy và kết quả cần in có bao nhiêu giá trị. Biểu hiện thứ hai là học sinh giải thích được thuật toán bằng ví dụ nhỏ trước khi viết. Biểu hiện thứ ba là chương trình thực hiện đúng quy tắc trên một tập ca đã chọn; biểu hiện thứ tư là học sinh có thể phát hiện và sửa lỗi dựa vào ca chưa đạt. Bốn biểu hiện không nhất thiết xuất hiện đồng thời, do đó việc chỉ dùng một điểm tổng không phản ánh đầy đủ tình trạng ban đầu. Phiếu cũng cần phân biệt học sinh tự thực hiện, học sinh thực hiện sau một gợi mở và học sinh chưa thực hiện được, tránh đánh đồng việc nhận hỗ trợ với việc chưa có năng lực.","Để quy định mức ghi nhận, giáo viên có thể dùng ba mức mô tả cho từng biểu hiện. Ở tiêu chí đọc đề, mức chưa đạt thể hiện ở việc chọn sai đầu vào hoặc không xác định được kết quả; mức đang hình thành thể hiện ở việc xác định đúng sau khi đọc lại ví dụ với sự hỗ trợ; mức thực hiện độc lập là tự chỉ ra đầu vào, đầu ra và giới hạn. Ở tiêu chí thuật toán, ba mức lần lượt là chưa giải thích được quy tắc, giải thích một phần nhưng thiếu trường hợp đặc biệt, và giải thích được cách làm trên hai ví dụ đối chứng. Ở tiêu chí thực thi, có thể ghi riêng việc chạy đúng định dạng và đúng giá trị. Ở tiêu chí sửa lỗi, quan sát học sinh có biết chọn ca nhỏ phù hợp và lý giải sự thay đổi chương trình hay chỉ thay nhiều dòng mà không có căn cứ. Đây là bộ tiêu chí dự kiến trước–sau, không phải kết quả quan sát đã thu thập.","Thông tin được ghi bằng mã theo buổi, mã nhiệm vụ, loại biểu hiện, mức và ghi chú ngắn đủ để giải thích kết luận. Nếu phải hỗ trợ máy như khởi động lại trình duyệt hoặc khôi phục gói thực hành, ghi đó là hỗ trợ kỹ thuật, không ghi như một gợi ý chuyên môn. Nếu giáo viên trực tiếp nêu công thức hoặc chỉ vị trí sửa biến, ghi đó là hỗ trợ giải bài. Tách hai loại hỗ trợ góp phần duy trì sự công bằng khi đối chiếu đầu vào và đầu ra của nhóm học sinh. [MINH CHỨNG BỔ SUNG: phiếu quan sát đã ghi và quy tắc mã hóa dữ liệu]."],"7.3":["Tiết bồi dưỡng minh họa theo chu trình giải bài, có thể tổ chức trong khoảng 35 phút như một phương án dự kiến. Chủ đề của tiết là điều kiện rẽ nhánh và điểm biên, không đòi hỏi kiến thức vượt ra ngoài các thao tác đọc số, tính toán và so sánh. Giáo viên chọn một nhiệm vụ trung tâm và một nhiệm vụ chuyển giao có cơ chế tương tự nhưng ngữ cảnh mới, thay vì yêu cầu học sinh hoàn thành nhiều đề không liên quan. Điều kiện trước giờ là đã kiểm gói thực hành bằng một chương trình đơn giản, tệp đề hiển thị đúng yêu cầu tiếng Việt, và có phương án thay thế nếu một máy không hoạt động. Thời lượng của từng phần được điều chỉnh theo năng lực nhóm; phân bố dưới đây chỉ minh họa cách thiết kế.","Trong khoảng năm phút đầu, giáo viên giới thiệu tình huống lập thư viện lớp, có các gói nhãn để dán lên sách. Nếu mua dưới 10 nhãn thì trả 2 đơn vị tiền cho mỗi nhãn; nếu mua từ 10 nhãn trở lên thì toàn bộ được tính 1 đơn vị cho mỗi nhãn. Nhiệm vụ không kiểm kiến thức về tiền tệ mà kiểm khả năng hiểu câu “từ 10 trở lên”. Học sinh tính tay giá của 9, 10 và 11 nhãn. Giáo viên ghi ba giá trị dự kiến lên bảng theo thứ tự và yêu cầu giải thích vì sao tại 10 nhãn chọn quy tắc thứ hai. Nếu em nào trả 20 cho 10 nhãn, người dạy đọc lại quy định và để em tự điều chỉnh, không cần chuyển ngay sang cú pháp Python.","Trong khoảng bảy phút tiếp theo, học sinh mô tả quy tắc bằng hai trường hợp. Dữ liệu đầu vào là một số nguyên n không âm, đầu ra là một số nguyên biểu thị số tiền. Nếu n nhỏ hơn 10, kết quả là 2 nhân n; trường hợp còn lại là n. Hai nhánh phải bao phủ mọi giá trị hợp lệ và không được chồng lấn. Giáo viên có thể biểu diễn bằng sơ đồ hoặc hai dòng trên bảng, cho học sinh kiểm tra vị trí của số 10. Cách viết tương đương dùng điều kiện n lớn hơn hoặc bằng 10 cũng được chấp nhận nếu chọn đúng biểu thức cho hai nhánh. Điều này giúp tránh việc mặc định một cấu trúc câu lệnh duy nhất mới là đúng.","Khoảng mười phút tiếp theo dành cho việc viết chương trình và thử ca. Học sinh đọc đúng một số nguyên, xác định nhánh và in đúng số tiền, không in lời mời nhập hoặc câu giải thích thêm nếu đề không yêu cầu. Ca mẫu có thể là 9 cho kết quả 18. Sau khi chạy ca mẫu, học sinh thử 10 cho kết quả 10, 11 cho kết quả 11 và 0 cho kết quả 0 theo miền dữ liệu minh họa. Nếu chỉ kiểm 9 và 11 thì một chương trình dùng n lớn hơn 10 thay cho n lớn hơn hoặc bằng 10 có thể vẫn qua; ca 10 là ca phân biệt. Thao tác chọn và phân tích ca phân biệt là mục tiêu thực hành, không phải việc đoán những dữ liệu chấm đang được giữ kín.","Khoảng tám phút tiếp theo, nhiệm vụ chuyển giao thay quy tắc tính: cửa hàng thu 2 đơn vị tiền cho mỗi nhãn trong 10 nhãn đầu tiên và 1 đơn vị cho mỗi nhãn tiếp theo. Học sinh đọc lại câu hỏi và giải thích khác biệt với nhiệm vụ đầu. Với 9 nhãn, số tiền vẫn là 18; với 10 nhãn là 20; với 11 nhãn là 21. Nếu áp dụng lại mã cũ, kết quả với 11 sẽ sai. Thuật toán mới tính 2 nhân n khi n không vượt quá 10, còn khi n vượt 10 thì tính 20 cộng n trừ 10. Lựa chọn ví dụ cho phép nhìn thấy khác biệt giữa tính một mức cho toàn bộ lượng mua và tính từng phần. Học sinh có thể viết thuật toán theo cách khác nếu vẫn đáp ứng yêu cầu và cho kết quả đúng trong miền dữ liệu.","Khoảng năm phút cuối, giáo viên dành một nhiệm vụ kết thúc nhỏ: cho một đoạn mã có phép so sánh sai ở nhánh và yêu cầu học sinh chỉ ra đầu vào làm lỗi xuất hiện, giải thích nhánh được chọn và đề xuất sự thay đổi. Không nhất thiết mọi em đều giải xong nhiệm vụ mở rộng; thông tin thu được từ ca kết thúc có thể giúp chọn đề củng cố sau đó. Phiếu quan sát ghi người học xác định được điểm biên, phân biệt được hai quy tắc tính và có thể sửa chương trình từ ca phản chứng hay chưa. Tất cả hoạt động và kết quả nêu trong tiến trình trên là phương án minh họa chưa có số liệu triển khai. [MINH CHỨNG BỔ SUNG: kế hoạch buổi luyện và phiếu đã sử dụng].","Một đề tự tạo khác phục vụ rèn vòng lặp và biến trạng thái có thể mang tên “Thư viện quyên góp sách”. Đề minh họa: một nhóm thống kê trong n ngày, mỗi ngày ghi số quyển sách nhận được, tất cả là số nguyên không âm. Tìm số ngày có nhận sách và tổng số quyển nhận được. Dữ liệu vào gồm n và dãy n số; đầu ra gồm hai số nguyên theo thứ tự số ngày rồi tổng số quyển. Có thể quy định n lớn hơn hoặc bằng một và nhỏ hơn hoặc bằng 1000, số sách mỗi ngày không quá 1000 để nhiệm vụ tập trung vào vòng lặp. Các giới hạn ở đây thuộc ví dụ bài tập mới, không phải dữ liệu thống kê sách thực tế của trường.","Thuật toán tham chiếu của nhiệm vụ này khởi tạo biến đếm và biến tổng bằng không, duyệt lần lượt các số trong dãy, cộng số sách vào tổng và tăng biến đếm nếu số đó lớn hơn không. Với dãy 0, 3, 0, 2, 4, biến đếm lần lượt nhận 0, 1, 1, 2, 3 và tổng cuối là 9. Kết quả in là 3 rồi 9. Nếu chỉ dùng một ca mà mọi số đều dương, chương trình đếm tất cả các ngày cũng cho kết quả đúng về số ngày. Nếu chỉ kiểm một ca mà mỗi ngày dương có đúng một quyển, chương trình nhầm lẫn biến đếm với biến tổng cũng có thể vượt ca. Do đó bộ thử cần dữ liệu hỗn hợp có số 0 và số dương lớn hơn 1.","Ca n bằng 1 với số sách 0 cho kết quả 0 và 0, kiểm cách chương trình khởi tạo và thực hiện khi không có ngày nhận. Ca n bằng 3 với các số 2, 2, 2 cho kết quả 3 và 6, giúp phân biệt số lượt với tổng. Ca n bằng 4 gồm 0, 0, 0, 0 cho kết quả 0 và 0 nhưng thử nhiều vòng; lời giải đặt biến tổng về 0 hoặc biến đếm về 0 không bị phát hiện riêng bằng ca này, vì vậy vẫn cần ca hỗn hợp ở trước. Ca một phần tử 1000 cho kết quả 1 và 1000 kiểm mức giới hạn từng giá trị trong ví dụ. Cách phân tích rõ chức năng ca giúp ngân hàng có dữ liệu thử không dư thừa và không bỏ sót lỗi phổ biến.","Ở nhiệm vụ nâng cao với cùng câu chuyện, có thể hỏi thêm số ngày liên tiếp nhận được ít nhất một quyển dài nhất. Lúc này học sinh cần hai trạng thái: độ dài chuỗi ngày đang xét và độ dài lớn nhất đã tìm được. Khi gặp ngày nhận sách, tăng độ dài hiện tại và cập nhật kết quả lớn nhất nếu cần; khi gặp ngày không nhận, đặt độ dài hiện tại về không. Với dãy 2, 1, 0, 3, 0, 1, 1, 4, kết quả lớn nhất là 3, xuất hiện ở cuối dãy. Ca này làm lộ một cách giải chỉ cập nhật kết quả khi gặp số 0 và quên chuỗi kết thúc tại phần tử cuối. Ca toàn số 0 cho kết quả 0; ca toàn số dương cho kết quả n. Nhiệm vụ nâng cấp có cùng ngữ cảnh nhưng đưa vào một cơ chế tư duy mới thay vì chỉ tăng số ngày.","Kiểm định một đề theo checklist nội dung cần nhìn vào khả năng có hai cách hiểu cùng tồn tại. Đầu tiên, đọc câu hỏi như người chưa biết lời giải và chỉ ra danh từ nào được dùng làm đơn vị, mốc tính có bao gồm điểm bắt đầu không, quy tắc nào áp dụng khi bằng ngưỡng. Tiếp theo, xác minh dữ liệu đầu vào có nói rõ số lượng, miền giá trị, kiểu số hoặc chuỗi, và cách đọc; đầu ra nói rõ thứ tự, số giá trị, quy tắc khi nhiều đáp án đều hợp lệ. Kiểm ví dụ theo phép tính tay, rồi đối chiếu với chương trình tham chiếu. Nếu câu chuyện quá dài hoặc có dữ kiện không cần thiết làm học sinh hiểu nhầm, cần rút gọn trước khi quyết định mức độ khó. Một đề rõ ràng phải cho phép người giải tập trung vào thuật toán chứ không đoán ý định của người ra đề.","Kiểm định kỹ thuật có thêm các điểm khác: chương trình tham chiếu chạy trong môi trường dự kiến; dữ liệu sinh luôn nằm trong miền đề; mỗi ca có kết quả kỳ vọng ghi đúng định dạng; nhóm kiểm thử khác nhau về chức năng; các kết quả có thể tái tạo từ cùng phiên bản. Trước khi đưa bài vào nhóm đánh giá, thử một chương trình sai có chủ đích để xem ca nào phát hiện nhầm lẫn. Nếu có điểm thành phần, quy tắc đạt từng nhóm và tổng trọng số phải khớp cấu hình. Đề đã được dùng nên giữ mã phiên bản cũ; nếu đổi yêu cầu hoặc bộ chấm thì ghi phiên bản mới, tránh dùng một bộ chấm cho hai nội dung khác nhau. [MINH CHỨNG BỔ SUNG: checklist kiểm định đã áp dụng và mẫu biên bản].","Phản hồi khi học sinh gặp lỗi nên được tổ chức theo dạng câu hỏi ngắn. Khi mã có lỗi thụt lề, giáo viên có thể hỏi câu lệnh nào thuộc nhánh điều kiện trước khi chỉ ra vị trí cần thụt. Khi chương trình báo lỗi chuyển kiểu, kiểm dữ liệu thực được đọc có đúng số được đề quy định không. Nếu chương trình in một chuỗi ghép thay vì tổng hai số, dùng ví dụ 2 và 3 để so sánh đầu ra 23 với 5, rồi giúp học sinh phân biệt giá trị chuỗi và số nguyên. Khi tổng chạy sai ở vòng lặp, quan sát biến trong hai lượt là đủ phát hiện việc khởi tạo nhầm vị trí; không cần cho học sinh chạy một dãy rất dài. Khi bài tìm giá trị lớn nhất sai trên dãy âm, lựa chọn một ca hai phần tử âm để chứng minh vấn đề khởi tạo. Các dạng trợ giúp này hướng người học tới hiểu nguyên nhân, không giao sẵn toàn bộ chương trình.","Trong một lượt luyện, việc chọn dữ liệu ca bổ sung có thể dựa trên lỗi học sinh tự giải thích. Nếu em nghĩ n lớn hơn 10 bao gồm cả 10, giao ca đúng 10. Nếu em dùng vòng lặp chạy từ 1 đến n nhưng bỏ mất phần tử đầu của danh sách, giao ca một phần tử có giá trị khác 0. Nếu em đọc cả dãy xong chỉ xử lý phần tử cuối, giao ca trong đó kết quả phụ thuộc phần tử ở đầu. Khi em đã sửa, ca kế tiếp phải khác ví dụ đã chữa nhưng vẫn đo cùng lỗi; việc chương trình chỉ đúng kết quả cũ không đủ xác nhận hiểu. Cách tổ chức phản hồi có thể giúp giáo viên theo dõi quá trình học ở mức chi tiết mà tổng điểm cuối cùng không có."],"9.2":["Bảng phân tích kết quả học tập dự kiến nên có các cột mã người học, lượt trước hoặc sau, nhóm kỹ năng, mức đọc đề, mức giải thích, kết quả chạy ca thường, kết quả chạy ca biên, mức tự sửa và ghi chú hỗ trợ. Với học sinh chỉ tham gia một lượt, vẫn có thể giữ thông tin phục vụ điều chỉnh dạy nhưng không đưa vào mẫu đối chiếu cặp trước–sau. Khi báo cáo số lượng hoặc tỷ lệ, xác định mẫu số rõ: toàn bộ người tham gia, số người có bài hợp lệ, hay số người tham gia đủ cả hai lượt. Báo cáo tiến bộ ở một kỹ năng chỉ dùng những bài thực sự đo kỹ năng đó, không cộng đơn giản mọi điểm từ nhiều cấu hình khác nhau.","Việc phân tích một ca sai có thể minh họa trong hồ sơ bằng bảng ba cột: yêu cầu của đề, đầu ra chương trình, nguyên nhân được kiểm chứng sau khi quan sát mã. Chẳng hạn bài tính phí theo ngưỡng có thể dùng ca n bằng 10, yêu cầu 10, một chương trình sai trả 20 vì điều kiện chọn nhánh thứ hai chỉ khi n lớn hơn 10. Sau khi học sinh sửa dấu so sánh, kiểm lại ca 10 và ít nhất một ca dưới và trên ranh giới để bảo đảm điều chỉnh không làm hỏng những trường hợp khác. Ví dụ minh họa này được xây dựng để trình bày phương pháp phân tích, chưa phải trích dẫn một bài nộp thực tế. Kết quả sửa bài thật chỉ xuất hiện trong hồ sơ sau khi có quyền sử dụng và đã ẩn thông tin nhận diện.","Ngoài quan sát kết quả, việc đánh giá cần ghi điều kiện giải thích. Ở lượt trước người dạy có thể chưa hướng dẫn cách tự chọn ca biên, ở lượt sau các em đã được luyện kỹ năng đó. Đây chính là nội dung can thiệp sư phạm, nhưng mức độ hỗ trợ trong bài khảo sát phải được quy định nhất quán. Nếu mức hỗ trợ ở lượt sau thay đổi, kết quả cần kèm giải thích. [CẦN SỐ LIỆU: dữ liệu thực tế theo từng tiêu chí, số người có đủ hai lượt và mức hỗ trợ]."],"10.2":["Quy trình chuyển giao có thể tổ chức theo một kịch bản nghiệm thu nhỏ. Giáo viên nhận gói kiểm tra phiên bản và tài nguyên, mở gói trong thư mục riêng, cắt kết nối mạng để kiểm chủ động, tạo một đề theo ma trận đã ghi, đọc và tính tay ví dụ, phát gói học sinh, thực hành một lời giải đúng và một lời giải sai tại ca biên, nhận tệp bài nộp rồi đối chiếu kết quả. Nếu một bước không thực hiện được, người thử ghi máy, phiên bản, bước thao tác và thông báo xuất hiện. Một biên bản như vậy giúp phân biệt lỗi hướng dẫn, lỗi tài nguyên gói, lỗi dữ liệu đề và lỗi chức năng chương trình. Khi các bước được xác nhận trên cấu hình đại diện, mới tăng số máy tham gia.","Với lần chuyển giao cho người tiếp quản khác, tài liệu cần giữ nội dung có khả năng dùng lâu dài: cấu trúc mã đề, quy tắc phiên bản, cách xác minh ví dụ, cách thêm Test/Subtest, cách xử lý khi điểm không khớp mong đợi và phương án sao lưu. Tệp minh họa dùng dữ liệu giả lập công khai, không chuyển kèm tên hoặc bài làm chưa ẩn danh của học sinh. Có thể kèm một bài kiểm tra tự thực hiện: người nhận tự tạo cấu hình, tìm đúng bộ chấm, giải thích một ca sai và xuất được kết quả. Giáo viên phụ trách thông qua thông tin phản hồi trước khi nhân rộng thêm. [MINH CHỨNG BỔ SUNG: biên bản chuyển giao, tài liệu và ý kiến người sử dụng thực tế]."]};
+const SCRATCH_EXTRA = {
+  "6.4": [
+    "Phiếu khảo sát đầu vào có thể được chuẩn bị theo hình thức một trang, để giáo viên chụp ảnh dự án mẫu hoặc ghi lại trạng thái thực hiện. Trường hợp minh họa là nhân vật đi trên sân khấu từ một vị trí xác định, khi chạm đích thì đổi trang phục và dừng. Phiếu có các dòng riêng về việc mô tả thứ tự hành vi, đặt lại vị trí khi chạy lần hai, sử dụng điều kiện phù hợp và kiểm xem nhân vật còn di chuyển sau khi đổi trang phục không. Giáo viên có thể chấm theo mức đã thực hiện độc lập, thực hiện sau một câu hỏi gợi mở, thực hiện sau chỉ dẫn cụ thể, hoặc chưa xác minh. Phiếu không yêu cầu học sinh phải viết đúng thuật ngữ tiếng Anh. Việc sử dụng số điểm khác nhau được quy định trước và giữ nhất quán trong cả hai lượt đánh giá.",
+    "Để ghi dữ liệu trước và sau, mỗi học sinh có thể được cấp một mã nội bộ dùng riêng cho phiếu quan sát; bảng chứa tên thật do giáo viên giữ ở nơi được phép, không cần đưa vào sản phẩm báo cáo. Trên phiếu chỉ ghi mã, nhiệm vụ, trạng thái kiểm, thời lượng, hỗ trợ đã nhận và các tiêu chí. Nếu máy không mở được dự án, học sinh vắng hoặc tệp thất lạc, ghi mã trạng thái tương ứng và xử lý lại theo kế hoạch, không điền một giá trị giả định. Điều kiện của hai lần đánh giá nên được giữ tương đồng: môi trường Scratch, quy định trợ giúp, thời lượng và số yêu cầu cốt lõi. Các thay đổi không thể tránh được phải được ghi để người xem biết giới hạn so sánh. Minh chứng phiếu gốc: [MINH CHỨNG BỔ SUNG]."
+  ],
+  "7.3": [
+    "Một kế hoạch bài dạy minh họa có thể đặt mục tiêu phân biệt sự kiện khởi chạy, trạng thái ban đầu và điều kiện dừng trong một tiết Tin học. Giáo viên chuẩn bị một sân khấu đơn giản gồm một sprite và vật làm đích; tệp mẫu chỉ có các đối tượng, chưa có chương trình hoàn chỉnh. Phần mở đầu dành cho việc mô tả hành vi bằng lời: nhân vật phải chờ tín hiệu bắt đầu, xuất phát ở điểm nào, đi theo hướng nào, khi nào kết thúc. Giáo viên chiếu một đoạn chương trình rất ngắn cho nhân vật đi qua đích và hỏi kết quả đó có đáp ứng yêu cầu chưa. Học sinh mô tả sự khác nhau giữa 'đi một khoảng' và 'đi cho tới khi chạm', rồi đề xuất cách kiểm đúng thời điểm kết thúc. Đây là ví dụ giáo án dự kiến, chưa phải bài dạy đã được ghi nhận thực tế.",
+    "Với thời lượng minh họa 35 phút, có thể dự kiến khoảng 5 phút đọc kịch bản và dự đoán, 7 phút giáo viên minh họa và phân tích điều kiện, 15 phút học sinh xây dựng dự án, 5 phút thử ca, 3 phút kết thúc và nộp tệp. Giáo viên có thể rút ngắn phần chia sẻ nếu học sinh cần thêm thời gian thao tác, nhưng vẫn giữ một ca kiểm sự kiện khởi động và ca kết thúc. Nhóm được hỗ trợ nhận sơ đồ trạng thái hoặc thẻ chức năng để tự chọn lệnh. Nhóm hoàn thành sớm nhận thêm yêu cầu đưa nhân vật về vị trí ban đầu khi chơi lại. Hoạt động cuối tiết yêu cầu học sinh nêu điều kiện dừng hoặc chỉ cho giáo viên trạng thái nhân vật sau khi đến đích, không dùng mức độ đẹp của hình nền để đánh giá hiểu thuật toán.",
+    "Sơ đồ chức năng có thể được diễn đạt bằng mũi tên trước khi chuyển thành lệnh: Chờ bắt đầu → Đặt lại vị trí và trạng thái → Kiểm chưa chạm đích → Thực hiện một bước chuyển động → Kiểm lại. Khi điều kiện chạm đã đúng, luồng chuyển sang Thông báo và kết thúc phần điều khiển. Không cần buộc trẻ học ký hiệu sơ đồ kỹ thuật; các thẻ giấy ghi một hành vi và đường mũi tên có thể giúp các em sắp xếp thứ tự. Giáo viên hỏi một câu phản chứng: nếu lệnh thông báo được đặt trong vòng lặp chuyển động thì chuyện gì có thể xảy ra? Học sinh dự đoán rồi kiểm trên bản thử riêng. Việc cho các em tự giải thích vị trí khối lệnh tạo bằng chứng rõ hơn so với yêu cầu chép đúng một chuỗi lệnh để hoàn thành bài.",
+    "Ca kiểm minh họa cho tiết dạy gồm bốn tình huống. Ca thứ nhất, chưa bật sự kiện bắt đầu, nhân vật ở trạng thái chờ nếu đề quy định như vậy. Ca thứ hai, chạy từ trạng thái ban đầu và quan sát nhân vật tiến dần tới đích. Ca thứ ba, nhân vật đã chạm đích, kiểm thông báo và xác định có còn chuyển động không. Ca thứ tư, bắt đầu lại sau khi kết thúc, kiểm vị trí và trạng thái có được đặt lại theo yêu cầu. Với kịch bản bắt buộc một nút bắt đầu, phải làm rõ phím hoặc sprite điều khiển trong đề; nếu đề không bắt buộc thì chấp nhận sự kiện hợp lý miễn người dùng có thể khởi chạy và dự án chạy đúng. Các tình huống cần được ghi tách nhau trong phiếu, nhằm tránh đánh giá dự án đạt chỉ bởi một lần tình cờ hoạt động.",
+    "Rubric cho bài minh họa này có thể dùng bốn mức chẩn đoán thay vì đặt sẵn một thang điểm thi. Ở mức chưa xác minh, giáo viên chưa chạy được đúng điều kiện hoặc chưa thu được tệp. Ở mức cần hỗ trợ, chức năng chưa thực hiện đúng và học sinh chưa xác định được nguyên nhân; mức có gợi ý, học sinh sửa được khi được hỏi hướng tới một điều kiện; mức độc lập, bài chạy đúng và học sinh giải thích được cách chuyển trạng thái. Các mức được sử dụng cho phản hồi học tập, không cộng hoặc trừ điểm trong kỳ thi khi phiếu chính thức không có tiêu chí như vậy. Để minh họa mức độc lập, người học không nhất thiết đưa ra lời giải giống giáo viên; một cách điều khiển bằng vòng lặp có điều kiện tương đương với cách dùng sự kiện và thay đổi trạng thái nếu đáp ứng cùng hành vi.",
+    "Một kế hoạch khác có thể dùng trò chơi thu gom vật phẩm để phân biệt sự kiện, bản sao, biến điểm và trạng thái. Tình huống gồm nhân vật người chơi, vật phẩm có thể xuất hiện lại ở vị trí khác và một mục tiêu điểm được nêu rõ. Trước khi ghép lệnh, mỗi nhóm xác định khi nào người chơi điều khiển được, khi nào vật phẩm được tính, khi nào vật phẩm phải biến mất hoặc đổi vị trí, và khi nào trò chơi kết thúc. Nếu vật phẩm vẫn ở cùng vị trí trong nhiều vòng kiểm, điểm có thể tăng liên tục dù chỉ thu một lần. Giáo viên có thể chiếu tình huống lỗi đó và yêu cầu học sinh đề xuất một cách khiến mỗi lần tiếp xúc chỉ tạo một lần cộng. Có thể xử lý bằng thay đổi trạng thái vật phẩm hoặc bằng cách chuyển vật phẩm ra khỏi vị trí chạm trong điều kiện phù hợp, thay vì cố định một cấu trúc lệnh duy nhất.",
+    "Để giữ nhiệm vụ vừa sức, bài thu gom cơ bản có thể dùng một sprite vật phẩm và vị trí được thiết lập qua danh sách hoặc một quy tắc đơn giản; không cần sử dụng bản sao nếu mục tiêu chỉ là hiểu biến điểm. Bài vận dụng mới yêu cầu phối hợp nhiều vật phẩm hoặc trạng thái riêng. Ca kiểm có thể cho người chơi chạm vật phẩm rồi giữ nhân vật đứng yên tại nơi đó, kiểm điểm không tiếp tục tăng khi vật phẩm đã được thu; ca không chạm kiểm điểm giữ nguyên; ca khởi động lại kiểm điểm ban đầu, ca đủ mục tiêu kiểm lời thông báo. Nếu đề quy định một sai số thời gian hoặc giới hạn số lượt, cần diễn đạt rõ ràng và thử dự án trước khi phát. Không dùng một mô hình ca thử cho cả đề nếu yêu cầu khác nhau.",
+    "Một hoạt động hỗ trợ học sinh vừa làm quen biến có thể diễn ra ngay trên giấy. Giáo viên dùng một thẻ 'điểm', ban đầu ghi 0, và một thẻ 'vật phẩm' có hai trạng thái đang có hoặc đã thu. Giáo viên mô phỏng lượt không chạm, lượt chạm, lượt vẫn giữ tại vị trí sau khi thu, rồi lượt vật phẩm mới xuất hiện. Học sinh truyền thẻ thay đổi giá trị khi điều kiện đúng và giữ nguyên ở lượt khác. Sau đó, chuyển các hành vi đó sang sprite, khối điều kiện và cập nhật biến. Cách mô phỏng giúp học sinh nhận ra biến không tự thay đổi bởi hình ảnh di chuyển. Nó còn tạo một phương án chuẩn bị tư duy khi máy tính chưa sẵn sàng. Phiếu mô phỏng chỉ là tư liệu dạy học; minh chứng tiến bộ vẫn phải đối chiếu với sản phẩm của học sinh.",
+    "Một nhiệm vụ phối hợp thông điệp khác có thể xây dưới dạng câu chuyện nhiều cảnh, nơi sprite người dẫn chuyện phát tín hiệu để một nhân vật xuất hiện, thực hiện một hành động và chuyển sang cảnh tiếp theo. Các em xác định lệnh gửi thông báo của sprite này và kịch bản nhận thông báo của sprite khác, rồi thử xem thông báo cũ có kích hoạt lại chức năng không mong muốn hay không. Bài mở rộng cho phép nhắc lại cảnh hoặc chuyển cảnh theo thứ tự do người dùng chọn nếu đề cho phép. Khi xây rubric, đánh giá trình tự giao tiếp giữa các sprite và trạng thái hiển thị cuối cùng. Phần trang phục, lời nói hay âm thanh có thể làm câu chuyện hấp dẫn, nhưng chỉ là tiêu chí khi đề yêu cầu. Tình huống này khá khác bài chuyển động vì cần tư duy phân phối trách nhiệm và phối hợp sự kiện.",
+    "Ở khâu lựa chọn đề cho bồi dưỡng, một phiếu kế hoạch có thể ghi chủ đề học sinh đang luyện, cơ chế chính, cơ chế phối hợp, độ khó và ca kiểm bắt buộc. Ví dụ, chủ đề câu chuyện có thể kiểm trình tự và thông điệp; chủ đề thu gom kiểm trạng thái và biến điểm; chủ đề đường đua kiểm điều kiện thắng, điều kiện dừng và biến đếm. Hai câu chuyện có cơ chế hoàn toàn giống nhau vẫn có ích để củng cố kĩ năng, song giáo viên không nên coi chúng là hai dạng vận dụng độc lập. Khi phối hợp đề dài, có thể xây kịch bản gồm phần cơ bản chạy được trước và phần mở rộng có quan hệ thật sự với phần cơ bản, để học sinh vẫn có cơ hội hoàn thành phần đầu và người chấm dễ xác minh từng tiêu chí. Thời lượng và cấu trúc phải theo yêu cầu của buổi luyện hoặc hội thi đã xác nhận.",
+    "Để đào sâu kỹ năng tự kiểm, sau khi học sinh hoàn thành một lần chạy đúng, giáo viên cung cấp một ca khác thuộc cùng yêu cầu. Nếu chương trình nhân vật đi tới đích đúng khi ở xa nhưng sai khi ban đầu đã gần đích, các em cần kiểm xem thứ tự kiểm điều kiện và chuyển động đã phù hợp với kịch bản chưa. Nếu thay đổi vị trí một vật phẩm gây sai điểm, hãy quan sát sprite nào sở hữu biến, thời điểm cập nhật và liệu có nhiều kịch bản cùng thay đổi biến. Khi thấy dấu hiệu lỗi, học sinh ghi dự đoán ngắn vào phiếu, thay một yếu tố, chạy lại và đối chiếu kết quả. Việc điều chỉnh mỗi lần một yếu tố giúp xác định nguyên nhân và tránh sửa nhiều lệnh cùng lúc. Giáo viên có thể dùng phiên bản trước chỉnh để cho thấy điều gì thay đổi, nhưng phải bảo vệ dữ liệu học sinh.",
+    "Hoạt động chia sẻ lời giải có thể sử dụng hai dự án minh họa do giáo viên tạo với kết quả giống nhau và chương trình khác nhau. Một dự án dùng vòng lặp cho tới khi chạm, dự án còn lại dùng vòng lặp kiểm trạng thái cùng cờ dừng phù hợp. Cả hai được kiểm theo đúng kịch bản. Học sinh so sánh điều gì làm cho chương trình dễ hiểu, khi nào một điều kiện được kiểm và vì sao cách đặt biến ảnh hưởng khả năng chơi lại. Không xếp hạng cách giải theo số khối lệnh; chỉ thảo luận tính dễ đọc, khả năng kiểm và phù hợp yêu cầu. Sau đó giao nhiệm vụ tương đương nhưng khác tình huống để học sinh lựa chọn cách tổ chức. Với những em chưa vững, cho dùng các thẻ chức năng; với em đã tự thực hiện, yêu cầu giải thích một trường hợp đặc biệt.",
+    "Khi đánh giá đề thi cần tôn trọng điểm chính thức đã ban hành và điều kiện vận hành. Giả sử một kịch bản cho phép nhấn phím để điều khiển, người chấm không thể chỉ chạy cờ xanh rồi kết luận không có chuyển động nếu hướng dẫn yêu cầu chờ phím. Ngược lại, nếu đề yêu cầu tự động thực hiện sau khi bắt đầu và bài cần thao tác liên tục ngoài yêu cầu, phải xét theo tiêu chí đã công bố. Khi bài có hình cây khác, cần đối chiếu vai trò đích và hành vi chạm cây, không tự buộc hình chính xác nếu đề chỉ yêu cầu vật thể tương đương. Nếu một sprite báo thắng trước khi chạm đích, lỗi ảnh hưởng trực tiếp tiêu chí xác định thắng dù phần chuyển động có thể vẫn đúng. Những ca minh họa này nhằm hướng dẫn cách chấm nhất quán, không phải đánh giá một học sinh cụ thể hoặc tự thay số điểm của bài thi thật.",
+    "Ở khâu thu bài, giáo viên có thể lập bảng danh sách mã tệp, mã đề, trạng thái mở và bản được xác nhận dùng để chấm. Hai tệp khác phiên bản của cùng học sinh cần có quy tắc xác định bản nộp hợp lệ, không chọn tùy theo tệp điểm cao hơn khi chưa xác nhận. Trường hợp chưa có bài hoặc chưa mở được, đánh dấu riêng. Thực hiện chạy lại từ trạng thái đầu, ghi nhận ca đã kiểm và điểm được quyết định theo phiếu. Khi hai người có nhận định khác nhau ở tiêu chí kết thúc, cùng thực hiện một lượt chạy theo thứ tự thống nhất và giải thích sự khác nhau dựa trên sản phẩm. Cách này giúp rà tính công bằng và cũng cung cấp thông tin về lỗi đề hoặc điều kiện thử cần bổ sung.",
+    "Ví dụ một bài về cảnh và trạng thái có thể khai thác quy trình thiết kế bản đồ đơn giản trong Scratch: sân khấu có ba khu vực tượng trưng cho ba bước của một câu chuyện. Nhân vật chỉ đổi cảnh khi nhận đúng tín hiệu và trạng thái hiện tại cho phép. Ở cảnh đầu, người học cần nhận biết sự kiện nhấn cờ hoặc nút bắt đầu; ở cảnh thứ hai, nhân vật thực hiện một hành động đã định; ở cảnh cuối, trò chơi hoặc câu chuyện kết thúc, không tiếp nhận thêm thao tác làm thay đổi kết quả. Giáo viên có thể giao nhiệm vụ vẽ ba thẻ trạng thái trên giấy, nối bằng mũi tên ghi sự kiện. Sau đó học sinh chuyển từng thẻ thành đoạn lệnh hoặc thông điệp. Mục tiêu không nằm ở việc tạo thật nhiều hình ảnh mà ở việc mô tả đúng trình tự chuyển cảnh.",
+    "Với nhiệm vụ chuyển cảnh, một ca kiểm đặc biệt là người dùng nhấn nút tiếp tục hai lần liên tiếp. Nếu chương trình vô tình phát hai thông điệp cùng lúc, nhân vật có thể bỏ qua hành động cần thiết hoặc chạy một đoạn lệnh lặp không dự kiến. Một ca khác là nhấn bắt đầu khi đang ở cảnh cuối: dự án có thể trở lại trạng thái đầu nếu kịch bản cho phép, nhưng không thể tự coi đó là yêu cầu nếu đề không nói. Giáo viên hướng dẫn học sinh phân tích quy tắc khởi tạo và điều kiện cho phép trước khi đổi cảnh. Việc dùng biến lưu trạng thái không bắt buộc với mọi dự án; một dự án tổ chức thông điệp và sự kiện rõ ràng có thể đáp ứng yêu cầu bằng cách khác. Đánh giá căn cứ vào hành vi, không áp đặt đúng một cấu trúc khối lệnh.",
+    "Hoạt động phản biện sản phẩm có thể tiến hành bằng phiếu hai cột: điều kịch bản quy định và hành vi quan sát được. Học sinh thực hiện một thao tác trên dự án minh họa, ghi hành vi thực tế, sau đó dự đoán nguyên nhân nếu có khác biệt. Giáo viên chỉ cho xem đoạn lệnh có liên quan sau khi các em đã mô tả được lỗi, rồi yêu cầu chạy lại ca ban đầu và thêm một ca liên quan đến trạng thái khác. Phiếu không cần ghi tên thật hoặc thông tin nhận diện học sinh khi chỉ dùng để minh họa trong tài liệu. Qua chu trình này, hoạt động thử nghiệm trở thành cách kiểm chứng dự đoán, tránh tình trạng chỉ nhận xét bằng cảm tính về đồ họa hay số lượng khối đã kéo vào dự án."
+  ],
+  "9.2": [
+    "Rubric học tập trước và sau có thể gồm bốn tiêu chí không phụ thuộc một kịch bản cụ thể: xác định đúng sự kiện và trạng thái đầu; giải thích thứ tự điều kiện và hành vi; kiểm ca bình thường và ca kết thúc; sửa lỗi với mức hỗ trợ ghi nhận. Mỗi tiêu chí ghi ở một cột, ô ghi trạng thái quan sát, không dùng số khối lệnh làm tiêu chí thay thế. Với bài đầu có chủ đề nhân vật đến đích và bài sau có chủ đề thu gom, chỉ so sánh các tiêu chí tương đương, không ghép thêm độ khó của phần bản sao nếu bài đầu không có. Bài chưa hoàn thành vì máy lỗi cần bổ sung lượt thử tương thích hoặc ghi rõ không đủ dữ liệu để đối chiếu. Bảng dữ liệu định lượng và ví dụ sản phẩm thực tế: [CẦN SỐ LIỆU].",
+    "Khi tổng hợp, giáo viên có thể lập bảng đếm theo từng tiêu chí và mức hỗ trợ trước–sau. Mẫu số của một tỉ lệ là số trường hợp hợp lệ có dữ liệu ở cả lượt cần đối chiếu, không cộng trường hợp vắng hoặc chưa có tệp như một lượt thất bại trừ khi quy định đánh giá yêu cầu như vậy. Nếu số liệu cho thấy nhóm thực hiện sự kiện tốt hơn nhưng vẫn còn lỗi khi thắng hoặc dừng, phần kết luận cần giữ cả hai mặt và đề xuất hoạt động tiếp nối. Nếu hai nhóm có điều kiện thiết bị khác nhau hoặc lượng trợ giúp khác nhau, nêu rõ giới hạn so sánh. Không ghi tỷ lệ cải thiện khi chưa có số đếm thật; không chuyển từ kết quả thử kỹ thuật chương trình thành kết quả học tập."
+  ],
+  "10.2": [
+    "Đối với đồng nghiệp mới tiếp nhận, có thể chuẩn bị một gói thử độc lập gồm một dự án lỗi, một sơ đồ cách phân tích, kịch bản nhiệm vụ mới và phiếu ca thử. Giáo viên nhận kiểm bằng chính môi trường ở lớp mình, ghi trường hợp hoạt động và trở ngại khi mở hoặc lưu. Sau khi thử, họ tự lựa chọn bài phù hợp khối học và có thể điều chỉnh hình ảnh, nhân vật, câu chữ mà không làm thay đổi cơ chế cần đánh giá. Nếu muốn thay điều kiện kết thúc hoặc cách cập nhật điểm, cần rà lại đề, các ca thử và dự án tham khảo như một phiên bản mới. Phạm vi nhân rộng chỉ được ghi là đã thực hiện sau khi có xác nhận áp dụng cùng minh chứng."
+  ]
+};
+
+const DIGITAL_EXTRA = {
+  "6.1": [
+    "Những nguyên tắc bảo vệ trẻ trong môi trường số cần được chuyển thành hành vi học tập quan sát được. Bài học có thể phân biệt giữa nhận diện dấu hiệu trước khi thao tác, kiểm tra sự phù hợp của lời yêu cầu, lựa chọn phản ứng an toàn và tìm kiếm sự giúp đỡ sau sự cố. Nếu giáo viên chỉ đưa câu hỏi về nội dung kiến thức, việc đánh giá dễ bỏ qua khả năng tạo khoảng dừng trước một quyết định. Khi học sinh có thể nói được mình cần kiểm tra điều gì trước khi gửi hoặc mở nội dung, giáo viên có căn cứ rõ hơn để hỗ trợ.",
+    "Cấu trúc học liệu cũng cần có sự phù hợp giữa cách biểu diễn và bản chất kiến thức. Biểu tượng chiếc khóa có thể gợi liên tưởng tới bảo mật, nhưng sự xuất hiện của biểu tượng đó trong một hình minh họa không có nghĩa toàn bộ lời yêu cầu là chính đáng. Tương tự, dấu tích hoặc hình ngôi sao trong giao diện mô phỏng không tự chứng minh một tài khoản đáng tin. Việc nhấn mạnh sự khác biệt giữa dấu hiệu hình thức và căn cứ hành động giúp học sinh không hình thành thói quen lựa chọn an toàn chỉ dựa vào một chi tiết trang trí."
+  ],
+  "6.3": [
+    "Một dạng sai lầm sư phạm đáng chú ý là sử dụng tình huống có đáp án an toàn quá hiển nhiên, trong khi các phương án còn lại đều vô lý. Với thiết kế này, học sinh có thể lựa chọn đúng nhờ loại trừ mà chưa hiểu lý do thực chất. Ở chiều ngược lại, một tình huống chứa nhiều chi tiết và lời thoại quá dài có thể gây quá tải đọc hiểu. Sự cân bằng nằm ở việc mỗi câu có một mục tiêu chính, các lựa chọn diễn đạt bằng ngôn ngữ gần gũi và có sự khác biệt đáng phân tích. Các câu hỏi ở mức cao hơn có thể kết hợp hai dấu hiệu, nhưng ít nhất một dấu hiệu cần liên quan trực tiếp đến hành động của nhân vật."
+  ],
+  "7.3": [
+    "Nội dung triển khai chuyên sâu G. Xây dựng ma trận tình huống dựa trên loại thông tin và cách yêu cầu. Việc phân chia chủ đề không chỉ dựa vào môi trường sử dụng như trò chơi, lớp học hoặc gia đình, mà còn xét loại dữ liệu được đề nghị, sự quen thuộc của người gửi, tính cấp thiết mà thông báo tạo ra và hậu quả có thể xảy ra. Nhờ đó, giáo viên có thể chọn những câu hỏi rèn cùng một kỹ năng trong nhiều hoàn cảnh thay vì chỉ thay tên nhân vật của một câu chuyện cũ.",
+    "Ở nhóm bảo vệ thông tin, một tình huống đơn giản có thể mô tả nhân vật nhận lời mời tham gia thử thách sáng tạo, không cần cung cấp dữ liệu riêng tư. Một tình huống đối chiếu mô tả lời mời tương tự nhưng thêm yêu cầu gửi thông tin về nơi ở. Sự khác biệt giữa hai câu là tính cần thiết của dữ liệu đối với mục đích được nêu, chứ không phải mặc định mọi lời mời trực tuyến đều có hại. Học sinh cần nêu lý do vì sao lời yêu cầu thứ hai đáng được hỏi lại với người lớn. Khi cùng một lời mời xuất hiện ở một nhóm có bạn quen, nguyên tắc kiểm tra mục đích và người nhận vẫn được giữ.",
+    "Ở nhóm yêu cầu cấp quyền, học liệu có thể sử dụng ảnh mô phỏng một ứng dụng vẽ tranh yêu cầu sử dụng máy ảnh trong khi mục đích của hoạt động chỉ là tô màu một hình có sẵn. Học sinh được hỏi quyền sử dụng máy ảnh có thực sự cần thiết trong nhiệm vụ đó hay không và nhân vật nên làm gì nếu thấy màn hình này. Phương án thích hợp có thể là không đồng ý ngay và hỏi người lớn phụ trách; phản hồi giải thích rằng một chức năng không phải lúc nào cũng cần mọi quyền mà ứng dụng đề nghị. Nếu một hoạt động thực sự có sử dụng máy ảnh, việc được hướng dẫn, xác định mục đích và quyền riêng tư phù hợp mới là cơ sở cân nhắc. Bài tập không yêu cầu học sinh tự thay đổi quyền trên thiết bị gia đình.",
+    "Ở nhóm bảo mật tài khoản, một thông báo hiện trên thiết bị dùng chung của gia đình có thể đề nghị người dùng gửi mã xác nhận cho một nhân vật tự nhận là nhân viên hỗ trợ. Mục tiêu là giúp học sinh phân biệt giữa yêu cầu hỗ trợ hợp lệ và yêu cầu cung cấp dữ liệu bí mật chưa được xác minh. Phần phản hồi tập trung vào việc không chuyển mã, không tiếp tục làm theo lời thúc giục và nói với người lớn phụ trách. Học liệu chỉ dùng hình minh họa hoặc các ký hiệu giả lập, tuyệt đối không yêu cầu mở ứng dụng thực để tìm mã.",
+    "Khi xây dựng nhóm tình huống ứng xử văn minh, giáo viên có thể tách trường hợp bất đồng ý kiến với trường hợp có lời xúc phạm. Trong một bài tập, hai nhân vật thích hai cách trình bày khác nhau cho cùng sản phẩm, cả hai đều có lý do hợp lý. Một câu góp ý như 'Mình thích cách này vì chữ dễ đọc hơn' thể hiện sự khác biệt quan điểm mà không làm tổn thương người kia. Bài tập tiếp theo chuyển sang một lời bình luận nhằm chê bai người thực hiện. Qua so sánh, học sinh phân biệt được việc góp ý về sản phẩm với việc công kích cá nhân. Đây là kỹ năng cần cho cả trao đổi trực tiếp lẫn giao tiếp trên thiết bị.",
+    "Nội dung triển khai chuyên sâu H. Tổ chức một tiết học mẫu về bảo vệ thông tin theo cơ chế đối chiếu. Hoạt động mở đầu sử dụng hai hình ảnh giả lập của một nhân vật trước và sau khi nhận yêu cầu từ người gửi chưa xác minh. Giáo viên đặt câu hỏi về điều nhân vật đang muốn đạt được và việc người gửi đề nghị. Phần này nhằm kích hoạt khả năng đọc hiểu vấn đề, chưa đòi hỏi học sinh chọn đáp án. Tiếp theo, cả lớp quan sát các thẻ dữ kiện như sở thích, địa chỉ, hình ảnh giấy tờ hoặc mã đăng nhập mô phỏng và phân loại theo yêu cầu của tình huống. Khi mỗi nhóm đã chọn, giáo viên mời học sinh bổ sung lý do, tập trung vào liệu dữ kiện có cần cho mục đích đó không, người nhận là ai và trẻ có thể tìm ai kiểm tra.",
+    "Sau lượt thẻ dữ kiện, nhân vật gặp thêm một yêu cầu phức tạp hơn từ tài khoản có ảnh đại diện quen thuộc. Lần này, câu hỏi không chỉ yêu cầu lựa chọn gửi hay không gửi, mà còn hỏi cách kiểm tra người gửi mà không tự tiếp tục trao đổi thông tin quan trọng. Học sinh có thể đề cập việc hỏi người lớn, thông qua người phụ trách hoạt động hoặc một kênh liên lạc đã biết. Phản hồi cần khẳng định rằng việc dừng lại và kiểm tra không đồng nghĩa hẹp hòi, mà là cách giảm rủi ro cho cả hai bên.",
+    "Phần vận dụng của tiết học có thể là một mẩu tình huống mới không có ảnh minh họa, chẳng hạn một thông báo mời đăng ký cuộc thi vẽ tranh có yêu cầu dữ liệu không liên quan tới việc nộp tranh. Học sinh viết một câu hoặc nói một lý do mình chưa vội cung cấp thông tin. Điều này cho phép giáo viên kiểm tra xem nguyên tắc đã được chuyển sang bối cảnh mới và có được giải thích bằng lời của người học. Phiếu cuối giờ chỉ chứa tình huống giả lập và một lựa chọn giải thích, không cần yêu cầu trẻ kể những thông tin mình từng chia sẻ trong đời sống thực.",
+    "Nội dung triển khai chuyên sâu I. Phản hồi theo lỗi suy luận và thiết lập một vòng sửa hiểu nhầm. Một học sinh chọn đúng hành động nhưng giải thích vì 'nhân vật không có ảnh đại diện' đang dựa vào một dấu hiệu hình thức chưa đủ. Giáo viên có thể đưa tình huống đối chiếu có ảnh đại diện quen thuộc nhưng vẫn yêu cầu một dữ kiện bí mật. Sau đó học sinh phân tích lại điều gì có ý nghĩa quyết định. Quá trình này làm rõ rằng ảnh đại diện không tự chứng minh danh tính, còn loại thông tin được yêu cầu và sự phù hợp của mục đích mới là những yếu tố cần xem xét.",
+    "Trường hợp học sinh cho rằng chỉ cần người lớn biết mật khẩu thì mọi người lớn đều có thể nhận dữ kiện đó cũng cần được làm rõ. Trọng tâm là tìm đến người đáng tin có trách nhiệm hỗ trợ, không mặc định người tự nhận là người lớn trên mạng hoặc người nói mình là nhân viên hỗ trợ có quyền tiếp nhận thông tin riêng tư. Việc dùng các nhân vật hư cấu khác nhau có thể giúp học sinh hiểu vai trò của mối quan hệ thực tế và kênh liên lạc phù hợp mà không yêu cầu các em cung cấp danh sách người thân.",
+    "Một hiểu nhầm khác xuất hiện khi trẻ cho rằng muốn giúp bạn bị trêu chọc thì phải chuyển tiếp nội dung để thật nhiều người biết hoặc bình luận đáp trả. Giáo viên hướng học sinh suy nghĩ đến người đang bị ảnh hưởng và việc chuyển tiếp có thể kéo dài sự tổn thương. Thay vì chỉ yêu cầu không tham gia, học liệu thể hiện các hành động hỗ trợ tích cực nhưng phù hợp như hỏi thăm, không tiếp tục lan truyền, tìm giáo viên hoặc người chăm sóc đáng tin. Nếu một vấn đề xảy ra thật, cách tiếp nhận cần theo quy trình phù hợp, không biến trải nghiệm của học sinh thành ví dụ công khai trong lớp.",
+    "Phản hồi cũng cần xử lý trường hợp nhiều lựa chọn có điều kiện chấp nhận khác nhau. Chẳng hạn, một hình ảnh ở sự kiện trường học giả định có thể được chia sẻ theo mục đích truyền thông khi đã đáp ứng yêu cầu phù hợp, nhưng một học sinh không tự quyết định đưa hình người khác lên mạng khi chưa được hướng dẫn. Nếu câu hỏi đặt ra cho học sinh trong một bối cảnh chưa xác định quyền chia sẻ, phản hồi cần khuyến khích hỏi lại người có trách nhiệm, không giải thích bằng câu khẳng định tuyệt đối rằng mọi hình ảnh đều không được phép sử dụng. Khi tình huống còn thiếu dữ kiện, việc nhận ra rằng chưa đủ thông tin để tự quyết cũng là một kết quả học tập có ý nghĩa.",
+    "Nội dung triển khai chuyên sâu K. Xây dựng công cụ quan sát không làm tăng áp lực kiểm tra. Giáo viên có thể sử dụng phiếu tổng hợp với các cột thể hiện kỹ năng đang khảo sát, lựa chọn hành động, lý do mà học sinh đưa ra và lỗi cần hỗ trợ. Các mức năng lực dùng trong phiếu cần diễn đạt bằng hành vi cụ thể: chưa nhận diện dấu hiệu quan trọng; nhận diện được dấu hiệu và chọn cách hành động ít rủi ro; biết giải thích và áp dụng nguyên tắc khi thay đổi bối cảnh. Đây là các mô tả dùng để hỗ trợ giảng dạy chứ không phải nhãn gắn cố định với học sinh.",
+    "Phiếu quan sát trong giờ có thể được tổ chức theo lượt hoạt động cả lớp hoặc nhóm thay vì ghi từng phản ứng của mỗi em. Sau khi thu kết quả biểu quyết, giáo viên chọn một số lập luận đại diện để phân tích những cách suy nghĩ khác nhau. Nếu phần lớn lựa chọn giống nhau nhưng lý do thiếu căn cứ, hoạt động tiếp theo ưu tiên lý do lựa chọn thay vì tăng số câu hỏi. Nếu học sinh hiểu vấn đề nhưng đọc câu hỏi chậm, việc hỗ trợ bằng đọc thành tiếng hoặc minh họa đơn giản có thể phù hợp hơn việc hạ mục tiêu chuyên môn. Kết quả phiếu quan sát được sử dụng để nhận ra loại hỗ trợ cần thiết, không dùng để công bố thứ hạng hay nhận xét tiêu cực về cá nhân.",
+    "Nội dung triển khai chuyên sâu L. Quản lý khả năng hoạt động độc lập của học liệu. Trước tiết học, giáo viên chuẩn bị một bản nội dung và một bản phiếu giấy hoặc bản PDF dự phòng. Từng tình huống cần được kiểm tra ở chế độ không mạng, trên máy có cấu hình tương đương thiết bị sử dụng thực tế. Việc kiểm tra gồm khả năng mở tệp, đọc chữ từ vị trí ngồi xa, sử dụng các nút điều hướng bằng thao tác đơn giản, hiển thị đúng khi chọn phương án và không cần tài nguyên từ website bên ngoài. Nếu nội dung có âm thanh, thông tin cốt lõi phải hiện bằng chữ hoặc được giáo viên đọc để không bỏ sót học sinh khó nghe hoặc trường hợp thiết bị âm thanh không hoạt động.",
+    "Khi thiết bị không phản hồi trong giờ, hoạt động vẫn có thể được duy trì bằng thẻ tình huống, giáo viên đọc câu hỏi, thu biểu quyết và mở phần phản hồi đã in. Cách xử lý này giữ được thời lượng học tập và tránh việc dùng thiết bị học sinh làm giải pháp thay thế tức thời. Sau đó, việc xác định nguyên nhân kỹ thuật có thể thực hiện ngoài giờ dạy và đưa vào nhật ký cập nhật học liệu. Lỗi thiết bị không được tính vào kết quả học sinh. Những phiên bản sửa đổi chỉ được sử dụng sau khi thay đổi nội dung và chức năng đã được kiểm tra lại.",
+    "Trong quá trình cập nhật, tên tệp có thể đi kèm chủ đề và phiên bản để giáo viên biết bản nào đã được kiểm duyệt. Các hình minh họa cần có thông tin về nguồn và quyền sử dụng phù hợp; hình ảnh do giáo viên tự tạo có thể được lưu cùng tệp nguồn để chỉnh sửa. Nội dung không chứa đường dẫn hoạt động thật trong các tình huống mô phỏng nguy cơ. Những thay đổi về chữ, đáp án hoặc cách phản hồi được ghi lại ngắn gọn để tránh sự không thống nhất giữa phiếu giáo viên và bản học liệu. Phiếu kiểm tra trước khi sử dụng là minh chứng về công tác chuẩn bị, không thay thế minh chứng cho kết quả dạy học [MINH CHỨNG BỔ SUNG: phiên bản tệp, phiếu kiểm tra thiết bị và phiếu nội dung]."
+  ],
+  "9.2": [
+    "Việc xây dựng hai bộ câu hỏi trước và sau có thể dựa trên một bảng đối sánh kỹ năng. Mỗi nhóm tình huống được đối chiếu theo dấu hiệu trọng tâm, hành động phù hợp và lý do mong đợi. Đối với bảo vệ quyền riêng tư, bộ trước sử dụng một yêu cầu cung cấp lịch sinh hoạt còn bộ sau sử dụng một lời mời gửi ảnh giấy tờ hư cấu. Đối với thông tin chưa kiểm chứng, bộ trước mô tả một thông báo nhận phần thưởng, bộ sau mô tả tin nhắn về hoạt động trường học giả định. Đối với ứng xử văn minh, bộ trước sử dụng hành vi chuyển tiếp lời trêu chọc còn bộ sau sử dụng lời bình luận thiếu tôn trọng một sản phẩm. Hai bộ không cần giống nhau về câu chữ, nhưng phải có mức độ đọc hiểu tương đương và cùng yêu cầu suy luận.",
+    "Để tăng tính nhất quán của chấm phiếu, tiêu chí cần mô tả rõ bằng ví dụ những lý do được chấp nhận. Một câu trả lời 'chưa gửi vì người nhận không rõ, em cần hỏi cô giáo' có thể thể hiện nhận diện và hành động; câu 'không gửi vì em không thích' chưa cho thấy nhận biết rủi ro. Nếu học sinh giải thích theo cách khác nhưng hợp lý, người chấm căn cứ vào nguyên tắc thay vì tìm sự trùng khớp với một câu văn mẫu. Những đáp án chưa dự kiến có thể được tổ chuyên môn rà lại để điều chỉnh bảng tiêu chí, nhưng việc điều chỉnh phải áp dụng nhất quán cho các phiếu đã thu.",
+    "Bảng tổng hợp cần phân biệt số người tham gia, số phiếu hợp lệ và dữ liệu thiếu. Khi có sự chênh lệch về số phiếu, báo cáo mô tả nguyên nhân nếu đã xác minh và trình bày tỷ lệ dựa trên số phiếu có dữ liệu tương ứng. Một chênh lệch kết quả trước và sau có thể phản ánh quá trình học tập hoặc các yếu tố khác như sự quen thuộc với hình thức câu hỏi, hỗ trợ đọc và điều kiện tổ chức. Do đó, báo cáo trình bày mức thay đổi quan sát được, không mặc nhiên quy toàn bộ chênh lệch cho học liệu. Các phiếu đánh giá và số liệu thật chưa được cung cấp [CẦN SỐ LIỆU: bộ câu hỏi, kết quả hợp lệ, tiêu chí và chênh lệch thực tế]."
+  ],
+  "10.2": [
+    "Phương án chuyển giao cho đồng nghiệp có thể chuẩn bị theo từng chủ đề thay vì yêu cầu người tiếp nhận sử dụng toàn bộ học liệu ngay. Một gói nhỏ gồm các tình huống bảo vệ thông tin, bản phản hồi, phiếu hoạt động, hướng dẫn điều chỉnh từ vựng và phiên bản in là đủ để giáo viên làm quen. Sau khi thử trong phạm vi thích hợp, người sử dụng ghi những chi tiết cần điều chỉnh như câu chữ khó hiểu, thời gian biểu quyết hoặc phương án chưa rõ ràng. Các ý kiến được đối chiếu với mục tiêu kỹ năng trước khi thay đổi nội dung chung. Điều này giúp duy trì khả năng tùy biến mà vẫn giữ chất lượng của nguyên tắc an toàn được truyền đạt.",
+    "Khi chia sẻ giữa các khối lớp, việc tăng khó nên đặt trọng tâm vào mức độ cần cân nhắc thay vì tăng số chữ. Lớp cần hỗ trợ có thể sử dụng bối cảnh đơn giản, biểu tượng rõ, dấu hiệu tách biệt và câu giải thích ngắn. Lớp đã có trải nghiệm có thể giải quyết tình huống có nhiều dữ kiện với một yêu cầu tưởng như hợp lý nhưng chưa đủ để xác minh. Giáo viên vẫn giữ hình thức hoạt động phù hợp lứa tuổi, không tạo yêu cầu tự xử lý sự cố ngoài khả năng của học sinh. Việc mở rộng đến đơn vị khác cần có kế hoạch, phản hồi và xác nhận triển khai thật, không dùng việc gửi tệp như minh chứng về hiệu quả nhân rộng."
+  ]
+};
+
+const LOGIC_EXTRA = {
+  "6.4": [
+    "Để khảo sát cụ thể, giáo viên có thể dùng phiếu một trang gồm thông tin mã nội bộ, dạng bài, kết quả, cách giải lựa chọn và mức hỗ trợ. Có thể giao một câu suy luận loại trừ, một bài đếm và một bài theo dõi trạng thái, mỗi câu vừa sức để học sinh có thời gian giải thích. Trước khi thu, chọn một câu yêu cầu trình bày ngắn lý do: dữ kiện nào giúp loại trường hợp, tại sao không còn cách khác hoặc vì sao kết quả chắc chắn. Chấm đáp án đúng sai theo yêu cầu của câu; tách thông tin về cách giải và mức hỗ trợ để phân tích. Nếu học sinh chưa nộp hoặc trường hợp chưa quan sát được, ghi trạng thái tương ứng. Không suy ra mức năng lực lâu dài từ một lần thử.",
+    "Trong phương án đối chiếu, cần chuẩn bị hai bộ câu có cơ chế và số bước suy luận tương đương nhưng khác ngữ cảnh; nên giải độc lập cả hai trước khi dùng. Ví dụ, một bộ hỏi thứ tự thẻ theo hai điều kiện, bộ còn lại hỏi thứ tự các bạn đứng theo hai điều kiện tương đương, không dùng đúng câu đã luyện. Giáo viên chọn một tiêu chí cốt lõi như xét đủ trường hợp và giữ nguyên tiêu chí ở cả hai bộ. Nếu một đề yêu cầu thêm chứng minh hoặc phép tính mà đề kia không có, không thể so điểm chung như hai nhiệm vụ hoàn toàn tương đương. Mã bộ đề, số học sinh, dữ liệu và điều kiện làm bài thực tế: [CẦN SỐ LIỆU]."
+  ],
+  "7.3": [
+    "Một kế hoạch luyện tập minh họa có thể lấy mục tiêu 'sắp xếp có điều kiện và chứng minh đã xét đủ trường hợp'. Với thời lượng giả định 35 phút, giáo viên có thể dành 4 phút cho tình huống khởi động, 7 phút cho hoạt động mô tả dữ kiện và cách tổ chức bảng, 14 phút cho học sinh giải hai nhiệm vụ độc lập hoặc theo nhóm nhỏ, 7 phút giải thích phương án và 3 phút làm phiếu kết thúc. Tình huống mở đầu dùng ba thẻ hình khác nhau xếp vào ba ô trống, có điều kiện về vị trí và thứ tự. Giáo viên cho các em đọc từng dữ kiện, dùng que hoặc thẻ giấy để ghi lại, sau đó hỏi nên bắt đầu từ điều kiện nào để nhanh loại trường hợp. Đây là thiết kế minh họa để điều chỉnh theo lớp học, chưa phải nhật ký tiết dạy đã tổ chức.",
+    "Trong phần thực hành minh họa, đặt ba cuốn sách Xanh, Đỏ và Vàng lên một kệ có ba vị trí; sách Xanh không đứng cuối, sách Đỏ đứng liền trước Vàng. Vì Đỏ và Vàng tạo thành một cặp theo đúng thứ tự, cặp chỉ có thể chiếm vị trí 1–2 hoặc 2–3. Nếu cặp ở 1–2, sách Xanh còn lại phải đứng cuối, trái điều kiện. Nếu cặp ở 2–3, sách Xanh đứng đầu và thỏa yêu cầu. Vậy thứ tự duy nhất là Xanh – Đỏ – Vàng. Học sinh có thể dùng thẻ giấy để kiểm hoặc lập bảng hai hàng, nhưng lời giải phải nêu cả trường hợp bị loại. Giáo viên đặt câu hỏi mở rộng: nếu bỏ điều kiện Xanh không đứng cuối thì có mấy cách, để các em hiểu vai trò từng ràng buộc thay vì chỉ nhớ kết quả.",
+    "Trong phiếu kết thúc minh họa, dùng một câu không cùng câu chữ: ba bạn An, Bình, Chi xếp vào ba vị trí; An đứng liền trước Chi và Bình không đứng đầu. Cặp An–Chi có thể ở 1–2 hoặc 2–3. Trường hợp ở 2–3 khiến Bình đứng đầu, bị loại; trường hợp ở 1–2 khiến Bình đứng cuối và hợp lệ. Học sinh nêu được cách xếp duy nhất và lý do loại trường hợp kia. Giáo viên ghi riêng đáp án và biểu hiện lập luận. Một học sinh có thể đưa đáp án đúng nhưng chưa giải thích nếu thử ngẫu nhiên, cần tiếp tục luyện cách tổ chức xét trường hợp. Ví dụ này tương đương về cơ chế cốt lõi, nên thích hợp minh họa khả năng vận dụng ngay cuối một lượt học, không phải bằng chứng thực nghiệm đã ghi nhận.",
+    "Một nhóm nhiệm vụ khác tập trung vào đếm và tổ chức lựa chọn. Đặt vấn đề minh họa: từ các chữ số 1, 2, 3 lập số có hai chữ số khác nhau. Nếu xếp theo chữ số hàng chục, khi hàng chục là 1 có hai lựa chọn cho hàng đơn vị; tương tự khi hàng chục là 2 hoặc 3. Sáu số được tạo là 12, 13, 21, 23, 31, 32. Lời giải giải thích được vì sao mỗi nhóm có đúng hai trường hợp và các nhóm không trùng. Từ đó, bài vận dụng có thể hỏi có bao nhiêu số chẵn trong sáu số. Đối với người học chưa vững, cho dùng sơ đồ nhánh; với người học đã thành thạo, yêu cầu xác định điều kiện hàng đơn vị chẵn và đếm mà không cần liệt kê toàn bộ. Độ khó tăng ở lựa chọn chiến lược, không cần mở rộng tới số có quá nhiều chữ số.",
+    "Trong nhiệm vụ đếm theo hình, có thể cho một lưới gồm hai hàng và ba cột ô vuông đơn vị, hỏi có bao nhiêu hình chữ nhật kích thước đúng một hàng và hai cột ô liên tiếp. Trong mỗi hàng, hình có thể chiếm cột 1–2 hoặc 2–3, tức hai cách. Có hai hàng, vậy có bốn hình. Học sinh dùng cách tô từng hình và đếm theo hàng, kiểm không tô trùng. Nếu sau đó hỏi tất cả hình chữ nhật kích thước phù hợp trong lưới, phải mô tả rõ hình vuông có được tính là hình chữ nhật hay chỉ tính hình có đúng kích thước đã nêu, đồng thời phân nhóm theo kích thước. Không cần đưa công thức tổ hợp hoặc buộc học sinh tính bằng một biểu thức chuyên sâu. Hình thực tế của đề nên có đường lưới rõ, nếu in phải thử kích thước và độ tương phản.",
+    "Với nhóm bài cực trị, một tình huống vừa sức là phủ đủ bảy vật bằng các hộp, mỗi hộp chứa không quá ba vật. Hai hộp chứa tối đa sáu vật nên không đủ; ba hộp có thể chia thành ba, ba và một vật, thỏa điều kiện. Vậy số hộp ít nhất là ba. Lời giải gồm hai phần riêng: chứng minh phương án nhỏ hơn không thể đạt và đưa ra cách đạt phương án đề nghị. Khi yêu cầu 'nhiều nhất' hoặc 'luôn đúng', cũng cần xem kỹ trường hợp biên chứ không chọn từ khóa một cách máy móc. Nếu đề có quy định hộp phải đầy, không được trộn vật hoặc số hộp có hạn, kết quả sẽ có thể thay đổi. Người soạn phải mô tả đầy đủ điều kiện và rà trường hợp đạt, tránh lẫn câu cực trị với bài tính chia thông thường.",
+    "Một bài minh họa chiến lược tìm kiếm có thể đặt năm vị trí vẽ theo hàng, giấu một thẻ trong đúng một vị trí và cho phép hỏi câu có hoặc không: 'Thẻ có nằm trong nhóm vị trí đã chọn không?'. Nếu chia nhóm thành hai và ba, sau một câu hỏi chỉ cần xét tối đa ba vị trí, rồi tiếp tục hỏi để thu hẹp nhóm. Giáo viên cho học sinh mô tả cách chia, thử từng nhánh trả lời bằng thẻ thật rồi so cách hỏi từng vị trí một. Không cần dạy tên thuật toán tìm kiếm hoặc khẳng định tối ưu nếu chưa chứng minh cận dưới. Nếu mục tiêu bài là tìm chiến lược chắc chắn không quá số câu hỏi nào đó, yêu cầu học sinh xét mọi nhánh trả lời, không chỉ nhánh thuận lợi. Bài tập trên phù hợp triển khai bằng giấy hoặc bảng trước khi chuyển sang mô phỏng trên máy.",
+    "Đối với bài dãy và quy luật có thao tác tuần hoàn, có thể dùng sáu thẻ hiển thị theo thứ tự đỏ, xanh, vàng, đỏ, xanh, vàng và đề nêu rõ ba màu liên tiếp tạo thành một chu kỳ lặp. Yêu cầu tìm màu ở vị trí thứ tám. Học sinh viết vị trí 1–3, 4–6, 7–9, thấy vị trí 8 là vị trí thứ hai của chu kỳ, tương ứng xanh. Bài mở rộng yêu cầu xác định số thẻ vàng trong một đoạn có số thẻ vừa phải, hoặc đổi cách đánh dấu điểm bắt đầu. Người ra đề cần nêu rõ chu kỳ và vị trí đầu, không chỉ đưa vài màu rồi mặc định có duy nhất quy luật tiếp tục. Lời giải phải chỉ rõ việc nhóm ba vị trí giúp rút ngắn cách đếm, đồng thời kiểm lại bằng liệt kê khi số thẻ còn ít.",
+    "Một nhiệm vụ mô phỏng trình tự phù hợp với Tin học có thể sử dụng bảng ô hai hàng, ba cột. Đặt một quân cờ ở ô hàng dưới bên trái và quy định mỗi thao tác chỉ đi sang một ô kề cạnh trong sân, không ra ngoài. Trình tự sang phải, lên, sang phải đưa quân cờ đến ô hàng trên bên phải. Học sinh đánh số các trạng thái và đánh dấu từng ô đi qua. Câu mở rộng hỏi có bao nhiêu trình tự gồm đúng hai lượt sang phải và một lượt đi lên để tới cùng vị trí, nếu tất cả ô đều đi được. Có thể xét lần lượt việc đi lên nằm ở đầu, giữa hoặc cuối; ba trường hợp cho ba trình tự khác nhau. Cần chỉ ra khi thêm chướng ngại vật, một số trường hợp có thể bị loại. Cách giải dùng bảng hoặc sơ đồ đường đi chứ không cần thuật toán tổ hợp phức tạp.",
+    "Khi thiết kế hoạt động chuyển giao, cần lựa chọn ví dụ thuộc cùng cơ chế nhưng đổi cách trình bày một cách có mục đích. Học sinh đã giải bài chọn màu và hình có thể chuyển sang chọn một tuyến đi và một vật dụng, thêm điều kiện cấm một cặp; các em cần tự nhận ra bảng lựa chọn hữu ích. Học sinh đã giải bài tìm số hộp ít nhất có thể thử bài bố trí số chuyến chở theo giới hạn. Bài luyện thứ hai phải vừa sức và không sử dụng chi tiết khiến các em cần kiến thức ngoài mục tiêu. Giáo viên nhận xét cách nhận diện cơ chế chứ không chỉ kết quả, ghi trường hợp người học tự dùng chiến lược hoặc phải gợi ý. Các ví dụ tham khảo này do người soạn tự thiết kế để minh họa phương pháp, không sao chép đề đã phát hành.",
+    "Ma trận soạn đề minh họa có thể sử dụng các hàng cơ chế cần đánh giá và các cột cơ bản, khá, nâng cao; thêm cột phần trắc nghiệm hoặc trả lời ngắn, số câu và ghi chú yêu cầu. Khi cần một đề luyện ngắn, chẳng hạn tám câu, giáo viên có thể phân bổ vài câu kiểm hiểu dữ kiện, vài câu đếm và vài câu quy luật hoặc suy luận kết hợp, trong đó câu nâng cao chỉ chiếm phần phù hợp năng lực nhóm. Đây là phương án tổ chức thử, không phải cấu trúc bắt buộc của hội thi. Nếu ngẫu nhiên chọn từ ngân hàng, trước tiên cố định số câu theo mục tiêu, rồi loại câu có bản chất quá giống nhau trong cùng đề và kiểm thời lượng dự kiến. Sau khi sinh, xem lại các câu có hình, từ dễ hiểu nhầm, phương án nhiễu gần nhau và đáp án có nhiều cách hiểu.",
+    "Phiếu rà câu hỏi có thể gồm các bước: đọc đề như học sinh, liệt kê toàn bộ dữ kiện, giải độc lập, kiểm đáp án, thử trường hợp biên khi có, đối chiếu lời giải mẫu và xem lại bố cục. Với câu trắc nghiệm, kiểm rằng lựa chọn đúng không bị lộ chỉ vì dài hơn hoặc có đơn vị khác; phương án nhiễu nên xuất phát từ lỗi thường gặp nhưng vẫn rõ ràng, không gây tranh cãi. Với câu hỏi ngắn, ghi các cách diễn đạt hay dạng tương đương được chấp nhận. Câu có hình cần quy định điểm, cạnh, hướng hoặc ký hiệu và ghi rõ hình có theo tỉ lệ hay không. Một câu phát hiện thiếu điều kiện cần sửa ở cả đề, đáp án và lời giải rồi kiểm lại bản mới; không chỉ đổi đáp án cho khớp kết quả tạm thời.",
+    "Trong buổi chữa bài, giáo viên có thể chiếu hai lời giải của cùng một bài, một cách liệt kê và một cách tổ chức bằng bảng. Học sinh trả lời mỗi cách nhìn thấy đầy đủ các trường hợp bằng cách nào, vì sao không bị trùng và làm cách nào để kiểm. Nếu có bước chưa rõ, nhóm trao đổi bằng câu hỏi thay vì nói ngay đáp án. Với bài cực trị, chọn một lời giải chỉ có phương án đạt nhưng thiếu chứng minh cận để cùng bổ sung; qua đó phân biệt tìm được một phương án với tìm phương án ít nhất. Thời gian chữa có thể chọn một câu trọng tâm để đi sâu, sau đó dùng câu khác ngắn hơn cho học sinh tự kiểm. Giáo viên có thể lưu tờ phiếu hoặc bài giải được phép sử dụng sau khi ẩn danh làm minh chứng cho tiến trình học.",
+    "Để sử dụng câu hỏi trên máy chiếu hoặc giấy, cần xây tài liệu theo khổ dễ đọc, ký hiệu thống nhất, hình gom cùng câu và đơn vị viết rõ. Nếu hình học được tạo bằng mã hoặc hình vector, bản in có thể khác kích thước màn hình nên cần kiểm trực quan; không dùng chiều dài nhìn bằng mắt làm căn cứ trừ khi đề yêu cầu đo trong điều kiện có tỉ lệ rõ. Dự án soạn đề có thể tự đánh số câu, tổng hợp đáp án và lời giải, nhưng khi đổi phân bố phần hoặc mức độ cần thử lại rằng mã đề, đáp án nhanh và lời giải vẫn đúng câu. Khi xuất Word hoặc PDF, kiểm xem ngắt trang có tách hình khỏi yêu cầu hoặc làm mất đơn vị, và nội dung đáp án có nằm trong phần giáo viên nếu cần giữ kín hay không.",
+    "Minh họa một trạm luyện suy luận theo thứ tự có điều kiện, kết hợp kiểm phản ví dụ. Tình huống do người soạn tự thiết kế: một nhóm muốn thực hiện bốn việc khác nhau trong một dự án Tin học, ký hiệu A là đọc yêu cầu, B là ghi kế hoạch, C là kiểm tra sản phẩm và D là chuẩn bị tệp. Chỉ xét các quy tắc giả lập sau, không áp đặt trình tự công việc ngoài đề: A phải đứng trước C; B phải đứng ngay sau A; D không đứng đầu. Mỗi việc thực hiện đúng một lần. Học sinh được yêu cầu liệt kê mọi thứ tự thỏa mãn, sau đó giải thích vì sao danh sách không bỏ sót. Đây là một bài minh họa tự tạo để luyện đọc điều kiện, không phải câu hỏi chính thức trong ngân hàng hoặc dữ liệu khảo sát.",
+    "Để giải, học sinh nhận ra cặp A, B phải luôn liền nhau và có thứ tự cố định; có thể ghép thành một thẻ AB. Bài toán lúc này còn ba đối tượng AB, C, D. Vì A đứng trước C nên cả khối AB phải đứng trước C, còn D không đứng đầu. Xét vị trí đầu tiên: nếu C đứng đầu thì không thỏa điều kiện thứ nhất; D không được đứng đầu theo điều kiện thứ ba; vậy AB phải đứng đầu. Hai đối tượng còn lại có thể xếp C rồi D hoặc D rồi C, tạo hai thứ tự ABCD và ABDC. Cả hai được kiểm lại theo ba điều kiện gốc. Cách ghép thẻ làm rõ vì sao không cần thử mọi hoán vị của bốn việc và không bỏ sót trường hợp vừa nêu.",
+    "Ở câu vận dụng, giữ ba quy tắc và bổ sung điều kiện C không đứng ngay sau B. Từ hai thứ tự đã tìm, học sinh chỉ cần kiểm điều kiện mới. ABCD bị loại vì C đứng ngay sau B; ABDC vẫn thỏa, nên có đúng một thứ tự. Giáo viên có thể yêu cầu một em giải thích vì sao không thể chọn ACBD: điều kiện A đứng trước C đúng và D không đứng đầu đúng, nhưng B không đứng ngay sau A. Kiểm từng điều kiện trên một thứ tự sai có giá trị hơn việc chỉ báo đáp án sai, bởi học sinh nhận ra cụm đứng trước không có nghĩa là đứng ngay trước. Khi đổi điều kiện, học sinh cần đọc lại toàn bộ quy tắc trước khi giữ hoặc loại phương án cũ.",
+    "Hoạt động tự kiểm dùng bốn thẻ giấy và một phiếu có ba cột điều kiện. Mỗi hàng ghi một thứ tự thử, các cột lần lượt đánh dấu điều kiện A trước C, B ngay sau A, D không đứng đầu. Giáo viên cho học sinh kiểm một hàng thỏa và một hàng vi phạm, rồi chỉ rõ điều kiện quyết định loại hàng đó. Khi học sinh đưa ra danh sách đủ, câu hỏi cuối cùng là vì sao không còn thứ tự khác: lập luận về vị trí đầu của khối AB là bằng chứng cần có, không phải đếm số hàng tình cờ đã thử. Phiếu này có thể dùng trên giấy khi phòng máy chưa sẵn sàng, hoặc đưa vào hoạt động trình chiếu để cả lớp giải thích cùng một quy tắc.",
+    "Tiêu chí biên soạn cho kiểu bài này là các đối tượng phân biệt, quy tắc có nghĩa rõ và số phương án đáp ứng yêu cầu được kiểm độc lập. Nếu yêu cầu một đáp án duy nhất nhưng có hai thứ tự hợp lệ như đề ban đầu, câu hỏi phải đổi thành tìm số thứ tự hoặc thêm một điều kiện phù hợp. Không nên loại tùy ý một phương án đúng để ép câu hỏi trắc nghiệm có một lựa chọn. Lời giải cần chỉ ra lý do không bỏ sót; đây là điểm phân hóa giữa em thử được một thứ tự đúng với em hiểu đầy đủ cơ chế loại trừ. Mức đạt thực tế cần ghi theo phiếu quan sát khi sử dụng, không dựa vào ví dụ giả lập trong hồ sơ."
+  ],
+  "9.2": [
+    "Rubric chẩn đoán tiến bộ có thể ghi bốn tiêu chí: đọc đúng và sử dụng dữ kiện, tổ chức biểu diễn hoặc xét trường hợp, đưa kết quả đúng, giải thích và kiểm lại. Mỗi tiêu chí có mức chưa chứng minh được, cần gợi ý hoặc thực hiện độc lập; riêng điểm đáp án tiếp tục được tính theo thang đề nếu có. Trong bài đếm, một em ghi đúng kết quả nhưng chưa giải thích vì sao các trường hợp không trùng có thể cần bổ sung biểu diễn. Trong bài cực trị, nếu chỉ đưa phương án đạt mà không giải thích tại sao phương án nhỏ hơn không được, ghi thiếu căn cứ trong rubric. Các ghi nhận này dùng để chọn nhiệm vụ củng cố, không tự đưa vào điểm đã công bố của hội thi.",
+    "Khi thiết kế bảng số liệu báo cáo, giáo viên có thể lập một hàng cho từng mã học sinh ẩn danh và các cột kết quả trước, kết quả sau, tiêu chí suy luận, mức hỗ trợ, thời lượng và tình trạng dữ liệu. Các cột tổng hợp theo kỹ năng cần dùng mẫu số là nhóm có dữ liệu hợp lệ cho tiêu chí tương ứng; không cộng những bài chưa thu được vào nhóm sai chỉ để thuận tiện thống kê. Nếu hai lượt thử có bài khó khác nhau, phải nêu rõ giới hạn so sánh hoặc phân tích theo tiêu chí tương đương thay cho điểm tổng. Nếu kết quả cải thiện ở một dạng nhưng chưa cải thiện ở dạng khác, báo cáo giữ cả hai mặt. Dữ liệu thực tế, số phiếu độc lập và sản phẩm minh chứng: [CẦN SỐ LIỆU].",
+    "Đối với đánh giá khả năng tự giải thích, có thể chọn một số bài làm ẩn danh ở cả lượt trước và sau rồi phân tích căn cứ trong lời giải. Một bài có bảng xét đủ trường hợp nhưng sai phép tính nhỏ được phân biệt với bài chọn kết quả đúng nhờ đoán. Một bài khác dùng sơ đồ thay cho phép tính có thể được xem xét tương đương nếu dữ kiện và lập luận đúng. Giáo viên rà cách ghi nhận với đồng nghiệp nếu được phân công, ghi rõ căn cứ khác nhau và điều chỉnh phiếu cho lần sau. Không tự tuyên bố học sinh có khả năng suy luận nâng cao chỉ vì hoàn thành một câu mẫu đã luyện. Kết luận cần gắn với nhiều biểu hiện có liên quan và các điều kiện thử đã ghi thực tế."
+  ],
+  "10.2": [
+    "Để chuyển giao cho đồng nghiệp, có thể tạo gói gồm bộ đề minh họa ngắn, lời giải nhiều bước, bảng phân loại cơ chế, ma trận trống, phiếu rà câu và một nhiệm vụ trước–sau tương đương. Người nhận thử giải một số câu, kiểm chọn đề theo mục tiêu và đối chiếu kết quả in. Nếu gặp câu chưa rõ hoặc có hơn một đáp án, ghi lỗi theo mã câu và phiên bản, sửa đồng thời đề và lời giải. Khi chuyển sang khối học khác, chọn lại câu theo khả năng đọc và kiến thức số học, giữ nguyên yêu cầu rõ và cách kiểm lập luận. Phản hồi từ đồng nghiệp và kết quả tại nơi sử dụng chỉ trở thành minh chứng nhân rộng khi có xác nhận, không suy ra từ việc chuyển tệp hoặc số lượt truy cập."
+  ]
+};
+
+const TOPIC_EXAMPLES = {
+  "python": [
+    [
+      "7.3",
+      "Bảng minh họa A. Kiểm định đề rẽ nhánh (dữ kiện bài tập giả lập, không phải kết quả khảo sát)",
+      [
+        "Ca",
+        "Dữ liệu vào n",
+        "Kết quả kỳ vọng",
+        "Mục đích"
+      ],
+      [
+        [
+          "A1",
+          "0",
+          "0",
+          "Xác định giá trị nhỏ nhất của đề tính tiền mua nhãn với n không âm."
+        ],
+        [
+          "A2",
+          "9",
+          "18",
+          "Ngay dưới ngưỡng 10, mức giá 2 cho toàn bộ."
+        ],
+        [
+          "A3",
+          "10",
+          "10",
+          "Đúng ngưỡng, mức giá 1 cho toàn bộ. Phân biệt > với ≥."
+        ],
+        [
+          "A4",
+          "11",
+          "11",
+          "Ngay trên ngưỡng."
+        ],
+        [
+          "A5",
+          "120",
+          "120",
+          "Dữ liệu lớn hơn ví dụ, vẫn tuân thủ quy tắc."
+        ],
+        [
+          "A6",
+          "10 (bài mở rộng tính từng phần)",
+          "20",
+          "Quy tắc mới: 10 đầu giá 2, phần tiếp theo giá 1; không dùng bộ chấm của đề A1–A5."
+        ],
+        [
+          "A7",
+          "11 (bài mở rộng)",
+          "21",
+          "Cộng chi phí hai phần theo đúng miền dữ liệu."
+        ]
+      ]
+    ],
+    [
+      "7.3",
+      "Bảng minh họa B. Ma trận ca thử tìm nguyên nhân lỗi",
+      [
+        "Biểu hiện",
+        "Ca bổ sung hoặc thao tác",
+        "Cách phản hồi"
+      ],
+      [
+        [
+          "Không đọc đủ dữ liệu",
+          "Dãy ngắn một phần tử; so sánh số lượt nhập thực tế.",
+          "Kiểm tra cách tách dữ liệu và số lượng giá trị, không vội đổi thuật toán."
+        ],
+        [
+          "Nhầm điều kiện biên",
+          "Chạy tại mốc và ngay dưới, dự đoán hai nhánh.",
+          "Học sinh giải thích nghĩa của ≥, sau đó thử quy tắc khác."
+        ],
+        [
+          "Biến cộng dồn bị đặt lại",
+          "Dãy 3, 0, 5; ghi biến tổng qua mỗi lượt.",
+          "Quan sát lại vị trí khởi tạo so với vòng lặp."
+        ],
+        [
+          "Định dạng đầu ra",
+          "So đúng số giá trị và thứ tự in với đặc tả.",
+          "Bỏ dòng in gỡ lỗi và nhắc lại quy tắc nộp bài."
+        ],
+        [
+          "Lỗi môi trường",
+          "Mở bài mẫu đã biết chạy được trên chính máy đang dùng.",
+          "Nếu mẫu cũng lỗi, ghi sự cố thiết bị trước khi đánh giá năng lực."
+        ]
+      ]
+    ],
+    [
+      "9.2",
+      "Bảng minh họa C. Rubric chẩn đoán năng lực (chưa dùng chấm thật)",
+      [
+        "Tiêu chí",
+        "Chưa xác minh/đang hỗ trợ",
+        "Thực hiện đúng",
+        "Vận dụng độc lập"
+      ],
+      [
+        [
+          "Hiểu đề",
+          "Chọn sai dữ liệu hoặc cần đọc lại.",
+          "Nêu đúng đầu vào, đầu ra và ràng buộc.",
+          "Nhận diện điều kiện biên khi quy tắc thay đổi."
+        ],
+        [
+          "Thuật toán",
+          "Mô tả còn thiếu bước hoặc phụ thuộc mẫu.",
+          "Mô tả được trình tự và vai trò biến.",
+          "Giải thích bằng phản ví dụ nếu cách làm khác sai."
+        ],
+        [
+          "Kiểm thử",
+          "Chỉ chạy mẫu được cho.",
+          "Chọn ca thường và ca biên phù hợp.",
+          "Chọn thêm ca phân biệt hai cách giải."
+        ],
+        [
+          "Sản phẩm",
+          "Chưa chạy hoặc chưa đúng yêu cầu.",
+          "Chương trình đúng đặc tả và định dạng.",
+          "Sửa được lỗi, vô tình không lệ thuộc dữ liệu mẫu."
+        ]
+      ]
+    ],
+    [
+      "10.2",
+      "Bảng minh họa D. Quy trình nghiệm thu gói dùng thử",
+      [
+        "Bước",
+        "Thao tác xác minh",
+        "Chứng cứ cần lưu"
+      ],
+      [
+        [
+          "1",
+          "Đối chiếu phiên bản gói và mã đề trước.",
+          "Tên phiên bản, mã đề, máy đại diện."
+        ],
+        [
+          "2",
+          "Chạy bài mẫu đúng và một lời giải lỗi điển hình.",
+          "Kết quả chương trình và nhóm ca đạt/chưa đạt."
+        ],
+        [
+          "3",
+          "Ngắt mạng, mở lại gói cục bộ, chạy bài mới.",
+          "Ảnh hoặc biên bản thao tác thực tế khi ngắt mạng."
+        ],
+        [
+          "4",
+          "Xuất và nhận tệp kết quả, kiểm mã đề.",
+          "Tệp minh họa không chứa dữ liệu cá nhân."
+        ],
+        [
+          "5",
+          "Ghi tình huống vướng, người kiểm và sửa.",
+          "[MINH CHỨNG BỔ SUNG: biên bản xác nhận thực tế]."
+        ]
+      ]
+    ]
+  ],
+  "scratch": [
+    [
+      "7.3",
+      "Bảng minh họa A. Kiểm trạng thái dự án Scratch",
+      [
+        "Tình huống giả lập",
+        "Hành vi cần quan sát",
+        "Phản hồi"
+      ],
+      [
+        [
+          "Cờ xanh hoặc sự kiện khởi tạo",
+          "Sprite về vị trí quy định, biến điểm về giá trị đầu.",
+          "Nếu trạng thái trước còn lưu, rà đoạn khởi tạo."
+        ],
+        [
+          "Nhấn bắt đầu",
+          "Chỉ hành vi đúng kịch bản bắt đầu.",
+          "Không quy lỗi nếu kịch bản cho phép dùng phím khác."
+        ],
+        [
+          "Chưa chạm đích",
+          "Nhân vật tiếp tục hành vi đang thực hiện.",
+          "Đối chiếu điều kiện vòng lặp với trạng thái."
+        ],
+        [
+          "Chạm đích",
+          "Dừng hành vi, báo kết quả như đề.",
+          "Chạy lại để quan sát diễn tiến thay vì chỉ nhìn khối lệnh."
+        ],
+        [
+          "Nhấn lại khi kết thúc",
+          "Không tăng điểm hoặc phát tín hiệu sai, trừ khi đề cho chơi lại.",
+          "Rà điều kiện cho phép chuyển trạng thái."
+        ],
+        [
+          "Bắt đầu lần hai",
+          "Dự án khôi phục được trạng thái đầu.",
+          "Kiểm biến, sprite và thông điệp còn lưu từ lượt trước."
+        ]
+      ]
+    ],
+    [
+      "7.3",
+      "Bảng minh họa B. Mối liên hệ cơ chế và nhiệm vụ",
+      [
+        "Mục tiêu",
+        "Nhiệm vụ cơ bản",
+        "Nhiệm vụ mở rộng"
+      ],
+      [
+        [
+          "Sự kiện",
+          "Khởi động nhân vật theo tín hiệu.",
+          "Dùng hai sự kiện có vai trò riêng."
+        ],
+        [
+          "Vòng lặp",
+          "Lặp số bước cố định.",
+          "Lặp đến điều kiện dừng theo đề."
+        ],
+        [
+          "Điều kiện",
+          "Thay đổi hành vi khi chạm vùng.",
+          "Phân biệt hai vùng hoặc hai trạng thái."
+        ],
+        [
+          "Biến",
+          "Đếm mỗi vật phẩm hợp lệ một lần.",
+          "Giữ điểm và điều kiện kết thúc nhất quán."
+        ],
+        [
+          "Thông điệp",
+          "Hiện nhân vật sau tín hiệu.",
+          "Phối hợp nhiều cảnh không phát sai thời điểm."
+        ]
+      ]
+    ],
+    [
+      "9.2",
+      "Bảng minh họa C. Rubric quan sát dự án (chưa dùng làm điểm thi)",
+      [
+        "Tiêu chí",
+        "Mức cần hỗ trợ",
+        "Mức tự thực hiện",
+        "Mức giải thích"
+      ],
+      [
+        [
+          "Sự kiện/trạng thái đầu",
+          "Chưa phát hiện trạng thái lưu từ lượt trước.",
+          "Khởi tạo đúng mỗi lượt.",
+          "Giải thích vì sao cần đặt lại biến/vị trí."
+        ],
+        [
+          "Hành vi",
+          "Nhân vật làm đúng một phần kịch bản.",
+          "Thực hiện đủ yêu cầu đã nêu.",
+          "Kiểm ca khác và nhận ra khác biệt trạng thái."
+        ],
+        [
+          "Kết thúc",
+          "Chưa dừng hoặc báo kết quả sai.",
+          "Kết thúc đúng điều kiện.",
+          "Giải thích và tự sửa ca chạm đích."
+        ],
+        [
+          "Phản hồi",
+          "Chưa tự tìm lỗi.",
+          "Sửa được sau khi có gợi ý cụ thể.",
+          "Tự chọn ca kiểm và xác định nguyên nhân."
+        ]
+      ]
+    ],
+    [
+      "10.2",
+      "Bảng minh họa D. Phiếu chuyển giao kịch bản",
+      [
+        "Nội dung kiểm",
+        "Tiêu chí quan sát"
+      ],
+      [
+        [
+          "Đề và tệp mẫu",
+          "Mở được trên Scratch phiên bản dự kiến và đọc đủ yêu cầu."
+        ],
+        [
+          "Nhân vật hoặc tài nguyên thay thế",
+          "Được chấp nhận nếu đề không bắt buộc hình cụ thể và hành vi vẫn đúng."
+        ],
+        [
+          "Sự kiện khởi tạo, điểm, kết thúc",
+          "Có ca kiểm rõ, không chấm chỉ vì nhìn thấy khối lệnh."
+        ],
+        [
+          "Bản nộp",
+          "Đúng mã đề, mở được; nếu nhiều bản phải xác định bản được chấm."
+        ],
+        [
+          "Bàn giao",
+          "[MINH CHỨNG BỔ SUNG: biên bản dùng thử thực tế]."
+        ]
+      ]
+    ]
+  ],
+  "safety": [
+    [
+      "7.3",
+      "Bảng minh họa A. Tình huống an toàn số giả lập",
+      [
+        "Tình huống",
+        "Quyết định an toàn",
+        "Lý do cần giải thích"
+      ],
+      [
+        [
+          "Tài khoản lạ xin địa chỉ nhà",
+          "Dừng tương tác và hỏi người lớn tin cậy.",
+          "Địa chỉ là thông tin nhận diện và có thể bị dùng sai mục đích."
+        ],
+        [
+          "Trang giả lập xin mã bí mật",
+          "Không nhập mã, kiểm nguồn với giáo viên hoặc người lớn.",
+          "Mã xác nhận không phải thông tin để chia sẻ."
+        ],
+        [
+          "Bạn gửi liên kết chưa rõ",
+          "Không mở ngay; xác minh với người gửi bằng kênh phù hợp.",
+          "Tên quen không đảm bảo liên kết an toàn."
+        ],
+        [
+          "Ứng dụng yêu cầu quyền không cần thiết",
+          "Tạm dừng, hỏi lý do cần quyền, từ chối khi không phù hợp.",
+          "Quyền truy cập nên tương ứng chức năng."
+        ],
+        [
+          "Ảnh bạn cùng lớp được gửi vào nhóm",
+          "Không đăng lại nếu chưa có phép và mục đích rõ.",
+          "Tôn trọng quyền riêng tư của người khác."
+        ],
+        [
+          "Bị trêu chọc qua môi trường số",
+          "Dừng đáp trả, báo người lớn và giữ bằng chứng an toàn nếu được hướng dẫn.",
+          "Giảm nguy cơ xung đột và tìm trợ giúp."
+        ]
+      ]
+    ],
+    [
+      "7.3",
+      "Bảng minh họa B. Gợi mở lý do trong hoạt động lớp",
+      [
+        "Phản hồi ban đầu",
+        "Câu hỏi gợi mở",
+        "Đích học tập"
+      ],
+      [
+        [
+          "Em tin vì có tên bạn",
+          "Em có cách nào xác nhận người gửi thật không?",
+          "Phân biệt dấu hiệu nhận dạng với xác minh."
+        ],
+        [
+          "Em chỉ cho tên trường nên không sao",
+          "Thông tin đó có thể kết hợp với thông tin nào khác?",
+          "Hiểu rủi ro của dữ liệu ghép."
+        ],
+        [
+          "Em muốn nhận phần thưởng ngay",
+          "Vì sao nên dừng trước khi mở liên kết?",
+          "Nhận biết thúc ép và trì hoãn quyết định."
+        ],
+        [
+          "Em sẽ tự xử lý",
+          "Khi nào em cần người lớn giúp?",
+          "Xác định điểm cần chuyển giao trách nhiệm."
+        ],
+        [
+          "Em không biết có cần quyền này không",
+          "Quyền đó phục vụ nhiệm vụ nào?",
+          "Liên hệ quyền truy cập với mục đích."
+        ]
+      ]
+    ],
+    [
+      "9.2",
+      "Bảng minh họa C. Phiếu tiêu chí trước–sau (chưa thu thập)",
+      [
+        "Tiêu chí",
+        "Đang cần hỗ trợ",
+        "Thực hiện phù hợp",
+        "Giải thích độc lập"
+      ],
+      [
+        [
+          "Nhận biết dấu hiệu",
+          "Chỉ nhận biết khi được nhắc.",
+          "Chỉ được chi tiết có rủi ro.",
+          "Giải thích được vì sao dấu hiệu chưa đủ để tin."
+        ],
+        [
+          "Ra quyết định",
+          "Dễ chọn hành động vội.",
+          "Biết dừng và chọn phương án an toàn.",
+          "Vận dụng được trong tình huống mới."
+        ],
+        [
+          "Lý giải",
+          "Nêu lý do chung chung.",
+          "Liên hệ hành động với rủi ro.",
+          "So sánh được nhiều phương án."
+        ],
+        [
+          "Tìm trợ giúp",
+          "Chưa xác định người hỗ trợ.",
+          "Biết báo người lớn tin cậy.",
+          "Biết mô tả tình huống mà không tiết lộ dữ liệu thêm."
+        ]
+      ]
+    ],
+    [
+      "10.2",
+      "Bảng minh họa D. Điều kiện chuyển giao học liệu",
+      [
+        "Hạng mục",
+        "Cách kiểm"
+      ],
+      [
+        [
+          "Dữ kiện",
+          "Các nhân vật và thông tin đều giả lập, không dùng tài khoản thật."
+        ],
+        [
+          "Thiết bị",
+          "Mở được tệp trên máy giáo viên và trình chiếu; không cần điện thoại học sinh."
+        ],
+        [
+          "Hoạt động",
+          "Có phương án câu hỏi trên giấy khi mất mạng."
+        ],
+        [
+          "Phản hồi",
+          "Giáo viên giải thích lý do, không chỉ báo đáp án đúng/sai."
+        ],
+        [
+          "Theo dõi",
+          "[MINH CHỨNG BỔ SUNG: phiếu nhận xét và biên bản dùng thử]."
+        ]
+      ]
+    ]
+  ],
+  "logic": [
+    [
+      "7.3",
+      "Bảng minh họa A. Phân tầng bài Toán Logic",
+      [
+        "Cơ chế tư duy",
+        "Nhiệm vụ cơ bản",
+        "Mức vận dụng"
+      ],
+      [
+        [
+          "Sắp xếp",
+          "Xếp theo một điều kiện có thứ tự.",
+          "Phối hợp nhiều điều kiện và giải thích loại trừ."
+        ],
+        [
+          "Đếm",
+          "Liệt kê không bỏ sót trường hợp.",
+          "Dùng bảng hoặc chia nhóm, kiểm đếm trùng."
+        ],
+        [
+          "Quy luật",
+          "Tìm phần tử tiếp theo từ mẫu đơn giản.",
+          "Giải thích vì sao mẫu phù hợp và thử phản ví dụ."
+        ],
+        [
+          "Chắc chắn",
+          "So sánh số lượng với lựa chọn.",
+          "Chỉ ra trường hợp xấu nhất và đảm bảo yêu cầu."
+        ],
+        [
+          "Đường đi",
+          "Đọc sơ đồ và tìm đường hợp lệ.",
+          "So sánh nhiều đường dựa trên điều kiện."
+        ],
+        [
+          "Truy vết trạng thái",
+          "Theo từng bước một quy tắc.",
+          "Đổi trạng thái ban đầu và kiểm kết quả."
+        ]
+      ]
+    ],
+    [
+      "7.3",
+      "Bảng minh họa B. Kiểm chất lượng câu hỏi",
+      [
+        "Điểm kiểm",
+        "Tình huống cần phát hiện",
+        "Cách đối chiếu"
+      ],
+      [
+        [
+          "Đáp án duy nhất",
+          "Hai phương án đều thỏa cách hiểu đề.",
+          "Đọc lại ràng buộc, thử tất cả phương án."
+        ],
+        [
+          "Lời giải",
+          "Bước nhảy không giải thích được.",
+          "Viết theo từng suy luận học sinh có thể theo dõi."
+        ],
+        [
+          "Độ khó",
+          "Câu đổi số nhưng không đổi suy luận.",
+          "So sánh cơ chế, số quyết định và cách biểu diễn."
+        ],
+        [
+          "Hình minh họa",
+          "Hình mâu thuẫn mô tả hoặc thiếu dữ kiện.",
+          "Đối chiếu nhãn hình và dữ kiện đề."
+        ],
+        [
+          "Dạng trả lời ngắn",
+          "Định dạng đáp án mơ hồ.",
+          "Quy định trước cách ghi đơn vị và giá trị hợp lệ."
+        ]
+      ]
+    ],
+    [
+      "9.2",
+      "Bảng minh họa C. Rubric giải thích Toán Logic",
+      [
+        "Tiêu chí",
+        "Đang cần hỗ trợ",
+        "Thực hiện đúng",
+        "Vận dụng"
+      ],
+      [
+        [
+          "Đọc ràng buộc",
+          "Bỏ qua một điều kiện.",
+          "Liệt kê đủ điều kiện.",
+          "Giải thích điều kiện nào giúp loại trừ."
+        ],
+        [
+          "Biểu diễn",
+          "Chưa biết bắt đầu từ đâu.",
+          "Vẽ bảng, sơ đồ hoặc liệt kê phù hợp.",
+          "Chọn biểu diễn gọn hơn khi bài thay đổi."
+        ],
+        [
+          "Lập luận",
+          "Chỉ nêu đáp án hoặc đoán.",
+          "Trình bày được chuỗi suy luận.",
+          "Chứng minh trường hợp tối ưu hoặc luôn đúng."
+        ],
+        [
+          "Tự kiểm",
+          "Chưa kiểm với dữ kiện nhỏ.",
+          "Thử lại đáp án theo đề.",
+          "Tìm phản ví dụ cho cách làm sai."
+        ]
+      ]
+    ],
+    [
+      "10.2",
+      "Bảng minh họa D. Kiểm gói đề Toán Logic khi chuyển giao",
+      [
+        "Hạng mục kiểm",
+        "Cách nghiệm thu"
+      ],
+      [
+        [
+          "Ma trận",
+          "Chọn được dạng và mức độ phù hợp, không chỉ chạy ngẫu nhiên."
+        ],
+        [
+          "Đề và đáp án",
+          "Đọc rõ câu, hình phù hợp, giải lại độc lập."
+        ],
+        [
+          "Giải thích",
+          "Đủ bước, không dùng công thức ngoài phạm vi đã xác định."
+        ],
+        [
+          "Xuất bản",
+          "Không mất hình, công thức hoặc đáp án khi in."
+        ],
+        [
+          "Bàn giao",
+          "[MINH CHỨNG BỔ SUNG: kết quả thử trên máy và phản hồi]."
+        ]
+      ]
+    ]
+  ]
+};
+
 
 function makeOneClickDraft(title,previous=null){
  title=String(title||'').trim().replace(/\s+/g,' ');
@@ -1845,7 +2559,7 @@ function makeOneClickDraft(title,previous=null){
  const tab=(n,cap,cot,hang)=>({loai:'bang',soBang:n,tenBang:cap,cot,hang});
  const fig=(n,chuThich)=>({loai:'hinh',soHinh:n,chuThich,anh:null,thieu:E});
  const put=(n,...khoi)=>{const m=d.banMoTa.muc.find(x=>x.so===n);if(!m)throw Error('Thiếu mục '+n);m.khoi=khoi.map(x=>typeof x==='string'?para(x):x)};
- put('2','Lĩnh vực: Giáo dục tiểu học – Tin học. Đề tài “'+title+'” hướng đến '+p.goal+(hit?'':' Bản thảo dựa trên cấu trúc chung; cần chuyên môn hóa theo nội dung đề tài.'));
+ put('2','Lĩnh vực: Giáo dục tiểu học – Tin học. Đề tài “'+title+'” được xây dựng theo mục tiêu sau. '+p.goal+(hit?'':' Bản thảo dựa trên cấu trúc chung; cần chuyên môn hóa theo nội dung đề tài.'));
  put('5',fact(C+' Thời điểm bắt đầu áp dụng và đối tượng thực tế chưa được cung cấp.'));
  put('6','Phần thực trạng xác định cơ sở, khó khăn, nguyên nhân và yêu cầu cần giải quyết của đề tài. Sự phù hợp của giải pháp cần được đánh giá từ điều kiện triển khai thực tế, không chỉ từ tên công cụ hoặc chủ đề.');
  put('6.1',p.basis);
@@ -1908,9 +2622,12 @@ function makeOneClickDraft(title,previous=null){
  if(hasDetail)for(const [n,paragraphs] of Object.entries(extraDetail)){const m=d.banMoTa.muc.find(x=>x.so===n);if(m&&Array.isArray(paragraphs)){
     // Nội dung triển khai chuyên sâu bổ sung ví dụ và cách kiểm chứng, không đếm thành nhóm biện pháp mới.
     const enriched=paragraphs.map(t=>para(n==='7.3'?t.replace(/^Biện pháp (xây dựng|chuẩn hóa|tạo|tổ chức|sử dụng|thiết lập)/i,(_m,v)=>'Triển khai chuyên sâu: '+v):t));
-    const tableIndex=m.khoi.findIndex(k=>k.loai==='bang');
+    if(n==='7.3')m.khoi.push(para('Triển khai chuyên sâu các biện pháp: quy trình, cấu trúc học liệu và tình huống minh họa.'));const tableIndex=m.khoi.findIndex(k=>k.loai==='bang');
     if(tableIndex>=0)m.khoi.splice(tableIndex,0,...enriched);else m.khoi.push(...enriched);
  }}
+ const extraMore= isPython&&typeof PYTHON_EXTRA==='object'?PYTHON_EXTRA : p.id==='scratch'&&typeof SCRATCH_EXTRA==='object'?SCRATCH_EXTRA : p.id==='safety'&&typeof DIGITAL_EXTRA==='object'?DIGITAL_EXTRA : p.id==='logic'&&typeof LOGIC_EXTRA==='object'?LOGIC_EXTRA:null;
+ if(extraMore)for(const [n,paragraphs] of Object.entries(extraMore)){const m=d.banMoTa.muc.find(x=>x.so===n);if(m&&Array.isArray(paragraphs)){if(n==='7.3')m.khoi.push(para('Kế hoạch hoạt động minh họa, phân hóa và kiểm định sản phẩm.'));const i=m.khoi.findIndex(k=>k.loai==='bang');if(i>=0)m.khoi.splice(i,0,...paragraphs.map(para));else m.khoi.push(...paragraphs.map(para));}}
+ if(typeof TOPIC_EXAMPLES==='object'&&Array.isArray(TOPIC_EXAMPLES[p.id]))for(const [n,caption,cot,hang] of TOPIC_EXAMPLES[p.id]){const m=d.banMoTa.muc.find(x=>x.so===n);if(m)m.khoi.push(tab(null,caption,cot,hang));}
  d.bangKiem=CHECKS.map(([nhom,muc])=>({nhom,muc,xong:false}));
  d.phuLuc.phieuYKien=['Phiếu đề xuất thu thập ý kiến đồng nghiệp sau áp dụng thử (chưa phát/thu thập).','Đối tượng và phạm vi thực hiện: '+C,'Mức độ rõ của yêu cầu và học liệu; mức phù hợp với năng lực học sinh; khả năng thực hiện với thiết bị hiện có.', 'Khả năng theo dõi và phản hồi theo tiêu chí; công việc phát sinh; nội dung cần điều chỉnh.', 'Ý kiến nhận xét và đề nghị: '+E];
  d.phuLuc.danhMucHinh=d.banMoTa.muc.flatMap(m=>m.khoi).filter(k=>k.loai==='hinh').map(k=>'Hình '+k.soHinh+'. '+k.chuThich+' '+E);

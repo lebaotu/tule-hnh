@@ -27,7 +27,7 @@ function makeOneClickDraft(title,previous=null){
  const tab=(n,cap,cot,hang)=>({loai:'bang',soBang:n,tenBang:cap,cot,hang});
  const fig=(n,chuThich)=>({loai:'hinh',soHinh:n,chuThich,anh:null,thieu:E});
  const put=(n,...khoi)=>{const m=d.banMoTa.muc.find(x=>x.so===n);if(!m)throw Error('Thiếu mục '+n);m.khoi=khoi.map(x=>typeof x==='string'?para(x):x)};
- put('2','Lĩnh vực: Giáo dục tiểu học – Tin học. Đề tài “'+title+'” hướng đến '+p.goal+(hit?'':' Bản thảo dựa trên cấu trúc chung; cần chuyên môn hóa theo nội dung đề tài.'));
+ put('2','Lĩnh vực: Giáo dục tiểu học – Tin học. Đề tài “'+title+'” được xây dựng theo mục tiêu sau. '+p.goal+(hit?'':' Bản thảo dựa trên cấu trúc chung; cần chuyên môn hóa theo nội dung đề tài.'));
  put('5',fact(C+' Thời điểm bắt đầu áp dụng và đối tượng thực tế chưa được cung cấp.'));
  put('6','Phần thực trạng xác định cơ sở, khó khăn, nguyên nhân và yêu cầu cần giải quyết của đề tài. Sự phù hợp của giải pháp cần được đánh giá từ điều kiện triển khai thực tế, không chỉ từ tên công cụ hoặc chủ đề.');
  put('6.1',p.basis);
@@ -90,9 +90,12 @@ function makeOneClickDraft(title,previous=null){
  if(hasDetail)for(const [n,paragraphs] of Object.entries(extraDetail)){const m=d.banMoTa.muc.find(x=>x.so===n);if(m&&Array.isArray(paragraphs)){
     // Nội dung triển khai chuyên sâu bổ sung ví dụ và cách kiểm chứng, không đếm thành nhóm biện pháp mới.
     const enriched=paragraphs.map(t=>para(n==='7.3'?t.replace(/^Biện pháp (xây dựng|chuẩn hóa|tạo|tổ chức|sử dụng|thiết lập)/i,(_m,v)=>'Triển khai chuyên sâu: '+v):t));
-    const tableIndex=m.khoi.findIndex(k=>k.loai==='bang');
+    if(n==='7.3')m.khoi.push(para('Triển khai chuyên sâu các biện pháp: quy trình, cấu trúc học liệu và tình huống minh họa.'));const tableIndex=m.khoi.findIndex(k=>k.loai==='bang');
     if(tableIndex>=0)m.khoi.splice(tableIndex,0,...enriched);else m.khoi.push(...enriched);
  }}
+ const extraMore= isPython&&typeof PYTHON_EXTRA==='object'?PYTHON_EXTRA : p.id==='scratch'&&typeof SCRATCH_EXTRA==='object'?SCRATCH_EXTRA : p.id==='safety'&&typeof DIGITAL_EXTRA==='object'?DIGITAL_EXTRA : p.id==='logic'&&typeof LOGIC_EXTRA==='object'?LOGIC_EXTRA:null;
+ if(extraMore)for(const [n,paragraphs] of Object.entries(extraMore)){const m=d.banMoTa.muc.find(x=>x.so===n);if(m&&Array.isArray(paragraphs)){if(n==='7.3')m.khoi.push(para('Kế hoạch hoạt động minh họa, phân hóa và kiểm định sản phẩm.'));const i=m.khoi.findIndex(k=>k.loai==='bang');if(i>=0)m.khoi.splice(i,0,...paragraphs.map(para));else m.khoi.push(...paragraphs.map(para));}}
+ if(typeof TOPIC_EXAMPLES==='object'&&Array.isArray(TOPIC_EXAMPLES[p.id]))for(const [n,caption,cot,hang] of TOPIC_EXAMPLES[p.id]){const m=d.banMoTa.muc.find(x=>x.so===n);if(m)m.khoi.push(tab(null,caption,cot,hang));}
  d.bangKiem=CHECKS.map(([nhom,muc])=>({nhom,muc,xong:false}));
  d.phuLuc.phieuYKien=['Phiếu đề xuất thu thập ý kiến đồng nghiệp sau áp dụng thử (chưa phát/thu thập).','Đối tượng và phạm vi thực hiện: '+C,'Mức độ rõ của yêu cầu và học liệu; mức phù hợp với năng lực học sinh; khả năng thực hiện với thiết bị hiện có.', 'Khả năng theo dõi và phản hồi theo tiêu chí; công việc phát sinh; nội dung cần điều chỉnh.', 'Ý kiến nhận xét và đề nghị: '+E];
  d.phuLuc.danhMucHinh=d.banMoTa.muc.flatMap(m=>m.khoi).filter(k=>k.loai==='hinh').map(k=>'Hình '+k.soHinh+'. '+k.chuThich+' '+E);

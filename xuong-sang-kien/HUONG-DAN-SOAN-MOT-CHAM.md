@@ -13,5 +13,7 @@ Tạo nội dung theo kho chủ đề Tin học tiểu học soạn sẵn; đây
 - `index.html`: nhúng các nguồn trên, không tải module ngoài; mở trực tiếp khi ngắt mạng. Khi sửa nguồn cần đồng bộ phần nhúng tương ứng.
 - `node test-oneclick.mjs /tmp/bang-a.docx`: kiểm 5 tiêu đề, số mục và bảng, tiêu đề, nhãn, JSON, entries OOXML, tạo .docx Bảng A để kiểm bản in. Độ dài đo theo từ tách khoảng trắng; số trang phụ thuộc Word và minh chứng, không cam kết số trang nếu chưa render.
 
+- `python-extra.mjs`, `scratch-extra.mjs`, `digital-extra.mjs`, `logic-extra.mjs`: minh họa quy trình tiết học, nhiệm vụ, kiểm thử và rubric. `topic-examples.mjs`: bảng minh họa có dữ kiện đề bài giả lập và tiêu chí, không phải số liệu học sinh.
+
 ## Độ sâu bản thử
 Bảng A/Python, Scratch, an toàn số và M1/Toán Logic có bộ nội dung chuyên sâu. 9 nhóm còn lại tạo bản nháp ngắn hơn; tiêu đề ngoài kho được xác định rõ là bản dự kiến. Chưa cam kết mọi đề tài đạt 29–39 trang. Không dùng số trang giả hoặc kéo giãn định dạng để tăng độ dài.
