@@ -216,8 +216,305 @@ html[data-skin="ubuntu"][data-theme="dark"] .suggest,html[data-skin="ubuntu"][da
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
-import {createDraft,normalizeDraft,exportJson,importJson,countLabels,buildWritingPrompt,SHORT_QUESTION_IDS,saveLocalDraft,loadLocalDraft,clearLocalDraft} from "./draft.mjs";
-import {docxBlob} from "./word.mjs";
+/* Lõi của D (draft.mjs + word.mjs trên main ban-chung) nhúng nguyên logic vào một tệp
+   để mở trực tiếp bằng file:// không bị CORS chặn module. Khi D sửa lõi và vào main,
+   nhúng lại bản mới nhất theo đúng cách này. */
+const {createDraft,normalizeDraft,exportJson,importJson,countLabels,buildWritingPrompt,SHORT_QUESTION_IDS,saveLocalDraft,loadLocalDraft,clearLocalDraft}=(()=>{
+const SCHEMA='xuong-sang-kien/v1';
+const PHAM_VI=Object.freeze({capHoc:'tieu-hoc',mon:'tin-hoc',namHoc:'2026-2027',phienBanQuyTac:'KH105-2026'});
+const LABELS=Object.freeze({canSoLieu:'[CẦN SỐ LIỆU]',chuaXacNhan:'[CHƯA XÁC NHẬN]',minhChungBoSung:'[MINH CHỨNG BỔ SUNG]'});
+const {canSoLieu:S,chuaXacNhan:C,minhChungBoSung:E}=LABELS;
+const MAJOR_HEADINGS=Object.freeze(['Tên sáng kiến','Lĩnh vực áp dụng sáng kiến','Tác giả/đồng tác giả sáng kiến','Chủ đầu tư tạo ra sáng kiến','Thời điểm sáng kiến được áp dụng lần đầu','Thực trạng trước khi áp dụng sáng kiến','Nội dung sáng kiến','Tính mới của sáng kiến','Hiệu quả mang lại','Đánh giá khả năng nhân rộng sáng kiến','Những thông tin cần được bảo mật (nếu có)']);
+const SUBS={
+ 6:['Cơ sở của giải pháp','Khó khăn, vướng mắc trong thực tế','Nguyên nhân','Số liệu ban đầu (trước khi áp dụng)','Vấn đề cần giải quyết','Nhược điểm cần khắc phục của các giải pháp đã biết'],
+ 7:['Các bước thực hiện sáng kiến theo trình tự thời gian','Mục đích của giải pháp','Nội dung các biện pháp','Các điều kiện cần thiết để áp dụng sáng kiến','Kết quả đạt được'],
+ 8:['Không trùng với giải pháp đã có tại đơn vị','Những điểm mới của giải pháp','Bảng đối chiếu với các giải pháp đã biết','Tự đánh giá mức độ mới'],
+ 9:['Hiệu quả về thời gian và hiệu suất công tác','Kết quả học tập / khảo sát trước và sau khi áp dụng (học sinh)','Hiệu quả đối với công tác dạy học / quản lý phòng bộ môn','Hiệu quả kinh tế và lợi ích xã hội'],
+ 10:['Phạm vi và thời điểm đã áp dụng','Khả năng nhân rộng','Danh sách tập thể, cá nhân đã tham gia áp dụng thử hoặc áp dụng sáng kiến','Hướng phát triển và kiến nghị']};
+const ORDER=MAJOR_HEADINGS.flatMap((t,i)=>[[String(i+1),t],...(SUBS[i+1]||[]).map((n,k)=>[(i+1)+'.'+(k+1),n])]);
+const INTERVIEW_QUESTIONS=['Sáng kiến dành cho ai, thuộc lĩnh vực nào?','Trước đây việc gì khó khăn hoặc chưa hiệu quả?','Trước khi áp dụng đã đo hoặc ghi nhận được gì, lấy từ đâu?','Cách làm trước đây là gì, còn hạn chế gì?','Thầy đã làm gì? Liệt kê các biện pháp theo trình tự.','Bắt đầu áp dụng khi nào, ở đâu và trong bao lâu?','Giải pháp mới khác ở điểm nào so với cách đã biết?','Sau khi áp dụng có số đo hoặc quan sát trước–sau nào?','Đã có và còn thiếu những minh chứng nào?','Có đồng tác giả, người áp dụng thử hoặc thông tin cần bảo mật không?'].map((cauHoi,i)=>({id:i+1,cauHoi}));
+const SHORT_QUESTION_IDS=Object.freeze([2,5,6,8]);
+const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const txt=(x,f='')=>typeof x==='string'&&x.trim()?x.trim():typeof x==='number'&&Number.isFinite(x)?String(x):f;
+const arr=x=>Array.isArray(x)?x:[];
+const list=x=>arr(x).filter(y=>typeof y==='string').map(y=>y.trim()).filter(Boolean);
+const label=(base,reason)=>base.slice(0,-1)+': '+reason+']';
+const P=(text,nguon='tu-nhap',daDuyet=nguon==='tu-nhap')=>({loai:'doan',text,nguon,daDuyet});
+const G=t=>P(t,'may-sinh',false);
+const T=(soBang,tenBang,cot,hang)=>({loai:'bang',soBang,tenBang,cot,hang});
+const F=(soHinh,chuThich,thieu)=>({loai:'hinh',soHinh,chuThich,anh:null,thieu});
+const CHECK=[
+ ['Thể thức','Đủ Mẫu 01 và 11 mục Mẫu 03 đúng thứ tự'],['Thể thức','Đúng lề, khổ A4, Times New Roman, số trang'],['Thông tin tác giả','Xác nhận tác giả, vai trò, trình độ và tỷ lệ đóng góp'],['Xác nhận','Xác nhận chủ đầu tư và ngày áp dụng lần đầu'],['Xác nhận','Rà hết văn bản máy sinh và các nhãn'],['Số liệu','Đo trước–sau cùng cách đo, có nguồn'],['Minh chứng','Có minh chứng phù hợp, ẩn danh và được phép dùng'],['Chữ ký','Đủ vị trí ký và xác nhận của đơn vị'],['Tính mới','So sánh với giải pháp đã biết, ghi nguồn'],['Bảo mật','Không lộ dữ liệu cá nhân học sinh'],['Hồ sơ nộp','Rà bản giấy/PDF theo kế hoạch trường']];
+const EVIDENCE=['Kế hoạch bài dạy của tiết Tin học minh họa','Ảnh được phép sử dụng hoặc sản phẩm học tập đã ẩn danh','Bảng ghi nhận trước–sau cùng cách đo','Phiếu ý kiến đồng nghiệp đã tổng hợp','Xác nhận áp dụng thử của đơn vị (nếu có)'];
+function don(a={}){
+ a=isObj(a)?a:{};
+ return {diaChi:txt(a.diaChi,C),dienThoai:txt(a.dienThoai,C),email:txt(a.email,C),taiLieuKemTheo:list(a.taiLieuKemTheo),noiNgayKy:txt(a.noiNgayKy)};
+}
+function createDraft(input={}){
+ const phongVan=INTERVIEW_QUESTIONS.map(q=>({...q,traLoi:txt(arr(input.phongVan).find(x=>x?.id===q.id)?.traLoi)}));
+ const q=id=>phongVan[id-1].traLoi, ans=(id,f=C)=>P(q(id)||f);
+ const ten=txt(input.deTai?.ten,C), linhVuc=txt(input.deTai?.linhVuc,'Giáo dục tiểu học – Tin học'), vanDeGiaiQuyet=txt(input.deTai?.vanDeGiaiQuyet,q(2)||label(C,'vấn đề cần giải quyết'));
+ const tacGia=(arr(input.tacGia).length?input.tacGia:[{}]).map((a,i)=>({hoTen:txt(a?.hoTen,C),noiCongTac:txt(a?.noiCongTac,C),chucVu:txt(a?.chucVu,'Giáo viên Tin học'),trinhDo:txt(a?.trinhDo,C),tiLe:txt(a?.tiLe,C),dienThoaiEmail:txt(a?.dienThoaiEmail,C),
+ vaiTro:a?.vaiTro==='chu-tri'||a?.vaiTro==='dong-tac-gia'?a.vaiTro:i===0?'chu-tri':'dong-tac-gia',...(isObj(a?.donMau01)?{donMau01:don(a.donMau01)}:{})}));
+ const measures=[
+ ['Xác định đầu việc và tiêu chí quan sát','Chọn một thao tác Tin học có thể nhìn thấy hoặc kiểm qua sản phẩm.','Mô tả tiêu chí hoàn thành và chuẩn bị phiếu ghi nhận chung.'],
+ ['Chuẩn bị học liệu hoặc công cụ','Thiết kế tài liệu vừa sức học sinh tiểu học.','Chuẩn bị tệp mẫu, hướng dẫn thao tác và phương án dùng khi mất mạng nếu phù hợp.'],
+ ['Tổ chức hoạt động tại lớp/phòng Tin','Tách thao tác giáo viên minh họa với thao tác học sinh thực hiện.','Mô tả thứ tự giao nhiệm vụ, theo dõi, phản hồi và sửa lỗi.'],
+ ['Đối chiếu kết quả và điều chỉnh','Đánh giá theo cùng tiêu chí ở các lượt.','Ghi nguồn số liệu, điều kiện so sánh và điểm chưa kiểm chứng; không tự kết luận hiệu quả.']
+ ].flatMap(([name,a,b],i)=>[G('Gợi ý biện pháp '+(i+1)+'. '+name),G('a) Ý tưởng: '+a),G('b) Cách thực hiện: '+b),P('c) Kết quả hoặc sản phẩm: '+label(C,'chỉ ghi sản phẩm đã kiểm được')),F(i+1,'Minh họa biện pháp '+(i+1),label(E,'ảnh hoặc sản phẩm đã ẩn danh')),G('d) Điều kiện áp dụng: Ghi rõ thời lượng, thiết bị và người phụ trách sau khi xác nhận.')]);
+ const map={
+ '1':[P(ten)],'2':[P(linhVuc),P('Vấn đề sáng kiến giải quyết: '+vanDeGiaiQuyet),...(q(1)?[ans(1)]:[])],
+ '3':[T(null,'',['STT','Họ và tên','Nơi công tác (hoặc nơi thường trú)','Chức vụ','Trình độ chuyên môn (*)','Tỉ lệ (%) đóng góp vào việc tạo ra sáng kiến','Điện thoại, Email'],tacGia.map((a,i)=>[String(i+1),a.hoTen,a.noiCongTac,a.chucVu,a.trinhDo,a.tiLe,a.dienThoaiEmail])),P('(*) Ghi trình độ chuyên môn cao nhất. Rà điều kiện đóng góp của đồng tác giả trước khi nộp.')],
+ '4':[P(txt(input.chuDauTu,label(C,'tên và địa chỉ chủ đầu tư hoặc xác nhận không có')))],'5':[ans(6,label(C,'tháng/năm và nơi áp dụng lần đầu'))],
+ '6.1':[G('Gợi ý: Đối chiếu yêu cầu cần đạt môn Tin học với nhiệm vụ trong tiết dạy; chỉ nêu văn bản và học liệu đã kiểm tra.')],
+ '6.2':[ans(2)],'6.3':[G('Gợi ý: Tách hạn chế do cách tổ chức, điều kiện thiết bị và thao tác; kiểm bằng quan sát thực tế.')],
+ '6.4':[...(q(3)?[ans(3)]:[]),T(1,'Số liệu thực trạng trước khi áp dụng sáng kiến',['Nội dung','Số liệu trước khi áp dụng','Cách lấy số liệu'],[['Thời gian thực hiện đầu việc',S,C],['Mức hoàn thành nhiệm vụ',S,C],['Điều kiện thiết bị sử dụng',S,C]])],
+ '6.5':[P(vanDeGiaiQuyet)],'6.6':[ans(4),T(2,'So sánh giải pháp đã biết với sáng kiến',['Giải pháp đã biết','Nhược điểm','Sáng kiến khắc phục'],[[C,C,C],[C,C,C]])],
+ '7.1':[T(3,'Tiến trình thực hiện sáng kiến',['Thời gian','Công việc dự kiến hoặc đã xác nhận','Sản phẩm/minh chứng'],['Khảo sát thực trạng','Chuẩn bị giải pháp','Áp dụng thử','Đo và thu phản hồi'].map(x=>[C,x,E]))],
+ '7.2':[G('Gợi ý mục tiêu: Học sinh thực hiện được nhiệm vụ Tin học; giáo viên có tiêu chí theo dõi; đồng nghiệp có thể dùng lại khi đủ điều kiện.')],
+ '7.3':[...(q(5)?[ans(5)]:[]),...measures],
+ '7.4':[G('Gợi ý: Ghi thiết bị, phần mềm, học liệu, phương án mất mạng và kỹ năng tối thiểu tại nơi áp dụng.')],'7.5':[ans(8,label(S,'kết quả đã quan sát hoặc đo được'))],
+ '8.1':[P(label(C,'đối chiếu giải pháp đã có tại đơn vị'))],'8.2':[ans(7)],
+ '8.3':[T(4,'Đối chiếu sáng kiến với các giải pháp đã biết',['Tiêu chí','Giải pháp cũ 1','Giải pháp cũ 2','Sáng kiến'],[['Quy trình thao tác',C,C,C],['Cách phản hồi và kiểm tra',C,C,C]])],
+ '8.4':[G('Gợi ý: Nêu điểm mới có thể đối chiếu bằng từng bước, học liệu hoặc tiêu chí; không tự chấm thay Hội đồng.')],
+ '9':[G('Bản dự kiến: chỉ kết luận về hiệu quả sau khi có số đo và nguồn đối chiếu.')],
+ '9.1':[T(5,'So sánh thời gian trước và sau khi áp dụng',['Công việc','Trước','Sau','Mức thay đổi'],[['Chuẩn bị tiết Tin học',S,S,S],['Rà kết quả sau tiết học',S,S,S]])],
+ '9.2':[T(6,'Kết quả học tập trước và sau khi áp dụng',['Lớp','Số học sinh','Trước','Sau','Mức thay đổi'],[[C,S,S,S,S]])],
+ '9.3':[ans(9,label(E,'phiếu ý kiến đã tổng hợp'))],'9.4':[P(label(S,'chỉ nêu chi phí hoặc lợi ích đo được nếu có'))],
+ '10.1':[ans(6,label(C,'phạm vi và mốc thực tế'))],'10.2':[G('Gợi ý: Thử ở một lớp; ghi rõ máy, tài liệu và cách hỗ trợ đồng nghiệp trước khi mở rộng. Đây là phương án dự kiến.')],
+ '10.3':[T(null,'',['STT','Tên tập thể/cá nhân','Địa chỉ (đơn vị)','Nội dung, thời gian áp dụng','Xác nhận của đơn vị áp dụng'],[['1',C,C,C,E]])],
+ '10.4':[G('Gợi ý: Nêu hạng mục cần hoàn thiện và điều kiện hỗ trợ. Không khẳng định đã nhân rộng nếu chưa có xác nhận.')],
+ '11':[P(txt(input.baoMat,label(C,'nêu thông tin cần bảo mật hoặc xác nhận không có')))]};
+ const p=input.phuLuc||{};
+ const draft={schema:SCHEMA,phamVi:{...PHAM_VI,namHoc:txt(input.phamVi?.namHoc,PHAM_VI.namHoc)},
+ deTai:{ten,tenGoiY:list(input.deTai?.tenGoiY),linhVuc,vanDeGiaiQuyet},tacGia,donMau01:don(input.donMau01),phongVan,
+ banMoTa:{muc:ORDER.map(([so,tieuDe])=>({so,tieuDe,khoi:map[so]||[]}))},
+ phuLuc:{danhMucHinh:list(p.danhMucHinh),maQR:list(p.maQR),phieuYKien:list(p.phieuYKien),minhChungCanBoSung:Array.isArray(p.minhChungCanBoSung)?checkEvidence(p.minhChungCanBoSung):EVIDENCE.map((noiDung,i)=>({stt:i+1,noiDung,daCo:false})),taiLieuThamKhao:list(p.taiLieuThamKhao)},
+ bangKiem:CHECK.map(([nhom,muc])=>({nhom,muc,xong:false})),thongKeNhan:{},capNhatLuc:new Date().toISOString()};
+ draft.thongKeNhan=countLabels(draft);return draft;
+}
+const RX=/\[(CẦN SỐ LIỆU|CHƯA XÁC NHẬN|MINH CHỨNG BỔ SUNG)(?::[^\]\r\n]*)?\]/giu;
+function countLabels(draft){
+ const out={canSoLieu:0,chuaXacNhan:0,minhChungBoSung:0}, keys={'CẦN SỐ LIỆU':'canSoLieu','CHƯA XÁC NHẬN':'chuaXacNhan','MINH CHỨNG BỔ SUNG':'minhChungBoSung'};
+ const walk=v=>{if(typeof v==='string'){for(const m of v.matchAll(RX))out[keys[m[1].toLocaleUpperCase('vi')]]++;}else if(Array.isArray(v))v.forEach(walk);else if(isObj(v))Object.values(v).forEach(walk)};
+ walk([draft.deTai,draft.tacGia,draft.donMau01,draft.banMoTa,draft.phuLuc]);return out;
+}
+const MAX=2_000_000;
+const asArray=(v,field)=>{if(!Array.isArray(v)||v.length>1000)throw new TypeError('Danh sách không hợp lệ: '+field);return v};
+const str=(v,field)=>{if(typeof v!=='string')throw new TypeError('Nội dung không hợp lệ: '+field);return v.replace(/\[(TÚ BỔ SUNG|NHÓM BỔ SUNG|chưa xác nhận)(?=[:\]])/gi,'[CHƯA XÁC NHẬN');};
+function source(v){if(!['tu-nhap','may-sinh','dan-tu-agent'].includes(v))throw new TypeError('Nguồn đoạn văn không hợp lệ');return v}
+function block(b){
+ if(!isObj(b))throw new TypeError('Khối không hợp lệ');
+ if(b.loai==='doan')return P(str(b.text,'đoạn'),source(b.nguon),b.daDuyet===true);
+ if(b.loai==='gach-dau-dong')return {loai:b.loai,items:asArray(b.items,'gạch đầu dòng').map(v=>str(v,'gạch đầu dòng')),...(b.nguon?{nguon:source(b.nguon),daDuyet:b.daDuyet===true}:{})};
+ if(b.loai==='bang'){const cols=asArray(b.cot,'cột').map(v=>str(v,'cột'));if(!cols.length||cols.length>12||b.soBang!=null&&(!Number.isInteger(b.soBang)||b.soBang<1))throw new TypeError('Khuôn bảng không hợp lệ');return T(b.soBang??null,str(b.tenBang,'tên bảng'),cols,asArray(b.hang,'hàng').map(row=>{if(asArray(row,'hàng').length!==cols.length)throw new TypeError('Số ô không khớp số cột');return row.map(v=>str(v,'ô'));}));}
+ if(b.loai==='hinh'){if(!Number.isInteger(b.soHinh)||b.soHinh<1||b.anh!=null)throw new TypeError('V1 chỉ nhận chỗ giữ ảnh');return F(b.soHinh,str(b.chuThich,'chú thích'),str(b.thieu,'nhãn hình'));}
+ throw new TypeError('Loại khối chưa hỗ trợ');
+}
+function checkEvidence(v){return asArray(v,'minh chứng').map((x,i)=>{if(!isObj(x))throw new TypeError('Minh chứng không hợp lệ');return {stt:i+1,noiDung:str(x.noiDung,'minh chứng'),daCo:x.daCo===true};});}
+function normalizeDraft(input){
+ if(!isObj(input)||input.schema!==SCHEMA||!isObj(input.phamVi)||['capHoc','mon','phienBanQuyTac'].some(k=>input.phamVi[k]!==PHAM_VI[k]))throw new TypeError('Không đúng khuôn xuong-sang-kien/v1 Tin học tiểu học');
+ if(JSON.stringify(input).length>MAX)throw new RangeError('Tệp bản nháp quá lớn');
+ if(!isObj(input.deTai)||typeof input.deTai.ten!=='string'||!isObj(input.donMau01)||!isObj(input.phuLuc)||!asArray(input.tacGia,'tác giả').length||input.tacGia.some(x=>!isObj(x)))throw new TypeError('Thiếu đề tài, tác giả, đơn hoặc phụ lục');
+ const titles=new Map(ORDER), sections=new Map();
+ for(const m of asArray(input.banMoTa?.muc,'Mẫu 03')){
+  if(!isObj(m)||!titles.has(m.so)||sections.has(m.so))throw new TypeError('Số mục không hợp lệ hoặc bị lặp');
+  sections.set(m.so,asArray(m.khoi,'khối mục '+m.so).map(block));
+ }
+ for(let i=1;i<=11;i++)if(!sections.has(String(i)))throw new TypeError('Mẫu 03 thiếu mục '+i);
+ const base=createDraft(input);base.banMoTa.muc=ORDER.map(([so,tieuDe])=>({so,tieuDe,khoi:sections.get(so)||[]}));
+ base.bangKiem=asArray(input.bangKiem,'bảng kiểm').map(x=>{if(!isObj(x))throw new TypeError('Mục kiểm không hợp lệ');return {nhom:str(x.nhom,'nhóm'),muc:str(x.muc,'mục'),xong:x.xong===true}});
+ base.capNhatLuc=typeof input.capNhatLuc==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(input.capNhatLuc)?input.capNhatLuc:base.capNhatLuc;
+ base.thongKeNhan=countLabels(base);return base;
+}
+const exportJson=input=>JSON.stringify(normalizeDraft(input),null,2);
+function importJson(text){if(typeof text!=='string'||text.length>MAX)throw new RangeError('Tệp JSON không hợp lệ hoặc quá lớn');return normalizeDraft(JSON.parse(text.replace(/^\uFEFF/,'')));}
+function buildWritingPrompt(input){
+ const d=normalizeDraft(input);return [
+ 'Gợi ý bản nháp sáng kiến Tin học tiểu học theo Mẫu 01 và 11 mục Mẫu 03 KH105. Phân biệt dự kiến với việc đã làm.',
+ 'Không tạo số liệu, trích dẫn, xác nhận, tên học sinh hoặc minh chứng. Mục thiếu giữ [CẦN SỐ LIỆU], [CHƯA XÁC NHẬN], [MINH CHỨNG BỔ SUNG].',
+ 'Viết theo từng mục và giữ riêng nội dung chờ duyệt. Không yêu cầu thông tin liên hệ hay chữ ký. Rà dữ liệu cá nhân trước khi chia sẻ yêu cầu.',
+ 'Tên đề tài: '+d.deTai.ten,...MAJOR_HEADINGS.map((s,i)=>(i+1)+'. '+s),
+ ...d.phongVan.filter(q=>q.id!==10&&q.traLoi).map(q=>q.cauHoi+' '+q.traLoi)
+ ].join('\n');
+}
+const KEY='xuong-sang-kien/v1/ban-nhap';
+function saveLocalDraft(draft,storage=globalThis.localStorage){storage.setItem(KEY,exportJson(draft));}
+function loadLocalDraft(storage=globalThis.localStorage){const data=storage.getItem(KEY);return data==null?null:importJson(data);}
+function clearLocalDraft(storage=globalThis.localStorage){storage.removeItem(KEY);}
+
+return {createDraft,normalizeDraft,exportJson,importJson,countLabels,buildWritingPrompt,SHORT_QUESTION_IDS,saveLocalDraft,loadLocalDraft,clearLocalDraft};
+})();
+const {docxBlob}=(()=>{
+/* Printable, editable OOXML. Uses only browser-native TextEncoder and typed arrays. */
+const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const PKG='http://schemas.openxmlformats.org/package/2006/relationships';
+const DECL='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+const FONT='Times New Roman';
+const U='[CHƯA XÁC NHẬN]', E='[MINH CHỨNG BỔ SUNG]';
+const HOLD=/(\[(?:CẦN SỐ LIỆU|CHƯA XÁC NHẬN|MINH CHỨNG BỔ SUNG)(?:\s*:[^\]\r\n]*)?\])/giu;
+const str=v=>v==null||typeof v==='object'?'':String(v);
+const val=(v,f=U)=>str(v).trim()||f;
+const list=v=>Array.isArray(v)?v:[];
+const x=v=>str(v).replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'})[c]);
+function run(text,o={}){
+ const {size,bold,italic,red,hi}=o;
+ const props=(bold?'<w:b/>':'')+(italic?'<w:i/>':'')+(red?'<w:color w:val="C00000"/>':'')+(size?'<w:sz w:val="'+size+'"/><w:szCs w:val="'+size+'"/>':'')+(hi?'<w:highlight w:val="yellow"/>':'');
+ const parts=x(text).split(/\r\n|\r|\n/).map(p=>'<w:t xml:space="preserve">'+p+'</w:t>').join('<w:br/>');
+ return '<w:r>'+ (props?'<w:rPr>'+props+'</w:rPr>':'')+parts+'</w:r>';
+}
+const runs=(text,o)=>str(text).split(HOLD).map((t,i)=>run(t,i%2?{...o,red:true,hi:true}:o)).join('');
+function para(text,o={}){
+ const {align,indent=o.kind==='body'?567:0,keep=o.kind==='head',before,after,breakBefore}=o;
+ let props=(keep?'<w:keepNext/>':'')+(breakBefore?'<w:pageBreakBefore/>':'');
+ if(before!=null||after!=null)props+='<w:spacing'+(before!=null?' w:before="'+before+'"':'')+(after!=null?' w:after="'+after+'"':'')+'/>';
+ props+='<w:ind w:firstLine="'+indent+'"/>'+(align?'<w:jc w:val="'+align+'"/>':'');
+ return '<w:p><w:pPr>'+props+'</w:pPr>'+(Array.isArray(text)?text.map(([t,fmt])=>runs(t,{...o,...fmt})).join(''):runs(text,o))+'</w:p>';
+}
+function centered(t,o={}){return para(t,{align:'center',...o})}
+function title(t,o={}){return para(t,{kind:'head',bold:true,before:120,...o})}
+const body=(t,o={})=>para(t,{kind:'body',...o});
+const right=(t,o={})=>para(t,{align:'right',...o});
+const bullets=(a,o={})=>a.map(t=>para('- '+t,o)).join('');
+const authorsCols=['Số TT','Họ và tên','Nơi công tác (hoặc nơi thường trú)','Chức vụ','Trình độ chuyên môn (*)','Tỉ lệ (%) đóng góp vào việc tạo ra sáng kiến','Điện thoại, Email'];
+function table(cols,rows,o={}){
+ const n=cols.length||rows[0]?.length||1;
+ const widths=o.widths||Array.from({length:n},(_,i)=>Math.floor(9072/n)+(i===n-1?9072%n:0));
+ const lines=o.borderless?'':('<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="4" w:color="000000"/>').join('')+'</w:tblBorders>');
+ const cell=(t,i,h)=>'<w:tc><w:tcPr><w:tcW w:w="'+widths[i]+'" w:type="dxa"/>'+((h||o.evidence)?'<w:shd w:val="clear" w:fill="'+(h?'D9E2F3':'FFF2CC')+'"/>':'')+'<w:vAlign w:val="center"/></w:tcPr>'+para(t,{size:o.size||24,bold:h,align:(h||o.center)?'center':'left',after:40})+'</w:tc>';
+ const row=(a,h)=>'<w:tr><w:trPr><w:cantSplit/>'+(h?'<w:tblHeader/>':'')+'</w:trPr>'+widths.map((_,i)=>cell(a[i]??'',i,h)).join('')+'</w:tr>';
+ return '<w:tbl><w:tblPr><w:tblW w:w="9072" w:type="dxa"/>'+lines+'<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="80" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+widths.map(v=>'<w:gridCol w:w="'+v+'"/>').join('')+'</w:tblGrid>'+(cols.length?row(cols,true):'')+rows.map(a=>row(a,false)).join('')+'</w:tbl>';
+}
+const slot=t=>table([],[[val(t,E)]],{evidence:true});
+const caption=t=>centered(t,{size:26,bold:true,keep:true,before:100});
+const fmt=Object.freeze({school:'Trường Tiểu học Huỳnh Ngọc Huệ',ward:'UBND phường Thanh Khê'});
+function republic(){return centered('CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM',{bold:true,size:26,keep:true})+centered('Độc lập - Tự do - Hạnh phúc',{bold:true,keep:true})+centered('───────────────',{size:20,keep:true});}
+function cover(d,authors){
+ return centered(fmt.ward.toUpperCase(),{keep:true})+centered(fmt.school.toUpperCase(),{bold:true,keep:true})+
+ centered('SÁNG KIẾN',{size:56,bold:true,before:1200,after:480,keep:true})+
+ centered('ĐỀ TÀI: '+val(d.deTai?.ten).toLocaleUpperCase('vi'),{size:32,bold:true,after:480})+
+ para([['Tác giả: ',{bold:true}],[authors.map(a=>val(a.hoTen)).join('; ')]],{indent:1417})+
+ para([['Giảng dạy bộ môn: ',{bold:true}],['Tin học']],{indent:1417})+
+ para([['Đơn vị: ',{bold:true}],[fmt.school]],{indent:1417})+
+ centered('NĂM HỌC '+val(d.phamVi?.namHoc).replace(/^(\d{4})-(\d{4})$/,'$1 - $2'),{bold:true,before:650});
+}
+function form01(d,a,j,authors){
+ const primary=authors.findIndex(person=>person.vaiTro==="chu-tri");
+ const own={...(j===(primary<0?0:primary)?d.donMau01??{}:{}),...(a.donMau01??{})};
+ const choose=(key)=>val(a[key],val(own[key]));
+ const year=val(d.phamVi?.namHoc);
+ const attachments=[
+ 'Bản mô tả hiệu quả áp dụng, khả năng nhân rộng của sáng kiến (Mẫu số 03).',
+ 'Quyết định công nhận sáng kiến hoặc Giấy chứng nhận của cơ sở nơi sáng kiến được công nhận.',
+ 'Văn bản chấp thuận của cơ quan có thẩm quyền (nếu có).',
+ 'Các tài liệu liên quan khác (nếu có).'
+ ];
+ return right('Mẫu số 01: Đối với cá nhân',{size:26,bold:true,italic:true,keep:true,breakBefore:true})+republic()+
+ centered('ĐƠN YÊU CẦU CÔNG NHẬN SÁNG KIẾN NĂM HỌC '+year,{size:30,bold:true,before:160,keep:true})+
+ centered('Kính gửi: '+fmt.ward,{bold:true,after:160})+
+ para('1. Tôi tên là: '+val(a.hoTen))+para('2. Địa chỉ: '+choose('diaChi'))+
+ para('3. Điện thoại: '+choose('dienThoai')+'     Email: '+choose('email'))+
+ body('Là '+(authors.length>1?'đồng tác giả':'tác giả')+' của sáng kiến: '+val(d.deTai?.ten))+
+ body('Tôi làm đơn này đề nghị UBND phường Thanh Khê xét công nhận tác dụng, ảnh hưởng của sáng kiến nêu trên.')+
+ title('4. Các tài liệu kèm theo')+bullets(attachments)+
+ bullets(list(own.taiLieuKemTheo).map(t=>val(t)))+slot(E)+
+ right(val(a.noiNgayKy,val(own.noiNgayKy,'Thanh Khê, ngày … tháng … năm 20…')),{italic:true,before:150})+
+ (authors.length>1?table([],[[ 'Đồng tác giả đồng ý nộp đơn và cùng ký xác nhận\n(Kí và ghi rõ họ tên)\n\n\n','Người nộp đơn\n(Kí và ghi rõ họ tên)\n\n\n']],{borderless:true,center:true,size:28}):
+ centered('Người nộp đơn\n(Kí và ghi rõ họ tên)\n\n\n',{bold:true,before:100}));
+}
+function block(b){
+ if(!b||typeof b!=='object')return '';
+ const pending=['may-sinh','dan-tu-agent'].includes(b.nguon)&&b.daDuyet!==true;
+ if(b.loai==='doan'){
+   const t=val(b.text);
+   if(/^\[MINH CHỨNG BỔ SUNG(?:\s*:[^\]]*)?\]$/iu.test(t))return slot(t);
+   return body(t,{red:pending});
+ }
+ if(b.loai==='gach-dau-dong')return bullets(list(b.items).map(t=>val(typeof t==='object'?t?.text:t)),{red:pending});
+ if(b.loai==='bang'){
+  const cols=list(b.cot), h=list(b.hang).map(list);
+  const label=Number.isInteger(b.soBang)?'Bảng '+b.soBang+'. '+val(b.tenBang):str(b.tenBang).trim();
+  return (label?caption(label):'')+table(cols,h);
+ }
+ if(b.loai==='hinh')return slot(val(b.thieu,E))+centered('Hình '+val(b.soHinh)+'. '+val(b.chuThich),{size:26,italic:true});
+ return '';
+}
+function description(d,authors){
+ let out=right('Mẫu số 03',{size:26,bold:true,italic:true,keep:true,breakBefore:true})+republic()+
+ centered('BẢN MÔ TẢ',{size:30,bold:true,before:180,keep:true})+
+ centered('HIỆU QUẢ ÁP DỤNG, KHẢ NĂNG NHÂN RỘNG CỦA SÁNG KIẾN\nTRONG PHƯỜNG THANH KHÊ',{size:30,bold:true,after:180,keep:true});
+ for(const s of list(d.banMoTa?.muc)){
+  const k=str(s.so);
+  out+=title(k+'. '+val(s.tieuDe),{italic:k.includes('.')});
+  if(k==='3'){
+    const rs=authors.map((a,i)=>[i+1,val(a.hoTen),val(a.noiCongTac),val(a.chucVu),val(a.trinhDo),val(a.tiLe),val(a.dienThoaiEmail)]);
+    out+=table(authorsCols,rs,{size:22,widths:[620,1360,1620,1050,1220,1580,1622]});
+    out+=para('(*) Ghi trình độ chuyên môn cao nhất.',{italic:true,size:26});
+    continue;
+  }
+  out+=list(s.khoi).map(block).join('');
+ }
+ out+=body('Tôi (chúng tôi) xin cam đoan mọi thông tin nêu là trung thực, đúng sự thật và hoàn toàn chịu trách nhiệm trước pháp luật.',{before:160});
+ return out+title('MỤC XÁC NHẬN NỘP ĐƠN',{align:'center',size:30})+
+ table([],[[ 'Xác nhận của đơn vị nơi công tác\n(Ký tên, đóng dấu)\n\n\n','Tác giả (chủ trì)\n(Ký và ghi rõ họ tên)\n\n\n'+(authors.length>1?'\nĐồng tác giả\n(Ký và ghi rõ họ tên)\n\n':'')]],{borderless:true,center:true,size:28});
+}
+function appendix(d){
+ const p=d.phuLuc??{};
+ const alt=t=>typeof t==='object'?val(t?.chuThich??t?.noiDung??t?.url??t?.text):val(t);
+ const refs=list(p.taiLieuThamKhao).map(alt), imgs=list(p.danhMucHinh).map(alt), links=list(p.maQR).map(alt), evidence=list(p.minhChungCanBoSung), opinion=list(p.phieuYKien).map(alt);
+ return centered('PHỤ LỤC',{size:30,bold:true,breakBefore:true,keep:true})+
+ title('Danh mục hình ảnh')+(imgs.length?bullets(imgs):slot(E))+
+ (links.length?title('Mã QR / Đường dẫn sản phẩm')+bullets(links):'')+
+ title('Mẫu phiếu ý kiến')+(opinion.length?bullets(opinion):para('Gợi ý phiếu (chưa thu thập): phạm vi áp dụng thử; điểm dễ dùng; vướng mắc; đề xuất điều chỉnh.',{red:true})+slot(E))+
+ title('Danh mục minh chứng cần bổ sung')+
+ table(['STT','Minh chứng','Đã có'],evidence.length?evidence.map((e,i)=>[val(e?.stt,i+1),val(e?.noiDung,E),e?.daCo===true?'Có':'Chưa']):[[1,E,'Chưa']],{widths:[950,6822,1300]})+
+ title('Tài liệu tham khảo')+(refs.length?bullets(refs):body(U));
+}
+const styles=DECL+'<w:styles xmlns:w="'+W+'"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="'+FONT+'" w:hAnsi="'+FONT+'" w:eastAsia="'+FONT+'" w:cs="'+FONT+'"/><w:color w:val="000000"/><w:sz w:val="28"/><w:szCs w:val="28"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="60" w:line="288" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>';
+const footer=DECL+'<w:ftr xmlns:w="'+W+'"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:fldSimple w:instr=" PAGE ">'+run('1',{size:24})+'</w:fldSimple></w:p></w:ftr>';
+const typeHeader=DECL+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>';
+const type=(name,t)=>'<Override PartName="/word/'+name+'.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.'+t+'+xml"/>';
+const types=typeHeader+type('document','document.main')+type('styles','styles')+type('footer1','footer')+'</Types>';
+const rels=entries=>DECL+'<Relationships xmlns="'+PKG+'">'+entries.map(([id,k,target])=>'<Relationship Id="'+id+'" Type="'+R+'/'+k+'" Target="'+target+'"/>').join('')+'</Relationships>';
+
+const enc=new TextEncoder();
+const CRC=Uint32Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i>>>0});
+function crc(s){let c=0xffffffff;for(const b of s)c=(c>>>8)^CRC[(c^b)&255];return (c^0xffffffff)>>>0}
+function zipStore(files){
+ const items=Object.entries(files).map(([n,s])=>[enc.encode(n),enc.encode(s)]);
+ let local=0, dir=0;
+ for(const [n,d] of items){local+=30+n.length+d.length;dir+=46+n.length;}
+ if(local+dir>64*1024*1024)throw RangeError('Bản Word vượt giới hạn 64 MB.');
+ const u=new Uint8Array(local+dir+22), v=new DataView(u.buffer);
+ const u16=(p,x)=>v.setUint16(p,x,true),u32=(p,x)=>v.setUint32(p,x,true);
+ let a=0,b=local;
+ for(const [n,d] of items){
+  const c=crc(d);
+  u32(a,0x04034b50);u16(a+4,20);u16(a+6,2048);u16(a+12,33);u32(a+14,c);
+  u32(a+18,d.length);u32(a+22,d.length);u16(a+26,n.length);
+  u.set(n,a+30);u.set(d,a+30+n.length);
+  u32(b,0x02014b50);u16(b+4,20);u16(b+6,20);u16(b+8,2048);u16(b+14,33);u32(b+16,c);
+  u32(b+20,d.length);u32(b+24,d.length);u16(b+28,n.length);u32(b+42,a);u.set(n,b+46);
+  a+=30+n.length+d.length;b+=46+n.length;
+ }
+ u32(b,0x06054b50);u16(b+8,items.length);u16(b+10,items.length);u32(b+12,dir);u32(b+16,local);
+ return u;
+}
+
+const DOCX_MIME='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+function buildDocx(d){
+ if(d?.schema!=='xuong-sang-kien/v1')throw TypeError('Bản nháp không đúng chuẩn xuong-sang-kien/v1.');
+ const authors=list(d.tacGia).filter(a=>a&&typeof a==='object');
+ if(!authors.length)authors.push({});
+ const sect='<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1701" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>';
+ const doc=DECL+'<w:document xmlns:w="'+W+'" xmlns:r="'+R+'"><w:body>'+cover(d,authors)+authors.map((a,i)=>form01(d,a,i,authors)).join('')+description(d,authors)+appendix(d)+sect+'</w:body></w:document>';
+ return zipStore({'[Content_Types].xml':types,'_rels/.rels':rels([['rId1','officeDocument','word/document.xml']]),'word/document.xml':doc,'word/styles.xml':styles,'word/footer1.xml':footer,'word/_rels/document.xml.rels':rels([['rId1','styles','styles.xml'],['rId2','footer','footer1.xml']])});
+}
+function docxBlob(d){return new Blob([buildDocx(d)],{type:DOCX_MIME})}
+
+return {docxBlob};
+})();
 const QUESTIONS=[
 {id:1,q:"Sáng kiến này dành cho ai (khối/lớp, giáo viên, phòng Tin) và thuộc lĩnh vực nào?",into:"Mục 2, bìa"},
 {id:2,q:"Trước đây việc gì khó khăn, mất thời gian hoặc chưa hiệu quả? Kể 2–3 việc cụ thể.",into:"Mục 6.2, 6.3"},
@@ -260,7 +557,8 @@ function suggestions(){
   const t=$("#ten").value.trim(); if(!t)return[];
   let core=t.replace(/\s+/g," ");
   // bỏ tiền tố quen thuộc để không lặp "Biện pháp ứng dụng Ứng dụng…"
-  core=core.replace(/^(biện pháp|giải pháp)\s+/i,"").replace(/^(ứng dụng|sử dụng)\s+/i,"");
+  core=core.replace(/^(biện pháp|giải pháp)(\s+|$)/i,"").replace(/^(ứng dụng|sử dụng)(\s+|$)/i,"").trim();
+  if(!core)return[];
   const low=core.charAt(0).toLowerCase()+core.slice(1);
   const out=[];
   const push=s=>{s=s.replace(/\b(\p{L}+)(\s+\1\b)+/giu,"$1").replace(/\s+/g," ").trim();
