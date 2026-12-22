@@ -17,7 +17,7 @@ const txt=(x,f='')=>typeof x==='string'&&x.trim()?x.trim():typeof x==='number'&&
 const arr=x=>Array.isArray(x)?x:[];
 const list=x=>arr(x).filter(y=>typeof y==='string').map(y=>y.trim()).filter(Boolean);
 const label=(base,reason)=>base.slice(0,-1)+': '+reason+']';
-const P=(text,nguon='tu-nhap',daDuyet=nguon==='tu-nhap')=>({loai:'doan',text,nguon,daDuyet});
+const P=(text,nguon=String(text).includes('Mẫu dự kiến:')?'may-sinh':'tu-nhap',daDuyet=nguon==='tu-nhap')=>({loai:'doan',text,nguon,daDuyet});
 const G=t=>P(t,'may-sinh',false);
 const T=(soBang,tenBang,cot,hang)=>({loai:'bang',soBang,tenBang,cot,hang});
 const F=(soHinh,chuThich,thieu)=>({loai:'hinh',soHinh,chuThich,anh:null,thieu});
@@ -29,8 +29,8 @@ function don(a={}){
  return {diaChi:txt(a.diaChi,C),dienThoai:txt(a.dienThoai,C),email:txt(a.email,C),taiLieuKemTheo:list(a.taiLieuKemTheo),noiNgayKy:txt(a.noiNgayKy)};
 }
 export function createDraft(input={}){
- const phongVan=INTERVIEW_QUESTIONS.map(q=>({...q,traLoi:txt(arr(input.phongVan).find(x=>x?.id===q.id)?.traLoi)}));
- const q=id=>phongVan[id-1].traLoi, ans=(id,f=C)=>P(q(id)||f);
+ const phongVan=INTERVIEW_QUESTIONS.map(q=>{const item=arr(input.phongVan).find(x=>x?.id===q.id),traLoi=txt(item?.traLoi);return {...q,traLoi,...(item?.mauDeXuat===true&&traLoi?{mauDeXuat:true}:{})};});
+ const q=id=>phongVan[id-1].traLoi, isSample=id=>phongVan[id-1].mauDeXuat===true, ans=(id,f=C)=>isSample(id)?G(q(id)||f):P(q(id)||f);
  const ten=txt(input.deTai?.ten,C), linhVuc=txt(input.deTai?.linhVuc,'Giáo dục tiểu học – Tin học'), vanDeGiaiQuyet=txt(input.deTai?.vanDeGiaiQuyet,q(2)||label(C,'vấn đề cần giải quyết'));
  const tacGia=(arr(input.tacGia).length?input.tacGia:[{}]).map((a,i)=>({hoTen:txt(a?.hoTen,C),noiCongTac:txt(a?.noiCongTac,C),chucVu:txt(a?.chucVu,'Giáo viên Tin học'),trinhDo:txt(a?.trinhDo,C),tiLe:txt(a?.tiLe,C),dienThoaiEmail:txt(a?.dienThoaiEmail,C),
  vaiTro:a?.vaiTro==='chu-tri'||a?.vaiTro==='dong-tac-gia'?a.vaiTro:i===0?'chu-tri':'dong-tac-gia',...(isObj(a?.donMau01)?{donMau01:don(a.donMau01)}:{})}));
@@ -41,13 +41,13 @@ export function createDraft(input={}){
  ['Đối chiếu kết quả và điều chỉnh','Đánh giá theo cùng tiêu chí ở các lượt.','Ghi nguồn số liệu, điều kiện so sánh và điểm chưa kiểm chứng; không tự kết luận hiệu quả.']
  ].flatMap(([name,a,b],i)=>[G('Gợi ý biện pháp '+(i+1)+'. '+name),G('a) Ý tưởng: '+a),G('b) Cách thực hiện: '+b),P('c) Kết quả hoặc sản phẩm: '+label(C,'chỉ ghi sản phẩm đã kiểm được')),F(i+1,'Minh họa biện pháp '+(i+1),label(E,'ảnh hoặc sản phẩm đã ẩn danh')),G('d) Điều kiện áp dụng: Ghi rõ thời lượng, thiết bị và người phụ trách sau khi xác nhận.')]);
  const map={
- '1':[P(ten)],'2':[P(linhVuc),P('Vấn đề sáng kiến giải quyết: '+vanDeGiaiQuyet),...(q(1)?[ans(1)]:[])],
+ '1':[P(ten)],'2':[P(linhVuc),(isSample(2)&&vanDeGiaiQuyet===q(2)?G('Vấn đề sáng kiến giải quyết: '+vanDeGiaiQuyet):P('Vấn đề sáng kiến giải quyết: '+vanDeGiaiQuyet)),...(q(1)?[ans(1)]:[])],
  '3':[T(null,'',['STT','Họ và tên','Nơi công tác (hoặc nơi thường trú)','Chức vụ','Trình độ chuyên môn (*)','Tỉ lệ (%) đóng góp vào việc tạo ra sáng kiến','Điện thoại, Email'],tacGia.map((a,i)=>[String(i+1),a.hoTen,a.noiCongTac,a.chucVu,a.trinhDo,a.tiLe,a.dienThoaiEmail])),P('(*) Ghi trình độ chuyên môn cao nhất. Rà điều kiện đóng góp của đồng tác giả trước khi nộp.')],
  '4':[P(txt(input.chuDauTu,label(C,'tên và địa chỉ chủ đầu tư hoặc xác nhận không có')))],'5':[ans(6,label(C,'tháng/năm và nơi áp dụng lần đầu'))],
  '6.1':[G('Gợi ý: Đối chiếu yêu cầu cần đạt môn Tin học với nhiệm vụ trong tiết dạy; chỉ nêu văn bản và học liệu đã kiểm tra.')],
  '6.2':[ans(2)],'6.3':[G('Gợi ý: Tách hạn chế do cách tổ chức, điều kiện thiết bị và thao tác; kiểm bằng quan sát thực tế.')],
  '6.4':[...(q(3)?[ans(3)]:[]),T(1,'Số liệu thực trạng trước khi áp dụng sáng kiến',['Nội dung','Số liệu trước khi áp dụng','Cách lấy số liệu'],[['Thời gian thực hiện đầu việc',S,C],['Mức hoàn thành nhiệm vụ',S,C],['Điều kiện thiết bị sử dụng',S,C]])],
- '6.5':[P(vanDeGiaiQuyet)],'6.6':[ans(4),T(2,'So sánh giải pháp đã biết với sáng kiến',['Giải pháp đã biết','Nhược điểm','Sáng kiến khắc phục'],[[C,C,C],[C,C,C]])],
+ '6.5':[isSample(2)&&vanDeGiaiQuyet===q(2)?G(vanDeGiaiQuyet):P(vanDeGiaiQuyet)],'6.6':[ans(4),T(2,'So sánh giải pháp đã biết với sáng kiến',['Giải pháp đã biết','Nhược điểm','Sáng kiến khắc phục'],[[C,C,C],[C,C,C]])],
  '7.1':[T(3,'Tiến trình thực hiện sáng kiến',['Thời gian','Công việc dự kiến hoặc đã xác nhận','Sản phẩm/minh chứng'],['Khảo sát thực trạng','Chuẩn bị giải pháp','Áp dụng thử','Đo và thu phản hồi'].map(x=>[C,x,E]))],
  '7.2':[G('Gợi ý mục tiêu: Học sinh thực hiện được nhiệm vụ Tin học; giáo viên có tiêu chí theo dõi; đồng nghiệp có thể dùng lại khi đủ điều kiện.')],
  '7.3':[...(q(5)?[ans(5)]:[]),...measures],

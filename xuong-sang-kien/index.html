@@ -392,7 +392,7 @@ html[data-skin="ubuntu"][data-glass-eff="light"][data-theme="light"] .welcome{ba
 html[data-skin="ubuntu"][data-glass-eff="light"][data-theme="auto"]{--glass:rgba(255,253,250,.96);--glass2:#fff}
 html[data-skin="ubuntu"][data-glass-eff="light"][data-theme="auto"] .welcome{background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(255,246,240,.95))}
 }
-.welcome .w-actions{width:100%;align-items:stretch;flex-wrap:wrap}.oneform{display:grid;gap:10px;text-align:left;width:100%;min-width:0}.oneform label{font-weight:800;color:var(--ink)}.oneform textarea{width:100%;min-height:80px;box-sizing:border-box}.oneform .btn{width:100%;justify-content:center;white-space:normal}.oneform .hint{margin:0;font-size:13px}.oneform #oneMore{display:flex;gap:8px;flex-wrap:wrap}.oneform #oneMore[hidden]{display:none}.oneform #oneMore .btn{flex:1 1 130px}</style>
+.welcome .w-actions{width:100%;align-items:stretch;flex-wrap:wrap}.oneform{display:grid;gap:10px;text-align:left;width:100%;min-width:0}.oneform label{font-weight:800;color:var(--ink)}.oneform textarea{width:100%;min-height:80px;box-sizing:border-box}.oneform .btn{width:100%;justify-content:center;white-space:normal}.oneform .hint{margin:0;font-size:13px}.oneform #oneMore{display:flex;gap:8px;flex-wrap:wrap}.oneform #oneMore[hidden]{display:none}.oneform #oneMore .btn{flex:1 1 130px}.sample-options{display:grid;gap:8px;margin-top:10px;min-width:0}.sample-options .btn{white-space:normal;line-height:1.5;text-align:left;justify-content:flex-start;font-size:.88rem;font-weight:500;width:100%;min-width:0;overflow-wrap:anywhere;max-width:100%;padding:9px 12px}.sample-options .btn.is-used{opacity:.8;border-style:dashed}.sample-label{font-size:12px;font-weight:700;color:var(--muted);margin:0}.sample-editor{margin-top:8px;max-width:100%;min-width:0}.sample-editor summary,.section-samples summary{cursor:pointer;font-weight:700;color:var(--primary);padding:8px 0;min-height:36px;overflow-wrap:anywhere}.sample-editor textarea{display:block;width:100%;min-height:90px;box-sizing:border-box;margin:6px 0;resize:vertical}.section-samples{margin:6px 0 12px;border-top:1px solid var(--line);min-width:0}.quicktips{overflow-wrap:anywhere}.quicktip-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}.quicktip-actions .btn{white-space:normal;min-width:0;overflow-wrap:anywhere}.sample-options button:focus-visible,.sample-editor summary:focus-visible,.section-samples summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.sample-editor .row{flex-wrap:wrap}</style>
 </head>
 <body class="welcome-open">
 <header class="top"><div class="topin">
@@ -475,7 +475,7 @@ html[data-skin="ubuntu"][data-glass-eff="light"][data-theme="auto"] .welcome{bac
 
 <nav class="steps" aria-label="Năm bước soạn sáng kiến" id="steps"></nav>
 
-<section class="panel" data-panel="1"><h2>1. Tên đề tài</h2><p class="lead">Chỉ nhập tên cũng mở được khung đầy đủ. Tên gợi ý chỉ để thầy sửa và chốt, không tự thành việc đã làm.</p>
+<section class="panel" data-panel="1"><h2>1. Tên đề tài</h2><p class="lead">Nhập tên đề tài để nhận mẫu gợi ý theo ngữ cảnh ở các bước sau. Mẫu dự kiến có thể chỉnh sửa, chưa xác nhận việc đã làm.</p>
 <div class="grid">
 <div class="field full"><label for="ten">Tên sáng kiến</label><input id="ten" placeholder="Ví dụ: Biện pháp ứng dụng … cho học sinh lớp … tại Trường Tiểu học Huỳnh Ngọc Huệ"><div class="hint">Mẫu tên đã dùng: Biện pháp + ứng dụng/giải pháp + đối tượng + tại đơn vị.</div></div>
 <div class="field"><label for="namHoc">Năm học</label><select id="namHoc"><option>2026-2027</option><option>2027-2028</option></select></div>
@@ -487,25 +487,25 @@ html[data-skin="ubuntu"][data-glass-eff="light"][data-theme="auto"] .welcome{bac
 <div class="suggest"><strong>Gợi ý chỉnh tên</strong><div id="suggestions" class="hint">Nhập tên đề tài, xưởng gợi ý ba cách viết gọn để thầy chọn hoặc tự sửa.</div></div>
 <div class="nav"><span></span><button class="btn primary" data-go="2">Tiếp: Phỏng vấn ngắn</button></div></section>
 
-<section class="panel" data-panel="2"><h2>2. Phỏng vấn ngắn</h2><p class="lead">Trả lời cụt cũng được, bỏ trống cũng được. Câu bỏ trống sẽ nhận nhãn giữ chỗ ở bản thảo, không bị điền thay.</p>
+<section class="panel" data-panel="2"><h2>2. Phỏng vấn ngắn</h2><p class="lead">Chọn một câu mẫu theo đề tài rồi chỉnh trực tiếp trong ô. Đổi mẫu chưa sửa bằng một chạm; nếu ô có nội dung sửa tay, mẫu mới được thêm dòng, không ghi đè. Mẫu là dự kiến, không tự duyệt hoặc xác nhận dữ kiện.</p>
 <div class="mode"><button id="mode10" aria-pressed="true">Đủ 10 câu</button><button id="mode4" aria-pressed="false">Rút gọn 4 ý</button></div>
 <div id="questions"></div>
 <div class="nav"><button class="btn ghost" data-go="1">Quay lại</button><button class="btn primary" data-go="3">Tiếp: Xem bản thảo</button></div></section>
 
 <section class="panel" data-panel="3"><h2>3. Bản thảo đúng khuôn</h2><p class="lead">Mẫu 01 nằm trong đơn, bản mô tả đủ 11 mục Mẫu 03 cùng các mục nhỏ, bảng và ô hình do lõi sinh. Phần máy sinh để chữ đỏ tới khi thầy duyệt từng khối; nhãn vàng là chỗ cần số thật hoặc minh chứng.</p>
 <div class="draft-note"><strong>Nguyên tắc trung thực:</strong> gợi ý không viết như việc “đã làm”. Chưa đo thì giữ <span class="label">[CẦN SỐ LIỆU]</span>, chưa chắc thì <span class="label">[CHƯA XÁC NHẬN]</span>, thiếu ảnh/phiếu thì <span class="label">[MINH CHỨNG BỔ SUNG]</span>.</div>
-<div id="draft"></div>
+<div class="draft-note quicktips"><strong>Sửa nhanh</strong>: mở “Gợi ý theo đề tài” tại từng mục để thêm nội dung dự kiến; mở “Sửa nội dung” để chỉnh một đoạn. Chọn mẫu không thay đoạn cũ, không tự duyệt. Mục đã sửa trực tiếp được giữ khi chỉnh câu trả lời ở bước 2.</div><div id="draft"></div>
 <div class="nav"><button class="btn ghost" data-go="2">Quay lại</button><button class="btn primary" data-go="4">Tiếp: Bảng kiểm</button></div></section>
 
 <section class="panel" data-panel="4"><h2>4. Còn thiếu gì trước khi nộp?</h2><p class="lead">Tick dần tới hạn nộp. Còn nhãn giữ chỗ thì vẫn xuất được bản nháp, nhưng chưa nên nộp bản chính.</p>
 <div class="stats"><div class="stat"><b id="doneCount">0/19</b><span>Mục đã xong</span></div><div class="stat"><b id="nSo">0</b><span>[CẦN SỐ LIỆU]</span></div><div class="stat"><b id="nXn">0</b><span>[CHƯA XÁC NHẬN]</span></div><div class="stat"><b id="nMc">0</b><span>[MINH CHỨNG BỔ SUNG]</span></div></div>
 <div class="progress" aria-label="Tiến độ bảng kiểm"><div class="bar" id="bar"></div></div>
-<div id="checks"></div>
+<div id="checkHints" class="draft-note quicktips" aria-live="polite"></div><div id="checks"></div>
 <p class="hint">Mốc Kế hoạch 105: nộp Tổ chuyên môn 01/02–10/02/2027; Hội đồng trường 11/02–18/02/2027; hồ sơ 02 bộ giấy và 01 PDF.</p>
 <div class="nav"><button class="btn ghost" data-go="3">Quay lại</button><button class="btn primary" data-go="5">Tiếp: Xuất hồ sơ</button></div></section>
 
 <section class="panel" data-panel="5"><h2>5. Xuất hồ sơ</h2><p class="lead">Xuất Word đúng thể thức, JSON chuẩn để chuyển máy, hoặc chép yêu cầu viết nháp. Còn nhãn giữ chỗ vẫn xuất được bản nháp để rà, chưa nên nộp bản chính.</p>
-<div class="alert" id="exportAlert"></div>
+<div class="alert" id="exportAlert"></div><div id="exportHints" class="draft-note quicktips" aria-live="polite"></div>
 <div class="export-grid">
 <div class="export"><h3>Bản nháp JSON</h3><p>Chuẩn <strong>xuong-sang-kien/v1</strong> để chuyển giữa MacBook, iPad, iPhone và máy phòng Tin.</p><button class="btn primary" id="exportJson">Xuất JSON</button> <label class="btn ghost" for="importJson" style="display:inline-block">Nhập JSON</label><input id="importJson" type="file" accept="application/json,.json" hidden></div>
 <div class="export"><h3>Chép yêu cầu viết nháp</h3><p>Tạo sẵn yêu cầu kèm khuôn để dán vào trợ lý đang dùng, rồi dán kết quả về rà. Không cần khóa API.</p><button class="btn primary" id="copyPrompt">Chép yêu cầu</button></div>
@@ -541,7 +541,7 @@ const txt=(x,f='')=>typeof x==='string'&&x.trim()?x.trim():typeof x==='number'&&
 const arr=x=>Array.isArray(x)?x:[];
 const list=x=>arr(x).filter(y=>typeof y==='string').map(y=>y.trim()).filter(Boolean);
 const label=(base,reason)=>base.slice(0,-1)+': '+reason+']';
-const P=(text,nguon='tu-nhap',daDuyet=nguon==='tu-nhap')=>({loai:'doan',text,nguon,daDuyet});
+const P=(text,nguon=String(text).includes('Mẫu dự kiến:')?'may-sinh':'tu-nhap',daDuyet=nguon==='tu-nhap')=>({loai:'doan',text,nguon,daDuyet});
 const G=t=>P(t,'may-sinh',false);
 const T=(soBang,tenBang,cot,hang)=>({loai:'bang',soBang,tenBang,cot,hang});
 const F=(soHinh,chuThich,thieu)=>({loai:'hinh',soHinh,chuThich,anh:null,thieu});
@@ -553,8 +553,8 @@ function don(a={}){
  return {diaChi:txt(a.diaChi,C),dienThoai:txt(a.dienThoai,C),email:txt(a.email,C),taiLieuKemTheo:list(a.taiLieuKemTheo),noiNgayKy:txt(a.noiNgayKy)};
 }
 function createDraft(input={}){
- const phongVan=INTERVIEW_QUESTIONS.map(q=>({...q,traLoi:txt(arr(input.phongVan).find(x=>x?.id===q.id)?.traLoi)}));
- const q=id=>phongVan[id-1].traLoi, ans=(id,f=C)=>P(q(id)||f);
+ const phongVan=INTERVIEW_QUESTIONS.map(q=>{const item=arr(input.phongVan).find(x=>x?.id===q.id),traLoi=txt(item?.traLoi);return {...q,traLoi,...(item?.mauDeXuat===true&&traLoi?{mauDeXuat:true}:{})};});
+ const q=id=>phongVan[id-1].traLoi, isSample=id=>phongVan[id-1].mauDeXuat===true, ans=(id,f=C)=>isSample(id)?G(q(id)||f):P(q(id)||f);
  const ten=txt(input.deTai?.ten,C), linhVuc=txt(input.deTai?.linhVuc,'Giáo dục tiểu học – Tin học'), vanDeGiaiQuyet=txt(input.deTai?.vanDeGiaiQuyet,q(2)||label(C,'vấn đề cần giải quyết'));
  const tacGia=(arr(input.tacGia).length?input.tacGia:[{}]).map((a,i)=>({hoTen:txt(a?.hoTen,C),noiCongTac:txt(a?.noiCongTac,C),chucVu:txt(a?.chucVu,'Giáo viên Tin học'),trinhDo:txt(a?.trinhDo,C),tiLe:txt(a?.tiLe,C),dienThoaiEmail:txt(a?.dienThoaiEmail,C),
  vaiTro:a?.vaiTro==='chu-tri'||a?.vaiTro==='dong-tac-gia'?a.vaiTro:i===0?'chu-tri':'dong-tac-gia',...(isObj(a?.donMau01)?{donMau01:don(a.donMau01)}:{})}));
@@ -565,13 +565,13 @@ function createDraft(input={}){
  ['Đối chiếu kết quả và điều chỉnh','Đánh giá theo cùng tiêu chí ở các lượt.','Ghi nguồn số liệu, điều kiện so sánh và điểm chưa kiểm chứng; không tự kết luận hiệu quả.']
  ].flatMap(([name,a,b],i)=>[G('Gợi ý biện pháp '+(i+1)+'. '+name),G('a) Ý tưởng: '+a),G('b) Cách thực hiện: '+b),P('c) Kết quả hoặc sản phẩm: '+label(C,'chỉ ghi sản phẩm đã kiểm được')),F(i+1,'Minh họa biện pháp '+(i+1),label(E,'ảnh hoặc sản phẩm đã ẩn danh')),G('d) Điều kiện áp dụng: Ghi rõ thời lượng, thiết bị và người phụ trách sau khi xác nhận.')]);
  const map={
- '1':[P(ten)],'2':[P(linhVuc),P('Vấn đề sáng kiến giải quyết: '+vanDeGiaiQuyet),...(q(1)?[ans(1)]:[])],
+ '1':[P(ten)],'2':[P(linhVuc),(isSample(2)&&vanDeGiaiQuyet===q(2)?G('Vấn đề sáng kiến giải quyết: '+vanDeGiaiQuyet):P('Vấn đề sáng kiến giải quyết: '+vanDeGiaiQuyet)),...(q(1)?[ans(1)]:[])],
  '3':[T(null,'',['STT','Họ và tên','Nơi công tác (hoặc nơi thường trú)','Chức vụ','Trình độ chuyên môn (*)','Tỉ lệ (%) đóng góp vào việc tạo ra sáng kiến','Điện thoại, Email'],tacGia.map((a,i)=>[String(i+1),a.hoTen,a.noiCongTac,a.chucVu,a.trinhDo,a.tiLe,a.dienThoaiEmail])),P('(*) Ghi trình độ chuyên môn cao nhất. Rà điều kiện đóng góp của đồng tác giả trước khi nộp.')],
  '4':[P(txt(input.chuDauTu,label(C,'tên và địa chỉ chủ đầu tư hoặc xác nhận không có')))],'5':[ans(6,label(C,'tháng/năm và nơi áp dụng lần đầu'))],
  '6.1':[G('Gợi ý: Đối chiếu yêu cầu cần đạt môn Tin học với nhiệm vụ trong tiết dạy; chỉ nêu văn bản và học liệu đã kiểm tra.')],
  '6.2':[ans(2)],'6.3':[G('Gợi ý: Tách hạn chế do cách tổ chức, điều kiện thiết bị và thao tác; kiểm bằng quan sát thực tế.')],
  '6.4':[...(q(3)?[ans(3)]:[]),T(1,'Số liệu thực trạng trước khi áp dụng sáng kiến',['Nội dung','Số liệu trước khi áp dụng','Cách lấy số liệu'],[['Thời gian thực hiện đầu việc',S,C],['Mức hoàn thành nhiệm vụ',S,C],['Điều kiện thiết bị sử dụng',S,C]])],
- '6.5':[P(vanDeGiaiQuyet)],'6.6':[ans(4),T(2,'So sánh giải pháp đã biết với sáng kiến',['Giải pháp đã biết','Nhược điểm','Sáng kiến khắc phục'],[[C,C,C],[C,C,C]])],
+ '6.5':[isSample(2)&&vanDeGiaiQuyet===q(2)?G(vanDeGiaiQuyet):P(vanDeGiaiQuyet)],'6.6':[ans(4),T(2,'So sánh giải pháp đã biết với sáng kiến',['Giải pháp đã biết','Nhược điểm','Sáng kiến khắc phục'],[[C,C,C],[C,C,C]])],
  '7.1':[T(3,'Tiến trình thực hiện sáng kiến',['Thời gian','Công việc dự kiến hoặc đã xác nhận','Sản phẩm/minh chứng'],['Khảo sát thực trạng','Chuẩn bị giải pháp','Áp dụng thử','Đo và thu phản hồi'].map(x=>[C,x,E]))],
  '7.2':[G('Gợi ý mục tiêu: Học sinh thực hiện được nhiệm vụ Tin học; giáo viên có tiêu chí theo dõi; đồng nghiệp có thể dùng lại khi đủ điều kiện.')],
  '7.3':[...(q(5)?[ans(5)]:[]),...measures],
@@ -2634,10 +2634,122 @@ function makeOneClickDraft(title,previous=null){
  return {draft:normalizeDraft(d),matched:!!hit,topic:p.title};
 }
 
+
+/* Mẫu theo nội dung đề tài. Chỉ là phương án dự kiến (không tự xác nhận kết quả). */
+const INTERVIEW_SAMPLE_MARK='Mẫu dự kiến: ';
+const INTERVIEW_SAMPLE_METRICS={
+ python:['mức đúng của chương trình theo từng nhóm Test/Subtest','lỗi đọc dữ liệu, điều kiện biên và kiểu dữ liệu','thời gian soạn, rà đề và chấm thử'],
+ scratch:['sự kiện, trạng thái ban đầu và hành vi kết thúc','khả năng giải thích, thử và sửa dự án Scratch','thời gian xử lý lỗi hoặc số ca kiểm đạt'],
+ logic:['khả năng đọc ràng buộc, biểu diễn và lập luận','mức đếm đủ trường hợp, kiểm đáp án, tìm phản ví dụ','thời gian giải và mức tự hoàn thành nhiệm vụ'],
+ safety:['khả năng nhận ra dấu hiệu rủi ro và dừng hành động','cách lý giải quyết định an toàn và tìm trợ giúp','mức vận dụng khi tình huống thay đổi'],
+ ai:['mức nhận biết nội dung AI chưa kiểm chứng','khả năng kiểm nguồn và điều chỉnh học liệu','thời gian rà soát, số lỗi cần sửa'],
+ games:['mức tham gia và hoàn thành nhiệm vụ học tập','khả năng giải thích lựa chọn trong trò chơi','kết quả câu kiểm tra ngắn sau hoạt động'],
+ spreadsheet:['mức nhập dữ liệu, công thức và đọc bảng','khả năng truy nguyên lỗi tham chiếu hoặc tính toán','thời gian hoàn thành sản phẩm bảng tính'],
+ text:['mức tổ chức bố cục và trình bày văn bản','khả năng tạo, chỉnh sửa và lưu sản phẩm số','mức tự hoàn thành nhiệm vụ trình bày'],
+ offline:['khả năng mở học liệu và làm bài khi mất mạng','tình trạng máy, lưu tệp và phục hồi sản phẩm','thời gian chuẩn bị, ghi nhận và xử lý sự cố'],
+ assessment:['số nhiệm vụ thực hành có tiêu chí rõ','khả năng tự giải thích, tìm và sửa lỗi','thời gian phản hồi, mức nhất quán đánh giá'],
+ inclusion:['mức hoàn thành từng nhiệm vụ phân hóa','mức hỗ trợ cần thiết và khả năng tự thao tác','sự tiến bộ theo tiêu chí chung trước và sau'],
+ resources:['mức phù hợp học liệu với mục tiêu tiết học','khả năng mở, dùng và sửa học liệu','thời gian chuẩn bị, khả năng dùng lại'],
+ foundation:['mức sử dụng bàn phím, chuột và quản lý tệp','khả năng nhận biết và tự sửa lỗi thao tác','thời gian thực hiện nhiệm vụ thao tác máy']
+};
+function lowerSampleStart(t){return t?t.charAt(0).toLocaleLowerCase('vi')+t.slice(1):t;}
+function sampleContext(title){
+ const p=chooseTopic(String(title||''));
+ const subject=p?lowerSampleStart(p.title):(String(title||'').trim()||'nhiệm vụ Tin học tiểu học');
+ const measures=p?p.measures.map(m=>m.name):['xác định nhiệm vụ phù hợp','thiết kế học liệu và tổ chức thực hành','quan sát, phản hồi và điều chỉnh'];
+ const m=INTERVIEW_SAMPLE_METRICS[p?.id]||['mức hoàn thành nhiệm vụ thực hành','khả năng giải thích, tự sửa lỗi','thời gian thực hiện và mức hỗ trợ'];
+ return {p,subject,measures,m};
+}
+function interviewSamples(title,id){
+ const {p,subject,measures,m}=sampleContext(title);
+ const option={
+  1:[
+   'Đối tượng dự kiến: học sinh tiểu học phù hợp với hoạt động '+subject+'. [CHƯA XÁC NHẬN: lớp, số học sinh và phạm vi áp dụng].',
+   'Đối tượng dự kiến: giáo viên Tin học tổ chức hoạt động '+subject+'; học sinh tham gia thực hành theo nhiệm vụ. [CHƯA XÁC NHẬN: đơn vị và đối tượng thực tế].',
+   'Có thể áp dụng cho nhóm học sinh cần củng cố hoặc luyện tập theo nội dung '+subject+'. [CHƯA XÁC NHẬN: nhóm, lớp và nơi thực hiện].'
+  ],
+  2:[
+   'Vấn đề cần khảo sát là khó theo dõi '+m[0]+', vì vậy cần nhiệm vụ rõ tiêu chí và phản hồi phù hợp. [CHƯA XÁC NHẬN: mức độ khó khăn thực tế].',
+   'Cần kiểm tra liệu '+m[1]+' có còn gây vướng mắc trong dạy học hay không; từ đó lựa chọn biện pháp khắc phục. [CHƯA XÁC NHẬN: quan sát ban đầu].',
+   'Cần xem xét '+m[2]+' để xác định khâu còn tốn công. [CHƯA XÁC NHẬN: thực trạng tại đơn vị].'
+  ],
+  3:[
+   'Dự kiến khảo sát bằng bài thực hành và phiếu quan sát '+m[0]+'. [CẦN SỐ LIỆU: kết quả trước khi áp dụng].',
+   'Dự kiến lập nhật ký về '+m[2]+' và lưu điều kiện thực hiện. [CẦN SỐ LIỆU: thời gian/giá trị đo thực tế].',
+   'Dự kiến thu sản phẩm học tập ẩn danh và phân loại '+m[1]+'. [CẦN SỐ LIỆU: số sản phẩm, loại lỗi và nguồn đo].'
+  ],
+  4:[
+   'Cần đối chiếu cách làm hiện có với phương án '+measures[0]+'. [CHƯA XÁC NHẬN: tên, hạn chế của giải pháp đang áp dụng].',
+   'Dự kiến khảo sát quy trình chuẩn bị học liệu, tổ chức thực hành và phản hồi để xác định điểm cần cải tiến liên quan '+subject+'. [CHƯA XÁC NHẬN: quy trình cũ thực tế].',
+   'Cần so sánh các công cụ hoặc cách dạy từng dùng theo cùng tiêu chí '+m[0]+'. [CHƯA XÁC NHẬN: công cụ và hạn chế thực tế].'
+  ],
+  5:[
+   'Biện pháp đề xuất: '+measures.map((x,i)=>(i+1)+') '+x).join('; ')+'. [CHƯA XÁC NHẬN: biện pháp đã thực hiện].',
+   'Dự kiến '+lowerSampleStart(measures[0])+', tiếp theo '+lowerSampleStart(measures[1])+', sau đó thử trong nhiệm vụ phù hợp và ghi nhận kết quả theo '+m[0]+'. [CHƯA XÁC NHẬN: tiến trình thực tế].',
+   'Dự kiến tổ chức một hoạt động minh họa '+subject+', phân hóa nhiệm vụ, cho học sinh tự kiểm sản phẩm, phản hồi theo '+m[1]+', rồi điều chỉnh học liệu. [CHƯA XÁC NHẬN: hoạt động đã diễn ra].'
+  ],
+  6:[
+   'Dự kiến thử với một nhóm học sinh phù hợp trong hoạt động '+subject+'. [CHƯA XÁC NHẬN: ngày bắt đầu, địa điểm, thời lượng].',
+   'Dự kiến triển khai theo các giai đoạn: khảo sát, thiết kế, dùng thử, đối chiếu và điều chỉnh. [CHƯA XÁC NHẬN: mốc thực tế từng giai đoạn].',
+   'Thời điểm, đơn vị và phạm vi áp dụng chưa được ghi nhận. [CHƯA XÁC NHẬN: bổ sung ngày, nơi và thời gian đã áp dụng nếu có].'
+  ],
+  7:[
+   'Điểm mới đề xuất là kết hợp '+lowerSampleStart(measures[0])+' với '+lowerSampleStart(measures[1])+' trong một quy trình. [CHƯA XÁC NHẬN: kết quả đối chiếu cách làm đã có].',
+   'Dự kiến dùng '+m[0]+' để chọn hoạt động củng cố theo lỗi hoặc mức hỗ trợ, thay vì chỉ dựa vào kết quả cuối. [CHƯA XÁC NHẬN: tính mới tại đơn vị].',
+   'Cần đối chiếu học liệu, cách tổ chức '+subject+' và tiêu chí phản hồi với giải pháp đã biết trước khi kết luận tính mới. [CHƯA XÁC NHẬN: đối chiếu thực tế].'
+  ],
+  8:[
+   'Dự kiến so sánh '+m[0]+' trước và sau bằng nhiệm vụ tương đương. [CẦN SỐ LIỆU: giá trị trước, sau và mẫu số].',
+   'Có thể ghi nhận thay đổi về '+m[2]+' bằng cùng cách đo ở hai lượt. [CẦN SỐ LIỆU: thời gian và kết quả thực tế].',
+   'Chưa có dữ liệu để kết luận hiệu quả. Dự kiến đối chiếu '+m[1]+' và ghi rõ điều kiện học tập. [CẦN SỐ LIỆU: kết quả đã xác minh].'
+  ],
+  9:[
+   'Minh chứng dự kiến: kế hoạch hoạt động '+subject+', học liệu/bài mẫu và sản phẩm thực hành đã ẩn danh. [MINH CHỨNG BỔ SUNG: tệp hoặc ảnh thật được phép sử dụng].',
+   'Minh chứng dự kiến: phiếu quan sát '+m[0]+', bảng đối chiếu trước–sau và cách đo. [MINH CHỨNG BỔ SUNG: phiếu và số liệu đã thu].',
+   'Minh chứng dự kiến: biên bản dùng thử, ảnh minh họa giao diện không chứa dữ liệu riêng và ý kiến đồng nghiệp. [MINH CHỨNG BỔ SUNG: tài liệu đã xác nhận].'
+  ],
+  10:[
+   'Đề xuất chuyển giao học liệu và tiêu chí '+subject+' cho đồng nghiệp có điều kiện sử dụng phù hợp. [CHƯA XÁC NHẬN: tác giả, đơn vị/người áp dụng thử].',
+   'Dữ liệu học sinh dự kiến được ẩn danh khi đưa vào hồ sơ; chỉ dùng minh chứng được phép. [CHƯA XÁC NHẬN: danh mục bảo mật và tác giả thực tế].',
+   'Dự kiến đóng gói hướng dẫn sử dụng và nhiệm vụ mẫu '+subject+' để đồng nghiệp dùng thử. [CHƯA XÁC NHẬN: người tham gia, đồng tác giả hoặc thông tin bảo mật].'
+  ]
+ };
+ return (option[id]||[]).map(t=>INTERVIEW_SAMPLE_MARK+t);
+}
+function sectionSamples(title,number){
+ const {p,subject,measures,m}=sampleContext(title);
+ const map={
+ '4':[
+   INTERVIEW_SAMPLE_MARK+'[CHƯA XÁC NHẬN: tên, địa chỉ chủ đầu tư tạo ra sáng kiến, nếu có]. Không tự xác định chủ đầu tư từ tên đề tài.',
+   INTERVIEW_SAMPLE_MARK+'Cần rà thông tin về nguồn lực, tổ chức/cá nhân đầu tư tạo ra sáng kiến. [CHƯA XÁC NHẬN: thông tin chủ đầu tư hoặc xác nhận không có].'
+ ],
+ '5':interviewSamples(title,6),
+ '6.1':[
+   INTERVIEW_SAMPLE_MARK+(p?.basis||('Tổ chức '+subject+' cần gắn mục tiêu học tập, nhiệm vụ thực hành và tiêu chí quan sát.')),
+   INTERVIEW_SAMPLE_MARK+'Cơ sở của giải pháp là sử dụng hoạt động vừa sức, sản phẩm có thể kiểm tra và phản hồi dựa trên tiêu chí '+m[0]+'. [CHƯA XÁC NHẬN: tài liệu, căn cứ chuyên môn đã đối chiếu].'
+ ],
+ '6.2':interviewSamples(title,2),'6.3':interviewSamples(title,2).map((t,i)=>i===0?INTERVIEW_SAMPLE_MARK+'Nguyên nhân cần khảo sát: điều kiện tổ chức nhiệm vụ, mức hiểu yêu cầu và phản hồi liên quan '+m[1]+'. [CHƯA XÁC NHẬN: nguyên nhân thực tế].':t),
+ '6.4':interviewSamples(title,3),'6.5':interviewSamples(title,2),'6.6':interviewSamples(title,4),
+ '7.1':interviewSamples(title,6),'7.2':[
+   INTERVIEW_SAMPLE_MARK+(p?.goal||('Mục tiêu là giúp học sinh thực hiện '+subject+' và tự kiểm được sản phẩm.')),
+   INTERVIEW_SAMPLE_MARK+'Mục tiêu đề xuất: làm rõ tiêu chí '+m[0]+', tạo cơ hội thực hành và hỗ trợ sửa lỗi; đánh giá lại sau khi áp dụng.'
+ ],'7.3':interviewSamples(title,5),'7.4':[
+   INTERVIEW_SAMPLE_MARK+'Điều kiện cần có: học liệu phù hợp '+subject+', thiết bị/tệp mẫu, thời gian thực hành và tiêu chí đánh giá. [CHƯA XÁC NHẬN: nguồn lực hiện có].',
+   INTERVIEW_SAMPLE_MARK+'Dự kiến kiểm thử học liệu trên máy đại diện trước khi tổ chức; chuẩn bị phương án thay thế khi mất mạng. [CHƯA XÁC NHẬN: điều kiện thực tế].'
+ ],'7.5':interviewSamples(title,8),'8.1':interviewSamples(title,7),'8.2':interviewSamples(title,7),'8.3':interviewSamples(title,4),'8.4':interviewSamples(title,7),
+ '9.1':interviewSamples(title,8),'9.2':interviewSamples(title,8),'9.3':interviewSamples(title,9),'9.4':interviewSamples(title,8),
+ '10.1':interviewSamples(title,6),'10.2':interviewSamples(title,10),'10.3':interviewSamples(title,10),'10.4':interviewSamples(title,10),'11':[
+   interviewSamples(title,10)[1],
+   INTERVIEW_SAMPLE_MARK+'Dự kiến chỉ đưa học liệu và sản phẩm đã ẩn danh vào hồ sơ; không công khai khóa truy cập, dữ liệu chấm chưa công bố hoặc nội dung nhận diện. [CHƯA XÁC NHẬN: phạm vi thông tin bảo mật thực tế].'
+ ]
+ };
+ return map[number]||[];
+}
+
 const STEP_NAMES=["Tên đề tài","Phỏng vấn","Bản thảo","Bảng kiểm","Xuất hồ sơ"];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let step=1, quick=false, draft=null, inputsDirty=true;
-const answers={}; QUESTIONS.forEach(q=>answers[q.id]="");
+const answers={},answerSuggested={}; QUESTIONS.forEach(q=>answers[q.id]="");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mark=s=>esc(s).replace(/\[(CẦN SỐ LIỆU|CHƯA XÁC NHẬN|MINH CHỨNG BỔ SUNG)([^\]]*)\]/g,'<span class="label">[$1$2]</span>');
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800)}
@@ -2671,7 +2783,7 @@ function collectInput(){
     deTai:{ten:$("#ten").value.trim(),tenGoiY:suggestions(),linhVuc:$("#linhVuc").value.trim(),vanDeGiaiQuyet:$("#vanDe").value.trim()},
     tacGia:[tacGia0,...(old?.tacGia?.slice(1)||[])],
     donMau01:don,
-    phongVan:QUESTIONS.map(q=>({id:q.id,traLoi:(answers[q.id]||"").trim()})),
+    phongVan:QUESTIONS.map(q=>({id:q.id,traLoi:(answers[q.id]||"").trim(),...(answerSuggested[q.id]&&(answers[q.id]||"").trim()?{mauDeXuat:true}:{})})),
     phuLuc:old?.phuLuc||undefined,
     bangKiem:CHECKS.map((c,i)=>({nhom:c[0],muc:c[1],xong:!!document.querySelector(`[data-check="${i}"]`)?.checked}))
   };
@@ -2698,15 +2810,33 @@ function renderSteps(){
     if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
 }
 function go(n){step=n;$$(".panel").forEach(p=>p.classList.toggle("active",+p.dataset.panel===n));
-  renderSteps();if(n===3)renderDraft();if(n===4)renderStats();if(n===5)renderExport();
+  renderSteps();if(n===2)renderQuestions();if(n===3)renderDraft();if(n===4)renderStats();if(n===5)renderExport();
   save();window.scrollTo({top:0,behavior:"smooth"})}
+
+function quickAppend(previous,next){
+ const a=String(previous||'');const b=String(next||'').trim();
+ if(!b||a.includes(b))return a;
+ return a.trim()?a+'\n'+b:b;
+}
+function sampleButtons(items,kind,id,value=''){
+ return '<div class="sample-options"><p class="sample-label">'+(kind==='question'?'Chạm để điền / thêm mẫu dự kiến':'Chạm để thêm đoạn dự kiến')+'</p>'+items.map((x,i)=>`<button type="button" class="btn small ghost${value.includes(x)?' is-used':''}" aria-label="${kind==='question'?'Chọn mẫu câu '+id:'Thêm mẫu mục '+id} · ${i+1}" data-${kind==='question'?'qsample':'ssample'}="${esc(id)}:${i}">${esc(x)}</button>`).join('')+'</div>';
+}
 function renderQuestions(syncDom=true){
-  // Ghi lại ô đang hiện trước khi vẽ lại khi đổi chế độ; khi vừa nhập JSON/nạp nháp
-  // phải vẽ từ answers mới, không để ô cũ trên màn hình ghi đè dữ liệu vừa nhập.
-  if(syncDom)$$("[data-q]").forEach(t=>answers[+t.dataset.q]=t.value);
+  if(syncDom)$$("[data-q]").forEach(t=>{const id=+t.dataset.q;answers[id]=t.value;if(!t.value.trim())delete answerSuggested[id]});
+  const title=$("#ten").value;
   $("#questions").innerHTML=QUESTIONS.filter(q=>!quick||SHORT_QUESTION_IDS.includes(q.id)).map(q=>
-    `<div class="q"><div class="meta">Câu ${q.id} · Đổ vào ${q.into}</div><h3>${esc(q.q)}</h3><textarea data-q="${q.id}" placeholder="Trả lời cụt cũng được, bỏ trống thì giữ nhãn chờ bổ sung.">${esc(answers[q.id]||"")}</textarea></div>`).join("");
-  $$("[data-q]").forEach(t=>t.oninput=()=>{answers[+t.dataset.q]=t.value;markDirty()});
+    `<div class="q"><div class="meta">Câu ${q.id} · Đổ vào ${q.into}</div><h3>${esc(q.q)}</h3><textarea data-q="${q.id}" placeholder="Tự viết hoặc chạm một mẫu dưới đây.">${esc(answers[q.id]||"")}</textarea>${sampleButtons(interviewSamples(title,q.id),'question',String(q.id),answers[q.id]||'')}</div>`).join("");
+  $$("[data-q]").forEach(t=>t.oninput=()=>{const id=+t.dataset.q;answers[id]=t.value;if(!t.value.trim())delete answerSuggested[id];markDirty()});
+  $$("[data-qsample]").forEach(b=>b.onclick=()=>{
+    const [id,i]=b.dataset.qsample.split(':').map(Number);
+    const t=document.querySelector('[data-q="'+id+'"]'),x=interviewSamples($("#ten").value,id)[i];
+    if(!t||!x)return;
+    const opts=interviewSamples($("#ten").value,id);
+    const unchanged=opts.includes(t.value);
+    const next=unchanged?x:quickAppend(t.value,x);
+    if(next===t.value){toast('Mẫu đã có trong câu trả lời; không thêm trùng.');return;}
+    t.value=next;answers[id]=next;answerSuggested[id]=true;b.parentElement?.querySelectorAll('[data-qsample]').forEach((btn,j)=>btn.classList.toggle('is-used',next.includes(opts[j])));markDirty();toast('Đã điền mẫu dự kiến; thầy có thể chỉnh sửa trong ô.');
+  });
 }
 function renderSuggestions(){const s=suggestions();
   $("#suggestions").innerHTML=s.length?s.map(x=>`<button class="btn small ghost" data-suggest="${esc(x)}">${esc(x)}</button>`).join("")
@@ -2721,7 +2851,7 @@ function blockHtml(muc,k,ki){
   if(k.loai==="hinh")return `<div class="block fig"><b>Hình ${k.soHinh}. ${mark(k.chuThich)}</b>${mark(k.thieu)}</div>`;
   if(k.loai==="gach-dau-dong")return `<div class="block"><ul>${k.items.map(i=>`<li class="${k.nguon&&k.nguon!=="tu-nhap"&&!k.daDuyet?"machine":""}">${mark(i)}</li>`).join("")}</ul>${approveRow(muc,k,ki)}</div>`;
   const machine=k.nguon!=="tu-nhap"&&!k.daDuyet;
-  return `<div class="block"><p class="${machine?"machine":""}">${mark(k.text)}</p>${approveRow(muc,k,ki)}</div>`;
+  return `<div class="block"><p class="${machine?"machine":""}">${mark(k.text)}</p>${approveRow(muc,k,ki)}<details class="sample-editor"><summary>Sửa nội dung</summary><textarea data-edittext="${esc(muc.so)}:${ki}" aria-label="Sửa đoạn mục ${esc(muc.so)}">${esc(k.text)}</textarea><div class="row"><button type="button" class="btn small ghost" data-saveedit="${esc(muc.so)}:${ki}">Lưu sửa</button></div><p class="hint">Đoạn tự lưu khi sửa. Mẫu vẫn chờ duyệt; thay đổi được giữ khi quay lại bước 2.</p></details></div>`;
 }
 function approveRow(muc,k,ki){
   if(k.nguon==="tu-nhap")return "";
@@ -2738,8 +2868,32 @@ function renderDraft(){
   $("#draft").innerHTML=mau01+d.banMoTa.muc.map(m=>{
     const major=/^\d+$/.test(m.so);
     const head=major?`<h3>${esc(m.so)}. ${esc(m.tieuDe)}</h3>`:`<h4>${esc(m.so)}. ${esc(m.tieuDe)}</h4>`;
-    return `<article class="sec">${head}${m.khoi.map((k,ki)=>blockHtml(m,k,ki)).join("")||'<p class="hint">Mục này chưa có nội dung.</p>'}</article>`;
+    const choices=sectionSamples(d.deTai.ten,m.so);
+    return `<article class="sec" id="draft-section-${esc(m.so)}">${head}${choices.length?`<details class="section-samples"><summary>Gợi ý theo đề tài (${choices.length})</summary>${sampleButtons(choices,'section',m.so,m.khoi.filter(k=>k.loai==='doan').map(k=>k.text).join('\n'))}</details>`:''}${m.khoi.map((k,ki)=>blockHtml(m,k,ki)).join("")||'<p class="hint">Mục này chưa có nội dung.</p>'}</article>`;
   }).join("");
+  $$("[data-ssample]").forEach(b=>b.onclick=()=>{
+    const [so,i]=b.dataset.ssample.split(':'),m=draft.banMoTa.muc.find(m=>m.so===so),x=sectionSamples(draft.deTai.ten,so)[Number(i)];
+    if(!m||!x)return;
+    if(m.khoi.some(k=>k.loai==='doan'&&k.text===x)){toast('Mẫu đã có, không thêm trùng.');return;}
+    const record={loai:'doan',text:x,nguon:'may-sinh',daDuyet:false};
+    const ix=m.khoi.findIndex(k=>k.loai==='bang'||k.loai==='hinh');
+    if(ix<0)m.khoi.push(record);else m.khoi.splice(ix,0,record);
+    draft=normalizeDraft(draft);saveLocalDraft(draft);
+    renderDraft();document.getElementById('draft-section-'+so)?.scrollIntoView({block:'nearest'});toast('Đã thêm mẫu vào bản thảo, chưa duyệt.');
+  });
+  function persistDraftEdit(key,value){
+    const [so,i]=key.split(':'),m=draft.banMoTa.muc.find(m=>m.so===so),k=m?.khoi[Number(i)];
+    if(!k||k.loai!=='doan')return false;
+    const next=String(value||'').trim();if(!next||next===k.text)return !!next;
+    k.text=next;k.daDuyet=false;if(k.nguon==='tu-nhap'&&next.includes('Mẫu dự kiến:'))k.nguon='may-sinh';
+    draft=normalizeDraft(draft);saveLocalDraft(draft);return true;
+  }
+  $$("[data-edittext]").forEach(t=>t.oninput=()=>{if(t.value.trim())persistDraftEdit(t.dataset.edittext,t.value)});
+  $$("[data-saveedit]").forEach(b=>b.onclick=()=>{
+    const key=b.dataset.saveedit,[so]=key.split(':'),t=document.querySelector('[data-edittext="'+key+'"]');
+    if(!t||!persistDraftEdit(key,t.value)){toast('Không lưu đoạn rỗng.');return;}
+    renderDraft();document.getElementById('draft-section-'+so)?.scrollIntoView({block:'nearest'});toast('Đã lưu sửa; kiểm tra lại nội dung trước khi nộp.');
+  });
   $$("[data-approve]").forEach(b=>b.onclick=()=>{
     const [so,ki]=b.dataset.approve.split(":");
     const muc=draft.banMoTa.muc.find(m=>m.so===so), k=muc?.khoi[+ki];
@@ -2749,12 +2903,24 @@ function renderDraft(){
 function renderChecks(){let last="";
   $("#checks").innerHTML=CHECKS.map((c,i)=>`${c[0]!==last?`<h3 class="group">${esc(c[0])}</h3>`:""}<label class="check" data-row="${i}"><input type="checkbox" data-check="${i}"><span>${mark(c[1])}</span></label>${(last=c[0],"")}`).join("");
   $$("[data-check]").forEach(c=>c.onchange=()=>{c.closest(".check").classList.toggle("done",c.checked);renderStats();save()})}
+function renderContextTips(id,d){
+ const {subject,m}=sampleContext(d.deTai.ten);
+ const c=countLabels(d),actions=[];
+ if(c.canSoLieu)actions.push(['6.4','Rà khảo sát trước'],['9.2','Rà kết quả trước–sau']);
+ if(c.minhChungBoSung)actions.push(['9.3','Rà minh chứng']);
+ if(c.chuaXacNhan)actions.push(['5','Rà thời điểm/phạm vi']);
+ if(d.banMoTa.muc.some(k=>k.khoi.some(v=>v.nguon!=='tu-nhap'&&v.daDuyet===false)))actions.push(['7.3','Rà biện pháp chờ duyệt']);
+ const txt=id==='checkHints'?'Gợi ý rà theo đề tài: '+subject+'. Kiểm '+m[0]+'; chỉ đánh dấu khi có dữ liệu/thông tin thật.':'Gợi ý xuất: Word để sửa/nộp thử, JSON để giữ toàn bộ bản nháp. Nên rà '+m[0]+' trước khi nộp chính thức.';
+ const target=document.getElementById(id);if(!target)return;
+ target.innerHTML='<strong>'+ (id==='checkHints'?'Gợi ý kiểm nhanh':'Gợi ý bước tiếp')+'</strong><p class="hint">'+esc(txt)+'</p><div class="quicktip-actions">'+actions.slice(0,4).map(([so,label])=>`<button type="button" class="btn small ghost" data-review-section="${esc(so)}">${esc(label)}</button>`).join('')+'</div>';
+ target.querySelectorAll('[data-review-section]').forEach(b=>b.onclick=()=>{go(3);requestAnimationFrame(()=>document.getElementById('draft-section-'+b.dataset.reviewSection)?.scrollIntoView({block:'start'}))});
+}
 function renderStats(){const done=$$("[data-check]:checked").length,c=countLabels(currentDraft());
   $("#doneCount").textContent=done+"/19";$("#bar").style.width=(done/19*100)+"%";
-  $("#nSo").textContent=c.canSoLieu;$("#nXn").textContent=c.chuaXacNhan;$("#nMc").textContent=c.minhChungBoSung}
+  $("#nSo").textContent=c.canSoLieu;$("#nXn").textContent=c.chuaXacNhan;$("#nMc").textContent=c.minhChungBoSung;renderContextTips("checkHints",currentDraft())}
 function renderExport(){const c=countLabels(currentDraft()),total=c.canSoLieu+c.chuaXacNhan+c.minhChungBoSung;
   $("#exportAlert").innerHTML=total?`Còn <strong>${total} nhãn giữ chỗ</strong> (${c.canSoLieu} cần số liệu, ${c.chuaXacNhan} chưa xác nhận, ${c.minhChungBoSung} minh chứng bổ sung). Xuất bản nháp được, chưa nên nộp bản chính.`
-    :"Không còn nhãn giữ chỗ. Rà bảng kiểm và chữ ký trước khi nộp."}
+    :"Không còn nhãn giữ chỗ. Rà bảng kiểm và chữ ký trước khi nộp.";renderContextTips("exportHints",currentDraft())}
 const THEME_ORDER=["auto","light","dark"],THEME_LABEL={auto:"Tự động",light:"Sáng",dark:"Tối"};
 function applyTheme(t){if(!THEME_ORDER.includes(t))t="auto";document.documentElement.dataset.theme=t;localStorage.setItem("xuong-theme",t);$$("[data-set-theme]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.setTheme===t));
   $$("[data-theme-icon]").forEach(ic=>ic.classList.toggle("on",ic.dataset.themeIcon===t));
@@ -2771,7 +2937,7 @@ function fillForm(d){
   $("#vanDe").value=/^\[CHƯA XÁC NHẬN/.test(d.deTai.vanDeGiaiQuyet)?"":d.deTai.vanDeGiaiQuyet;
   $("#hoTen").value=/^\[CHƯA XÁC NHẬN/.test(d.tacGia[0]?.hoTen||"")?"":(d.tacGia[0]?.hoTen||"");
   $("#noiCongTac").value=/^\[CHƯA XÁC NHẬN/.test(d.tacGia[0]?.noiCongTac||"")?"Trường Tiểu học Huỳnh Ngọc Huệ":(d.tacGia[0]?.noiCongTac||"");
-  QUESTIONS.forEach(q=>answers[q.id]=d.phongVan.find(p=>p.id===q.id)?.traLoi||"");
+  QUESTIONS.forEach(q=>{const item=d.phongVan.find(p=>p.id===q.id);answers[q.id]=item?.traLoi||"";if(item?.mauDeXuat===true||answers[q.id].includes("Mẫu dự kiến:"))answerSuggested[q.id]=true;else delete answerSuggested[q.id]});
   renderQuestions(false);
   // bảng kiểm: khớp theo nội dung mục, bộ 19 của khuôn; JSON cũ 11 mục của lõi vẫn tick đúng chỗ trùng
   const doneSet=new Set((d.bangKiem||[]).filter(c=>c.xong).map(c=>c.muc));
