@@ -857,6 +857,26 @@ function docPpm(buf) {
   return { w, h, px: buf.subarray(i) };
 }
 
+function coChuThuc(path) {
+  const tsv = execFileSync(PDFTEXT, ["-tsv", path, "-"], { encoding: "utf8" });
+  const phieu = [];
+  let caoNhat = 0;
+  tsv.split("\n").slice(1).forEach((line) => {
+    const c = line.split("\t");
+    if (c.length < 12 || c[11].startsWith("###")) return;
+    const cao = Number(c[9]);
+    if (!Number.isFinite(cao) || cao <= 0) return;
+    if (cao > caoNhat) caoNhat = cao;
+    if (c[11] === "Phiếu" || c[11] === "TRƯỜNG") phieu.push(cao);
+  });
+  if (!phieu.length || caoNhat <= 0) return "không đo được cỡ chữ";
+  const than = (phieu.reduce((a, b) => a + b, 0) / phieu.length) / 15.17 * 12;
+  const tieu = caoNhat / 20.23 * 16;
+  if (than < 11.2 || than > 12.8) return "chữ thường " + than.toFixed(1) + "pt";
+  if (tieu < 15 || tieu > 17) return "tiêu đề " + tieu.toFixed(1) + "pt";
+  return "";
+}
+
 function kiemMotPdf(path, h, laDap) {
   const nhan = path.replace(goc + "/", "");
   if (!existsSync(path)) { loi.push("thiếu PDF " + nhan); return; }
@@ -872,6 +892,8 @@ function kiemMotPdf(path, h, laDap) {
     if (w < 590 || w > 610 || cao < 830 || cao > 850) loi.push(nhan + " không phải A4 " + w + "x" + cao);
   }
   const text = execFileSync(PDFTEXT, ["-enc", "UTF-8", path, "-"], { encoding: "utf8" }).replace(/\s+/g, " ");
+  const co = coChuThuc(path);
+  if (co) loi.push(nhan + " " + co);
   ["HUỲNH NGỌC HUỆ", h.ten, laDap ? "Phiếu đáp án" : "Phiếu học sinh"].forEach((s) => {
     if (!text.includes(s)) loi.push(nhan + " thiếu «" + s + "»");
   });
@@ -1011,4 +1033,4 @@ console.log(hd.length + " hoạt động. Lớp 3: " + demLop[3] + ", lớp 4: "
 console.log("Dạng: " + [...soDang].join(", ") + ".");
 console.log("Giai đoạn: " + [...giai].join(", ") + ".");
 console.log("Đã chơi 10 mẫu trên Chrome 1366×768 và 390px, gồm ca sai, ca đúng, làm lại, hiện/ẩn và hoán vị chỗ điền.");
-console.log("Đã xuất 20 PDF trên Chrome và 20 PDF trên WebKit. Mỗi phiếu một trang A4, nền trắng.");
+console.log("Đã xuất 20 PDF trên Chrome và 20 PDF trên WebKit. Mỗi phiếu một trang A4, nền trắng, chữ 12pt, tiêu đề 16pt.");

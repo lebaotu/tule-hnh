@@ -25,6 +25,13 @@ func bom(_ giay: Double) {
     RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(giay))
 }
 
+func doi(_ giay: Double) {
+    let moc = Date().addingTimeInterval(giay)
+    while Date() < moc {
+        RunLoop.current.run(mode: .default, before: moc)
+    }
+}
+
 func veA4(_ nguon: Data) -> Data? {
     guard let provider = CGDataProvider(data: nguon as CFData),
           let goc = CGPDFDocument(provider) else { return nil }
@@ -40,11 +47,19 @@ func veA4(_ nguon: Data) -> Data? {
         guard let trang = goc.page(at: i) else { return nil }
         let src = trang.getBoxRect(.mediaBox)
         if src.width < 1 || src.height < 1 { return nil }
+        let tiLeX = rong / src.width
+        let tiLeY = cao / src.height
+        // Khung CSS là 794×1123 px (A4 ở 96 px/inch). Chỉ thu đúng tỉ lệ 72/96.
+        // Trang nguồn khác kích thước mà cứ co cho vừa sẽ làm cỡ chữ nhỏ đi.
+        if abs(tiLeX - tiLeY) > 0.01 || tiLeX < 0.73 || tiLeX > 0.77 {
+            fputs(String(format: "pdf nguon %.1fx%.1f bi co %.3f\n", src.width, src.height, tiLeX), stderr)
+            return nil
+        }
         ctx.beginPDFPage(nil)
         ctx.saveGState()
         ctx.setFillColor(red: 1, green: 1, blue: 1, alpha: 1)
         ctx.fill(media)
-        let tiLe = min(rong / src.width, cao / src.height)
+        let tiLe = tiLeX
         let dx = (rong - src.width * tiLe) / 2 - src.origin.x * tiLe
         let dy = (cao - src.height * tiLe) / 2 - src.origin.y * tiLe
         ctx.translateBy(x: dx, y: dy)
@@ -106,6 +121,13 @@ for v in viec {
     while (hop.firstChild) hop.removeChild(hop.firstChild);
     hop.appendChild(window.HDDH_IN(hd, \(v.la)));
     document.body.classList.add("dang-in");
+    const phieu = hop.querySelector(".phieu");
+    const tieuDe = phieu && phieu.querySelector("h1");
+    if (!phieu || !tieuDe) throw new Error("thieu phieu");
+    void phieu.offsetWidth;
+    const chu = parseFloat(getComputedStyle(phieu).fontSize);
+    const tieu = parseFloat(getComputedStyle(tieuDe).fontSize);
+    if (!(chu >= 15 && chu <= 18 && tieu >= 20 && tieu <= 24)) throw new Error("co chu " + chu + "/" + tieu);
     return "ok";
     """
     web.callAsyncJavaScript(js, arguments: [:], in: nil, in: .page) { ket in
@@ -123,8 +145,11 @@ for v in viec {
     }
     web.setFrameSize(NSSize(width: 794, height: 1123))
     cua.setContentSize(NSSize(width: 794, height: 1123))
-    bom(0.3)
+    web.layoutSubtreeIfNeeded()
+    cua.displayIfNeeded()
+    doi(0.15)
     let cauHinh = WKPDFConfiguration()
+    cauHinh.rect = CGRect(x: 0, y: 0, width: 794, height: 1123)
     var duLieu: Data?
     var loiPdf = ""
     var xongPdf = false
