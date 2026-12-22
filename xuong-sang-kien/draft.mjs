@@ -75,13 +75,21 @@ const RX=/\[(CẦN SỐ LIỆU|CHƯA XÁC NHẬN|MINH CHỨNG BỔ SUNG)(?::[^\]
 export function countLabels(draft){
  const out={canSoLieu:0,chuaXacNhan:0,minhChungBoSung:0}, keys={'CẦN SỐ LIỆU':'canSoLieu','CHƯA XÁC NHẬN':'chuaXacNhan','MINH CHỨNG BỔ SUNG':'minhChungBoSung'};
  const walk=v=>{if(typeof v==='string'){for(const m of v.matchAll(RX))out[keys[m[1].toLocaleUpperCase('vi')]]++;}else if(Array.isArray(v))v.forEach(walk);else if(isObj(v))Object.values(v).forEach(walk)};
- walk([draft.deTai,draft.tacGia,draft.donMau01,draft.banMoTa,draft.phuLuc]);return out;
+ walk([draft.deTai,draft.tacGia,draft.donMau01,draft.banMoTa,draft.phuLuc,draft.writer?.appendix]);return out;
 }
 const MAX=2_000_000;
 const asArray=(v,field)=>{if(!Array.isArray(v)||v.length>1000)throw new TypeError('Danh sách không hợp lệ: '+field);return v};
 const str=(v,field)=>{if(typeof v!=='string')throw new TypeError('Nội dung không hợp lệ: '+field);return v.replace(/\[(TÚ BỔ SUNG|NHÓM BỔ SUNG|chưa xác nhận)(?=[:\]])/gi,'[CHƯA XÁC NHẬN');};
 function source(v){if(!['tu-nhap','may-sinh','dan-tu-agent'].includes(v))throw new TypeError('Nguồn đoạn văn không hợp lệ');return v}
 function block(b){
+ const result=cleanBlock(b);
+ if(b.nguon && ['bang','hinh'].includes(b.loai)){
+  result.nguon=source(b.nguon);result.daDuyet=b.daDuyet===true;
+ }
+ if(Number.isInteger(b.bp)&&b.bp>=1&&b.bp<=7)result.bp=b.bp;
+ return result;
+}
+function cleanBlock(b){
  if(!isObj(b))throw new TypeError('Khối không hợp lệ');
  if(b.loai==='doan')return P(str(b.text,'đoạn'),source(b.nguon),b.daDuyet===true);
  if(b.loai==='gach-dau-dong')return {loai:b.loai,items:asArray(b.items,'gạch đầu dòng').map(v=>str(v,'gạch đầu dòng')),...(b.nguon?{nguon:source(b.nguon),daDuyet:b.daDuyet===true}:{})};
@@ -103,6 +111,16 @@ export function normalizeDraft(input){
  const base=createDraft(input);base.banMoTa.muc=ORDER.map(([so,tieuDe])=>({so,tieuDe,khoi:sections.get(so)||[]}));
  base.bangKiem=asArray(input.bangKiem,'bảng kiểm').map(x=>{if(!isObj(x))throw new TypeError('Mục kiểm không hợp lệ');return {nhom:str(x.nhom,'nhóm'),muc:str(x.muc,'mục'),xong:x.xong===true}});
  base.capNhatLuc=typeof input.capNhatLuc==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(input.capNhatLuc)?input.capNhatLuc:base.capNhatLuc;
+ if(isObj(input.writer)){
+  const {grade,notes,date,plan,finished,appendix}=input.writer;
+  base.writer={grade:txt(grade),notes:txt(notes),date:txt(date),finished:finished===true,
+    appendix:asArray(appendix||[],'phụ lục').map(block)};
+  if(plan){
+   const measures=asArray(plan.measures,'biện pháp').map(m=>({name:str(m.name,'tên'),idea:str(m.idea,'ý chính')}));
+   if(measures.length<5||measures.length>7)throw new TypeError('Cần 5–7 biện pháp');
+   base.writer.plan={approach:txt(plan.approach),measures,tables:list(plan.tables),facts:list(plan.facts)};
+  }
+ }
  base.thongKeNhan=countLabels(base);return base;
 }
 // Làm mới theo dữ liệu biểu mẫu mà không làm mất phần đã sửa trong bản nháp.
@@ -113,6 +131,7 @@ export function updateDraft(input, previous){
   return normalizeDraft(fresh);
  }
  const old=normalizeDraft(previous);
+ if(old.writer)fresh.writer=old.writer;
  const bySo=d=>new Map(d.banMoTa.muc.map(m=>[m.so,m.khoi]));
  const original=bySo(createDraft(old)), edited=bySo(old);
  const signature=k=>JSON.stringify(block({...k,daDuyet:false}));
