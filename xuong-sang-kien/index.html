@@ -138,6 +138,8 @@ html[data-skin="ubuntu"][data-theme="auto"] .accent-row button[aria-pressed="tru
 html[data-skin="ubuntu"][data-theme="dark"] .suggest,html[data-skin="ubuntu"][data-theme="dark"] .stat{background:#4A2142}
 @media(prefers-color-scheme:dark){html[data-skin="ubuntu"][data-theme="auto"] .suggest,html[data-skin="ubuntu"][data-theme="auto"] .stat{background:#4A2142}}
 @media(min-width:900px){html[data-skin="ubuntu"] body{padding-left:64px}}
+/* MG: man chao khong co thanh dock ben trai nen thanh logo tran het be ngang; trong app van chua 64px cho dock */
+@media(min-width:900px){html[data-skin="ubuntu"] body.welcome-open{padding-left:0}}
 @media(max-width:899px){html[data-skin="ubuntu"] .dock{display:none}}
 @media(max-width:760px){
  .controls{width:100%;justify-content:flex-start;margin-left:0}
