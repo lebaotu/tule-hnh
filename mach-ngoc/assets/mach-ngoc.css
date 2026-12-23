@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap');
 /* Bộ Não Dữ Liệu Số — Mạch Ngọc Số · dấu ấn riêng nhà Tú Lê */
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -146,3 +147,64 @@ html[data-glass="nhe"] .charimg,html[data-glass="nhe"] .charhalo,html[data-glass
 @media print{.guide,.themebtn{display:none!important}}
 @media(max-width:760px){.topbar{margin:0 -12px;padding:10px 12px}.brandrow{gap:8px}}
 @media(max-width:560px){.brandname b{font-size:13px}.brandname span{font-size:8.5px;letter-spacing:.1em}.school b{font-size:11px}.school span{font-size:10px}.brandrow img{width:40px;height:40px}}
+
+/* v8 — 12 góp ý thầy Tú 23/12/2026 */
+body,h1,h2,h3,button,input,select,table,.stat b,.num{font-family:"Baloo 2","Segoe UI",system-ui,sans-serif}
+.num,.stat b,.branch .no,.rowline b,td b{font-weight:800;background:linear-gradient(92deg,var(--ngoctx),var(--vangtext));-webkit-background-clip:text;background-clip:text;color:transparent}
+.num-red{background-image:linear-gradient(92deg,#ff7a6b,var(--dotext))}
+html[data-theme="light"] .num,html[data-theme="light"] .stat b{background-image:linear-gradient(92deg,#067a5c,#8a5f00)}
+html[data-theme="light"] .num-red{background-image:linear-gradient(92deg,#d84a35,#a51f1f)}
+.brandrow img{width:64px;height:64px;flex:0 0 auto}
+.school b{font-size:16px;font-weight:700;letter-spacing:.03em}
+.school span{display:block;font-size:20px;line-height:1.05;font-weight:800;background:linear-gradient(92deg,var(--ngoctx),var(--vangtext));-webkit-background-clip:text;background-clip:text;color:transparent}
+.topcontrols{position:relative;margin-left:10px;display:flex;gap:8px;align-items:center;flex:0 0 auto}
+.iconbtn{width:42px;height:42px;display:grid;place-items:center;border-radius:50% 50% 50% 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:.18s}
+.iconbtn:hover{transform:translateY(-1px);border-color:var(--ngoc);color:var(--ngoctx)}
+.iconbtn:active{transform:translate(1px,2px)}
+.palettepop{position:absolute;right:0;top:50px;z-index:80;width:min(330px,86vw);padding:16px;border:1px solid var(--line);border-radius:20px 20px 20px 6px;background:var(--card2);backdrop-filter:blur(var(--blur));box-shadow:var(--shadow)}
+.palettepop[hidden]{display:none}.palettepop b{display:block;margin:4px 0 8px}.popseg{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.popseg button{font:inherit;font-weight:800;padding:8px 13px;border-radius:999px 999px 999px 6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.popseg button.on{background:linear-gradient(120deg,var(--ngoc2),var(--ngoc));color:#04352a;border-color:transparent}
+.author-card{margin:34px auto 0;max-width:520px;display:flex;align-items:center;gap:14px;text-align:left;padding:16px 20px;border:1px solid var(--line);border-left:6px solid var(--vang);border-radius:18px 18px 18px 6px;background:var(--card);backdrop-filter:blur(var(--blur));box-shadow:var(--shadow);color:var(--ink)}
+.author-card b,.author-card span{display:block}.author-card b{font-size:17px}.author-card span{color:var(--mut);font-weight:700}
+.author-ico{width:46px;height:46px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;color:var(--vangtext);border:1px solid var(--line);background:var(--card2)}
+.branchchar{width:112px;margin:2px auto 4px}.branch h3{text-align:center}.branch p{text-align:center}.branch .mini{text-align:center}
+.heat table{border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:14px}
+.heat th,.heat td{border-bottom:0}
+.heat td.cell,.matrix td.cell{border:1px solid rgba(7,51,43,.22);border-radius:0;padding:10px 6px;color:#07332b;font-family:"Baloo 2","Segoe UI",sans-serif}
+.heat tr:first-child th{background:var(--card2)}
+.heat td:last-child{font-family:"Baloo 2","Segoe UI",sans-serif}
+body.splash-open{overflow:hidden}
+.splash{position:fixed;inset:0;z-index:200;overflow:auto;padding:18px;background:radial-gradient(900px 560px at 85% -8%,rgba(46,230,168,.38),transparent 60%),radial-gradient(760px 520px at -10% 35%,rgba(255,207,92,.24),transparent 55%),linear-gradient(155deg,var(--bg),var(--bg2) 60%,var(--bg));transition:opacity .45s,transform .45s}
+.splash.leave{opacity:0;transform:scale(1.03);pointer-events:none}
+.splash-top{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.splash-school b{font-size:17px}.splash-school span{font-size:23px}
+.splash-main{max-width:980px;margin:18px auto 30px;text-align:center}
+.splash-kicker{letter-spacing:.34em;font-weight:800;color:var(--vangtext)}
+.splash-main h2{font-size:clamp(44px,8vw,82px);line-height:.98;margin:8px 0 4px}
+.splash-main h2 span{background:linear-gradient(92deg,var(--ngoctx),var(--vangtext));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brainmodel{position:relative;max-width:760px;margin:4px auto 0}
+.brainmodel>svg{width:100%;height:auto;overflow:visible}
+.brain-shell{fill:rgba(46,230,168,.10);stroke:var(--ngoc);stroke-width:2.5;filter:drop-shadow(0 0 18px rgba(46,230,168,.35))}
+.brain-fold{fill:rgba(255,207,92,.10);stroke:var(--vang);stroke-width:2.5;stroke-linejoin:round;animation:brainPulse 3.4s ease-in-out infinite;transform-origin:center}
+.brain-links path{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:7 8;animation:dashFlow 2.6s linear infinite}
+.brain-nodes circle{fill:var(--vang);stroke:var(--bg);stroke-width:3;animation:nodePulse 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+.brain-nodes circle:nth-child(2n){fill:var(--ngoc);animation-delay:.7s}
+.brain-core{animation:brainPulse 3.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes dashFlow{to{stroke-dashoffset:-30}}
+@keyframes nodePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
+@keyframes brainPulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.035);opacity:1}}
+.splash-char{position:absolute;width:150px;z-index:3}.sc-a{left:2%;bottom:8%}.sc-b{right:2%;bottom:8%}.sc-c{left:50%;bottom:-4%;width:128px;transform:translateX(-50%)}
+.quote-card{max-width:760px;margin:42px auto 18px;text-align:left;padding:18px 22px;border:1px solid var(--line);border-left:6px solid var(--vang);border-radius:18px 18px 18px 6px;background:var(--card);backdrop-filter:blur(var(--blur));box-shadow:var(--shadow)}
+.quote-card p{font-size:clamp(19px,3vw,26px);font-weight:800;line-height:1.35}
+.quote-card cite{display:block;margin-top:8px;color:var(--vangtext);font-weight:800;font-style:normal}
+.splash-enter{font-size:18px;padding:14px 34px}
+.splash-author{margin-top:22px}
+@media(max-width:700px){.brandrow img{width:50px;height:50px}.school b{font-size:12.5px}.school span{font-size:15px}.brandname{display:none}.topcontrols{margin-left:auto}.iconbtn{width:39px;height:39px}.splash-char{width:96px}.sc-c{width:88px}.quote-card{margin-top:34px}.guidechar{width:104px}}
+html[data-motion="off"] .brain-links path,html[data-motion="off"] .brain-nodes circle,html[data-motion="off"] .brain-fold,html[data-motion="off"] .brain-core,
+html[data-glass="nhe"] .brain-links path,html[data-glass="nhe"] .brain-nodes circle,html[data-glass="nhe"] .brain-fold,html[data-glass="nhe"] .brain-core{animation:none!important}
+@media (prefers-reduced-motion:reduce){.brain-links path,.brain-nodes circle,.brain-fold,.brain-core{animation:none!important}}
+@media print{.splash,.topcontrols{display:none!important}}
+
+.brainmodel{max-width:680px}.splash-main{margin-top:8px}.quote-card{margin-top:30px}
+main .card{animation-duration:.35s}
