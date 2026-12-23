@@ -370,3 +370,32 @@ html[data-motion="off"] .quote-card{transition:none}
 }
 
 .logo-home{display:inline-flex;flex:0 0 auto;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,filter .18s ease}.logo-home:hover{filter:drop-shadow(0 6px 14px var(--halo2))}.logo-home:active{transform:scale(.94)}.logo-home:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+
+/* Điện thoại: hai icon chủ đề/sáng-tối sát mép phải, tên trường đủ chữ */
+@media(max-width:700px){
+ .brandrow{width:100%;min-width:0}
+ .brandrow .school{flex:1 1 auto;min-width:0}
+ .brandrow .school b,.brandrow .school span{white-space:nowrap}
+ .brandrow .topcontrols,.splash-top .topcontrols{margin-left:auto;flex:0 0 auto}
+ .splash-brand{flex:1 1 auto}
+ .splash-school b,.splash-school span{white-space:nowrap}
+}
+@media(max-width:430px){
+ .brandrow{gap:7px}
+ .brandrow img{width:46px;height:46px}
+ .brandrow .school b{font-size:11.5px;letter-spacing:.02em}
+ .brandrow .school span{font-size:14px}
+ .iconbtn{width:39px;height:39px}
+ .topcontrols{gap:7px}
+ .splash{padding:14px 12px}
+ .splash-brand{gap:8px}
+ .splash-brand img{width:46px;height:46px}
+ .splash-school b{font-size:11.5px}
+ .splash-school span{font-size:14px}
+}
+@media(max-width:360px){
+ .brandrow img,.splash-brand img{width:42px;height:42px}
+ .brandrow .school b,.splash-school b{font-size:10.5px}
+ .brandrow .school span,.splash-school span{font-size:12.5px}
+ .iconbtn{width:37px;height:37px}
+}
