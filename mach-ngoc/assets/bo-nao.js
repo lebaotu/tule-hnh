@@ -85,7 +85,7 @@ function charFigure(key,cls=""){
  const c=CHARS[key];
  return `<figure class="charwrap ${cls}" aria-label="${c.name} — ${c.role}">
  <span class="charhalo"></span><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
- <img class="charimg" src="${ROOT}${c.file}" alt="${c.name}, nhân vật Pixar 3D chibi — ${c.role}">
+ <img class="charimg" src="${c.file}" alt="${c.name}, nhân vật Pixar 3D chibi — ${c.role}">
  <span class="charshadow"></span></figure>`;
 }
 function guideStrip(){
