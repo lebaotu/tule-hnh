@@ -516,13 +516,53 @@ function parseStudentsCSV(text){
   else if(ch!=="\r")cell+=ch;}
  row.push(cell.trim());if(row.some(Boolean))rows.push(row);
  if(rows.length<2)return[];
- const head=rows[0].map(norm),idx=n=>head.findIndex(h=>n.includes(h));
+ const nk=v=>norm(v).replace(/[^a-z0-9]/g,""),head=rows[0].map(nk),idx=n=>head.findIndex(h=>n.includes(h));
  const iMa=idx(["ma","id","mahocsinh"]),iTen=idx(["ten","hoten","hovaten","name"]),iLop=idx(["lop","class"]);
- const topicIdx=TOPICS.map(t=>head.indexOf(norm(t)));
+ const topicIdx=TOPICS.map(t=>head.indexOf(nk(t)));
  return rows.slice(1).map(c=>{
   const diem=topicIdx.every(i=>i>=0)?topicIdx.map(i=>Number(String(c[i]).replace(",","."))):c.slice(iLop+1,iLop+9).map(v=>Number(String(v).replace(",",".")));
   return {ma:c[iMa]||"",ten:iTen>=0?c[iTen]:"",lop:c[iLop]||"",diem};
  });
+}
+
+/* Chuẩn gói chung tule-bo-nao: nhận diện nguồn/loại dữ liệu trước khi nhập.
+   Gói thống kê (002...) lưu riêng, không ghi đè dữ liệu học sinh. */
+function loadSources(){try{const d=JSON.parse(localStorage.getItem("bn008-sources"));if(d&&typeof d==="object")return d}catch(e){}return{}}
+function saveSources(d){try{localStorage.setItem("bn008-sources",JSON.stringify(d))}catch(e){}}
+let SOURCES=loadSources();
+function sourceCards(){
+ const items=Object.values(SOURCES);
+ if(!items.length)return `<p style="color:var(--mut);line-height:1.6">Chưa có gói chuẩn nào được nhận diện. Sản phẩm đầu tiên đã đồng bộ: <b>002 Ngân hàng câu hỏi</b> — xuất “Gói cho Bộ Não” ở Cài đặt & dữ liệu của 002 rồi nhập tại đây.</p>`;
+ return items.map(pack=>{
+  const t=(pack.payload&&pack.payload.totals)||{};
+  const detail=pack.datasetType==="question-bank-summary"
+   ? `${fmt(t.questions||0)} câu · ${fmt(t.approved||0)} đã duyệt · ${fmt(t.needFix||0)} cần sửa · ${fmt(t.exams||0)} bộ đề`
+   : esc(pack.datasetType||"");
+  return `<div style="border-left:4px solid var(--accent,#2f9e6e);padding:8px 12px;margin:10px 0;background:rgba(127,127,127,.08);border-radius:10px">
+   <b>${esc(pack.source.productCode)} · ${esc(pack.source.productName)}</b><br>
+   <span style="color:var(--mut)">${detail} · xuất ${esc(String(pack.generatedAt||"").slice(0,10))} · chuẩn v${esc(pack.schemaVersion)}</span></div>`;
+ }).join("");
+}
+function importBrainPack(j){
+ if(!j||j.schema!=="tule-bo-nao")return null;
+ if(Number(j.schemaVersion)>1)throw new Error("Gói chuẩn phiên bản mới hơn Bộ Não hiện tại.");
+ if(!j.source||!j.source.productCode||!j.datasetType||!j.payload)throw new Error("Gói Bộ Não thiếu nguồn/loại dữ liệu.");
+ if(j.datasetType==="question-bank-summary"){
+  const t=j.payload.totals||{};
+  if(!isFinite(Number(t.questions)))throw new Error("Gói 002 thiếu tổng số câu.");
+  SOURCES[j.source.productCode]=j;saveSources(SOURCES);
+  return `Đã nhận diện nguồn ${j.source.productCode} · ${j.source.productName}: ${fmt(t.questions||0)} câu, ${fmt(t.exams||0)} bộ đề. Dữ liệu học sinh hiện tại được giữ nguyên.`;
+ }
+ if(j.datasetType==="student-scores"){
+  const arr=j.payload.students||j.payload.records||[];
+  const students=arr.map(x=>({ma:String(x.ma||x.id||""),ten:String(x.ten||x.hoten||x.name||""),lop:String(x.lop||x.class||""),diem:(x.diem||x.scores||[]).map(Number)}))
+   .filter(x=>x.ma&&CLASSES.includes(x.lop)&&x.diem.length===8&&x.diem.every(v=>isFinite(v)&&v>=0&&v<=100));
+  if(!students.length)throw new Error("Gói điểm học sinh không có hồ sơ hợp lệ.");
+  DATA={nguon:"that",students,source:j.source};saveData(DATA);A=analyze();
+  SOURCES[j.source.productCode]=Object.assign({},j,{payload:{totals:{students:students.length}}});saveSources(SOURCES);
+  return `Đã nhận diện nguồn ${j.source.productCode} · ${j.source.productName}: nhập ${students.length} hồ sơ học sinh, mọi nhánh đã tính lại.`;
+ }
+ throw new Error("Bộ Não chưa hỗ trợ loại dữ liệu: "+j.datasetType);
 }
 function pageNhap(){
  shell("Nhập dữ liệu thật","Xóa mẫu khi thầy sẵn sàng, nhập tệp CSV/JSON xuất từ Ngân hàng câu hỏi, Sổ đánh giá, Truyện Tri Thức hoặc Sổ theo dõi — bộ não tự thống kê lại toàn bộ chín nhánh. Tệp chỉ xử lí trên máy đang mở.",
@@ -537,7 +577,8 @@ function pageNhap(){
  <p id="msg" style="margin-top:14px;font-weight:800;color:var(--vangtext)"></p></section>
  <section class="card"><h2>Nhập tệp dữ liệu thật</h2>
  <label class="f">Chọn tệp CSV hoặc JSON</label><input type="file" id="file" accept=".csv,.json,text/csv,application/json">
- <p style="color:var(--mut);line-height:1.6;margin-top:12px">CSV cần cột: <b>ma,ten,lop</b> và 8 cột điểm chủ đề theo thứ tự ${TOPICS.join(" · ")}. JSON là mảng đối tượng {ma,ten,lop,diem:[8 số]}. Nhập xong mọi nhánh tự tính lại.</p></section></div>
+ <p style="color:var(--mut);line-height:1.6;margin-top:12px">Ưu tiên tệp JSON chuẩn <b>tule-bo-nao</b> xuất từ từng sản phẩm để Bộ Não nhận diện đúng nguồn. Vẫn nhận CSV cột <b>ma,ten,lop</b> + 8 cột điểm chủ đề, hoặc JSON học sinh cũ {ma,ten,lop,diem:[8 số]}.</p></section></div>
+ <section class="card" style="margin-top:16px"><h2>Nguồn đã nhận diện</h2>${sourceCards()}</section>
  <section class="card" style="margin-top:16px"><h2>Xem trước 8 hồ sơ đầu trong mạch</h2>
  <div style="overflow-x:auto"><table style="min-width:760px"><tr><th>Họ tên</th><th>Mã</th><th>Lớp</th>${TOPICS.map(t=>`<th>${t}</th>`).join("")}<th>Chung</th></tr>
  ${A.st.slice(0,8).map(s=>`<tr><td><b>${esc(s.ten||"Chưa có tên")}</b></td><td>${esc(s.ma)}</td><td>${esc(s.lop)}</td>${s.diem.map(v=>`<td>${v}</td>`).join("")}<td><b>${r1(stuAvg(s))}</b></td></tr>`).join("")}</table></div></section>`);
@@ -547,12 +588,12 @@ function pageNhap(){
  $("#exportStats").onclick=exportExcel;
  $("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=()=>{try{let students;
-   if(f.name.toLowerCase().endsWith(".json")){const j=JSON.parse(rd.result);students=(Array.isArray(j)?j:j.students).map(s=>({ma:String(s.ma||s.id||""),ten:String(s.ten||s.hoten||s.name||""),lop:String(s.lop||s.class||""),diem:(s.diem||[]).map(Number)}))}
+   if(f.name.toLowerCase().endsWith(".json")){const j=JSON.parse(rd.result);const msg=importBrainPack(j);if(msg){pageNhap();$("#msg").textContent=msg;return}students=(Array.isArray(j)?j:j.students).map(s=>({ma:String(s.ma||s.id||""),ten:String(s.ten||s.hoten||s.name||""),lop:String(s.lop||s.class||""),diem:(s.diem||[]).map(Number)}))}
    else{students=parseStudentsCSV(String(rd.result))}
    students=students.filter(s=>s.ma&&CLASSES.includes(s.lop)&&s.diem.length===8&&s.diem.every(v=>isFinite(v)&&v>=0&&v<=100));
    if(!students.length)throw new Error("empty");
    DATA={nguon:"that",students};saveData(DATA);A=analyze();pageNhap();
-  }catch(err){$("#msg").textContent="Tệp chưa đúng cấu trúc mẫu. Tải tệp mẫu nhập rồi đối chiếu cột giúp M."}};
+  }catch(err){$("#msg").textContent=(err&&err.message&&err.message!=="empty")?err.message:"Tệp chưa đúng cấu trúc. Ưu tiên gói JSON chuẩn tule-bo-nao xuất từ sản phẩm, hoặc tải tệp mẫu CSV để đối chiếu cột."}};
   rd.readAsText(f);};
 }
 function pageBaoCao(){
