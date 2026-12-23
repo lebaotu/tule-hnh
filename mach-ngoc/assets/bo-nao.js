@@ -159,8 +159,92 @@ function rotateQuotes(){
  clearTimeout(quoteTimer);quoteTimer=setTimeout(rotateQuotes,Math.min(16000,Math.max(8000,q.length*180)));
 }
 function startQuotes(){clearTimeout(quoteTimer);const q=QUOTES[quoteIndex][0];quoteTimer=setTimeout(rotateQuotes,Math.min(16000,Math.max(8000,q.length*180)))}
+
+/* Cổng mã truy cập 8 số — đồng bộ Tin học trẻ, chỉ đối chiếu băm SHA-256 có muối */
+const ACCESS_SALT='tule68-tht-a1:',ACCESS_HASH='c290030edd0d8dfde33140c685543750438afd80d17f350665c0fd6ac9a66c56',ACCESS_KEY='mach-ngoc-access-v1';
+let accessFails=0,accessLockUntil=0;
+function accessUnlocked(){try{return sessionStorage.getItem(ACCESS_KEY)==='1'}catch(e){return false}}
+function setAccessUnlocked(v){try{v?sessionStorage.setItem(ACCESS_KEY,'1'):sessionStorage.removeItem(ACCESS_KEY)}catch(e){}document.body.classList.toggle('access-locked',!v)}
+  function sha256JsHex(str) {
+    const K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    const bytes = utf8Bytes(str);
+    const bitLen = bytes.length * 8;
+    const padLen = (bytes.length + 9 + 63) & ~63;
+    const buf = new Uint8Array(padLen);
+    buf.set(bytes);
+    buf[bytes.length] = 0x80;
+    const view = new DataView(buf.buffer);
+    view.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+    view.setUint32(padLen - 4, bitLen >>> 0, false);
+
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const w = new Uint32Array(64);
+
+    for (let off = 0; off < padLen; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4, false);
+      for (let i = 16; i < 64; i++) {
+        const s0 = ((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^ ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^ (w[i - 15] >>> 3);
+        const s1 = ((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^ ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        const ch = (e & f) ^ ((~e) & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+        const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map(function (v) {
+      return v.toString(16).padStart(8, '0');
+    }).join('');
+  }
+
+async function accessDigest(code){const text=ACCESS_SALT+String(code||'').trim();try{if(window.crypto&&crypto.subtle&&crypto.subtle.digest){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}}catch(e){}return sha256JsHex(text)}
+function showAccessGate(onOk){
+ if(accessUnlocked()){onOk&&onOk();return}
+ document.body.classList.add('access-locked');
+ $('#accessGate')?.remove();
+ const remain=Math.ceil((accessLockUntil-Date.now())/1000);
+ document.body.insertAdjacentHTML('beforeend',`<div class="access-gate" id="accessGate" role="dialog" aria-modal="true" aria-label="Nhập mã truy cập Bộ Não Dữ Liệu Số"><form class="access-card" id="accessForm">
+  <div class="access-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 14.5v2"/></svg></div>
+  <h2>Nhập mã truy cập</h2><p>Nhập mã 8 số của thầy để vào Bộ Não Dữ Liệu Số.</p>
+  <label for="accessCode">Mã truy cập (8 số)</label>
+  <input id="accessCode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••••••" autocomplete="current-password" ${remain>0?'disabled':''}>
+  <p class="access-err" id="accessErr">${remain>0?`Đã nhập sai 5 lần. Thầy chờ ${remain} giây rồi thử lại.`:''}</p>
+  <button class="btn splash-enter access-enter" type="submit" ${remain>0?'disabled':''}>Vào Bộ Não</button>
+ </form></div>`);
+ const input=$('#accessCode'),err=$('#accessErr');
+ input.addEventListener('input',()=>input.value=input.value.replace(/\D/g,'').slice(0,8));
+ $('#accessForm').onsubmit=async e=>{e.preventDefault();
+  const left=Math.ceil((accessLockUntil-Date.now())/1000);
+  if(left>0){err.textContent=`Đã nhập sai 5 lần. Thầy chờ ${left} giây rồi thử lại.`;return}
+  const v=input.value.trim();
+  if(!/^\d{8}$/.test(v)){err.textContent='Mã truy cập gồm đúng 8 chữ số.';input.focus();return}
+  if(await accessDigest(v)===ACCESS_HASH){accessFails=0;accessLockUntil=0;setAccessUnlocked(true);$('#accessGate')?.remove();onOk&&onOk()}
+  else{accessFails++;input.value='';if(accessFails>=5){accessLockUntil=Date.now()+60000;accessFails=0;showAccessGate(onOk)}else{err.textContent=`Mã chưa đúng. Thầy còn ${5-accessFails} lần thử.`;input.focus()}}
+ };
+ setTimeout(()=>input.focus(),60);
+}
 function logoHomeHTML(){return `<a class="logo-home" href="${L("")}?chao=1" aria-label="Về màn hình chào Bộ Não Dữ Liệu Số" title="Về màn hình chào"><img src="${LOGO_SRC}" alt="Logo Trường Tiểu học Huỳnh Ngọc Huệ"></a>`}
-function bindLogoHome(){document.querySelectorAll(".logo-home").forEach(a=>{a.onclick=e=>{if(PAGE==="home"){e.preventDefault();if($("#splash")){$("#splash").scrollIntoView({block:"start"});return}showSplash()}}})}
+function bindLogoHome(){document.querySelectorAll(".logo-home").forEach(a=>{a.onclick=e=>{setAccessUnlocked(false);if(PAGE==="home"){e.preventDefault();if($("#splash")){$("#splash").scrollIntoView({block:"start"});return}showSplash()}}})}
 function splashHTML(){
  return `<div class="splash" id="splash" role="dialog" aria-label="Màn hình chào Bộ Não Dữ Liệu Số"><div class="splash-top"><div class="splash-brand">${logoHomeHTML()}<div class="school splash-school"><b>TRƯỜNG TIỂU HỌC</b><span>HUỲNH NGỌC HUỆ</span></div></div>${topControls()}</div>
  <div class="splash-main"><p class="splash-kicker">MẠCH NGỌC SỐ</p><h2>Bộ Não<br><span>Dữ Liệu Số</span></h2>
@@ -172,7 +256,7 @@ function splashHTML(){
 function showSplash(){
  if(PAGE!=="home"||$("#splash"))return;
  document.body.insertAdjacentHTML("beforeend",splashHTML());document.body.classList.add("splash-open");bindTopControls();bindLogoHome();startQuotes();
- $("#enterBrain").onclick=()=>{try{const u=new URL(location.href);u.searchParams.delete("chao");history.replaceState(null,"",u)}catch(e){}$("#splash").classList.add("leave");document.body.classList.remove("splash-open");setTimeout(()=>{$("#splash")?.remove();startQuotes()},450);};
+ $("#enterBrain").onclick=()=>showAccessGate(()=>{try{const u=new URL(location.href);u.searchParams.delete("chao");history.replaceState(null,"",u)}catch(e){}$("#splash").classList.add("leave");document.body.classList.remove("splash-open");setTimeout(()=>{$("#splash")?.remove();startQuotes()},450);});
 }
 function themeIcon(){
  if(SETTINGS.theme==="light")return `<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
@@ -671,4 +755,5 @@ function pageEmpty(){
 addEventListener("storage",e=>{if(e.key==="bn008-settings"||e.key==="bn008-data")location.reload();});
 const PAGES={home:pageHome,"tong-quan":pageTongQuan,"lop":pageLop,"hoc-sinh":pageHocSinh,"chu-de":pageChuDe,"canh-bao":pageCanhBao,"du-bao":pageDuBao,"nhap-du-lieu":pageNhap,"bao-cao":pageBaoCao,"cai-dat":pageCaiDat};
 if(!DATA.students.length&&PAGE!=="nhap-du-lieu"&&PAGE!=="cai-dat")pageEmpty();else(PAGES[PAGE]||pageHome)();
+if(!accessUnlocked()){document.body.classList.add("access-locked");if(PAGE!=="home")showAccessGate();}
 })();

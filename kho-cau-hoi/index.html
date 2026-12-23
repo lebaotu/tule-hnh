@@ -124,7 +124,7 @@
       .btn.small{ min-height:38px; padding:6px 13px; font-size:14px; border-radius:11px; }
       .btn.small svg{ width:16px; height:16px; }
       .btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
-      .btn-enter{ margin-top:24px; width:100%; font-size:16.5px; min-height:52px; }
+      .btn-enter{ display:flex;align-items:center;justify-content:center;width:fit-content;min-width:min(340px,86vw);max-width:calc(100% - 24px);margin:26px auto 0;padding:19px 52px;font-size:22px;line-height:1.1;letter-spacing:.01em;font-weight:800;border-radius:22px 22px 22px 7px;position:relative;overflow:hidden;box-shadow:0 18px 38px rgba(37,99,235,.30),0 6px 16px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.65)} .btn-enter::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.42) 50%,transparent 65%);transform:translateX(-130%);animation:khoBtnSweep 2.8s ease-in-out infinite;pointer-events:none} @keyframes khoBtnSweep{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}} @media(max-width:700px){.btn-enter{margin-top:22px;padding:16px 34px;font-size:20px}} @media(prefers-reduced-motion:reduce){.btn-enter::after{animation:none}}
       .splash-author{ margin-top:20px; font-size:13px; color:var(--ink3); }
       .splash-author b{ color:var(--ink2); }
 
@@ -494,6 +494,42 @@ html[data-theme="dark"] .hero-main{filter:brightness(.97) saturate(1.05) drop-sh
 .topcontrols{transition:opacity .25s ease,transform .25s ease,visibility .25s}
 body.splash-open .topcontrols,body.splash-open .theme-pop{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px)}
 </style>
+<style id="tran-man-hinh">
+/* TRÀN MÀN HÌNH KHO CÂU HỎI — công thức Bộ Não–Link */
+html,body{width:100%;max-width:none;overflow-x:hidden}
+#splash{width:100%;padding:18px clamp(14px,2.6vw,42px) 42px;align-items:flex-start}
+.splash-card{width:100%;max-width:none;padding:clamp(22px,3vw,44px);border-radius:32px}
+.splash-logo{width:118px;height:118px}
+.school-1{font-size:16px}.school-2{font-size:clamp(34px,4vw,54px)}
+.prod-name{font-size:clamp(38px,4.8vw,66px)}
+.splash-hero{width:min(760px,92vw)}
+.splash-stats{gap:18px}.splash-stat{flex:1 1 180px;max-width:300px;padding:18px}.splash-stat b{font-size:38px}
+.btn-enter{display:flex;align-items:center;justify-content:center;width:fit-content;min-width:min(340px,86vw);max-width:calc(100% - 24px);margin:26px auto 0;padding:19px 52px;font-size:22px;line-height:1.1;font-weight:800;border-radius:22px 22px 22px 7px;min-height:64px}
+.topbar{width:100%;max-width:none;margin:0;padding:10px clamp(14px,2.6vw,42px)}
+.topbar-in{width:100%;max-width:none;padding-right:122px;gap:16px}
+.topbar img{width:64px;height:64px}.tb-name b{font-size:15px!important}.tb-school2{font-size:clamp(22px,2.4vw,32px)!important}
+.wrap{width:100%;max-width:none;margin:0;padding:26px clamp(14px,2.6vw,42px) 72px}
+.tabs{gap:14px;margin:4px 0 30px;flex-wrap:wrap;overflow:visible}
+.tab{flex:1 1 190px;justify-content:center;min-height:60px;padding:12px 22px;font-size:17px;border-radius:20px}
+.tab svg{width:23px;height:23px}
+.view-head{margin-bottom:24px}.view-head h2{font-size:clamp(30px,3vw,44px)}.view-head h2 svg{width:34px;height:34px}
+.view-head .desc{max-width:1100px;font-size:16.5px;line-height:1.6}
+.card{padding:28px;border-radius:26px}.card+.card{margin-top:22px}.card h3{font-size:21px}.card .hint{font-size:15.5px;line-height:1.65}
+.stat-grid,.grade-grid,.quick{gap:20px}.stat-card{padding:24px}.stat-card .num{font-size:48px}.stat-card .lbl{font-size:15px}
+.grade-card{padding:22px}.quick .btn{min-height:68px;font-size:17px}
+.filters,.mix-grid{gap:16px}.field label{font-size:14.5px}.field input,.field select,.field textarea{min-height:52px;padding:11px 14px;font-size:16px}
+.q-list{gap:18px;margin-top:20px}.q-card{padding:22px 24px;border-radius:24px}.q-text{font-size:18px}.q-opts{gap:12px}.q-opt{padding:13px 15px;font-size:16px}
+.seg{gap:16px}.seg label{padding:18px}.check-grid{gap:11px}.check-pill{min-height:48px;padding:9px 17px 9px 12px;font-size:16px}
+.btn{min-height:52px;padding:11px 22px;font-size:16px}.row-btns{gap:13px;margin-top:18px}
+.exam-row{padding:18px 6px}.set-grid{gap:22px}.set-stack{gap:22px}
+.author-card{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:min(92vw,430px);max-width:430px;margin:22px auto 0;padding:13px 20px 13px 22px;border-radius:20px;text-align:left;font-size:15px}
+.author-card .author-row{display:flex;align-items:center;gap:10px}
+.author-card svg{width:21px;height:21px;flex:none;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.author-card b,.author-card span{display:inline;font-size:17px}
+footer.site{margin-top:44px}
+@media(max-width:1100px){.stat-grid{grid-template-columns:repeat(2,1fr)}.grade-grid,.quick{grid-template-columns:repeat(2,1fr)}.set-grid{grid-template-columns:1fr}}
+@media(max-width:760px){#splash{padding:12px}.splash-card{padding:22px 14px 28px;border-radius:26px}.splash-logo{width:92px;height:92px}.school-2{font-size:30px}.prod-name{font-size:36px}.splash-hero{width:100%}.splash-stats{gap:10px}.splash-stat{flex:1 1 90px;padding:13px 6px}.splash-stat b{font-size:28px}.topbar{padding:8px 12px}.topbar-in{padding-right:96px;gap:8px}.topbar img{width:46px;height:46px}.tb-name b{font-size:10.5px!important}.tb-school2{font-size:17px!important}.wrap{padding:18px 12px 56px}.tabs{gap:9px;margin-bottom:22px}.tab{flex:1 1 140px;min-height:52px;padding:9px 12px;font-size:15px}.card{padding:19px}.stat-grid,.grade-grid,.quick{grid-template-columns:1fr}.filters .f-khoi,.filters .f-muc,.filters .f-tt{grid-column:span 4}.filters .f-bai,.filters .f-search{grid-column:span 12}.q-opts,.pv-opts{grid-template-columns:1fr}.ratio-row{grid-template-columns:1fr}}
+</style>
 </head>
   <body class="splash-open">
     <!-- Bộ icon SVG phong cách công nghệ -->
@@ -566,7 +602,7 @@ body.splash-open .topcontrols,body.splash-open .theme-pop{opacity:0;visibility:h
           <div class="splash-stat"><b id="spExams">0</b><span>bộ đề đã tạo</span></div>
         </div>
         <button class="btn primary btn-enter" id="btnEnter"><svg><use href="#i-chip"/></svg>Vào ứng dụng</button>
-        <div class="author-card"><div><b>Tác giả: Lê Bảo Tú</b><span>Chức vụ: Giáo viên Tin học</span></div></div>
+        <div class="author-card"><div class="author-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Tác giả:&nbsp;<b>Lê Bảo Tú</b></span></div><div class="author-row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v2M3 13h18"/></svg><span>Chức vụ:&nbsp;<b>Giáo viên Tin học</b></span></div></div>
       </div>
     </section>
 
@@ -579,7 +615,7 @@ body.splash-open .topcontrols,body.splash-open .theme-pop{opacity:0;visibility:h
             <b>TRƯỜNG TIỂU HỌC</b><span class="tb-school2">HUỲNH NGỌC HUỆ</span>
           </div>
           <div class="sp"></div>
-          <span class="lock-ind" id="lockInd" title="Trạng thái khóa PIN"></span>
+          <span class="lock-ind" id="lockInd" title="Khóa lại ứng dụng"></span>
         </div>
       </div>
       <div class="wrap">
@@ -744,20 +780,15 @@ body.splash-open .topcontrols,body.splash-open .theme-pop{opacity:0;visibility:h
           <div class="view-head">
             <div>
               <h2><svg><use href="#i-gear"/></svg>Cài đặt &amp; dữ liệu</h2>
-              <p class="desc">Ứng dụng chạy hoàn toàn ngoại tuyến tại phòng Tin. Mã PIN và cấu hình đồng bộ được lưu riêng trên từng thiết bị, không nằm trong tệp sao lưu.</p>
+              <p class="desc">Ứng dụng chạy hoàn toàn ngoại tuyến tại phòng Tin. Mã truy cập chỉ đối chiếu băm; cấu hình đồng bộ được lưu riêng trên từng thiết bị, không nằm trong tệp sao lưu.</p>
             </div>
           </div>
           <div class="set-grid">
             <div class="set-stack">
               <div class="card">
-                <h3><svg><use href="#i-lock"/></svg>Mã PIN bảo vệ</h3>
-                <p class="hint" id="pinState">Chưa đặt mã PIN.</p>
-                <p class="hint" style="margin-top:6px">PIN (4–6 số) bảo vệ các thao tác: xóa câu hỏi, xóa bộ đề, khôi phục dữ liệu và xóa toàn bộ. Sau khi nhập đúng, ứng dụng mở khóa trong 10 phút. Khi đặt PIN, ứng dụng cấp một mã khôi phục 8 ký tự — chỉ hiện một lần, thầy lưu riêng cho từng thiết bị.</p>
-                <div class="row-btns">
-                  <button class="btn primary" id="btnPinSet">Đặt / đổi mã PIN</button>
-                  <button class="btn" id="btnPinForgot">Quên PIN — dùng mã khôi phục</button>
-                  <button class="btn danger" id="btnPinRemove">Gỡ mã PIN</button>
-                </div>
+                <h3><svg><use href="#i-lock"/></svg>Mã truy cập</h3>
+                <p class="hint" id="pinState">Kho dùng mã truy cập 8 số cố định theo chuẩn Tin học trẻ.</p>
+                <p class="hint" style="margin-top:6px">Bấm “Vào ứng dụng” là yêu cầu nhập mã 8 số. Mã gốc không lưu trong ứng dụng; chỉ đối chiếu băm SHA-256 có muối. Sai 5 lần sẽ khóa nhập 60 giây. Bấm logo HNH về màn chào hoặc bấm trạng thái khóa ở thanh trên để khóa lại.</p>
               </div>
 
               <div class="card">
@@ -830,14 +861,14 @@ body.splash-open .topcontrols,body.splash-open .theme-pop{opacity:0;visibility:h
 
               <div class="card">
                 <h3><svg><use href="#i-info"/></svg>Thông tin sản phẩm</h3>
-                <p class="hint"><span class="tag lv-nb">Phiên bản 1.7.0</span></p>
+                <p class="hint"><span class="tag lv-nb">Phiên bản 1.7.1</span></p>
                 <p class="hint" style="margin-top:8px">Ngân hàng câu hỏi Tin học 3–5, trộn đề và xuất gói thống kê cho Bộ Não Dữ Liệu Số.</p>
               </div>
             </div>
           </div>
         </section>
 
-        <footer class="site"><div class="author-card"><div><b>Tác giả: Lê Bảo Tú</b><span>Chức vụ: Giáo viên Tin học</span></div></div></footer>
+        <footer class="site"><div class="author-card"><div class="author-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Tác giả:&nbsp;<b>Lê Bảo Tú</b></span></div><div class="author-row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v2M3 13h18"/></svg><span>Chức vụ:&nbsp;<b>Giáo viên Tin học</b></span></div></div></footer>
       </div>
     </div>
 
@@ -1058,56 +1089,119 @@ body.splash-open .topcontrols,body.splash-open .theme-pop{opacity:0;visibility:h
         '<div class="modal-btns"><button class="btn primary" onclick="document.querySelector(\'#modalBack\').classList.remove(\'show\');document.body.style.overflow=\'\'">Đã hiểu</button></div>');
     }
 
-    /* ================= MÃ PIN ================= */
-    var unlockUntil = 0;
-    function isUnlocked(){ return Date.now() < unlockUntil; }
+    /* ================= CỔNG MÃ TRUY CẬP 8 SỐ =================
+       Đồng bộ Tin học trẻ: chỉ lưu băm SHA-256 có muối, sai 5 lần khóa 60 giây. */
+    var ACCESS_SALT = 'tule68-tht-a1:';
+    var ACCESS_HASH = 'c290030edd0d8dfde33140c685543750438afd80d17f350665c0fd6ac9a66c56';
+    var accessUnlocked = false;
+    var accessFails = 0;
+    var accessLockUntil = 0;
+    function isUnlocked(){ return accessUnlocked; }
+  function sha256JsHex(str) {
+    const K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    const bytes = utf8Bytes(str);
+    const bitLen = bytes.length * 8;
+    const padLen = (bytes.length + 9 + 63) & ~63;
+    const buf = new Uint8Array(padLen);
+    buf.set(bytes);
+    buf[bytes.length] = 0x80;
+    const view = new DataView(buf.buffer);
+    view.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+    view.setUint32(padLen - 4, bitLen >>> 0, false);
+
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const w = new Uint32Array(64);
+
+    for (let off = 0; off < padLen; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4, false);
+      for (let i = 16; i < 64; i++) {
+        const s0 = ((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^ ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^ (w[i - 15] >>> 3);
+        const s1 = ((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^ ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        const ch = (e & f) ^ ((~e) & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+        const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map(function (v) {
+      return v.toString(16).padStart(8, '0');
+    }).join('');
+  }
+
     function sha256(text){
       if (window.crypto && crypto.subtle && window.isSecureContext !== false){
         return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
           return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0"+b.toString(16)).slice(-2); }).join("");
-        }).catch(function(){ return Promise.resolve(fallbackHash(text)); });
+        }).catch(function(){ return sha256JsHex(text); });
       }
-      return Promise.resolve(fallbackHash(text));
-    }
-    function fallbackHash(s){ var h1=0xdeadbeef, h2=0x41c6ce57;
-      for (var i=0;i<s.length;i++){ var ch=s.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
-      h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
-      h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
-      return (h2>>>0).toString(16) + (h1>>>0).toString(16) + s.length.toString(16);
+      return Promise.resolve(sha256JsHex(text));
     }
     function renderLockInd(){
       var el = $("lockInd");
-      if (!state.pin.hash){ el.innerHTML = '<svg><use href="#i-lock"/></svg><span class="lock-txt">Chưa đặt PIN</span>'; return; }
-      el.innerHTML = isUnlocked()
-        ? '<svg><use href="#i-key"/></svg><span class="lock-txt">PIN: đang mở khóa</span>'
-        : '<svg><use href="#i-lock"/></svg><span class="lock-txt">PIN: đang khóa</span>';
+      el.innerHTML = accessUnlocked
+        ? '<svg><use href="#i-key"/></svg><span class="lock-txt">Đã mở khóa</span>'
+        : '<svg><use href="#i-lock"/></svg><span class="lock-txt">Đang khóa</span>';
+      el.style.cursor = accessUnlocked ? 'pointer' : 'default';
     }
     function requirePin(reason, action){
-      if (!state.pin.hash){ action(); return; }
-      if (isUnlocked()){ action(); return; }
+      if (accessUnlocked){ action(); return; }
+      var remain = Math.ceil((accessLockUntil - Date.now()) / 1000);
       openModal(
-        '<h3><svg><use href="#i-lock"/></svg>Nhập mã PIN</h3>' +
-        '<p class="hint">Thao tác “' + esc(reason) + '” cần mã PIN. Nhập đúng sẽ mở khóa trong 10 phút.</p>' +
-        '<div class="field" style="margin-top:14px"><label for="pinEntry">Mã PIN (4–6 số)</label>' +
-        '<input class="pin-input" type="password" id="pinEntry" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••" /></div>' +
-        '<p class="status-line err" id="pinErr" style="display:none"></p>' +
-        '<div class="modal-btns"><button class="btn" id="pinCancel">Hủy bỏ</button><button class="btn primary" id="pinOk">Mở khóa</button></div>'
+        '<h3><svg><use href="#i-lock"/></svg>Nhập mã truy cập</h3>' +
+        '<p class="hint">' + (reason === 'Vào ứng dụng' ? 'Nhập mã 8 số của thầy để vào Ngân hàng câu hỏi.' : 'Thao tác “' + esc(reason) + '” cần mã truy cập 8 số.') + '</p>' +
+        '<div class="field" style="margin-top:14px"><label for="pinEntry">Mã truy cập (8 số)</label>' +
+        '<input class="pin-input" type="password" id="pinEntry" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="8" placeholder="••••••••" style="letter-spacing:.35em;text-align:center;font-weight:800" ' + (remain>0?'disabled':'') + ' /></div>' +
+        '<p class="status-line err" id="pinErr" style="display:' + (remain>0?'block':'none') + '">' + (remain>0 ? 'Đã nhập sai 5 lần. Thầy chờ ' + remain + ' giây rồi thử lại.' : '') + '</p>' +
+        '<div class="modal-btns"><button class="btn" id="pinCancel">Hủy bỏ</button><button class="btn primary" id="pinOk" ' + (remain>0?'disabled':'') + '>Vào ứng dụng</button></div>'
       );
       var inp = $("pinEntry"); setTimeout(function(){ inp.focus(); }, 60);
       $("pinCancel").onclick = closeModal;
+      inp.addEventListener("input", function(){ inp.value = inp.value.replace(/\D/g,'').slice(0,8); });
       function attempt(){
+        var left = Math.ceil((accessLockUntil - Date.now()) / 1000);
+        var e = $("pinErr");
+        if (left > 0){ e.style.display="block"; e.textContent='Đã nhập sai 5 lần. Thầy chờ '+left+' giây rồi thử lại.'; return; }
         var v = inp.value.trim();
-        sha256(v).then(function(h){
-          if (h === state.pin.hash){
-            unlockUntil = Date.now() + 10*60*1000; renderLockInd(); closeModal(); action();
+        if (!/^\d{8}$/.test(v)){ e.style.display="block"; e.textContent='Mã truy cập gồm đúng 8 chữ số.'; inp.focus(); return; }
+        sha256(ACCESS_SALT + v).then(function(h){
+          if (h === ACCESS_HASH){
+            accessUnlocked = true; accessFails = 0; accessLockUntil = 0;
+            renderLockInd(); closeModal(); action();
           } else {
-            var e = $("pinErr"); e.style.display = "block"; e.textContent = "Mã PIN chưa đúng. Thầy kiểm tra lại giúp em.";
-            inp.select();
+            accessFails++; inp.value='';
+            if (accessFails >= 5){ accessLockUntil = Date.now()+60000; accessFails=0; requirePin(reason, action); }
+            else { e.style.display="block"; e.textContent='Mã chưa đúng. Thầy còn '+(5-accessFails)+' lần thử.'; inp.focus(); }
           }
         });
       }
       $("pinOk").onclick = attempt;
       inp.addEventListener("keydown", function(e){ if (e.key === "Enter") attempt(); });
+    }
+    function lockAccess(){
+      accessUnlocked = false; renderLockInd();
+      document.body.classList.add("splash-open"); $("themePop").classList.remove("open");
+      $("app").style.display = "none"; $("splash").style.display = "flex"; window.scrollTo(0,0);
     }
     function guardDelete(what, action){
       confirmModal("Xác nhận xóa", "Thầy có chắc muốn xóa <b>" + esc(what) + "</b>? Thao tác này không hoàn tác được trong ứng dụng (chỉ khôi phục được nếu đã sao lưu ra tệp).", "Xóa", true, function(){
@@ -1128,12 +1222,14 @@ body.splash-open .topcontrols,body.splash-open .theme-pop{opacity:0;visibility:h
     document.querySelectorAll(".tab").forEach(function(t){ t.addEventListener("click", function(){ showView(t.dataset.view); }); });
     document.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ showView(b.dataset.goto); }); });
     $("btnEnter").addEventListener("click", function(){
+      requirePin("Vào ứng dụng", function(){
       document.body.classList.remove("splash-open");$("splash").style.display = "none"; $("app").style.display = "block";
       renderDash(); renderLockInd();
       // v1.2: tự tải ngân hàng trực tuyến sau khi vào màn hình chính (không chặn mở đầu).
       // Không có mạng (phòng Tin) thì im lặng dùng kho đã lưu trên máy;
       // dòng trạng thái ngân hàng ở Tổng quan tự cập nhật theo kết quả lần tải này.
       try { fetchOnlineBank().catch(function(){}); } catch(e) { try { renderDash(); } catch(e2) {} }
+      });
     });
 
     /* ================= TỔNG QUAN ================= */
@@ -1662,84 +1758,13 @@ body.splash-open .topcontrols,body.splash-open .theme-pop{opacity:0;visibility:h
     }
   </script>
   <script>
-    /* ================= CÀI ĐẶT: MÃ PIN ================= */
+    /* ================= CÀI ĐẶT: MÃ TRUY CẬP ================= */
     function renderPinState(){
-      $("pinState").innerHTML = state.pin.hash
-        ? "Đã đặt mã PIN cho thiết bị này. " + (isUnlocked() ? "Hiện đang <b>mở khóa</b> (tự khóa lại sau 10 phút)." : "Hiện đang <b>khóa</b> — các thao tác nhạy cảm sẽ hỏi PIN.")
-        : "Chưa đặt mã PIN. Các thao tác xóa / khôi phục vẫn có hộp xác nhận, nhưng chưa có lớp khóa PIN.";
+      $("pinState").innerHTML = accessUnlocked
+        ? "Đang <b>mở khóa</b> trong phiên này. Bấm logo HNH hoặc trạng thái khóa ở thanh trên để khóa lại."
+        : "Đang <b>khóa</b>. Bấm “Vào ứng dụng” ở màn chào và nhập mã 8 số để mở.";
       renderLockInd();
     }
-    function genRecovery(){
-      var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
-      for (var i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
-    }
-    function pinSetModal(){
-      openModal(
-        '<h3><svg><use href="#i-key"/></svg>' + (state.pin.hash ? "Đổi mã PIN" : "Đặt mã PIN") + '</h3>' +
-        '<p class="hint">PIN gồm 4–6 chữ số, lưu trên thiết bị dưới dạng băm SHA-256 (không lưu số thật). Sau khi đặt, ứng dụng sẽ hiện <b>mã khôi phục 8 ký tự, chỉ hiện một lần này</b> — thầy ghi lại và lưu riêng cho thiết bị này.</p>' +
-        '<div class="form-grid">' +
-          '<div class="field"><label for="np1">Mã PIN mới</label><input class="pin-input" type="password" id="np1" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••" /></div>' +
-          '<div class="field"><label for="np2">Nhập lại PIN</label><input class="pin-input" type="password" id="np2" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••" /></div>' +
-        '</div><p class="status-line err" id="npErr" style="display:none"></p>' +
-        '<div class="modal-btns"><button class="btn" id="npCancel">Hủy bỏ</button><button class="btn primary" id="npSave">Lưu mã PIN</button></div>'
-      );
-      $("npCancel").onclick = closeModal;
-      setTimeout(function(){ $("np1").focus(); }, 60);
-      $("npSave").onclick = function(){
-        var a = $("np1").value.trim(), b = $("np2").value.trim(), err = $("npErr");
-        if (!/^\d{4,6}$/.test(a)){ err.style.display = "block"; err.textContent = "PIN phải gồm 4–6 chữ số."; return; }
-        if (a !== b){ err.style.display = "block"; err.textContent = "Hai lần nhập PIN chưa khớp nhau."; return; }
-        var rec = genRecovery();
-        Promise.all([sha256(a), sha256(rec)]).then(function(hs){
-          state.pin.hash = hs[0]; state.pin.recHash = hs[1];
-          unlockUntil = Date.now() + 10 * 60 * 1000;
-          saveState(); renderPinState();
-          openModal(
-            '<h3><svg><use href="#i-key"/></svg>Mã khôi phục của thiết bị này</h3>' +
-            '<p class="hint">Mã PIN đã được đặt. Đây là <b>mã khôi phục</b> — chỉ hiện lần này. Nếu quên PIN, dùng mã này để đặt lại PIN mới. Thầy ghi lại và lưu ở nơi an toàn, <b>riêng cho thiết bị này</b> (mỗi thiết bị một mã khác nhau):</p>' +
-            '<p class="mono" style="text-align:center;font-size:30px;font-weight:700;letter-spacing:.25em;margin:18px 0;color:var(--navy)">' + rec + '</p>' +
-            '<div class="modal-btns"><button class="btn primary" id="recOk">Tôi đã lưu mã khôi phục</button></div>'
-          );
-          $("recOk").onclick = closeModal;
-        });
-      };
-    }
-    $("btnPinSet").addEventListener("click", function(){
-      if (state.pin.hash) requirePin("Đổi mã PIN", pinSetModal); else pinSetModal();
-    });
-    $("btnPinForgot").addEventListener("click", function(){
-      if (!state.pin.hash){ toast("Thiết bị này chưa đặt mã PIN."); return; }
-      openModal(
-        '<h3><svg><use href="#i-key"/></svg>Đặt lại PIN bằng mã khôi phục</h3>' +
-        '<p class="hint">Nhập mã khôi phục 8 ký tự đã được cấp khi thầy đặt PIN trên thiết bị này.</p>' +
-        '<div class="field" style="margin-top:12px"><label for="recIn">Mã khôi phục</label><input class="pin-input" type="text" id="recIn" maxlength="8" autocomplete="off" style="letter-spacing:.3em;text-transform:uppercase" placeholder="XXXXXXXX" /></div>' +
-        '<p class="status-line err" id="recErr" style="display:none"></p>' +
-        '<div class="modal-btns"><button class="btn" id="recCancel">Hủy bỏ</button><button class="btn primary" id="recGo">Tiếp tục</button></div>'
-      );
-      $("recCancel").onclick = closeModal;
-      $("recGo").onclick = function(){
-        var v = $("recIn").value.trim().toUpperCase();
-        sha256(v).then(function(h){
-          if (h === state.pin.recHash){
-            state.pin.hash = null; state.pin.recHash = null; saveState(); renderPinState(); closeModal();
-            toast("Mã khôi phục đúng. PIN cũ đã được gỡ — thầy đặt PIN mới ngay nhé.");
-            pinSetModal();
-          } else {
-            var e = $("recErr"); e.style.display = "block"; e.textContent = "Mã khôi phục chưa đúng với thiết bị này.";
-          }
-        });
-      };
-    });
-    $("btnPinRemove").addEventListener("click", function(){
-      if (!state.pin.hash){ toast("Thiết bị này chưa đặt mã PIN."); return; }
-      requirePin("Gỡ mã PIN", function(){
-        confirmModal("Gỡ mã PIN?", "Sau khi gỡ, các thao tác xóa / khôi phục sẽ không còn lớp khóa PIN trên thiết bị này.", "Gỡ mã PIN", true, function(){
-          state.pin.hash = null; state.pin.recHash = null; unlockUntil = 0;
-          saveState(); renderPinState(); toast("Đã gỡ mã PIN.");
-        });
-      });
-    });
 
     /* ================= NẠP / XUẤT GÓI NGÂN HÀNG ================= */
     var ST_MAP = { "cho":"cho", "duyet":"duyet", "sua":"sua",
@@ -1843,7 +1868,7 @@ body.splash-open .topcontrols,body.splash-open .theme-pop{opacity:0;visibility:h
       });
       return {
         schema:"tule-bo-nao", schemaVersion:1,
-        source:{ productCode:"002", productName:"Ngân hàng câu hỏi & Trộn đề Tin học 3–5", productVersion:"1.7.0" },
+        source:{ productCode:"002", productName:"Ngân hàng câu hỏi & Trộn đề Tin học 3–5", productVersion:"1.7.1" },
         datasetType:"question-bank-summary",
         generatedAt:new Date().toISOString(),
         school:{ name:"Trường Tiểu học Huỳnh Ngọc Huệ" }, schoolYear:"2026-2027",
@@ -2304,7 +2329,7 @@ body.splash-open .topcontrols,body.splash-open .theme-pop{opacity:0;visibility:h
       document.addEventListener("click",function(e){if(!$("themePop").contains(e.target))$("themePop").classList.remove("open");});
       $("btnMode").addEventListener("click",function(){cfg.mode=cfg.mode==="auto"?"light":cfg.mode==="light"?"dark":"auto";apply();});
       window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",apply);
-      document.querySelectorAll(".splash-logo,.topbar img").forEach(function(img){img.title="Về màn hình chào";img.addEventListener("click",function(){document.body.classList.add("splash-open");$("themePop").classList.remove("open");$("app").style.display="none";$("splash").style.display="flex";window.scrollTo(0,0);});});
+      document.querySelectorAll(".splash-logo,.topbar img").forEach(function(img){img.title="Về màn hình chào";img.addEventListener("click",lockAccess);});$("lockInd").addEventListener("click",function(){if(accessUnlocked)lockAccess();});
       apply();
     })();
     /* ================= KHỞI TẠO ================= */
