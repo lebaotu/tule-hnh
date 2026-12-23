@@ -159,19 +159,22 @@ function rotateQuotes(){
  clearTimeout(quoteTimer);quoteTimer=setTimeout(rotateQuotes,Math.min(16000,Math.max(8000,q.length*180)));
 }
 function startQuotes(){clearTimeout(quoteTimer);const q=QUOTES[quoteIndex][0];quoteTimer=setTimeout(rotateQuotes,Math.min(16000,Math.max(8000,q.length*180)))}
+function logoHomeHTML(){return `<a class="logo-home" href="${L("")}?chao=1" aria-label="Về màn hình chào Bộ Não Dữ Liệu Số" title="Về màn hình chào"><img src="${LOGO_SRC}" alt="Logo Trường Tiểu học Huỳnh Ngọc Huệ"></a>`}
+function bindLogoHome(){document.querySelectorAll(".logo-home").forEach(a=>{a.onclick=e=>{try{sessionStorage.removeItem("bn008-entered")}catch(err){} if(PAGE==="home"){e.preventDefault();if($("#splash")){$("#splash").scrollIntoView({block:"start"});return}showSplash(true)}}})}
 function splashHTML(){
- return `<div class="splash" id="splash" role="dialog" aria-label="Màn hình chào Bộ Não Dữ Liệu Số"><div class="splash-top"><div class="splash-brand"><img src="${LOGO_SRC}" alt="Logo Trường Tiểu học Huỳnh Ngọc Huệ"><div class="school splash-school"><b>TRƯỜNG TIỂU HỌC</b><span>HUỲNH NGỌC HUỆ</span></div></div>${topControls()}</div>
+ return `<div class="splash" id="splash" role="dialog" aria-label="Màn hình chào Bộ Não Dữ Liệu Số"><div class="splash-top"><div class="splash-brand">${logoHomeHTML()}<div class="school splash-school"><b>TRƯỜNG TIỂU HỌC</b><span>HUỲNH NGỌC HUỆ</span></div></div>${topControls()}</div>
  <div class="splash-main"><p class="splash-kicker">MẠCH NGỌC SỐ</p><h2>Bộ Não<br><span>Dữ Liệu Số</span></h2>
  <div class="brainmodel" aria-hidden="true"><svg viewBox="0 0 520 330"><defs><radialGradient id="brainCore"><stop offset="0" style="stop-color:var(--btn1)"/><stop offset=".45" style="stop-color:var(--acc2)"/><stop offset="1" style="stop-color:var(--acc)"/></radialGradient></defs><g class="brain-links"><path d="M260 165 L88 72 M260 165 L432 72 M260 165 L66 238 M260 165 L454 238 M260 165 L260 34 M260 165 L260 300 M88 72 L260 34 L432 72 M66 238 L260 300 L454 238"/></g><g class="brain-fold"><path d="M258 62 C226 38 176 48 158 82 C126 88 108 122 122 150 C104 180 124 216 154 222 C166 252 214 262 240 240 C250 232 258 218 258 202 Z"/><path d="M262 62 C294 38 344 48 362 82 C394 88 412 122 398 150 C416 180 396 216 366 222 C354 252 306 262 280 240 C270 232 262 218 262 202 Z"/><path d="M258 92 C232 82 208 96 204 120 M196 142 C174 142 158 160 164 182 M214 204 C196 220 214 240 236 234 M262 92 C288 82 312 96 316 120 M324 142 C346 142 362 160 356 182 M306 204 C324 220 306 240 284 234" fill="none" stroke-linecap="round"/></g><circle class="brain-core" cx="260" cy="165" r="34" fill="url(#brainCore)"/><g class="brain-nodes"><circle cx="88" cy="72" r="13"/><circle cx="432" cy="72" r="13"/><circle cx="66" cy="238" r="13"/><circle cx="454" cy="238" r="13"/><circle cx="260" cy="34" r="13"/><circle cx="260" cy="300" r="13"/></g></svg>${charFigure("a","splash-char sc-a")}${charFigure("b","splash-char sc-b")}${charFigure("c","splash-char sc-c")}</div>
  <button class="btn splash-enter" id="enterBrain">Khám phá Bộ Não</button>
  ${authorCardHTML("splash-author")}
  </div></div>`;
 }
-function showSplash(){
- if(PAGE!=="home")return;
- try{if(sessionStorage.getItem("bn008-entered")==="1")return}catch(e){}
- document.body.insertAdjacentHTML("beforeend",splashHTML());document.body.classList.add("splash-open");bindTopControls();startQuotes();
- $("#enterBrain").onclick=()=>{try{sessionStorage.setItem("bn008-entered","1")}catch(e){}$("#splash").classList.add("leave");document.body.classList.remove("splash-open");setTimeout(()=>{$("#splash")?.remove();startQuotes()},450);};
+function showSplash(force=false){
+ if(PAGE!=="home"||$("#splash"))return;
+ const wantSplash=force||new URLSearchParams(location.search).get("chao")==="1";
+ try{if(!wantSplash&&sessionStorage.getItem("bn008-entered")==="1")return}catch(e){}
+ document.body.insertAdjacentHTML("beforeend",splashHTML());document.body.classList.add("splash-open");bindTopControls();bindLogoHome();startQuotes();
+ $("#enterBrain").onclick=()=>{try{sessionStorage.setItem("bn008-entered","1")}catch(e){}try{const u=new URL(location.href);u.searchParams.delete("chao");history.replaceState(null,"",u)}catch(e){}$("#splash").classList.add("leave");document.body.classList.remove("splash-open");setTimeout(()=>{$("#splash")?.remove();startQuotes()},450);};
 }
 function themeIcon(){
  if(SETTINGS.theme==="light")return `<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
@@ -184,7 +187,7 @@ function shell(title,lede,body){
  <div class="spine">MẠCH NGỌC SỐ · NHÀ TÚ LÊ · BỘ NÃO DỮ LIỆU SỐ</div>
  <div class="wrap">
   <header class="topbar"><div class="brandrow">
-   <img src="${LOGO_SRC}" alt="Logo Trường Tiểu học Huỳnh Ngọc Huệ">
+   ${logoHomeHTML()}
    <div class="school"><b>TRƯỜNG TIỂU HỌC</b><span>HUỲNH NGỌC HUỆ</span></div>
    <div class="brandname"><b>Bộ Não Dữ Liệu Số</b><span>MẠCH NGỌC SỐ</span></div>
     ${topControls()}</div>
@@ -197,7 +200,7 @@ function shell(title,lede,body){
    ${footerHTML()}
  </div>`;
  const on=$("nav.branches a.on");if(on)on.scrollIntoView({block:"nearest",inline:"center"});
- bindTopControls();startQuotes();showSplash();
+ bindTopControls();bindLogoHome();startQuotes();showSplash();
 }
 function heatColor(v){const t=Math.max(0,Math.min(1,(v-45)/50));const a=Math.round(14+t*44),b=Math.round(38-t*24);return `linear-gradient(135deg,color-mix(in srgb,var(--acc2) ${a}%,var(--card2)),color-mix(in srgb,var(--vang) ${b}%,var(--card2)))`}
 function heatText(v){return "var(--ink)"}

@@ -368,3 +368,5 @@ html[data-motion="off"] .quote-card{transition:none}
  .splash-char{width:112px}.sc-c{width:98px}
  .splash-enter{margin-top:22px;padding:16px 34px;font-size:20px}
 }
+
+.logo-home{display:inline-flex;flex:0 0 auto;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,filter .18s ease}.logo-home:hover{filter:drop-shadow(0 6px 14px var(--halo2))}.logo-home:active{transform:scale(.94)}.logo-home:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
