@@ -493,6 +493,17 @@ html[data-theme="dark"] .hero-main{filter:brightness(.97) saturate(1.05) drop-sh
 /* v1.7.0 · màn chào ẩn 2 icon để không trôi che chữ; vào ứng dụng mới hiện ghim góc phải */
 .topcontrols{transition:opacity .25s ease,transform .25s ease,visibility .25s}
 body.splash-open .topcontrols,body.splash-open .theme-pop{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px)}
+/* Ảnh chân dung tác giả: vòng nhỏ cạnh 2 biểu tượng (ẩn ở màn chào cùng topcontrols), ảnh lớn trong Cài đặt */
+.avatar-small{padding:0;overflow:hidden;border-radius:50%;font:inherit;font-weight:800;font-size:16px;color:var(--acc);border:2px solid color-mix(in srgb,var(--acc) 72%,white);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+.avatar-small img,.avatar-large img{width:100%;height:100%;object-fit:cover;display:block}
+.author-info{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-top:12px}
+.author-photo-col{display:flex;flex-direction:column;align-items:center;gap:9px;flex:none;width:128px;text-align:center}
+.avatar-large{width:112px;height:112px;border-radius:50%;padding:0;overflow:hidden;position:relative;cursor:pointer;font:inherit;font-size:38px;font-weight:800;color:var(--acc);border:2px solid color-mix(in srgb,var(--acc) 68%,white);background:color-mix(in srgb,var(--acc) 20%,transparent);display:grid;place-items:center;box-shadow:var(--shadow)}
+.avatar-cam{position:absolute;right:5px;bottom:5px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2,var(--acc)));color:#10233a;border:2px solid rgba(255,255,255,.75)}
+.avatar-cam svg{width:17px;height:17px}
+.author-photo-hint{font-size:14px;font-weight:700;color:var(--ink2)}
+.author-meta{flex:1 1 260px;min-width:0}
+@media(max-width:560px){.author-photo-col{width:112px}.avatar-large{width:96px;height:96px;font-size:32px}}
 </style>
 <style id="tran-man-hinh">
 /* TRÀN MÀN HÌNH KHO CÂU HỎI — công thức Bộ Não–Link */
@@ -582,6 +593,7 @@ footer.site{margin-top:44px}
     <div class="topcontrols" aria-label="Giao diện">
       <button class="iconbtn" id="btnPalette" type="button" aria-label="Chủ đề màu và nền trang" title="Chủ đề màu và nền trang"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.8-1.8 0-.8-.6-1.3-.6-2.1 0-1 .8-1.6 2-1.6H17a4.5 4.5 0 0 0 4.5-4.5C21.5 6.4 17.2 3 12 3Z"/><circle cx="7.5" cy="10" r="1.1" fill="currentColor"/><circle cx="11" cy="7" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/></svg></button>
       <button class="iconbtn" id="btnMode" type="button" aria-label="Tự động, sáng hoặc tối" title="Tự động / Sáng / Tối"></button>
+      <button class="iconbtn avatar-small" id="avatarSmall" type="button" title="Ảnh tác giả Lê Bảo Tú — chạm để đổi ảnh trong Cài đặt" aria-label="Ảnh tác giả, chạm để mở Cài đặt đổi ảnh">Tú</button>
     </div>
     <div class="theme-pop" id="themePop" role="dialog" aria-label="Chủ đề màu và nền trang">
       <h3>Chủ đề</h3><div class="theme-grid" id="paletteGrid"></div>
@@ -860,9 +872,21 @@ footer.site{margin-top:44px}
               </div>
 
               <div class="card">
-                <h3><svg><use href="#i-info"/></svg>Thông tin sản phẩm</h3>
-                <p class="hint"><span class="tag lv-nb">Phiên bản 1.7.1</span></p>
-                <p class="hint" style="margin-top:8px">Ngân hàng câu hỏi Tin học 3–5, trộn đề và xuất gói thống kê cho Bộ Não Dữ Liệu Số.</p>
+                <h3><svg><use href="#i-info"/></svg>Thông tin</h3>
+                <div class="author-info">
+                  <div class="author-photo-col">
+                    <button type="button" class="avatar-large" id="avatarLarge" title="Chạm để thêm hoặc thay ảnh chân dung" aria-label="Thêm hoặc thay ảnh chân dung tác giả"><span id="avatarLargeInner">Tú</span><span class="avatar-cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>
+                    <div class="author-photo-hint" id="avatarHint">Chạm để thêm ảnh</div>
+                    <button type="button" class="btn small ghost" id="btnRemovePhoto" style="color:#fb7185;display:none">Xóa ảnh</button>
+                  </div>
+                  <div class="author-meta">
+                    <p class="hint"><span class="tag lv-nb">Phiên bản 1.7.2</span></p>
+                    <p class="hint" style="margin-top:8px">Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học<br>Trường Tiểu học Huỳnh Ngọc Huệ</p>
+                    <p class="hint" style="margin-top:8px">Ngân hàng câu hỏi Tin học 3–5, trộn đề và xuất gói thống kê cho Bộ Não Dữ Liệu Số.</p>
+                    <p class="hint" style="margin-top:8px">Ảnh chân dung chỉ lưu trên thiết bị này — không gửi đi nơi nào khác, không hiện ở màn chào trước cổng mã.</p>
+                  </div>
+                </div>
+                <input type="file" id="fileAuthorPhoto" accept="image/*" hidden />
               </div>
             </div>
           </div>
@@ -2338,6 +2362,45 @@ footer.site{margin-top:44px}
     refreshMixClasses(); refreshMixLessons(); onMixTypeChange(); refreshRatioInfo();
     fillSyncForm(); renderPinState(); renderDash(); scheduleAutoSync();
     setInterval(renderLockInd, 30000);
+  </script>
+
+  <script>
+  /* Ảnh chân dung tác giả: vòng nhỏ thanh trên + ảnh lớn Cài đặt; lưu riêng trên thiết bị này */
+  (function(){
+    var KEY='kho-cau-hoi-author-photo-v1';
+    var small=document.getElementById('avatarSmall'), large=document.getElementById('avatarLarge'),
+        inner=document.getElementById('avatarLargeInner'), hint=document.getElementById('avatarHint'),
+        rm=document.getElementById('btnRemovePhoto'), file=document.getElementById('fileAuthorPhoto');
+    if(!small||!large||!file) return;
+    function render(data){
+      small.innerHTML = data ? '<img src="'+data+'" alt="Ảnh chân dung tác giả Lê Bảo Tú">' : 'Tú';
+      inner.innerHTML = data ? '<img src="'+data+'" alt="Ảnh chân dung tác giả Lê Bảo Tú">' : 'Tú';
+      hint.textContent = data ? 'Chạm vào ảnh để thay ảnh khác' : 'Chạm để thêm ảnh';
+      rm.style.display = data ? '' : 'none';
+    }
+    try{ render(localStorage.getItem(KEY)||''); }catch(e){ render(''); }
+    small.addEventListener('click',function(){
+      var t=document.querySelector('.tab[data-view="settings"]'); if(t) t.click();
+      setTimeout(function(){ large.scrollIntoView({block:'center',behavior:'smooth'}); },80);
+    });
+    large.addEventListener('click',function(){ file.click(); });
+    rm.addEventListener('click',function(){ try{localStorage.removeItem(KEY);}catch(e){} render(''); });
+    file.addEventListener('change',function(){
+      var f=file.files&&file.files[0]; file.value=''; if(!f) return;
+      if(!/^image\//.test(f.type)) return;
+      var url=URL.createObjectURL(f), img=new Image();
+      img.onload=function(){
+        var side=Math.min(img.naturalWidth,img.naturalHeight), out=Math.min(512,side), c=document.createElement('canvas');
+        c.width=c.height=out;
+        c.getContext('2d').drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,out,out);
+        var data=c.toDataURL('image/jpeg',.86);
+        try{ localStorage.setItem(KEY,data); }catch(e){}
+        render(data); URL.revokeObjectURL(url);
+      };
+      img.onerror=function(){ URL.revokeObjectURL(url); };
+      img.src=url;
+    });
+  })();
   </script>
 </body>
 </html>

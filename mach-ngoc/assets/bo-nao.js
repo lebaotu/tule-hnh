@@ -112,7 +112,11 @@ const PALETTES=[["bien","Biển kính","linear-gradient(135deg,#38bdf8,#f59e0b)"
 const BGS=[["suong","Sương sớm","linear-gradient(160deg,#dbeafe,#fef3c7)"],["oli","Giấy ô li","repeating-linear-gradient(0deg,#fdf6e0 0 6px,#bcd6f2 6px 7px)"],["cham","Chấm sao","radial-gradient(circle at 30% 30%,#38bdf8 3px,transparent 4px),linear-gradient(160deg,#e8f3ff,#fff)"],["hoanghon","Hoàng hôn","linear-gradient(160deg,#fde68a,#fda4af)"],["vuon","Vườn lá","linear-gradient(160deg,#bbf7d0,#fef9c3)"]];
 function paletteIcon(){return `<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.7-.4-1.1-.4-1.8 0-.8.7-1.5 1.6-1.5H17a4.5 4.5 0 0 0 4.5-4.5C21.5 7.2 17.2 3 12 3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="10" r="1.5" fill="currentColor"/><circle cx="11" cy="6.8" r="1.5" fill="currentColor"/><circle cx="15.8" cy="8.6" r="1.5" fill="currentColor"/></svg>`}
 function swatchButtons(items,key){return items.map(([v,n,g])=>`<button type="button" data-v="${v}" class="sw${SETTINGS[key]===v?" sel":""}" aria-pressed="${SETTINGS[key]===v}"><i style="background:${g}"></i><span>${n}</span></button>`).join("")}
-function topControls(){return `<div class="topcontrols"><button type="button" class="iconbtn palette-btn" title="Chủ đề và nền trang" aria-label="Chủ đề và nền trang" aria-expanded="false">${paletteIcon()}</button><button type="button" class="iconbtn theme-btn" title="Giao diện: ${THEME_LABEL[SETTINGS.theme]}" aria-label="Đổi giao diện, hiện ${THEME_LABEL[SETTINGS.theme]}">${themeIcon()}</button><div class="palettepop" hidden><h3>Chủ đề</h3><div class="swrow swrow-theme" data-key="palette">${swatchButtons(PALETTES,"palette")}</div><h3>Nền trang</h3><div class="swrow swrow-bg" data-key="bg">${swatchButtons(BGS,"bg")}</div></div></div>`}
+const AUTHOR_PHOTO_KEY='bn008-author-photo-v1';
+function authorPhoto(){try{return localStorage.getItem(AUTHOR_PHOTO_KEY)||''}catch(e){return ''}}
+function avatarSmallHTML(){const d=authorPhoto();return `<button type="button" class="iconbtn avatar-small" id="avatarSmall" title="Ảnh tác giả Lê Bảo Tú — chạm để đổi ảnh trong Cài đặt" aria-label="Ảnh tác giả, chạm để mở Cài đặt đổi ảnh">${d?`<img src="${d}" alt="Ảnh chân dung tác giả Lê Bảo Tú">`:'Tú'}</button>`}
+function syncAvatarSmall(){const b=document.getElementById('avatarSmall');if(b)b.innerHTML=authorPhoto()?`<img src="${authorPhoto()}" alt="Ảnh chân dung tác giả Lê Bảo Tú">`:'Tú'}
+function topControls(withAvatar){return `<div class="topcontrols"><button type="button" class="iconbtn palette-btn" title="Chủ đề và nền trang" aria-label="Chủ đề và nền trang" aria-expanded="false">${paletteIcon()}</button><button type="button" class="iconbtn theme-btn" title="Giao diện: ${THEME_LABEL[SETTINGS.theme]}" aria-label="Đổi giao diện, hiện ${THEME_LABEL[SETTINGS.theme]}">${themeIcon()}</button>${withAvatar?avatarSmallHTML():""}<div class="palettepop" hidden><h3>Chủ đề</h3><div class="swrow swrow-theme" data-key="palette">${swatchButtons(PALETTES,"palette")}</div><h3>Nền trang</h3><div class="swrow swrow-bg" data-key="bg">${swatchButtons(BGS,"bg")}</div></div></div>`}
 function syncTopControls(){
  document.querySelectorAll(".theme-btn").forEach(b=>{b.innerHTML=themeIcon();b.title=`Giao diện: ${THEME_LABEL[SETTINGS.theme]}`;b.setAttribute("aria-label",`Đổi giao diện, hiện ${THEME_LABEL[SETTINGS.theme]}`)});
  document.querySelectorAll(".palettepop .swrow").forEach(group=>{const key=group.dataset.key;group.querySelectorAll(".sw").forEach(b=>{const on=b.dataset.v===SETTINGS[key];b.classList.toggle("sel",on);b.setAttribute("aria-pressed",String(on))})});
@@ -121,6 +125,7 @@ function bindTopControls(){
  document.querySelectorAll(".topcontrols").forEach(root=>{
   if(root.dataset.bound)return;root.dataset.bound="1";
   const tb=root.querySelector(".theme-btn"),pb=root.querySelector(".palette-btn"),pop=root.querySelector(".palettepop");
+  const av=root.querySelector(".avatar-small");if(av)av.onclick=()=>{location.href=L("cai-dat/")};
   if(tb)tb.onclick=e=>{e.stopPropagation();SETTINGS.theme={auto:"light",light:"dark",dark:"auto"}[SETTINGS.theme];saveSettings();applySettings();syncTopControls()};
   if(pb&&pop){
    pb.onclick=e=>{e.stopPropagation();const open=pop.hidden;document.querySelectorAll(".palettepop").forEach(p=>p.hidden=true);document.querySelectorAll(".palette-btn").forEach(b=>b.setAttribute("aria-expanded","false"));pop.hidden=!open;pb.setAttribute("aria-expanded",String(open))};
@@ -272,7 +277,7 @@ function shell(title,lede,body){
    ${logoHomeHTML()}
    <div class="school"><b>TRƯỜNG TIỂU HỌC</b><span>HUỲNH NGỌC HUỆ</span></div>
    <div class="brandname"><b>Bộ Não Dữ Liệu Số</b><span>MẠCH NGỌC SỐ</span></div>
-    ${topControls()}</div>
+    ${topControls(true)}</div>
    <nav class="branches">${nav}</nav></header>
   <div class="crumb"><a href="${L("")}">Bộ Não Dữ Liệu Số</a><span>›</span><span>${title}</span>${DATA.nguon==="mau"?'<span class="sampletag">DỮ LIỆU MẪU TỰ ĐIỀN · 21 lớp · 708 em</span>':DATA.students.length?'<span class="pill ngoc">DỮ LIỆU THẬT ĐÃ NHẬP</span>':'<span class="pill do">CHƯA CÓ DỮ LIỆU</span>'}</div>
   <h1 class="page">${title.replace(/(\S+)$/,'<span class="grad">$1</span>')}</h1>
@@ -708,7 +713,20 @@ function pageBaoCao(){
 }
 function pageCaiDat(){
  shell("Cài đặt bộ não","Mức kính, âm thanh, hoạt ảnh, đồng bộ và ngưỡng cảnh báo nhớ theo từng máy — máy phòng Tin yếu thì chọn kính Nhẹ (gốc).",
-  `<section class="card"><label class="f">Kính</label>
+  `<section class="card"><h2>Thông tin</h2>
+ <div class="author-info">
+  <div class="author-photo-col">
+   <button type="button" class="avatar-large" id="avatarLarge" title="Chạm để thêm hoặc thay ảnh chân dung" aria-label="Thêm hoặc thay ảnh chân dung tác giả"><span id="avatarLargeInner">${authorPhoto()?`<img src="${authorPhoto()}" alt="Ảnh chân dung tác giả Lê Bảo Tú">`:'Tú'}</span><span class="avatar-cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>
+   <div class="author-photo-hint" id="avatarHint">${authorPhoto()?'Chạm vào ảnh để thay ảnh khác':'Chạm để thêm ảnh'}</div>
+   <button type="button" class="btn ghost" id="btnRemovePhoto" style="color:#fb7185;${authorPhoto()?'':'display:none'}">Xóa ảnh</button>
+  </div>
+  <div class="author-meta">
+   <p>Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học<br>Trường Tiểu học Huỳnh Ngọc Huệ</p>
+   <p>Ảnh chân dung chỉ lưu trên thiết bị này — không gửi đi nơi nào khác, không hiện ở màn chào trước cổng mã.</p>
+  </div>
+ </div>
+ <input type="file" id="fileAuthorPhoto" accept="image/*" hidden></section>
+ <section class="card" style="margin-top:16px"><label class="f">Kính</label>
  <div class="seg" id="segGlass">${[["daydu","Đầy đủ"],["canbang","Cân bằng"],["nhe","Nhẹ (gốc)"]].map(([v,n])=>`<button data-v="${v}" class="${SETTINGS.glass===v?"on":""}">${n}</button>`).join("")}</div>
  <label class="f">Âm thanh chọn nhánh</label>
  <div class="seg" id="segSound">${[["on","Bật"],["off","Tắt"]].map(([v,n])=>`<button data-v="${v}" class="${SETTINGS.sound===v?"on":""}">${n}</button>`).join("")}</div>
@@ -736,6 +754,11 @@ function pageCaiDat(){
  $("#syncGuide").onclick=()=>{syncMsg("Mở script.google.com bằng tài khoản Drive của thầy → Dự án mới → dán Code.gs trong thư mục apps-script → Triển khai → Ứng dụng web → Thực thi: Tôi, Quyền truy cập: Anyone → Cấp quyền Drive → chép địa chỉ /exec dán vào ô trên.")};
  $("#syncQr").onclick=async()=>{const{url,code}=syncCfg();if(!url||!code)return syncMsg("Nhập địa chỉ và mã trước khi tạo QR.");const payload=location.origin+location.pathname+"#sync="+btoa(unescape(encodeURIComponent(url+"|"+code)));$("#syncQrBox").innerHTML='<img alt="QR nối máy" width="220" height="220" style="background:#fff;padding:10px;border-radius:16px" src="https://quickchart.io/qr?size=220&text='+encodeURIComponent(payload)+'"><p style="color:var(--mut)">Quét bằng điện thoại để mở Cài đặt đã điền sẵn địa chỉ và mã.</p>'};
  if(location.hash.startsWith("#sync=")){try{const[url,code]=decodeURIComponent(escape(atob(location.hash.slice(6)))).split("|");$("#syncUrl").value=url;$("#syncCode").value=code;syncCfg();history.replaceState(null,"",location.pathname);syncMsg("Đã nhận cấu hình đồng bộ từ QR.")}catch(e){}}
+ {const file=$("#fileAuthorPhoto"),large=$("#avatarLarge"),inner=$("#avatarLargeInner"),hint=$("#avatarHint"),rm=$("#btnRemovePhoto");
+  const renderPhoto=d=>{inner.innerHTML=d?`<img src="${d}" alt="Ảnh chân dung tác giả Lê Bảo Tú">`:'Tú';hint.textContent=d?'Chạm vào ảnh để thay ảnh khác':'Chạm để thêm ảnh';rm.style.display=d?'':'none';syncAvatarSmall()};
+  large.onclick=()=>file.click();
+  rm.onclick=()=>{try{localStorage.removeItem(AUTHOR_PHOTO_KEY)}catch(e){}renderPhoto('')};
+  file.onchange=()=>{const f=file.files&&file.files[0];file.value='';if(!f||!/^image\//.test(f.type))return;const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{const side=Math.min(img.naturalWidth,img.naturalHeight),out=Math.min(512,side),c=document.createElement('canvas');c.width=c.height=out;c.getContext('2d').drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,out,out);const data=c.toDataURL('image/jpeg',.86);try{localStorage.setItem(AUTHOR_PHOTO_KEY,data)}catch(e){}renderPhoto(data);URL.revokeObjectURL(url)};img.onerror=()=>URL.revokeObjectURL(url);img.src=url};}
  seg("#segGlass","glass");seg("#segMotion","motion");seg("#segSound","sound");
  $("#weak").oninput=e=>{SETTINGS.nguongYeu=+e.target.value;$("#weakVal").textContent=e.target.value;saveSettings();A=analyze();
   $("#setMsg").textContent=`Ngưỡng mới: ${A.need.length} em cần hỗ trợ, ${A.risk.length} em sát ngưỡng.`};

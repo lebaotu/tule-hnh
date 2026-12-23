@@ -580,6 +580,13 @@ html,body{width:100%;max-width:none;overflow-x:hidden}
 .author-card b{font-size:17px}
 .app-author{padding-bottom:0}
 .app-author .author-card{margin-bottom:34px}
+/* Ảnh chân dung tác giả: vòng nhỏ thanh trên (chỉ trong app, sau cổng mã) */
+.avatar-small{padding:0;overflow:hidden;font:inherit;font-weight:800;font-size:16px;color:var(--acc);border:2px solid color-mix(in srgb,var(--acc) 72%,white);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+.avatar-small img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar-btn{position:relative;width:112px;height:112px;font-size:38px}
+.avatar-cam{position:absolute;right:5px;bottom:5px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2,var(--acc)));color:#10233a;border:2px solid rgba(255,255,255,.75)}
+.avatar-cam svg{width:17px;height:17px}
+@media(max-width:560px){.topbar-in{gap:6px;padding:8px 10px}.topbar img.tb-logo{width:40px;height:40px}.tb-school .l1{font-size:8px}.tb-school .l2{font-size:13.5px}.topbar .tbtn,.topbar .tb-lock{width:40px;height:40px}}
 </style>
   </head>
   <body>
@@ -631,6 +638,7 @@ html,body{width:100%;max-width:none;overflow-x:hidden}
         <button class="tb-lock" id="btnLock" title="Khóa sổ" aria-label="Khóa sổ">
           <svg class="ic" viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 0 1 7.8-1.3"/><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M12 14.5v2"/></svg>
         </button>
+        <button type="button" class="tbtn avatar-small" id="avatarSmall" title="Ảnh tác giả Lê Bảo Tú — chạm để đổi ảnh trong Cài đặt" aria-label="Ảnh tác giả, chạm để mở Cài đặt đổi ảnh">Tú</button>
       </div>
     </header>
 
@@ -676,7 +684,7 @@ html,body{width:100%;max-width:none;overflow-x:hidden}
    01/12/2026), TT02/2025 (khung năng lực số), QĐ 2422 (khung giáo dục AI),
    TT32/2018 (năng lực tin học NLa/NLb/NLc), KHDH Tin 3–5 của giáo viên.
    ===================================================================== */
-const APP_VERSION = '1.3.2';   // Phiên bản sản phẩm 003 (giai đoạn 1 + đồng bộ tự động + tên trường Baloo 2 xanh Windows ở màn mở đầu & font tiêu đề nhúng offline)
+const APP_VERSION = '1.3.3';   // Phiên bản sản phẩm 003 (giai đoạn 1 + đồng bộ tự động + tên trường Baloo 2 xanh Windows ở màn mở đầu & font tiêu đề nhúng offline)
 const $  = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -1043,6 +1051,7 @@ function enterApp(){
   $('#app').classList.add('on');
   const w = weekInfo(todayISO());
   $('#tbToday').textContent = w.nghiTet ? 'Đang nghỉ Tết' : `Tuần ${w.tuan} · ${periodById(w.ky).ten} · ${fmtDate(todayISO())}`;
+  syncAvatarSmall();
   go(curScreen || 'overview');
   if (typeof syncCheckOnOpen === 'function') syncCheckOnOpen();
 }
@@ -1050,6 +1059,7 @@ $('#btnEnter').addEventListener('click', () => {
   if (!unlocked) { showAccessGate(); return; }
   enterApp();
 });
+$('#avatarSmall').addEventListener('click', () => go('settings'));
 $('#btnLock').addEventListener('click', () => {
   unlocked = false;
   $('#app').classList.remove('on');
@@ -1078,6 +1088,7 @@ function buildNav(){
     `<button data-nav="${n.id}" class="${n.id===curScreen?'act':''}">${n.icon}<span>${shortNames[n.id]}</span></button>`).join('');
   $$('[data-nav]').forEach(b => b.onclick = () => go(b.dataset.nav));
 }
+function syncAvatarSmall(){ const b=$('#avatarSmall'); if(!b) return; b.innerHTML = S.authorPhoto ? `<img src="${S.authorPhoto}" alt="Ảnh chân dung tác giả Lê Bảo Tú" />` : 'Tú'; }
 function go(id){
   curScreen = id;
   $$('.screen').forEach(s => s.classList.remove('on'));
@@ -1981,7 +1992,7 @@ function renderSettings(){
     <div class="info-wrap">
       <div class="info-photo">
         <button type="button" class="avatar-btn" id="btnAuthorPhoto" title="${S.authorPhoto ? 'Chạm để thay ảnh tác giả' : 'Chạm để thêm ảnh tác giả'}" aria-label="${S.authorPhoto ? 'Thay ảnh chân dung tác giả' : 'Thêm ảnh chân dung tác giả'}">
-          ${S.authorPhoto ? `<img src="${S.authorPhoto}" alt="Ảnh chân dung tác giả Lê Bảo Tú" />` : 'Tú'}
+          ${S.authorPhoto ? `<img src="${S.authorPhoto}" alt="Ảnh chân dung tác giả Lê Bảo Tú" />` : 'Tú'}<span class="avatar-cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
         </button>
         <div class="hint">${S.authorPhoto ? 'Chạm vào ảnh để thay ảnh khác' : 'Chạm để thêm ảnh'}</div>
         ${S.authorPhoto ? `<button type="button" class="btn small ghost" id="btnRemovePhoto" style="color:var(--warn)">Xóa ảnh</button>` : ''}
@@ -2098,7 +2109,7 @@ function renderSettings(){
   $('#btnExportBrain').onclick = exportBrainPack;
   $('#btnAuthorPhoto').onclick = () => $('#fileAuthorPhoto').click();
   const rmPhoto = $('#btnRemovePhoto');
-  if (rmPhoto) rmPhoto.onclick = () => { S.authorPhoto = null; markDirty(); logAudit('Đã xóa ảnh chân dung tác giả ở mục Thông tin.'); toast('Đã xóa ảnh tác giả.'); renderSettings(); };
+  if (rmPhoto) rmPhoto.onclick = () => { S.authorPhoto = null; markDirty(); logAudit('Đã xóa ảnh chân dung tác giả ở mục Thông tin.'); toast('Đã xóa ảnh tác giả.'); syncAvatarSmall(); renderSettings(); };
   $('#btnRollover').onclick = confirmRollover;
   $$('#scr-settings [data-view-archive]').forEach(b => b.onclick = () => openArchive(+b.dataset.viewArchive));
   $$('#scr-settings [data-dl-archive]').forEach(b => b.onclick = () => {
@@ -2166,7 +2177,7 @@ $('#fileAuthorPhoto').addEventListener('change', e => {
       S.authorPhoto = cv.toDataURL('image/jpeg', 0.85);
       markDirty(); logAudit('Đã cập nhật ảnh chân dung tác giả ở mục Thông tin.');
       toast('Đã lưu ảnh tác giả. Nhớ sao lưu ra tệp để ảnh đi theo dữ liệu nhé.');
-      if (curScreen === 'settings') renderSettings();
+      syncAvatarSmall(); if (curScreen === 'settings') renderSettings();
     } catch (err){ toast('Không đọc được ảnh này, thầy thử ảnh khác nhé.'); }
     URL.revokeObjectURL(url);
   };

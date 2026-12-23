@@ -383,3 +383,16 @@ body.access-locked #app{visibility:hidden}
 .access-card input{width:100%;box-sizing:border-box;padding:15px;border-radius:16px;border:1.5px solid var(--glass-bd,#cbd5e1);background:rgba(255,255,255,.72);color:#172033;font:inherit;font-size:24px;font-weight:800;letter-spacing:.35em;text-align:center}
 .access-err{min-height:24px;margin:10px 0 4px;color:#dc2626!important;font-weight:800}
 .access-enter{width:100%;margin-top:10px}
+
+/* Ảnh chân dung tác giả: vòng nhỏ thanh trên (chỉ trong app), ảnh lớn trong Cài đặt */
+.avatar-small{padding:0;overflow:hidden;border-radius:50%;font:inherit;font-weight:800;font-size:16px;color:var(--acc);border:2px solid color-mix(in srgb,var(--acc) 72%,white);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+.avatar-small img,.avatar-large img{width:100%;height:100%;object-fit:cover;display:block}
+.author-info{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-top:12px}
+.author-photo-col{display:flex;flex-direction:column;align-items:center;gap:9px;flex:none;width:128px;text-align:center}
+.avatar-large{width:112px;height:112px;border-radius:50%;padding:0;overflow:hidden;position:relative;cursor:pointer;font:inherit;font-size:38px;font-weight:800;color:var(--acc);border:2px solid color-mix(in srgb,var(--acc) 68%,white);background:color-mix(in srgb,var(--acc) 20%,transparent);display:grid;place-items:center;box-shadow:var(--shadow)}
+.avatar-cam{position:absolute;right:5px;bottom:5px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2,var(--acc)));color:#10233a;border:2px solid rgba(255,255,255,.75)}
+.avatar-cam svg{width:17px;height:17px}
+.author-photo-hint{font-size:14px;font-weight:700;color:var(--mut)}
+.author-meta{flex:1 1 260px;min-width:0;color:var(--mut);line-height:1.65}
+.author-meta b{color:var(--ink)}
+@media(max-width:560px){.author-photo-col{width:112px}.avatar-large{width:96px;height:96px;font-size:32px}}
