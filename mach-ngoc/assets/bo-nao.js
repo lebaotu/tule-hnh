@@ -537,6 +537,8 @@ function sourceCards(){
   const t=(pack.payload&&pack.payload.totals)||{};
   const detail=pack.datasetType==="question-bank-summary"
    ? `${fmt(t.questions||0)} câu · ${fmt(t.approved||0)} đã duyệt · ${fmt(t.needFix||0)} cần sửa · ${fmt(t.exams||0)} bộ đề`
+   : pack.datasetType==="student-scores"
+   ? `${fmt(t.students||0)} học sinh · ${fmt(t.scoredRecords||0)} lượt có điểm · ${fmt(t.exemptRecords||0)} lượt Miễn${t.avg100!=null?" · TB "+r1(t.avg100):""}`
    : esc(pack.datasetType||"");
   return `<div style="border-left:4px solid var(--accent,#2f9e6e);padding:8px 12px;margin:10px 0;background:rgba(127,127,127,.08);border-radius:10px">
    <b>${esc(pack.source.productCode)} · ${esc(pack.source.productName)}</b><br>
@@ -557,7 +559,12 @@ function importBrainPack(j){
   const arr=j.payload.students||j.payload.records||[];
   const students=arr.map(x=>({ma:String(x.ma||x.id||""),ten:String(x.ten||x.hoten||x.name||""),lop:String(x.lop||x.class||""),diem:(x.diem||x.scores||[]).map(Number)}))
    .filter(x=>x.ma&&CLASSES.includes(x.lop)&&x.diem.length===8&&x.diem.every(v=>isFinite(v)&&v>=0&&v<=100));
-  if(!students.length)throw new Error("Gói điểm học sinh không có hồ sơ hợp lệ.");
+  if(!students.length){
+   const t=j.payload.totals||{};
+   if(!arr.length||!isFinite(Number(t.students)))throw new Error("Gói điểm học sinh không có hồ sơ hợp lệ.");
+   SOURCES[j.source.productCode]=Object.assign({},j,{payload:{totals:t,note:j.payload.note||""}});saveSources(SOURCES);
+   return `Đã nhận diện nguồn ${j.source.productCode} · ${j.source.productName}: ${fmt(t.students||0)} học sinh · ${fmt(t.scoredRecords||0)} lượt có điểm định kỳ · ${fmt(t.exemptRecords||0)} lượt Miễn${t.avg100!=null?" · điểm TB quy đổi "+r1(t.avg100):""}. Dữ liệu 8 chủ đề hiện tại được giữ nguyên.`;
+  }
   DATA={nguon:"that",students,source:j.source};saveData(DATA);A=analyze();
   SOURCES[j.source.productCode]=Object.assign({},j,{payload:{totals:{students:students.length}}});saveSources(SOURCES);
   return `Đã nhận diện nguồn ${j.source.productCode} · ${j.source.productName}: nhập ${students.length} hồ sơ học sinh, mọi nhánh đã tính lại.`;
