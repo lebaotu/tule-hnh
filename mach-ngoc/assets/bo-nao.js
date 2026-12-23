@@ -62,7 +62,7 @@ function analyze(){
 let A=analyze();
 /* ---- khung trang ---- */
 const BRANCHES=[["","Trang chính"],["tong-quan/","Tổng quan"],["lop/","Lớp học"],["hoc-sinh/","Học sinh"],["chu-de/","Chủ đề"],["canh-bao/","Cảnh báo"],["du-bao/","Dự báo"],["nhap-du-lieu/","Nhập dữ liệu"],["bao-cao/","Báo cáo"],["cai-dat/","Cài đặt"]];
-const PATHS={home:"bo-nao-du-lieu/","tong-quan":"bo-nao-du-lieu/tong-quan/","lop":"bo-nao-du-lieu/lop/","hoc-sinh":"bo-nao-du-lieu/hoc-sinh/","chu-de":"bo-nao-du-lieu/chu-de/","canh-bao":"bo-nao-du-lieu/canh-bao/","du-bao":"bo-nao-du-lieu/du-bao/","nhap-du-lieu":"bo-nao-du-lieu/nhap-du-lieu/","bao-cao":"bo-nao-du-lieu/bao-cao/","cai-dat":"bo-nao-du-lieu/cai-dat/"};
+const PATHS={home:"mach-ngoc/","tong-quan":"mach-ngoc/tong-quan/","lop":"mach-ngoc/lop/","hoc-sinh":"mach-ngoc/hoc-sinh/","chu-de":"mach-ngoc/chu-de/","canh-bao":"mach-ngoc/canh-bao/","du-bao":"mach-ngoc/du-bao/","nhap-du-lieu":"mach-ngoc/nhap-du-lieu/","bao-cao":"mach-ngoc/bao-cao/","cai-dat":"mach-ngoc/cai-dat/"};
 
 /* ---- bộ ba nhân vật Pixar 3D theo vai, chung một hệ giao diện mọi nhánh ---- */
 const CHARS={
@@ -191,7 +191,7 @@ function pageHome(){
   ["nhap-du-lieu/","Nhập dữ liệu","Xóa mẫu, nhập CSV/JSON thật, tự thống kê lại.",DATA.nguon==="mau"?"Đang chạy dữ liệu mẫu":"Đang chạy dữ liệu thật"],
   ["bao-cao/","Báo cáo","Bản báo cáo in được, xuất thống kê cho hồ sơ.",`${A.excellent.length} em xuất sắc để phát huy`],
   ["cai-dat/","Cài đặt","Giao diện, kính, ngưỡng cảnh báo theo máy của thầy.","Nhớ lựa chọn từng máy"]];
- shell("Trang chính Bộ Não",`Một bộ não, chín nhánh con thật: mỗi nhánh một địa chỉ riêng như <b>bo-nao-du-lieu/lop/</b>, dữ liệu riêng, biểu đồ riêng, nhưng chung một mạch phân tích ${fmt(A.st.length)} hồ sơ.`,
+ shell("Trang chính Bộ Não",`Một bộ não, chín nhánh con thật: mỗi nhánh một địa chỉ riêng như <b>mach-ngoc/lop/</b>, dữ liệu riêng, biểu đồ riêng, nhưng chung một mạch phân tích ${fmt(A.st.length)} hồ sơ.`,
  `<section class="hero"><div class="card"><h2 style="font-size:27px;margin-bottom:8px">21 lớp là 21 ngôi sao, 708 em là mạch dữ liệu sống</h2>
  <p style="color:var(--mut);line-height:1.6">Bộ não tự đọc điểm 8 chủ đề, tìm điểm nghẽn, cảnh báo nhóm nguy cơ, dự báo tụt mức và gợi ý can thiệp theo thứ tự. Thầy bấm vào từng nhánh bên dưới, mỗi nhánh mở một trang thật với thông tin của chính nó.</p>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn" href="${L("tong-quan/")}">Vào Tổng quan</a><a class="btn ghost" href="${L("canh-bao/")}">Xem cảnh báo</a><a class="btn ghost" href="${L("nhap-du-lieu/")}">Nhập dữ liệu thật</a></div></div>
@@ -205,7 +205,7 @@ function pageHome(){
  <h2 style="margin:28px 0 12px;font-size:26px">Vòng Mạch Ngọc chọn nhánh</h2>
  <section class="card ringnav"><div class="orbit" id="orbit"><div class="track"></div>
  <div class="core"><div>${charFigure("a","corechar")}<div id="orbitName" style="font-weight:900;margin-top:2px">Tổng quan</div>
- <div id="orbitPath" style="color:var(--mut);font-size:12.5px;font-family:ui-monospace,monospace">bo-nao-du-lieu/tong-quan/</div></div></div>
+ <div id="orbitPath" style="color:var(--mut);font-size:12.5px;font-family:ui-monospace,monospace">mach-ngoc/tong-quan/</div></div></div>
  ${cards.map(([p,n],i)=>{const a=(i/cards.length)*Math.PI*2-Math.PI/2;const x=50+43*Math.cos(a),y=50+43*Math.sin(a);
  return `<button class="node${i===0?" on":""}" data-i="${i}" data-p="${p}" data-n="${n}" style="left:${x}%;top:${y}%">${n}</button>`}).join("")}
  </div><div><h3 style="font-size:23px" id="orbitTitle">Tổng quan toàn trường</h3>
@@ -221,11 +221,11 @@ function pageHome(){
  <div class="grid g3">${["a","b","c"].map(k=>{const c=CHARS[k];const pages=Object.keys(PAGE_CHAR).filter(pg=>PAGE_CHAR[pg]===k).map(pg=>(BRANCHES.find(([p])=>p===pg+"/")||["",pg==="home"?"Trang chính":pg])[1]);
  return `<section class="card trio">${charFigure(k,"triochar")}<h3>${c.name}</h3><p>${c.role}</p><div class="mini">Trực nhánh: ${pages.join(" · ")}</div></section>`}).join("")}</div>
 <h2 style="margin:26px 0 12px;font-size:26px">Bản đồ chín nhánh con</h2>
- <div class="grid g3">${cards.map(([p,n,d,m],i)=>`<a class="card branch" href="${L(p)}"><span class="no">${i+1}</span><span class="pill ngoc">bo-nao-du-lieu/${p}</span><h3>${n}</h3><p>${d}</p><div class="mini">${m}</div><div class="go">Mở nhánh ${n} →</div></a>`).join("")}</div>`);
+ <div class="grid g3">${cards.map(([p,n,d,m],i)=>`<a class="card branch" href="${L(p)}"><span class="no">${i+1}</span><span class="pill ngoc">mach-ngoc/${p}</span><h3>${n}</h3><p>${d}</p><div class="mini">${m}</div><div class="go">Mở nhánh ${n} →</div></a>`).join("")}</div>`);
 
  let cur=0;const nodes=$$("#orbit .node");
  const pick=i=>{cur=(i+cards.length)%cards.length;nodes.forEach((n,k)=>n.classList.toggle("on",k===cur));
-  $("#orbitName").textContent=cards[cur][1];$("#orbitPath").textContent="bo-nao-du-lieu/"+cards[cur][0];
+  $("#orbitName").textContent=cards[cur][1];$("#orbitPath").textContent="mach-ngoc/"+cards[cur][0];
   $("#orbitTitle").textContent=cards[cur][1];$("#orbitDesc").textContent=cards[cur][2];$("#orbitMini").textContent=cards[cur][3];
   const go=$("#orbitGo");go.href=L(cards[cur][0]);go.textContent="Mở nhánh "+cards[cur][1]+" →";branchSound(cur);};
  nodes.forEach(n=>n.onclick=()=>pick(+n.dataset.i));
@@ -415,9 +415,23 @@ function pageCaiDat(){
  <input type="range" id="weak" min="40" max="75" value="${SETTINGS.nguongYeu}">
  <label class="f">Ngưỡng khá để phát hiện hổng ẩn: từ <span id="khaVal">${SETTINGS.nguongKha}</span> điểm</label>
  <input type="range" id="kha" min="65" max="90" value="${SETTINGS.nguongKha}">
- <p id="setMsg" style="margin-top:16px;font-weight:800;color:var(--vangtext)"></p>
- <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><a class="btn" href="${L("canh-bao/")}">Xem cảnh báo theo ngưỡng mới</a><a class="btn ghost" href="${L("")}">Về trang chính</a></div></section>`);
+ <p id="setMsg" style="margin-top:16px;font-weight:800;color:var(--vangtext)"></p></section>
+ <section class="card" style="margin-top:16px"><h2>Đồng bộ Google Drive · Apps Script</h2>
+<p style="color:var(--mut);line-height:1.65">Sao lưu và khôi phục dữ liệu Bộ Não qua Drive của thầy. Dán địa chỉ Web App Apps Script và mã cầu nối, bấm Sao lưu lên Drive hoặc Khôi phục từ Drive. Mã cầu nối chỉ lưu trên máy này.</p>
+<label class="f">Địa chỉ Web App Apps Script</label><input id="syncUrl" style="width:100%;padding:12px;border-radius:12px" placeholder="https://script.google.com/macros/s/.../exec" value="${localStorage.getItem('bn008-sync-url')||''}">
+<label class="f">Mã cầu nối STH1</label><input id="syncCode" style="width:100%;padding:12px;border-radius:12px" placeholder="STH1-..." value="${localStorage.getItem('bn008-sync-code')||''}">
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="syncSave">Sao lưu lên Drive</button><button class="btn ghost" id="syncLoad">Khôi phục từ Drive</button><button class="btn ghost" id="syncNewCode">Tạo mã cầu nối</button><button class="btn ghost" id="syncQr">Hiện QR nối máy</button><button class="btn ghost" id="syncGuide">Hướng dẫn cấp quyền</button></div>
+<div id="syncQrBox" style="margin-top:14px"></div><p id="syncMsg" style="margin-top:12px;font-weight:800;color:var(--vangtext)"></p></section><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><a class="btn" href="${L("canh-bao/")}">Xem cảnh báo theo ngưỡng mới</a><a class="btn ghost" href="${L("")}">Về trang chính</a></div>`);
  const seg=(id,key)=>$$(id+" button").forEach(b=>b.onclick=()=>{SETTINGS[key]=b.dataset.v;saveSettings();applySettings();pageCaiDat();});
+
+ const syncMsg=t=>{$("#syncMsg").textContent=t};
+ const syncCfg=()=>{const url=$("#syncUrl").value.trim(),code=$("#syncCode").value.trim();localStorage.setItem("bn008-sync-url",url);localStorage.setItem("bn008-sync-code",code);return{url,code}};
+ $("#syncNewCode").onclick=()=>{$("#syncCode").value="STH1-"+Math.random().toString(36).slice(2,8).toUpperCase()+"-"+Math.random().toString(36).slice(2,8).toUpperCase();syncCfg();syncMsg("Đã tạo mã cầu nối. Dán mã này vào Apps Script khi triển khai.")};
+ $("#syncSave").onclick=async()=>{const{url,code}=syncCfg();if(!url||!code)return syncMsg("Thiếu địa chỉ Web App hoặc mã cầu nối.");syncMsg("Đang sao lưu lên Drive…");try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"save",code,data:DATA,settings:SETTINGS,savedAt:new Date().toISOString()})});const j=await r.json();syncMsg(j.ok?"Đã sao lưu lên Drive lúc "+j.savedAt:"Drive báo lỗi: "+(j.error||r.status))}catch(e){syncMsg("Chưa nối được Apps Script. Kiểm tra địa chỉ Web App và quyền Anyone.")}};
+ $("#syncLoad").onclick=async()=>{const{url,code}=syncCfg();if(!url||!code)return syncMsg("Thiếu địa chỉ Web App hoặc mã cầu nối.");syncMsg("Đang khôi phục từ Drive…");try{const r=await fetch(url+"?action=load&code="+encodeURIComponent(code));const j=await r.json();if(!j.ok)throw new Error(j.error||r.status);DATA=j.data;saveData(DATA);if(j.settings){Object.assign(SETTINGS,j.settings);saveSettings()}syncMsg("Đã khôi phục bản sao lưu "+j.savedAt+". Đang tải lại…");setTimeout(()=>location.reload(),700)}catch(e){syncMsg("Chưa khôi phục được: "+e.message)}};
+ $("#syncGuide").onclick=()=>{syncMsg("Mở script.google.com bằng tài khoản Drive của thầy → Dự án mới → dán Code.gs trong thư mục mach-ngoc/apps-script → Triển khai → Ứng dụng web → Thực thi: Tôi, Quyền truy cập: Anyone → Cấp quyền Drive → chép địa chỉ /exec dán vào ô trên.")};
+ $("#syncQr").onclick=async()=>{const{url,code}=syncCfg();if(!url||!code)return syncMsg("Nhập địa chỉ và mã trước khi tạo QR.");const payload=location.origin+location.pathname+"#sync="+btoa(unescape(encodeURIComponent(url+"|"+code)));$("#syncQrBox").innerHTML='<img alt="QR nối máy" width="220" height="220" style="background:#fff;padding:10px;border-radius:16px" src="https://quickchart.io/qr?size=220&text='+encodeURIComponent(payload)+'"><p style="color:var(--mut)">Quét bằng điện thoại để mở Cài đặt đã điền sẵn địa chỉ và mã.</p>'};
+ if(location.hash.startsWith("#sync=")){try{const[url,code]=decodeURIComponent(escape(atob(location.hash.slice(6)))).split("|");$("#syncUrl").value=url;$("#syncCode").value=code;syncCfg();history.replaceState(null,"",location.pathname);syncMsg("Đã nhận cấu hình đồng bộ từ QR.")}catch(e){}}
  seg("#segTheme","theme");seg("#segGlass","glass");seg("#segMotion","motion");seg("#segPalette","palette");seg("#segBg","bg");seg("#segSound","sound");
  $("#weak").oninput=e=>{SETTINGS.nguongYeu=+e.target.value;$("#weakVal").textContent=e.target.value;saveSettings();A=analyze();
   $("#setMsg").textContent=`Ngưỡng mới: ${A.need.length} em cần hỗ trợ, ${A.risk.length} em sát ngưỡng.`};
