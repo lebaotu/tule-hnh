@@ -160,7 +160,7 @@ function rotateQuotes(){
 }
 function startQuotes(){clearTimeout(quoteTimer);const q=QUOTES[quoteIndex][0];quoteTimer=setTimeout(rotateQuotes,Math.min(16000,Math.max(8000,q.length*180)))}
 function logoHomeHTML(){return `<a class="logo-home" href="${L("")}?chao=1" aria-label="Về màn hình chào Bộ Não Dữ Liệu Số" title="Về màn hình chào"><img src="${LOGO_SRC}" alt="Logo Trường Tiểu học Huỳnh Ngọc Huệ"></a>`}
-function bindLogoHome(){document.querySelectorAll(".logo-home").forEach(a=>{a.onclick=e=>{try{sessionStorage.removeItem("bn008-entered")}catch(err){} if(PAGE==="home"){e.preventDefault();if($("#splash")){$("#splash").scrollIntoView({block:"start"});return}showSplash(true)}}})}
+function bindLogoHome(){document.querySelectorAll(".logo-home").forEach(a=>{a.onclick=e=>{if(PAGE==="home"){e.preventDefault();if($("#splash")){$("#splash").scrollIntoView({block:"start"});return}showSplash()}}})}
 function splashHTML(){
  return `<div class="splash" id="splash" role="dialog" aria-label="Màn hình chào Bộ Não Dữ Liệu Số"><div class="splash-top"><div class="splash-brand">${logoHomeHTML()}<div class="school splash-school"><b>TRƯỜNG TIỂU HỌC</b><span>HUỲNH NGỌC HUỆ</span></div></div>${topControls()}</div>
  <div class="splash-main"><p class="splash-kicker">MẠCH NGỌC SỐ</p><h2>Bộ Não<br><span>Dữ Liệu Số</span></h2>
@@ -169,12 +169,10 @@ function splashHTML(){
  ${authorCardHTML("splash-author")}
  </div></div>`;
 }
-function showSplash(force=false){
+function showSplash(){
  if(PAGE!=="home"||$("#splash"))return;
- const wantSplash=force||new URLSearchParams(location.search).get("chao")==="1";
- try{if(!wantSplash&&sessionStorage.getItem("bn008-entered")==="1")return}catch(e){}
  document.body.insertAdjacentHTML("beforeend",splashHTML());document.body.classList.add("splash-open");bindTopControls();bindLogoHome();startQuotes();
- $("#enterBrain").onclick=()=>{try{sessionStorage.setItem("bn008-entered","1")}catch(e){}try{const u=new URL(location.href);u.searchParams.delete("chao");history.replaceState(null,"",u)}catch(e){}$("#splash").classList.add("leave");document.body.classList.remove("splash-open");setTimeout(()=>{$("#splash")?.remove();startQuotes()},450);};
+ $("#enterBrain").onclick=()=>{try{const u=new URL(location.href);u.searchParams.delete("chao");history.replaceState(null,"",u)}catch(e){}$("#splash").classList.add("leave");document.body.classList.remove("splash-open");setTimeout(()=>{$("#splash")?.remove();startQuotes()},450);};
 }
 function themeIcon(){
  if(SETTINGS.theme==="light")return `<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
