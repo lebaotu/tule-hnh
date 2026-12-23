@@ -86,7 +86,7 @@ const PAGE_CHAR={home:"a","tong-quan":"d","lop":"e","hoc-sinh":"f","chu-de":"g",
 const GUIDE={
  home:"Mình là Rô-bốt Mạch Ngọc. Chín nhánh con bên dưới đều nối chung một mạch phân tích — thầy chạm vòng tròn chọn nhánh, hoặc đi thẳng bằng thanh điều hướng trên cùng.",
  "tong-quan":"Mạch chung, tám chủ đề và ba khối nằm gọn ở đây. Thầy nhìn Vòng Mạch Ngọc trước, rồi đọc nhận định của bộ não ngay bên dưới.",
- "lop":"Mầm Lớp Học trực ruộng bậc thang 21 lớp: ô càng ngả hồng càng cần chú ý. Bấm tên lớp là mở hồ sơ lớp đó ngay tại nhánh này.",
+ "lop":"Mầm Lớp Học trực ruộng bậc thang 21 lớp: ô càng ngả tông ấm càng cần chú ý. Bấm tên lớp là mở hồ sơ lớp đó ngay tại nhánh này.",
  "hoc-sinh":"Bạn Nhỏ Hồ Sơ giữ hồ sơ từng em. Thầy gõ họ tên hoặc mã, lọc lớp hoặc nhóm nguy cơ, bấm một em là thấy đủ 8 mạch của em đó.",
  "chu-de":"Tám mạch kiến thức, mạch nào kéo mạch nào bộ não đã tính sẵn trong ma trận tương quan — vá đúng mạch yếu trước nhé thầy.",
  "canh-bao":"Cú trực cảnh báo theo thứ tự ưu tiên: cụm lớp nào trước, nhóm em nào ngay, hổng ẩn ở đâu. Thầy xử lí từ Ưu tiên 1 xuống là đúng nhịp.",
@@ -163,8 +163,7 @@ function splashHTML(){
  return `<div class="splash" id="splash" role="dialog" aria-label="Màn hình chào Bộ Não Dữ Liệu Số"><div class="splash-top"><div class="splash-brand"><img src="${LOGO_SRC}" alt="Logo Trường Tiểu học Huỳnh Ngọc Huệ"><div class="school splash-school"><b>TRƯỜNG TIỂU HỌC</b><span>HUỲNH NGỌC HUỆ</span></div></div>${topControls()}</div>
  <div class="splash-main"><p class="splash-kicker">MẠCH NGỌC SỐ</p><h2>Bộ Não<br><span>Dữ Liệu Số</span></h2>
  <div class="brainmodel" aria-hidden="true"><svg viewBox="0 0 520 330"><defs><radialGradient id="brainCore"><stop offset="0" style="stop-color:var(--btn1)"/><stop offset=".45" style="stop-color:var(--acc2)"/><stop offset="1" style="stop-color:var(--acc)"/></radialGradient></defs><g class="brain-links"><path d="M260 165 L88 72 M260 165 L432 72 M260 165 L66 238 M260 165 L454 238 M260 165 L260 34 M260 165 L260 300 M88 72 L260 34 L432 72 M66 238 L260 300 L454 238"/></g><g class="brain-fold"><path d="M258 62 C226 38 176 48 158 82 C126 88 108 122 122 150 C104 180 124 216 154 222 C166 252 214 262 240 240 C250 232 258 218 258 202 Z"/><path d="M262 62 C294 38 344 48 362 82 C394 88 412 122 398 150 C416 180 396 216 366 222 C354 252 306 262 280 240 C270 232 262 218 262 202 Z"/><path d="M258 92 C232 82 208 96 204 120 M196 142 C174 142 158 160 164 182 M214 204 C196 220 214 240 236 234 M262 92 C288 82 312 96 316 120 M324 142 C346 142 362 160 356 182 M306 204 C324 220 306 240 284 234" fill="none" stroke-linecap="round"/></g><circle class="brain-core" cx="260" cy="165" r="34" fill="url(#brainCore)"/><g class="brain-nodes"><circle cx="88" cy="72" r="13"/><circle cx="432" cy="72" r="13"/><circle cx="66" cy="238" r="13"/><circle cx="454" cy="238" r="13"/><circle cx="260" cy="34" r="13"/><circle cx="260" cy="300" r="13"/></g></svg>${charFigure("a","splash-char sc-a")}${charFigure("b","splash-char sc-b")}${charFigure("c","splash-char sc-c")}</div>
- <button class="btn splash-enter" id="enterBrain">Vào Bộ Não</button>
- ${quoteCardHTML("splash-quote")}
+ <button class="btn splash-enter" id="enterBrain">Khám phá Bộ Não</button>
  ${authorCardHTML("splash-author")}
  </div></div>`;
 }
@@ -200,8 +199,8 @@ function shell(title,lede,body){
  const on=$("nav.branches a.on");if(on)on.scrollIntoView({block:"nearest",inline:"center"});
  bindTopControls();startQuotes();showSplash();
 }
-function heatColor(v){const t=Math.max(0,Math.min(1,(v-45)/50));const a=Math.round(12+t*54),b=Math.round(7+t*58);return `linear-gradient(135deg,color-mix(in srgb,var(--btn1) ${a}%,#fff),color-mix(in srgb,var(--btn3) ${b}%,var(--vang)))`}
-function heatText(v){return v>=82?"#fff":"var(--ink)"}
+function heatColor(v){const t=Math.max(0,Math.min(1,(v-45)/50));const a=Math.round(14+t*44),b=Math.round(38-t*24);return `linear-gradient(135deg,color-mix(in srgb,var(--acc2) ${a}%,var(--card2)),color-mix(in srgb,var(--vang) ${b}%,var(--card2)))`}
+function heatText(v){return "var(--ink)"}
 function bars(labels,values,max=100,unit=""){
  return labels.map((l,i)=>`<div class="rowline"><span>${l}</span><div class="bar"><i style="width:${Math.min(100,values[i]/max*100)}%"></i></div><b>${r1(values[i])}${unit}</b></div>`).join("");
 }
@@ -322,7 +321,7 @@ function pageLop(){
  let sel=new URLSearchParams(location.search).get("lop");if(!sel||A.classAvg[sel]==null)sel=A.sortedClass[0][0];
  const g=A.st.filter(s=>s.lop===sel),need=g.filter(s=>stuAvg(s)<SETTINGS.nguongYeu);
  shell("Lớp học 21 sao","Ruộng bậc thang tri thức: mỗi ô là điểm một lớp ở một chủ đề. Bấm tên lớp để mở hồ sơ lớp đó ngay tại nhánh này.",
- `<section class="card"><h2>Ruộng bậc thang tri thức · 21 lớp × 8 chủ đề</h2><p style="color:var(--mut);margin:6px 0 12px">Màu dịu chuyển dần từ hồng nhạt ở điểm nghẽn, qua vàng nhạt, tới xanh ngọc ở mạch khỏe.</p>${heatTable()}</section>
+ `<section class="card"><h2>Ruộng bậc thang tri thức · 21 lớp × 8 chủ đề</h2><p style="color:var(--mut);margin:6px 0 12px">Phối hai màu dịu theo chủ đề đang chọn: điểm nghẽn nghiêng tông ấm, mạch khỏe nghiêng tông chính của chủ đề.</p>${heatTable()}</section>
  <div class="grid g2" style="margin-top:16px">
  <section class="card"><h2>Hồ sơ lớp ${sel}</h2><p style="color:var(--mut);margin:6px 0 10px">${g.length} em · mạch chung ${r1(A.classAvg[sel]||0)} · ${need.length} em cần hỗ trợ.</p>
  ${bars(TOPICS,TOPICS.map((t,i)=>avg(g.map(s=>s.diem[i]))))}
