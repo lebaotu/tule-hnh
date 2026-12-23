@@ -26,9 +26,11 @@ function sampleData(){
 function loadData(){try{const d=JSON.parse(localStorage.getItem("bn008-data"));if(d&&Array.isArray(d.students))return d}catch(e){}return sampleData()}
 function saveData(d){try{localStorage.setItem("bn008-data",JSON.stringify(d))}catch(e){}}
 let DATA=loadData();
-const SETTINGS=Object.assign({theme:"auto",glass:"daydu",motion:"on",palette:"ngoc",bg:"mach",sound:"on",nguongYeu:60,nguongKha:75},(()=>{try{return JSON.parse(localStorage.getItem("bn008-settings"))||{}}catch(e){return{}}})());
-const ALLOWED={theme:["auto","light","dark"],glass:["daydu","canbang","nhe"],motion:["on","off"],palette:["ngoc","bien","la","nang","tim","sanho"],bg:["mach","guong","hoanghon","vuon","sao"],sound:["on","off"]};
-Object.keys(ALLOWED).forEach(k=>{if(!ALLOWED[k].includes(SETTINGS[k]))SETTINGS[k]={theme:"auto",glass:"daydu",motion:"on",palette:"ngoc",bg:"mach",sound:"on"}[k]});
+const SETTINGS=Object.assign({theme:"auto",glass:"daydu",motion:"on",palette:"bien",bg:"suong",sound:"on",nguongYeu:60,nguongKha:75},(()=>{try{return JSON.parse(localStorage.getItem("bn008-settings"))||{}}catch(e){return{}}})());
+SETTINGS.palette={ngoc:"la"}[SETTINGS.palette]||SETTINGS.palette;
+SETTINGS.bg={mach:"vuon",guong:"suong",sao:"cham"}[SETTINGS.bg]||SETTINGS.bg;
+const ALLOWED={theme:["auto","light","dark"],glass:["daydu","canbang","nhe"],motion:["on","off"],palette:["bien","la","nang","tim","sanho","ubuntu"],bg:["suong","oli","cham","hoanghon","vuon"],sound:["on","off"]};
+Object.keys(ALLOWED).forEach(k=>{if(!ALLOWED[k].includes(SETTINGS[k]))SETTINGS[k]={theme:"auto",glass:"daydu",motion:"on",palette:"bien",bg:"suong",sound:"on"}[k]});
 SETTINGS.nguongYeu=Math.min(75,Math.max(40,+SETTINGS.nguongYeu||60));
 SETTINGS.nguongKha=Math.min(90,Math.max(65,+SETTINGS.nguongKha||75));
 const FILE=location.protocol==="file:";
@@ -41,8 +43,8 @@ function applySettings(){
  document.documentElement.dataset.theme=dark?"dark":"light";
  document.documentElement.dataset.glass=SETTINGS.glass==="daydu"?"daydu":SETTINGS.glass;
  document.documentElement.dataset.motion=SETTINGS.motion||"on";
- document.documentElement.dataset.palette=SETTINGS.palette||"ngoc";
- document.documentElement.dataset.bg=SETTINGS.bg||"mach";
+ document.documentElement.dataset.palette=SETTINGS.palette||"bien";
+ document.documentElement.dataset.bg=SETTINGS.bg||"suong";
 }
 applySettings();
 /* ---- phân tích ---- */
@@ -106,23 +108,34 @@ function guideStrip(){
  <p>${GUIDE[PAGE]||GUIDE.home}</p></div></section>`;
 }
 const THEME_LABEL={auto:"Tự động",light:"Sáng",dark:"Tối"};
-const PALETTES=[["ngoc","Mạch Ngọc"],["bien","Biển kính"],["la","Lá non"],["nang","Nắng vàng"],["tim","Tím mộng"],["sanho","San hô"]];
-const BGS=[["mach","Mạch ngọc"],["guong","Gương trong"],["hoanghon","Hoàng hôn"],["vuon","Vườn lá"],["sao","Chấm sao"]];
-function paletteIcon(){return `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.7-.4-1.1-.4-1.8 0-.8.7-1.5 1.6-1.5H17a4.5 4.5 0 0 0 4.5-4.5C21.5 7.2 17.2 3 12 3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="10" r="1.5" fill="currentColor"/><circle cx="11" cy="6.8" r="1.5" fill="currentColor"/><circle cx="15.8" cy="8.6" r="1.5" fill="currentColor"/></svg>`}
-function topControls(){return `<div class="topcontrols"><button class="iconbtn" id="paletteBtn" title="Chủ đề màu và nền trang" aria-label="Chủ đề màu và nền trang" aria-expanded="false">${paletteIcon()}</button><button class="iconbtn" id="themeBtn" title="Giao diện: ${THEME_LABEL[SETTINGS.theme]} — bấm để đổi Tự động, Sáng, Tối" aria-label="Đổi giao diện, hiện ${THEME_LABEL[SETTINGS.theme]}">${themeIcon()}</button><div class="palettepop" id="palettePop" hidden><b>Chủ đề</b><div class="popseg" data-key="palette">${PALETTES.map(([v,n])=>`<button data-v="${v}" class="${SETTINGS.palette===v?"on":""}">${n}</button>`).join("")}</div><b>Nền trang</b><div class="popseg" data-key="bg">${BGS.map(([v,n])=>`<button data-v="${v}" class="${SETTINGS.bg===v?"on":""}">${n}</button>`).join("")}</div></div></div>`}
+const PALETTES=[["bien","Biển kính","linear-gradient(135deg,#38bdf8,#f59e0b)"],["la","Lá non","linear-gradient(135deg,#4ade80,#16a34a)"],["nang","Nắng vàng","linear-gradient(135deg,#fde68a,#d97706)"],["tim","Tím mộng","linear-gradient(135deg,#c084fc,#7c3aed)"],["sanho","San hô","linear-gradient(135deg,#fb923c,#e11d48)"],["ubuntu","Ubuntu","linear-gradient(135deg,#e95420,#77216f)"]];
+const BGS=[["suong","Sương sớm","linear-gradient(160deg,#dbeafe,#fef3c7)"],["oli","Giấy ô li","repeating-linear-gradient(0deg,#fdf6e0 0 6px,#bcd6f2 6px 7px)"],["cham","Chấm sao","radial-gradient(circle at 30% 30%,#38bdf8 3px,transparent 4px),linear-gradient(160deg,#e8f3ff,#fff)"],["hoanghon","Hoàng hôn","linear-gradient(160deg,#fde68a,#fda4af)"],["vuon","Vườn lá","linear-gradient(160deg,#bbf7d0,#fef9c3)"]];
+function paletteIcon(){return `<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.7-.4-1.1-.4-1.8 0-.8.7-1.5 1.6-1.5H17a4.5 4.5 0 0 0 4.5-4.5C21.5 7.2 17.2 3 12 3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="10" r="1.5" fill="currentColor"/><circle cx="11" cy="6.8" r="1.5" fill="currentColor"/><circle cx="15.8" cy="8.6" r="1.5" fill="currentColor"/></svg>`}
+function swatchButtons(items,key){return items.map(([v,n,g])=>`<button type="button" data-v="${v}" class="sw${SETTINGS[key]===v?" sel":""}" aria-pressed="${SETTINGS[key]===v}"><i style="background:${g}"></i><span>${n}</span></button>`).join("")}
+function topControls(){return `<div class="topcontrols"><button type="button" class="iconbtn palette-btn" title="Chủ đề và nền trang" aria-label="Chủ đề và nền trang" aria-expanded="false">${paletteIcon()}</button><button type="button" class="iconbtn theme-btn" title="Giao diện: ${THEME_LABEL[SETTINGS.theme]}" aria-label="Đổi giao diện, hiện ${THEME_LABEL[SETTINGS.theme]}">${themeIcon()}</button><div class="palettepop" hidden><h3>Chủ đề</h3><div class="swrow swrow-theme" data-key="palette">${swatchButtons(PALETTES,"palette")}</div><h3>Nền trang</h3><div class="swrow swrow-bg" data-key="bg">${swatchButtons(BGS,"bg")}</div></div></div>`}
+function syncTopControls(){
+ document.querySelectorAll(".theme-btn").forEach(b=>{b.innerHTML=themeIcon();b.title=`Giao diện: ${THEME_LABEL[SETTINGS.theme]}`;b.setAttribute("aria-label",`Đổi giao diện, hiện ${THEME_LABEL[SETTINGS.theme]}`)});
+ document.querySelectorAll(".palettepop .swrow").forEach(group=>{const key=group.dataset.key;group.querySelectorAll(".sw").forEach(b=>{const on=b.dataset.v===SETTINGS[key];b.classList.toggle("sel",on);b.setAttribute("aria-pressed",String(on))})});
+}
 function bindTopControls(){
- const tb=$("#themeBtn");if(tb)tb.onclick=()=>{SETTINGS.theme={auto:"light",light:"dark",dark:"auto"}[SETTINGS.theme];saveSettings();applySettings();tb.title=`Giao diện: ${THEME_LABEL[SETTINGS.theme]} — bấm để đổi Tự động, Sáng, Tối`;tb.setAttribute("aria-label",`Đổi giao diện, hiện ${THEME_LABEL[SETTINGS.theme]}`);};
- const pb=$("#paletteBtn"),pop=$("#palettePop");
- if(pb&&pop){pb.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden;pb.setAttribute("aria-expanded",String(!pop.hidden))};
- pop.onclick=e=>e.stopPropagation();
- pop.querySelectorAll(".popseg").forEach(group=>group.querySelectorAll("button").forEach(b=>b.onclick=()=>{const key=group.dataset.key;SETTINGS[key]=b.dataset.v;saveSettings();applySettings();group.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));}));
- document.addEventListener("click",()=>{pop.hidden=true;pb.setAttribute("aria-expanded","false")},{once:true});}
+ document.querySelectorAll(".topcontrols").forEach(root=>{
+  if(root.dataset.bound)return;root.dataset.bound="1";
+  const tb=root.querySelector(".theme-btn"),pb=root.querySelector(".palette-btn"),pop=root.querySelector(".palettepop");
+  if(tb)tb.onclick=e=>{e.stopPropagation();SETTINGS.theme={auto:"light",light:"dark",dark:"auto"}[SETTINGS.theme];saveSettings();applySettings();syncTopControls()};
+  if(pb&&pop){
+   pb.onclick=e=>{e.stopPropagation();const open=pop.hidden;document.querySelectorAll(".palettepop").forEach(p=>p.hidden=true);document.querySelectorAll(".palette-btn").forEach(b=>b.setAttribute("aria-expanded","false"));pop.hidden=!open;pb.setAttribute("aria-expanded",String(open))};
+   pop.onclick=e=>e.stopPropagation();
+   pop.querySelectorAll(".swrow").forEach(group=>group.querySelectorAll(".sw").forEach(b=>b.onclick=()=>{SETTINGS[group.dataset.key]=b.dataset.v;saveSettings();applySettings();syncTopControls()}));
+  }
+ });
+ if(!document.documentElement.dataset.paletteCloseBound){document.documentElement.dataset.paletteCloseBound="1";document.addEventListener("click",()=>{document.querySelectorAll(".palettepop").forEach(p=>p.hidden=true);document.querySelectorAll(".palette-btn").forEach(b=>b.setAttribute("aria-expanded","false"))});document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelectorAll(".palettepop").forEach(p=>p.hidden=true);document.querySelectorAll(".palette-btn").forEach(b=>b.setAttribute("aria-expanded","false"))}})}
+ syncTopControls();
 }
 const QUOTES=[["Học thầy không tày học bạn.","Tục ngữ Việt Nam"],["Muốn sang thì bắc cầu Kiều, muốn con hay chữ thì yêu lấy thầy.","Ca dao Việt Nam"],["Học, học nữa, học mãi.","V. I. Lênin"],["Dữ liệu chỉ có giá trị khi giúp một em học tốt hơn ngày hôm qua.","Mạch Ngọc Số"],["Mỗi con số là một câu chuyện, mỗi học sinh là một mạch sáng.","Mạch Ngọc Số"]];
 function splashHTML(){
  return `<div class="splash" id="splash" role="dialog" aria-label="Màn hình chào Bộ Não Dữ Liệu Số"><div class="splash-top"><div class="school splash-school"><b>TRƯỜNG TIỂU HỌC</b><span>HUỲNH NGỌC HUỆ</span></div>${topControls()}</div>
  <div class="splash-main"><p class="splash-kicker">MẠCH NGỌC SỐ</p><h2>Bộ Não<br><span>Dữ Liệu Số</span></h2>
- <div class="brainmodel" aria-hidden="true"><svg viewBox="0 0 520 330"><defs><radialGradient id="brainCore"><stop offset="0" stop-color="#d9fff1"/><stop offset=".45" stop-color="#2ee6a8"/><stop offset="1" stop-color="#0b6b58"/></radialGradient></defs><g class="brain-links"><path d="M260 165 L88 72 M260 165 L432 72 M260 165 L66 238 M260 165 L454 238 M260 165 L260 34 M260 165 L260 300 M88 72 L260 34 L432 72 M66 238 L260 300 L454 238"/></g><g class="brain-fold"><path d="M258 62 C226 38 176 48 158 82 C126 88 108 122 122 150 C104 180 124 216 154 222 C166 252 214 262 240 240 C250 232 258 218 258 202 Z"/><path d="M262 62 C294 38 344 48 362 82 C394 88 412 122 398 150 C416 180 396 216 366 222 C354 252 306 262 280 240 C270 232 262 218 262 202 Z"/><path d="M258 92 C232 82 208 96 204 120 M196 142 C174 142 158 160 164 182 M214 204 C196 220 214 240 236 234 M262 92 C288 82 312 96 316 120 M324 142 C346 142 362 160 356 182 M306 204 C324 220 306 240 284 234" fill="none" stroke-linecap="round"/></g><circle class="brain-core" cx="260" cy="165" r="34" fill="url(#brainCore)"/><g class="brain-nodes"><circle cx="88" cy="72" r="13"/><circle cx="432" cy="72" r="13"/><circle cx="66" cy="238" r="13"/><circle cx="454" cy="238" r="13"/><circle cx="260" cy="34" r="13"/><circle cx="260" cy="300" r="13"/></g></svg>${charFigure("a","splash-char sc-a")}${charFigure("b","splash-char sc-b")}${charFigure("c","splash-char sc-c")}</div>
+ <div class="brainmodel" aria-hidden="true"><svg viewBox="0 0 520 330"><defs><radialGradient id="brainCore"><stop offset="0" style="stop-color:var(--btn1)"/><stop offset=".45" style="stop-color:var(--acc2)"/><stop offset="1" style="stop-color:var(--acc)"/></radialGradient></defs><g class="brain-links"><path d="M260 165 L88 72 M260 165 L432 72 M260 165 L66 238 M260 165 L454 238 M260 165 L260 34 M260 165 L260 300 M88 72 L260 34 L432 72 M66 238 L260 300 L454 238"/></g><g class="brain-fold"><path d="M258 62 C226 38 176 48 158 82 C126 88 108 122 122 150 C104 180 124 216 154 222 C166 252 214 262 240 240 C250 232 258 218 258 202 Z"/><path d="M262 62 C294 38 344 48 362 82 C394 88 412 122 398 150 C416 180 396 216 366 222 C354 252 306 262 280 240 C270 232 262 218 262 202 Z"/><path d="M258 92 C232 82 208 96 204 120 M196 142 C174 142 158 160 164 182 M214 204 C196 220 214 240 236 234 M262 92 C288 82 312 96 316 120 M324 142 C346 142 362 160 356 182 M306 204 C324 220 306 240 284 234" fill="none" stroke-linecap="round"/></g><circle class="brain-core" cx="260" cy="165" r="34" fill="url(#brainCore)"/><g class="brain-nodes"><circle cx="88" cy="72" r="13"/><circle cx="432" cy="72" r="13"/><circle cx="66" cy="238" r="13"/><circle cx="454" cy="238" r="13"/><circle cx="260" cy="34" r="13"/><circle cx="260" cy="300" r="13"/></g></svg>${charFigure("a","splash-char sc-a")}${charFigure("b","splash-char sc-b")}${charFigure("c","splash-char sc-c")}</div>
  <blockquote class="quote-card"><p id="quoteText">“${QUOTES[0][0]}”</p><cite id="quoteBy">— ${QUOTES[0][1]}</cite></blockquote>
  <button class="btn splash-enter" id="enterBrain">Vào Bộ Não</button>
  <div class="author-card splash-author"><span class="author-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div><b>Tác giả: Lê Bảo Tú</b><span>Chức vụ: Giáo viên Tin học</span></div></div>
@@ -136,7 +149,9 @@ function showSplash(){
  $("#enterBrain").onclick=()=>{try{sessionStorage.setItem("bn008-entered","1")}catch(e){}clearInterval(timer);$("#splash").classList.add("leave");document.body.classList.remove("splash-open");setTimeout(()=>$("#splash")?.remove(),450);};
 }
 function themeIcon(){
- return `<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>`;
+ if(SETTINGS.theme==="light")return `<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+ if(SETTINGS.theme==="dark")return `<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+ return `<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>`;
 }
 function shell(title,lede,body){
  const nav=BRANCHES.map(([p,n])=>`<a class="${(PAGE==="home"&&p==="")||p===PAGE+"/"?"on":""}" href="${L(p)}">${n}</a>`).join("");
@@ -164,7 +179,7 @@ function bars(labels,values,max=100,unit=""){
  return labels.map((l,i)=>`<div class="rowline"><span>${l}</span><div class="bar"><i style="width:${Math.min(100,values[i]/max*100)}%"></i></div><b>${r1(values[i])}${unit}</b></div>`).join("");
 }
 function ringSVG(){
- const total=A.st.length,groups=[["Xuất sắc ≥90",A.excellent.length,"#2ee6a8"],["Khá 75–89",A.st.filter(s=>stuAvg(s)>=75&&stuAvg(s)<90).length,"#4cc9ff"],["Đạt 60–74",A.st.filter(s=>stuAvg(s)>=60&&stuAvg(s)<75).length,"#ffcf5c"],["Cần hỗ trợ <60",A.need.length,"#ff5d5d"]];
+ const total=A.st.length,groups=[["Xuất sắc ≥90",A.excellent.length,"var(--acc)"],["Khá 75–89",A.st.filter(s=>stuAvg(s)>=75&&stuAvg(s)<90).length,"#4cc9ff"],["Đạt 60–74",A.st.filter(s=>stuAvg(s)>=60&&stuAvg(s)<75).length,"#ffcf5c"],["Cần hỗ trợ <60",A.need.length,"#ff5d5d"]];
  let acc=0;const R=104,C=2*Math.PI*R;
  const segs=groups.map(([n,v,c])=>{const f=v/total,s=`<circle cx="130" cy="130" r="${R}" fill="none" stroke="${c}" stroke-width="34" stroke-dasharray="${v?Math.max(2,f*C-3):0} ${C}" stroke-dashoffset="${-acc*C}" transform="rotate(-90 130 130)"><title>${n}: ${v} em</title></circle>`;acc+=f;return s}).join("");
  return `<div class="ringwrap"><svg class="ring" viewBox="0 0 260 260" role="img" aria-label="Vòng Mạch Ngọc">${segs}
@@ -230,9 +245,9 @@ function pageHome(){
  <p style="color:var(--mut);line-height:1.6">Bộ não tự đọc điểm 8 chủ đề, tìm điểm nghẽn, cảnh báo nhóm nguy cơ, dự báo tụt mức và gợi ý can thiệp theo thứ tự. Thầy bấm vào từng nhánh bên dưới, mỗi nhánh mở một trang thật với thông tin của chính nó.</p>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn" href="${L("tong-quan/")}">Vào Tổng quan</a><a class="btn ghost" href="${L("canh-bao/")}">Xem cảnh báo</a><a class="btn ghost" href="${L("nhap-du-lieu/")}">Nhập dữ liệu thật</a></div></div>
  <div class="card petals">
-  <div class="petal" style="background:linear-gradient(140deg,#2ee6a8,#0fb98a);transform:rotate(-38deg) translate(-86px,26px)"></div>
-  <div class="petal" style="background:linear-gradient(140deg,#ffcf5c,#ff9d5c);transform:rotate(34deg) translate(88px,30px)"></div>
-  <div class="petal" style="background:linear-gradient(140deg,#4cc9ff,#b79cff);transform:rotate(4deg) translate(0,-66px);opacity:.4"></div>
+  <div class="petal" style="background:linear-gradient(140deg,var(--acc2),var(--acc));transform:rotate(-38deg) translate(-86px,26px)"></div>
+  <div class="petal" style="background:linear-gradient(140deg,var(--btn1),var(--btn2));transform:rotate(34deg) translate(88px,30px)"></div>
+  <div class="petal" style="background:linear-gradient(140deg,var(--halo1),var(--halo2));transform:rotate(4deg) translate(0,-66px);opacity:.4"></div>
   <div style="position:relative">${charFigure("a","herochar")}</div></div></section>
  <div style="height:16px"></div>${statCards()}
  
