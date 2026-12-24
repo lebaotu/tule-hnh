@@ -457,7 +457,7 @@ body.world-toan .mua-card-cover{ background:linear-gradient(160deg,#1e6fb8 0%,#0
 .khoa-khach-code{font-size:40px; font-weight:800; letter-spacing:.35em; text-indent:.35em; color:var(--ink); margin:6px 0;}
 .khoa-khach-exp{color:var(--muted); font-size:14.5px;}
 </style>
-<!-- Truyện Tri Thức v3.5.7 (24/12/2026): giữ nguyên bố cục, sửa chọn ảnh chân dung trên iPhone + nút nhấn dạng lá đồng bộ UI/UX -->
+<!-- Truyện Tri Thức v3.5.8 (24/12/2026): giữ nguyên bố cục, sửa chọn ảnh chân dung trên iPhone + nút nhấn dạng lá đồng bộ UI/UX -->
 <style>
 /* ===== Tông màu theo chủ đề (chỉ đổi biến màu, không đổi bố cục) ===== */
 html[data-tt-theme="bien"]{--tt-accent:#0e7490;--tt-accent2:#14b8a6}
@@ -528,7 +528,7 @@ html[data-tt-mode="dark"] body.world-toan{--gold:#f5a83d;--gold-bright:#f5a83d;-
 .tt-avatar-menu{border-radius:18px 18px 18px 6px;box-shadow:0 18px 48px rgba(10,20,40,.28)}
 .tt-avatar-menu button{border-radius:12px 12px 12px 4px}
 
-/* ===== v3.5.7: nút nhấn dạng lá Bộ Não đồng bộ UI/UX; avatar/chủ đề vẫn tròn ===== */
+/* ===== v3.5.8: nút nhấn dạng lá Bộ Não đồng bộ UI/UX; avatar/chủ đề vẫn tròn ===== */
 .btn{border-radius:16px 16px 16px 5px;transition:transform .12s,box-shadow .12s}
 .btn.big{border-radius:22px 22px 22px 7px}
 .btn:active{transform:translateY(2px)}
@@ -548,7 +548,7 @@ html[data-tt-mode="dark"] .tt-photo-status{color:#5cc98a}
 html[data-tt-mode="dark"] .tt-photo-status.err{color:#ef8266}
 .tt-visually-hidden{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* ===== v3.5.7: nút chính chữ trắng đồng bộ 3 chủ đề sáng/tối ===== */
+/* ===== v3.5.8: nút chính chữ trắng đồng bộ 3 chủ đề sáng/tối ===== */
 /* Truyện: nút chính chữ trắng đồng bộ 3 chủ đề sáng/tối.
    Gốc lỗi v3.5.6: .btn-gold nền var(--gold-bright) đổi theo chủ đề
    (Ubuntu #e95420) nhưng color vẫn ghim #221a02 của nút vàng cũ. */
@@ -562,6 +562,28 @@ html[data-tt-mode="dark"][data-tt-theme="ubuntu"]{--tt-btn1:#9a3412;--tt-btn2:#c
 html[data-tt-mode="dark"] .btn-ink{background:linear-gradient(135deg,var(--tt-btn1,#9a3412),var(--tt-btn2,#c2410c));border-color:var(--tt-btn-line,#7c2d12);color:#fff}
 html[data-tt-mode="dark"] .speaker{background:linear-gradient(135deg,var(--tt-btn1,#9a3412),var(--tt-btn2,#c2410c));color:#fff}
 .tt-photo-cam{background:linear-gradient(135deg,var(--tt-btn1,#9a3412),var(--tt-btn2,#c2410c));color:#fff}
+
+/* ===== v3.5.8: thu gọn nút nhấn theo khuôn Bộ Não ===== */
+/* Truyện Tri Thức: thu gọn nút theo khuôn Bộ Não.
+   Gốc thừa: .gate-btn{width:100%} kéo nút Mở khóa hết thẻ;
+   .btn.big chưa có trần chiều rộng nên đệm ngang làm nút dài hơn chữ. */
+.btn{padding:11px 18px}
+.btn.big{
+  width:fit-content;
+  max-width:min(340px,86vw);
+  padding:15px 34px;
+  font-size:20px;
+  line-height:1.15;
+}
+.btn-row>.btn.big,.tap-actions>.btn.big,.dlg-actions>.btn.big{flex:0 1 auto}
+.gate-btn{
+  width:fit-content;
+  min-width:min(220px,72vw);
+  max-width:min(340px,86vw);
+  margin-inline:auto;
+  display:flex;
+}
+
 </style>
 <script>
 (function(){
@@ -973,7 +995,7 @@ html[data-tt-mode="dark"] .speaker{background:linear-gradient(135deg,var(--tt-bt
       <div class="info-list">
         <p><b>Tác giả:</b> Lê Bảo Tú — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ.</p>
         <p><b>Về thư viện:</b> 7 thế giới truyện theo 7 môn học (Tin học, Toán, Tiếng Việt, Tiếng Anh, Khoa học, Công nghệ, Lịch sử &amp; Địa lí) — 315 mùa, 1.330 tập. Học sinh phiêu lưu cùng Biệt đội Ánh Sao; mỗi tập truyện ôn đúng kiến thức của một bài học, câu hỏi thử thách rút từ ngân hàng câu hỏi của đúng bài đó.</p>
-        <p><b>Phiên bản:</b> v3.5.7</p>
+        <p><b>Phiên bản:</b> v3.5.8</p>
       </div>
     </div>
   </div>
@@ -1139,7 +1161,7 @@ var CAU_TIENG_ANH_THEO_LOP = {};
 var CAU_KHOA_HOC_THEO_LOP = {};
 var CAU_CONG_NGHE_THEO_LOP = {};
 var CAU_LICH_SU_DIA_LI_THEO_LOP = {};
-var PHIEN_BAN = "v3.5.7";
+var PHIEN_BAN = "v3.5.8";
 var DICH_VU_DL_URL = "https://script.google.com/macros/s/AKfycbyzLjsUUtfUBXK3LZXBNtQfy36dX0EMtXVBQspmpRipNAE3QSI8yopI0zzS8EFMiS0gcw/exec";
 var PB_DULIEU = "v3.1.3";
 var AM_TINH_URL = "https://pub-349d00f579b3482c83e10c2141fc507e.r2.dev"; /* Kho tinh Cloudflare R2: goc phat MP3 long tieng cong khai (v3.2) */
