@@ -1,6 +1,6 @@
 {
-  "schema": "tram-phong-tin-veyon-probe-v1",
-  "probed_at": "2026-12-24T14:13:13.288Z",
+  "schema": "tram-phong-tin-veyon-probe-v2",
+  "probed_at": "2026-12-24T15:53:16.305Z",
   "environment": {
     "platform": "linux",
     "os_release": "Linux 6.18.65 (x64)",
@@ -11,10 +11,28 @@
     "platform": "linux",
     "binary": "veyon-cli",
     "version": "4.7.5",
+    "version_supported": true,
+    "min_supported_version": "4.5.0",
+    "cli_modules": [
+      "authkeys",
+      "config",
+      "feature",
+      "ldap",
+      "networkobjects",
+      "plugin",
+      "power",
+      "remoteaccess",
+      "service",
+      "shell",
+      "webapi"
+    ],
     "has_webapi_plugin": true,
     "has_authkeys_plugin": true,
+    "has_desktop_access_dialog": true,
     "has_screenlock_feature": true,
     "has_demo_feature": true,
+    "has_text_message": true,
+    "commercial_addons_used": false,
     "feature_count": 34,
     "plugin_count": 26,
     "features": [
@@ -81,40 +99,193 @@
       "ServiceControl",
       "Shell"
     ],
-    "probe_duration_ms": 141
+    "probe_duration_ms": 205
   },
-  "dry_run_command_sample": {
-    "ok": true,
-    "mode": "MÔ PHỎNG",
-    "simulated": true,
-    "results": [
-      {
-        "device_id": "M01",
-        "ok": true,
-        "simulated": true,
-        "adapter_mode": "MÔ PHỎNG",
-        "command_preview": [
-          "veyon-cli",
-          "feature",
-          "start",
-          "127.0.0.1",
-          "ScreenLock"
-        ]
-      }
-    ]
+  "dry_run_command_samples": {
+    "lock": {
+      "ok": true,
+      "mode": "VEYON_CLI_DRY_RUN",
+      "simulated": true,
+      "real_os_control": false,
+      "results": [
+        {
+          "device_id": "M01",
+          "host": "127.0.0.1",
+          "ok": true,
+          "simulated": true,
+          "real_os_control_executed": false,
+          "adapter_mode": "VEYON_CLI_DRY_RUN",
+          "command_preview": [
+            [
+              "veyon-cli",
+              "feature",
+              "start",
+              "127.0.0.1",
+              "ScreenLock"
+            ]
+          ]
+        }
+      ]
+    },
+    "unlock_failsafe": {
+      "ok": true,
+      "mode": "VEYON_CLI_DRY_RUN",
+      "simulated": true,
+      "real_os_control": false,
+      "results": [
+        {
+          "device_id": "M01",
+          "host": "127.0.0.1",
+          "ok": true,
+          "simulated": true,
+          "real_os_control_executed": false,
+          "adapter_mode": "VEYON_CLI_DRY_RUN",
+          "command_preview": [
+            [
+              "veyon-cli",
+              "feature",
+              "stop",
+              "127.0.0.1",
+              "ScreenLock"
+            ],
+            [
+              "veyon-cli",
+              "feature",
+              "stop",
+              "127.0.0.1",
+              "InputDevicesLock"
+            ]
+          ]
+        }
+      ]
+    },
+    "support_transparent": {
+      "ok": true,
+      "mode": "VEYON_CLI_DRY_RUN",
+      "simulated": true,
+      "real_os_control": false,
+      "results": [
+        {
+          "device_id": "M01",
+          "host": "127.0.0.1",
+          "ok": true,
+          "simulated": true,
+          "real_os_control_executed": false,
+          "adapter_mode": "VEYON_CLI_DRY_RUN",
+          "command_preview": [
+            [
+              "veyon-cli",
+              "feature",
+              "start",
+              "127.0.0.1",
+              "TextMessage",
+              "{\"text\":\"MINH BẠCH: Giáo viên đang kết nối xem hỗ trợ màn hình (có thông báo, không ghi hình).\"}"
+            ],
+            [
+              "veyon-cli",
+              "remoteaccess",
+              "view",
+              "127.0.0.1"
+            ]
+          ]
+        }
+      ]
+    },
+    "stop_share": {
+      "ok": true,
+      "mode": "VEYON_CLI_DRY_RUN",
+      "simulated": true,
+      "real_os_control": false,
+      "results": [
+        {
+          "device_id": "M01",
+          "host": "127.0.0.1",
+          "ok": true,
+          "simulated": true,
+          "real_os_control_executed": false,
+          "adapter_mode": "VEYON_CLI_DRY_RUN",
+          "command_preview": [
+            [
+              "veyon-cli",
+              "feature",
+              "stop",
+              "127.0.0.1",
+              "FullScreenDemo"
+            ],
+            [
+              "veyon-cli",
+              "feature",
+              "stop",
+              "127.0.0.1",
+              "WindowDemo"
+            ]
+          ]
+        }
+      ]
+    }
   },
-  "honest_scope_summary": {
-    "verified_in_m1": [
-      "Cài đặt gói veyon-master / veyon-service GPLv2 trong Linux VM cô lập.",
-      "Phát hiện thực tế yêu cầu thư viện libqca-qt5-2-plugins để hỗ trợ RSA CryptoCore trên Ubuntu 24.04.",
-      "Xác nhận trực tiếp các module lõi miễn phí GPLv2: authkeys, config, feature, networkobjects, plugin, power, remoteaccess, service, shell, webapi.",
-      "Xác nhận các tính năng lõi miễn phí: ScreenLock, InputDevicesLock, FullScreenDemo, WindowDemo, ShareUserScreenFullScreen, StartApp, OpenWebsite, FileTransfer, TextMessage, RemoteView, RemoteControl, DesktopAccessDialog.",
-      "Xác nhận plugin WebAPI nằm trong lõi GPLv2 miễn phí (không cần mua add-on)."
+  "default_real_os_failsafe_gate_check": {
+    "description": "Mặc định realOsFailsafeVerified=false phải chặn lệnh khóa OS thật (503 REAL_OS_CONTROL_GATED) trước khi gọi veyon-cli.",
+    "result": {
+      "ok": false,
+      "status": 503,
+      "error_code": "REAL_OS_CONTROL_GATED",
+      "mode": "VEYON_CLI_GPLV2",
+      "simulated": false,
+      "real_os_control": false,
+      "real_os_control_gated": true,
+      "real_os_failsafe_verified": false,
+      "error": "Đang tắt chức năng điều khiển OS thật (lock/focus/shutdown/chia sẻ) vì chưa xác minh fail-safe tự mở khóa ở mức hệ điều hành trên Windows thật. Chỉ cho phép lệnh giải phóng an toàn hoặc chế độ mô phỏng/dry-run.",
+      "results": []
+    }
+  },
+  "real_cli_unreachable_honesty_check": {
+    "description": "Gọi veyon-cli thật (dryRun=false) tới cổng đóng 127.0.0.1:19999 không có Veyon Server; adapter phải báo thất bại trung thực (ok=false, real_os_control=false).",
+    "result": {
+      "ok": false,
+      "mode": "VEYON_CLI_GPLV2",
+      "simulated": false,
+      "real_os_control": false,
+      "results": [
+        {
+          "device_id": "M01",
+          "host": "127.0.0.1:19999",
+          "ok": false,
+          "simulated": false,
+          "real_os_control_executed": false,
+          "adapter_mode": "VEYON_CLI_GPLV2",
+          "steps": [
+            {
+              "args": [
+                "feature",
+                "start",
+                "127.0.0.1:19999",
+                "ScreenLock"
+              ],
+              "exit_code": 1,
+              "error": "Command failed: veyon-cli feature start 127.0.0.1:19999 ScreenLock\n"
+            }
+          ],
+          "error": "Command failed: veyon-cli feature start 127.0.0.1:19999 ScreenLock\n"
+        }
+      ]
+    }
+  },
+  "evidence_classification": {
+    "verified_on_real_linux_os": [
+      "Xác minh nhị phân veyon-cli GPLv2 4.7.5 (>= 4.5.0) trong Linux VM cô lập.",
+      "Xác minh 34 tính năng và 26 plugin miễn phí GPLv2 (AuthKeys, WebAPI, ScreenLock, InputDevicesLock, FullScreenDemo, WindowDemo, TextMessage, DesktopAccessDialog).",
+      "Xác minh cổng an toàn realOsFailsafeVerified=false chặn lệnh khóa OS thật với 503 REAL_OS_CONTROL_GATED.",
+      "Xác minh thực thi veyon-cli thật tới cổng đóng trả lỗi trung thực (ok=false, real_os_control=false)."
     ],
-    "not_yet_verified_in_m1": [
-      "Chưa kiểm thử truyền hình ảnh VNC / chiếu màn hình thật từ máy Windows Giáo viên sang máy Windows Học sinh.",
-      "Chưa kiểm thử phân phối khóa RSA authkeys giữa 2 máy vật lý qua switch phòng Tin.",
-      "Chưa kiểm thử Windows UAC / Secure Desktop / hiệu năng khung hình trên 40 máy thật."
+    "simulated_only": [
+      "Chế độ VEYON_CLI_DRY_RUN chỉ dựng mảng tham số lệnh (simulated=true, real_os_control=false).",
+      "MockControlAdapter và StudentAgent (failsafe_scope=in_memory_state_only) chỉ đổi trạng thái nội bộ."
+    ],
+    "not_yet_verified_needs_2_windows_pcs": [
+      "Chưa chạy bộ cài & veyon-wcli.exe trên 2 máy Windows 10/11 64-bit thật.",
+      "Chưa xác minh fail-safe tự mở khóa ở mức OS trên Windows thật -> giữ tắt điều khiển OS thật mặc định.",
+      "Đã chuẩn bị sẵn kịch bản nghiệm thu 2 máy Windows tại windows/TEST-2-WINDOWS-PC.md và windows/verify-2pc-windows.ps1 để D kiểm chứng thực địa."
     ]
   }
 }

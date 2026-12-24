@@ -119,6 +119,7 @@ class ClassroomStore {
         status: "offline",
         registered: false,
         revoked: false,
+        endpoint_host: null,
         runtime_mode: "unregistered",
         simulated: true,
         // Separated Desired State (Hub command plane) vs Reported State (Agent ACK/heartbeat plane)
@@ -359,13 +360,14 @@ class ClassroomStore {
     return dev.desired_state_version;
   }
 
-  markRegistered(roomId, deviceId, { agentVersion, runtimeMode }) {
+  markRegistered(roomId, deviceId, { agentVersion, runtimeMode, endpointHost = null }) {
     const room = this.getRoom(roomId);
     if (!room) return null;
     const dev = room.devices.get(deviceId);
     if (!dev) return null;
     dev.registered = true;
     dev.revoked = false;
+    if (endpointHost) dev.endpoint_host = endpointHost;
     dev.agent_version = agentVersion;
     dev.runtime_mode = runtimeMode;
     dev.simulated = runtimeMode !== "veyon_endpoint";
@@ -606,12 +608,20 @@ class ClassroomStore {
     };
   }
 
-  createPackage(roomId, { title, format, filename, contentBase64, checksumSha256, targetScope }) {
+  createPackage(roomId, { title, format, filename, contentBase64 = null, contentBuffer = null, checksumSha256, targetScope, maxBytes = 15 * 1024 * 1024 }) {
     const room = this.getRoom(roomId);
     if (!room) return { ok: false, status: 404, error: "Không tìm thấy phòng." };
-    const buf = Buffer.from(String(contentBase64 || ""), "base64");
+    const buf = Buffer.isBuffer(contentBuffer) ? contentBuffer : Buffer.from(String(contentBase64 || ""), "base64");
     if (buf.length === 0) {
       return { ok: false, status: 400, error: "Nội dung gói học liệu rỗng." };
+    }
+    if (buf.length > maxBytes) {
+      return {
+        ok: false,
+        status: 413,
+        error_code: "PAYLOAD_TOO_LARGE",
+        error: `Kích thước gói học liệu (${buf.length} bytes) vượt giới hạn cho phép (${maxBytes} bytes).`
+      };
     }
     const actualChecksum = sha256Hex(buf);
     if (checksumSha256 && checksumSha256 !== actualChecksum) {
@@ -622,13 +632,14 @@ class ClassroomStore {
       };
     }
 
-    const targets = this.resolveTargets(room, targetScope || { mode: "all" });
+    const targets = this.resolveTargets(room, targetScope || { mode: "all" }).filter((d) => !d.revoked);
     if (targets.length === 0) {
-      return { ok: false, status: 400, error: "Không có máy mục tiêu nào khớp phạm vi phát gói." };
+      return { ok: false, status: 400, error: "Không có máy mục tiêu hợp lệ nào khớp phạm vi phát gói." };
     }
 
     const pkgId = randomId("pkg");
     const safeFilename = sanitizeFilename(filename, "hoc-lieu.json");
+    const keepInlineBase64 = buf.length <= 256 * 1024;
     const pkg = {
       package_id: pkgId,
       room_id: roomId,
@@ -638,7 +649,8 @@ class ClassroomStore {
       filename: safeFilename,
       size_bytes: buf.length,
       checksum_sha256: actualChecksum,
-      content_base64: buf.toString("base64"),
+      content_base64: keepInlineBase64 ? buf.toString("base64") : null,
+      raw_fallback: this.storageDir ? null : buf,
       target_device_ids: targets.map((d) => d.device_id),
       created_at: new Date().toISOString()
     };
@@ -660,6 +672,34 @@ class ClassroomStore {
     room.deliveries.set(pkg.package_id, deliveryMap);
     this.persistRoomIndex(room);
     return { ok: true, pkg };
+  }
+
+  readPackageContent(roomId, packageId) {
+    const room = this.getRoom(roomId);
+    if (!room) return { ok: false, status: 404, error: "Không tìm thấy phòng." };
+    const pkg = room.packages.get(packageId);
+    if (!pkg) return { ok: false, status: 404, error: `Không tìm thấy gói học liệu '${packageId}'.` };
+
+    let bytes;
+    if (this.storageDir) {
+      const binPath = path.join(this.roomDiskDir(roomId), "packages", `${packageId}.bin`);
+      if (!fs.existsSync(binPath)) {
+        return { ok: false, status: 500, error: "Tệp gói học liệu không tồn tại trên đĩa." };
+      }
+      bytes = fs.readFileSync(binPath);
+    } else if (pkg.raw_fallback) {
+      bytes = pkg.raw_fallback;
+    } else if (pkg.content_base64) {
+      bytes = Buffer.from(pkg.content_base64, "base64");
+    } else {
+      return { ok: false, status: 500, error: "Không đọc được nội dung gói học liệu." };
+    }
+
+    const actual = sha256Hex(bytes);
+    if (actual !== pkg.checksum_sha256) {
+      return { ok: false, status: 500, error: "Sai lệch SHA-256 khi đọc gói học liệu từ đĩa." };
+    }
+    return { ok: true, pkg, bytes };
   }
 
   /**
@@ -702,6 +742,7 @@ class ClassroomStore {
 
   /**
    * Durable, strictly validated, idempotent submission receiver:
+   * - Accepts raw contentBuffer OR contentBase64 with explicit maxBytes size limit (413).
    * - Requires existing package_id in room, matching active session_id, and device_id in pkg.target_device_ids.
    * - Verifies SHA-256 checksum of raw payload.
    * - If client_submission_id already exists:
@@ -717,10 +758,12 @@ class ClassroomStore {
     deviceId,
     bodyDeviceId = null,
     filename,
-    contentBase64,
+    contentBase64 = null,
+    contentBuffer = null,
     checksumSha256,
     savedLocallyAt,
-    offlineRetryCount = 0
+    offlineRetryCount = 0,
+    maxBytes = 15 * 1024 * 1024
   }) {
     const room = this.getRoom(roomId);
     if (!room) return { ok: false, status: 404, error: "Không tìm thấy phòng." };
@@ -754,9 +797,17 @@ class ClassroomStore {
       };
     }
 
-    const buf = Buffer.from(String(contentBase64 || ""), "base64");
+    const buf = Buffer.isBuffer(contentBuffer) ? contentBuffer : Buffer.from(String(contentBase64 || ""), "base64");
     if (buf.length === 0) {
       return { ok: false, status: 400, error: "Nội dung bài nộp rỗng." };
+    }
+    if (buf.length > maxBytes) {
+      return {
+        ok: false,
+        status: 413,
+        error_code: "PAYLOAD_TOO_LARGE",
+        error: `Kích thước bài nộp (${buf.length} bytes) vượt giới hạn cho phép (${maxBytes} bytes).`
+      };
     }
     const actualChecksum = sha256Hex(buf);
     if (!checksumSha256 || checksumSha256 !== actualChecksum) {

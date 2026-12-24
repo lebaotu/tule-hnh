@@ -124,16 +124,35 @@
 
       <section class="card">
         <div class="panel-head">
-          <h2>Giao học liệu &amp; Thu bài (SHA-256)</h2>
-          <button type="button" class="btn-primary btn-sm" id="btnDistributePkg">Phát gói SB3/JSON mẫu</button>
+          <h2>Giao học liệu &amp; Thu bài (SHA-256 · Nguyên bytes)</h2>
+          <button type="button" class="btn-primary btn-sm" id="btnDistributePkg">Phát gói mẫu</button>
+        </div>
+        <div class="notice-input" style="margin-bottom:8px">
+          <label for="pkgFileInput">Chọn tệp thật (.sb3 / .json, tối đa 15 MB) để phát nguyên bytes:</label>
+          <input id="pkgFileInput" type="file" accept=".sb3,.json">
         </div>
         <div class="list-box" id="packagesList">
           <p class="muted">Chưa có gói học liệu nào được phát trong phiên.</p>
         </div>
-        <h3 class="subhead">Biên nhận thu bài (Chống trùng lặp)</h3>
+        <h3 class="subhead">Biên nhận thu bài bền vững (Chống trùng lặp)</h3>
         <div class="list-box" id="submissionsList">
           <p class="muted">Chưa có bài nộp nào.</p>
         </div>
+      </section>
+
+      <section class="card">
+        <div class="panel-head">
+          <h2>Ghép máy dùng 1 lần (Pairing M2)</h2>
+          <button type="button" class="btn-chip" id="btnGenPairing">Sinh mã ghép 1 máy</button>
+        </div>
+        <div class="notice-input">
+          <label for="pairDeviceId">Mã máy (M01–M40) &amp; địa chỉ IP LAN (endpoint_host):</label>
+          <div style="display:flex;gap:6px">
+            <input id="pairDeviceId" type="text" value="M01" style="max-width:86px">
+            <input id="pairEndpointHost" type="text" value="127.0.0.1" placeholder="VD: 192.168.50.101">
+          </div>
+        </div>
+        <p class="muted" id="pairingResult" style="margin-top:6px">Mã ghép chỉ dùng 1 lần, tự hết hạn sau 10 phút.</p>
       </section>
 
       <section class="card">
@@ -145,6 +164,22 @@
       </section>
     </aside>
   </main>
+
+  <!-- Hộp đăng nhập GV thật khi Hub bật real_auth_enabled=true -->
+  <div class="confirm-box hidden" id="loginModal" style="position:fixed;inset:0;margin:auto;max-width:380px;height:fit-content;z-index:120;background:var(--surface);box-shadow:var(--shadow)">
+    <strong>Đăng nhập Giáo viên (Xác thực thật M2)</strong>
+    <p class="muted">Hub đang bật xác thực thật (scrypt). Nhập tài khoản đã cấu hình cho phòng học.</p>
+    <div class="notice-input" style="margin-top:8px">
+      <label for="loginUser">Tên đăng nhập:</label>
+      <input id="loginUser" type="text" autocomplete="username">
+      <label for="loginPass" style="margin-top:6px">Mật khẩu:</label>
+      <input id="loginPass" type="password" autocomplete="current-password">
+    </div>
+    <p class="muted" id="loginErr" style="color:var(--danger);margin-top:6px"></p>
+    <div class="confirm-actions" style="margin-top:10px">
+      <button type="button" class="btn-primary" id="btnLoginSubmit">Đăng nhập</button>
+    </div>
+  </div>
 
   <div class="toast hidden" id="toast" role="status"></div>
   <script src="/app.js"></script>

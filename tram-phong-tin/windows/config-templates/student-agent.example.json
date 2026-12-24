@@ -1,0 +1,10 @@
+{
+  "role": "student-agent",
+  "room_id": "ROOM-DEMO-01",
+  "device_id": "M01",
+  "hub_url": "https://192.168.50.10:4780",
+  "endpoint_host": "192.168.50.101",
+  "ca_cert_path": "C:\\Users\\DemoStudent\\AppData\\Local\\TramPhongTin\\Student\\ca-cert.pem",
+  "vault_dir": "C:\\Users\\DemoStudent\\AppData\\Local\\TramPhongTin\\Student\\vault-M01",
+  "note": "Mẫu cấu hình 100% dữ liệu giả cho máy Học sinh Windows 10/11 64-bit."
+}
