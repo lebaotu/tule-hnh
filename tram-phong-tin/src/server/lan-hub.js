@@ -13,6 +13,7 @@ const { MockControlAdapter } = require("../adapters/mock-control-adapter");
 const { randomId } = require("../common/crypto");
 const { inspectCert } = require("../common/tls");
 const { ExamEngine } = require("../modules/exam-engine");
+const { LanGameEngine, GAME_MODES } = require("../modules/game-engine");
 const { inspectAvailableQuestionBanks } = require("../modules/question-bank-ref");
 const {
   stripUtf8Bom,
@@ -179,6 +180,7 @@ class LanHubServer {
     });
     this.store = new ClassroomStore({ datasetKind, storageDir });
     this.exams = new ExamEngine({ storageDir, datasetKind });
+    this.games = new LanGameEngine({ storageDir, datasetKind });
     this.audit = new AuditLogger({ filePath: auditFilePath });
     this.heartbeatTimeoutMs = heartbeatTimeoutMs;
     this.watchdogIntervalMs = watchdogIntervalMs;
@@ -592,7 +594,8 @@ class LanHubServer {
           real_os_failsafe_verified: this.realOsFailsafeVerified,
           real_os_control_enabled: Boolean(!adapterDesc.simulated && this.realOsFailsafeVerified && adapterDesc.real_os_failsafe_verified),
           durable_storage: Boolean(this.store.storageDir),
-          modules_active: ["M01", "M02", "M03", "M04", "M05_EXAM_LAN"],
+          modules_active: ["M01", "M02", "M03", "M04", "M05_EXAM_LAN", "M06_LAN_GAMES"],
+          game_modes: Object.keys(GAME_MODES),
           limits: {
             max_package_bytes: this.maxPackageBytes,
             max_submission_bytes: this.maxSubmissionBytes
@@ -2220,6 +2223,214 @@ class LanHubServer {
           return;
         }
         return sendJson(res, 200, exported.envelope);
+      }
+
+      // 15e. Module 06 — TRÒ CHƠI LAN (3 cơ chế thực: individual_race, team_coop, class_quest)
+      if (req.method === "GET" && subPath === "/games") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
+        if (!principal) return;
+        return sendJson(res, 200, {
+          room_id: roomId,
+          modes: Object.values(GAME_MODES),
+          games: this.games.listGamesForRoom(roomId)
+        });
+      }
+
+      if (req.method === "POST" && subPath === "/games") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const guard = this.guardControlTargets({
+          room,
+          targetScope: body.target_scope || { mode: "all" },
+          isSafeRelease: false
+        });
+        if (!guard.ok) {
+          return sendJson(res, guard.status, {
+            error: guard.error,
+            error_code: guard.error_code,
+            ...(guard.revoked_devices ? { revoked_devices: guard.revoked_devices } : {})
+          });
+        }
+        const created = this.games.createGame({
+          roomId,
+          sessionId: room.session.session_id,
+          createdBy: principal.actor_id,
+          mode: body.mode || "individual_race",
+          title: body.title,
+          sourceRef: body.source_ref || "synthetic:demo-v1",
+          externalQuestions: body.external_questions || null,
+          questionIds: body.question_ids || null,
+          filters: body.filters || {},
+          roundCount: body.round_count,
+          roundDurationSec: body.round_duration_sec,
+          targetAccuracyPct: body.target_accuracy_pct,
+          classShields: body.class_shields,
+          targetDevices: guard.targets,
+          customTeams: body.custom_teams || null
+        });
+        if (!created.ok) {
+          return sendJson(res, created.status, { error: created.error, error_code: created.error_code });
+        }
+        const snap = this.games.getTeacherSnapshot(created.game);
+        this.broadcastEvent(
+          roomId,
+          "game_created",
+          {
+            game_id: created.game.game_id,
+            mode: created.game.mode,
+            mode_label: created.game.mode_label,
+            title: created.game.title
+          },
+          { onlyDeviceIds: created.game.target_device_ids }
+        );
+        this.broadcastEvent(roomId, "state_changed", { reason: "game_created", game_id: created.game.game_id }, { onlyStaff: true });
+        this.audit.record({
+          roomId,
+          sessionId: room.session.session_id,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "game:create",
+          targets: created.game.target_device_ids,
+          outcome: "allowed",
+          adapterMode: "CORE_LAN",
+          detail: `Tạo trò chơi LAN '${created.game.title}' (${created.game.mode}, ${created.game.rounds.length} vòng, nguồn=${created.game.source_ref}) cho ${created.game.target_device_ids.length} máy.`
+        });
+        return sendJson(res, 201, { ...snap, skipped_revoked: guard.skippedRevoked });
+      }
+
+      const gameDetailMatch = /^\/games\/([^/]+)$/.exec(subPath);
+      if (req.method === "GET" && gameDetailMatch) {
+        const gameId = decodeURIComponent(gameDetailMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const g = this.games.getGame(roomId, gameId);
+        if (!g) return sendJson(res, 404, { error: "Không tìm thấy phiên trò chơi." });
+        return sendJson(res, 200, this.games.getTeacherSnapshot(g));
+      }
+
+      const gameStartMatch = /^\/games\/([^/]+)\/start$/.exec(subPath);
+      if (req.method === "POST" && gameStartMatch) {
+        const gameId = decodeURIComponent(gameStartMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
+        if (!principal) return;
+        const started = this.games.startGame({ roomId, gameId });
+        if (!started.ok) return sendJson(res, started.status, { error: started.error, error_code: started.error_code });
+        this.broadcastEvent(roomId, "game_started", { game_id: gameId, round_index: 0 });
+        this.broadcastEvent(roomId, "state_changed", { reason: "game_started", game_id: gameId }, { onlyStaff: true });
+        this.audit.record({
+          roomId,
+          sessionId: room.session.session_id,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "game:start",
+          outcome: "allowed",
+          adapterMode: "CORE_LAN",
+          detail: `Bắt đầu trò chơi LAN ${gameId}.`
+        });
+        return sendJson(res, 200, started.game);
+      }
+
+      const gameNextMatch = /^\/games\/([^/]+)\/next-round$/.exec(subPath);
+      if (req.method === "POST" && gameNextMatch) {
+        const gameId = decodeURIComponent(gameNextMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
+        if (!principal) return;
+        const onlineIds = [...room.devices.values()]
+          .filter((d) => d.status === "online" && !d.revoked)
+          .map((d) => d.device_id);
+        const adv = this.games.advanceRound({ roomId, gameId, onlineDeviceIds: onlineIds });
+        if (!adv.ok) return sendJson(res, adv.status, { error: adv.error, error_code: adv.error_code });
+        this.broadcastEvent(roomId, "game_round", {
+          game_id: gameId,
+          transition: adv.transition,
+          round_index: adv.game.current_round_index
+        });
+        this.broadcastEvent(roomId, "state_changed", { reason: "game_round", game_id: gameId, transition: adv.transition }, { onlyStaff: true });
+        return sendJson(res, 200, adv);
+      }
+
+      const gameFinishMatch = /^\/games\/([^/]+)\/finish$/.exec(subPath);
+      if (req.method === "POST" && gameFinishMatch) {
+        const gameId = decodeURIComponent(gameFinishMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
+        if (!principal) return;
+        const onlineIds = [...room.devices.values()]
+          .filter((d) => d.status === "online" && !d.revoked)
+          .map((d) => d.device_id);
+        const fin = this.games.finishGame({ roomId, gameId, onlineDeviceIds: onlineIds });
+        if (!fin.ok) return sendJson(res, fin.status, { error: fin.error, error_code: fin.error_code });
+        this.broadcastEvent(roomId, "game_finished", { game_id: gameId });
+        this.broadcastEvent(roomId, "state_changed", { reason: "game_finished", game_id: gameId }, { onlyStaff: true });
+        this.audit.record({
+          roomId,
+          sessionId: room.session.session_id,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "game:finish",
+          outcome: "allowed",
+          adapterMode: "CORE_LAN",
+          detail: `Kết thúc trò chơi LAN ${gameId} (${fin.game.mode}).`
+        });
+        return sendJson(res, 200, fin);
+      }
+
+      const gameJoinMatch = /^\/games\/([^/]+)\/join$/.exec(subPath);
+      if (req.method === "POST" && gameJoinMatch) {
+        const gameId = decodeURIComponent(gameJoinMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
+        if (!principal) return;
+        const joined = this.games.joinGame({ roomId, gameId, deviceId: principal.device_id });
+        if (!joined.ok) return sendJson(res, joined.status, { error: joined.error, error_code: joined.error_code });
+        this.broadcastEvent(roomId, "state_changed", { reason: "game_joined", game_id: gameId, device_id: principal.device_id }, { onlyStaff: true });
+        return sendJson(res, 200, joined.view);
+      }
+
+      const gameMeMatch = /^\/games\/([^/]+)\/me$/.exec(subPath);
+      if (req.method === "GET" && gameMeMatch) {
+        const gameId = decodeURIComponent(gameMeMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
+        if (!principal) return;
+        const g = this.games.getGame(roomId, gameId);
+        if (!g) return sendJson(res, 404, { error: "Không tìm thấy phiên trò chơi." });
+        if (!g.target_device_ids.includes(principal.device_id)) {
+          return sendJson(res, 403, { error: "Máy không thuộc phạm vi trò chơi này." });
+        }
+        return sendJson(res, 200, this.games.getStudentView(g, principal.device_id));
+      }
+
+      const gameAnsMatch = /^\/games\/([^/]+)\/answer$/.exec(subPath);
+      if (req.method === "POST" && gameAnsMatch) {
+        const gameId = decodeURIComponent(gameAnsMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const ansRes = this.games.submitAnswer({
+          roomId,
+          gameId,
+          deviceId: principal.device_id,
+          answer: body.answer,
+          clientAnswerId: body.client_answer_id || null,
+          responseMs: body.response_ms ?? null
+        });
+        if (!ansRes.ok) return sendJson(res, ansRes.status, { error: ansRes.error, error_code: ansRes.error_code });
+        this.broadcastEvent(
+          roomId,
+          "game_score_update",
+          { game_id: gameId, device_id: principal.device_id, round_index: ansRes.result.round_index },
+          { onlyStaff: true }
+        );
+        return sendJson(res, ansRes.status, ansRes.result);
+      }
+
+      const gameExportMatch = /^\/games\/([^/]+)\/export$/.exec(subPath);
+      if (req.method === "GET" && gameExportMatch) {
+        const gameId = decodeURIComponent(gameExportMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const exp = this.games.exportGameResults({ roomId, gameId, exportedBy: principal.actor_id });
+        if (!exp.ok) return sendJson(res, exp.status, { error: exp.error, error_code: exp.error_code });
+        return sendJson(res, 200, exp.envelope);
       }
 
       // 16. Bridge export & anti-stale-overwrite verification for Mạch Ngọc / 001

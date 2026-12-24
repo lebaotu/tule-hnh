@@ -10,13 +10,15 @@
     "start": "node src/server/index.js",
     "demo": "node scripts/demo-poc.js",
     "test": "node scripts/run-tests.js",
-    "test:portable": "node --test --test-reporter=tap tests/core.test.js tests/hardening.test.js tests/m2.test.js tests/m3-exam.test.js",
+    "test:portable": "node --test --test-reporter=tap tests/core.test.js tests/hardening.test.js tests/m2.test.js tests/m3-exam.test.js tests/m3-games.test.js",
     "test:veyon": "node --test --test-reporter=tap tests/veyon-os.test.js",
     "test:m1": "node --test --test-reporter=tap tests/core.test.js tests/hardening.test.js",
     "test:m2": "node --test --test-reporter=tap tests/m2.test.js",
     "test:m3:exam": "node --test --test-reporter=tap tests/m3-exam.test.js",
+    "test:m3:games": "node --test --test-reporter=tap tests/m3-games.test.js",
     "loadtest": "node scripts/loadtest-40.js",
     "loadtest:large": "node scripts/loadtest-40-large.js",
+    "loadtest:m3": "node scripts/loadtest-40-m3.js",
     "probe:veyon": "node scripts/probe-veyon.js"
   }
 }

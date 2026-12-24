@@ -840,6 +840,24 @@ class StudentAgent {
     return { uploaded, remaining: next.length };
   }
 
+  // --- Module 06: LAN Game client methods ---
+
+  async joinGame(gameId) {
+    return this.apiCall("POST", `/api/v1/rooms/${encodeURIComponent(this.roomId)}/games/${encodeURIComponent(gameId)}/join`, {});
+  }
+
+  async getGameState(gameId) {
+    return this.apiCall("GET", `/api/v1/rooms/${encodeURIComponent(this.roomId)}/games/${encodeURIComponent(gameId)}/me`);
+  }
+
+  async submitGameAnswer(gameId, answer, { clientAnswerId = null, responseMs = null } = {}) {
+    return this.apiCall("POST", `/api/v1/rooms/${encodeURIComponent(this.roomId)}/games/${encodeURIComponent(gameId)}/answer`, {
+      answer,
+      client_answer_id: clientAnswerId || randomId(`ga-${this.deviceId.toLowerCase()}`),
+      response_ms: responseMs
+    });
+  }
+
   setNetworkOffline(offline) {
     this.simulatedNetworkDown = Boolean(offline);
     if (this.simulatedNetworkDown) {

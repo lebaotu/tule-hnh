@@ -465,6 +465,109 @@
     }
   };
 
+  async function refreshM3Panels() {
+    if (!state.token) return;
+    const [exRes, gmRes] = await Promise.all([
+      api("GET", `/api/v1/rooms/${encodeURIComponent(state.roomId)}/exams`),
+      api("GET", `/api/v1/rooms/${encodeURIComponent(state.roomId)}/games`)
+    ]);
+    const exBox = $("examsList");
+    if (exBox && exRes.ok) {
+      const list = exRes.data.exams || [];
+      if (list.length === 0) {
+        exBox.innerHTML = `<p class="muted">Chưa có phiên thi LAN nào trong phòng.</p>`;
+      } else {
+        exBox.innerHTML = list.slice(0, 5).map((e) => `
+          <div class="list-item">
+            <strong>${e.title}</strong> [${e.status}] · Mã vào: <code>${e.exam_code}</code><br>
+            <span class="muted">Vào: ${e.summary.joined_count}/${e.summary.target_count} · Nộp: ${e.summary.submitted_count} · Duyệt: ${e.summary.approved_count} · Tín hiệu tham khảo: ${e.summary.total_advisory_signals} · Còn: ${Math.ceil((e.clock.remaining_ms || 0) / 1000)}s</span>
+          </div>
+        `).join("");
+      }
+    }
+    const gmBox = $("gamesList");
+    if (gmBox && gmRes.ok) {
+      const list = gmRes.data.games || [];
+      if (list.length === 0) {
+        gmBox.innerHTML = `<p class="muted">Chưa có trò chơi LAN nào.</p>`;
+      } else {
+        gmBox.innerHTML = list.slice(0, 5).map((g) => {
+          const extra = g.mode === "class_quest" && g.class_quest
+            ? ` · Trạm: ${g.class_quest.conquered_stations}/${g.class_quest.total_stations} · Khiên: ${g.class_quest.shields_remaining}`
+            : g.mode === "team_coop"
+              ? ` · Đội: ${(g.team_standings || []).length}`
+              : ` · Người chơi: ${g.joined_count}`;
+          return `
+            <div class="list-item">
+              <strong>${g.title}</strong> [${g.status}] · Vòng ${g.current_round_index + 1}/${g.total_rounds}${extra}
+              <div style="margin-top:4px;display:flex;gap:6px">
+                ${g.status === "lobby" ? `<button type="button" class="btn-chip" data-gstart="${g.game_id}">Bắt đầu</button>` : ""}
+                ${g.status === "running" ? `<button type="button" class="btn-chip" data-gnext="${g.game_id}">Vòng kế</button><button type="button" class="btn-chip" data-gfin="${g.game_id}">Kết thúc</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+        gmBox.querySelectorAll("[data-gstart]").forEach((b) => {
+          b.onclick = async () => {
+            await api("POST", `/api/v1/rooms/${encodeURIComponent(state.roomId)}/games/${encodeURIComponent(b.dataset.gstart)}/start`, {});
+            await refreshM3Panels();
+          };
+        });
+        gmBox.querySelectorAll("[data-gnext]").forEach((b) => {
+          b.onclick = async () => {
+            await api("POST", `/api/v1/rooms/${encodeURIComponent(state.roomId)}/games/${encodeURIComponent(b.dataset.gnext)}/next-round`, {});
+            await refreshM3Panels();
+          };
+        });
+        gmBox.querySelectorAll("[data-gfin]").forEach((b) => {
+          b.onclick = async () => {
+            await api("POST", `/api/v1/rooms/${encodeURIComponent(state.roomId)}/games/${encodeURIComponent(b.dataset.gfin)}/finish`, {});
+            await refreshM3Panels();
+          };
+        });
+      }
+    }
+  }
+
+  if ($("btnCreateExam")) {
+    $("btnCreateExam").onclick = async () => {
+      const title = ($("examTitleInput") && $("examTitleInput").value.trim()) || "Kiểm tra Tin học Mẫu";
+      const dur = Number(($("examDurInput") && $("examDurInput").value) || 300);
+      const res = await api("POST", `/api/v1/rooms/${encodeURIComponent(state.roomId)}/exams`, {
+        title,
+        source_ref: "synthetic:demo-v1",
+        question_count: 5,
+        duration_sec: dur,
+        target_scope: currentTargetScope()
+      });
+      if (res.ok) {
+        showToast(`Đã mở phiên thi '${res.data.title}' — Mã vào: ${res.data.exam_code}`);
+        await refreshM3Panels();
+      } else {
+        showToast(res.data.error || "Không tạo được phiên thi.");
+      }
+    };
+  }
+
+  if ($("btnCreateGame")) {
+    $("btnCreateGame").onclick = async () => {
+      const mode = ($("gameModeSelect") && $("gameModeSelect").value) || "individual_race";
+      const res = await api("POST", `/api/v1/rooms/${encodeURIComponent(state.roomId)}/games`, {
+        mode,
+        source_ref: "synthetic:demo-v1",
+        round_count: 3,
+        round_duration_sec: 30,
+        target_scope: currentTargetScope()
+      });
+      if (res.ok) {
+        showToast(`Đã tạo trò chơi '${res.data.title}' (${res.data.mode})`);
+        await refreshM3Panels();
+      } else {
+        showToast(res.data.error || "Không tạo được trò chơi.");
+      }
+    };
+  }
+
   $("btnConfirmExecute").onclick = async () => {
     if (!state.pendingConfirm) return;
     const { action, params, token } = state.pendingConfirm;
@@ -488,5 +591,5 @@
     }
   };
 
-  bootstrap();
+  bootstrap().then(() => refreshM3Panels());
 })();
