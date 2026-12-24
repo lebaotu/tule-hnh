@@ -589,36 +589,51 @@ html,body{width:100%;max-width:none;overflow-x:hidden}
 @media(max-width:560px){.topbar-in{gap:6px;padding:8px 10px}.topbar img.tb-logo{width:40px;height:40px}.tb-school .l1{font-size:8px}.tb-school .l2{font-size:13.5px}.topbar .tbtn,.topbar .tb-lock{width:40px;height:40px}}
 </style>
 <style id="splash-quote">
-/* Thẻ câu hay: viền trái vàng, dấu ngoặc kép, câu chính, nguồn dòng dưới */
-.splash-quote{position:relative;width:fit-content;max-width:min(680px,100%);margin:36px auto 6px;padding:22px 30px 18px 72px;border:1px solid var(--glass-bd);border-left:6px solid #f59e0b;border-radius:22px;background:var(--glass);box-shadow:var(--glass-sh);backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%);text-align:left}
-.splash-quote-mark{position:absolute;left:24px;top:18px;color:#f59e0b;font-size:54px;font-weight:800;line-height:1}
-.splash-quote-body{transition:opacity .45s ease,transform .45s ease}
-.splash-quote-body.is-fading{opacity:0;transform:translateY(6px)}
-.splash-quote-text{display:block;margin:0;color:var(--ink);font-size:clamp(20px,2.1vw,25px);font-weight:800;line-height:1.45}
-.splash-quote-source{margin:6px 0 0;color:var(--ink3);font-size:16px;font-weight:600}
-.splash-quote-dots{display:flex;justify-content:flex-start;gap:7px;margin-top:14px}
-.splash-quote-dots span{width:7px;height:7px;border-radius:99px;background:var(--ink3);opacity:.35;transition:width .35s ease,opacity .35s ease,background .35s ease}
-.splash-quote-dots span.on{width:22px;opacity:1;background:linear-gradient(90deg,#f59e0b,var(--acc))}
+/* Thẻ câu v6: khung cố định giữ chỗ, đổi câu không xô lệch nhân vật/nút/thẻ tác giả */
+.splash-quote{box-sizing:border-box;position:relative;width:min(640px,100%);height:132px;margin:54px auto 10px;padding:20px 26px 16px 66px;border:1px solid var(--glass-bd);border-left:6px solid #f59e0b;border-radius:22px;background:var(--glass);box-shadow:var(--glass-sh);backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%);text-align:left;display:flex;align-items:center}
+.splash-quote-mark{position:absolute;left:22px;top:18px;color:#f59e0b;font-size:48px;font-weight:800;line-height:1}
+.splash-quote-body{width:100%;transition:opacity .38s ease}
+.splash-quote-body.is-fading{opacity:0}
+.splash-quote-text{display:block;margin:0;color:var(--ink);font-size:19px;font-style:italic;font-weight:500;line-height:1.45;text-wrap:balance}
+.splash-quote-source{margin:7px 0 0;color:var(--ink3);font-size:14.5px;font-style:italic;font-weight:500}
 .splash-hero:has(#btnEnter[hidden]) .splash-quote{display:none}
 @media(max-width:640px){
-  .splash-quote{margin:32px auto 4px;padding:22px 20px 18px 62px;border-radius:20px}
-  .splash-quote-mark{left:18px;top:16px;font-size:46px}
-  .splash-quote-text{font-size:19px;line-height:1.42}
-  .splash-quote-source{font-size:15px}
-  .splash-quote-dots{margin-top:12px}
+  .splash-quote{width:100%;height:156px;margin:46px auto 8px;padding:18px 16px 14px 52px;border-radius:20px}
+  .splash-quote-mark{left:15px;top:16px;font-size:42px}
+  .splash-quote-text{font-size:17.5px;line-height:1.42}
+  .splash-quote-source{font-size:14px}
 }
-@media (prefers-reduced-motion:reduce){.splash-quote-body,.splash-quote-dots span{transition:none}}
+@media (prefers-reduced-motion:reduce){.splash-quote-body{transition:none}}
 </style>
-  <style id="icon-fix-v135">
-/* v1.3.5: gom 4 biểu tượng thanh trên thành một cụm đều nhau sát phải; không đổi thẻ câu hay */
+  <style id="quote-icon-fix-v5">
+/* Mẫu v5: thẻ câu hay dùng hết chiều ngang an toàn trên điện thoại; nhóm biểu tượng gom một cụm sát phải */
 .splash-top .tb-tools{margin-left:auto;gap:8px;flex:none}
 .topbar-in{gap:8px}
 .topbar .tb-tools{margin-left:auto;gap:8px;flex:none}
 .topbar .tb-lock{margin-left:0!important;flex:none}
 .topbar #avatarSmall{margin-left:0;flex:none}
-@media(max-width:640px){.topbar-in{gap:8px}.topbar .tb-tools{gap:8px}}
+@media(max-width:640px){
+  .topbar-in{gap:8px}
+  .topbar .tb-tools{gap:8px}
+}
 </style>
-  </head>
+<style id="soft-tone-v6">
+/* Tông dịu v6: giảm bão hòa màu nhấn, quầng và nền; giữ glass liquid và tương phản chữ */
+html,html[data-ctheme=la]{--acc:#2f8f5b;--acc2:#7fc79b;--acc-hover:#277a4d;--accsoft:rgba(47,143,91,.11);--btn1:#8fd0a8;--btn2:#3d9a68;--btn3:#9a6a1f;--halo1:rgba(127,199,155,.30);--halo2:rgba(217,164,65,.13);--glass-tint:rgba(205,235,216,.26);--glass-tint-d:rgba(127,199,155,.13);--school-blue:#2f8f5b}
+html[data-ctheme=bien]{--acc:#2b7fab;--acc2:#d9a441;--acc-hover:#256d8f;--accsoft:rgba(43,127,171,.11);--btn1:#e8c476;--btn2:#6db3d6;--btn3:#256d8f;--halo1:rgba(109,179,214,.28);--halo2:rgba(217,164,65,.13);--glass-tint:rgba(205,230,243,.25);--glass-tint-d:rgba(109,179,214,.12);--school-blue:#2b7fab}
+html[data-ctheme=nang]{--acc:#b97a1e;--acc2:#e3b959;--acc-hover:#9c6618;--accsoft:rgba(185,122,30,.11);--btn1:#f0d488;--btn2:#d99a35;--btn3:#96600f;--halo1:rgba(227,185,89,.32);--halo2:rgba(217,154,53,.14);--glass-tint:rgba(248,231,190,.28);--glass-tint-d:rgba(227,185,89,.13);--school-blue:#b97a1e}
+html[data-ctheme=tim]{--acc:#7a5fc0;--acc2:#b39ddb;--acc-hover:#684da8;--accsoft:rgba(122,95,192,.11);--btn1:#c3b2e3;--btn2:#8f76c9;--btn3:#684da8;--halo1:rgba(179,157,219,.30);--halo2:rgba(145,155,214,.14);--glass-tint:rgba(229,221,245,.28);--glass-tint-d:rgba(179,157,219,.14);--school-blue:#7a5fc0}
+html[data-ctheme=sanho]{--acc:#c94f6d;--acc2:#e59a76;--acc-hover:#b03f5c;--accsoft:rgba(201,79,109,.10);--btn1:#eba9ba;--btn2:#d96a84;--btn3:#b03f5c;--halo1:rgba(229,154,150,.28);--halo2:rgba(229,154,118,.14);--glass-tint:rgba(246,218,224,.27);--glass-tint-d:rgba(229,154,150,.13);--school-blue:#c94f6d}
+.card,.sidenav,.ov-feature,.pin-box,.empty,.list li,.stu,dialog,.alert,.sync-status,.tblwrap,.topbar,.bottomnav,.splash-quote{backdrop-filter:blur(16px) saturate(125%);-webkit-backdrop-filter:blur(16px) saturate(125%)}
+html[data-bg=cham] body{background-image:radial-gradient(rgba(109,179,214,.20) 2px,transparent 2.6px),radial-gradient(rgba(217,164,65,.18) 2px,transparent 2.6px),radial-gradient(900px 560px at 10% -10%,var(--halo1),transparent),linear-gradient(160deg,#f7fbf8,#eef6f1)}
+html[data-theme=dark][data-bg=cham] body{background-image:radial-gradient(rgba(125,211,252,.22) 2px,transparent 2.6px),radial-gradient(rgba(251,191,36,.18) 2px,transparent 2.6px),radial-gradient(900px 560px at 10% -10%,var(--halo1),transparent),linear-gradient(160deg,#0d1622,#102019)}
+html[data-bg=hoanghon] body{background-image:radial-gradient(900px 520px at 85% -10%,#f3d9b8,transparent),radial-gradient(900px 620px at 0% 110%,#efd3dc,transparent),linear-gradient(160deg,#fbf7f1,#f6eef2)}
+html[data-bg=vuon] body{background-image:radial-gradient(900px 560px at 10% -10%,#d8ecd9,transparent),radial-gradient(900px 620px at 110% 15%,#f3ecc9,transparent),linear-gradient(160deg,#f7fbf6,#edf5ec)}
+html[data-bg=suong] body{background-image:radial-gradient(1000px 600px at 15% -10%,#e2ecf7,transparent),radial-gradient(900px 600px at 110% 10%,#f6ecd2,transparent),linear-gradient(160deg,#f9fbfd,#f0f4f8)}
+.splash-quote{border-left-color:#d9a441}
+.splash-quote-mark{color:#d9a441}
+</style>
+</head>
   <body>
 
   <!-- ============ MÀN HÌNH MỞ ĐẦU ============ -->
@@ -652,7 +667,6 @@ html,body{width:100%;max-width:none;overflow-x:hidden}
             <blockquote class="splash-quote-text" id="splashQuoteText">Có công mài sắt, có ngày nên kim.</blockquote>
             <figcaption class="splash-quote-source" id="splashQuoteSource">— Tục ngữ</figcaption>
           </div>
-          <div class="splash-quote-dots" id="splashQuoteDots" aria-hidden="true"></div>
         </figure>
       </section>
       <footer class="author-card"><div class="author-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Tác giả:&nbsp;<b>Lê Bảo Tú</b></span></div><div class="author-row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v2M3 13h18"/></svg><span>Chức vụ:&nbsp;<b>Giáo viên Tin học</b></span></div></footer>
@@ -722,7 +736,7 @@ html,body{width:100%;max-width:none;overflow-x:hidden}
    01/12/2026), TT02/2025 (khung năng lực số), QĐ 2422 (khung giáo dục AI),
    TT32/2018 (năng lực tin học NLa/NLb/NLc), KHDH Tin 3–5 của giáo viên.
    ===================================================================== */
-const APP_VERSION = '1.3.5';   // Phiên bản sản phẩm 003 (giai đoạn 1 + đồng bộ tự động + tên trường Baloo 2 xanh Windows ở màn mở đầu & font tiêu đề nhúng offline)
+const APP_VERSION = '1.3.6';   // Phiên bản sản phẩm 003 (giai đoạn 1 + đồng bộ tự động + tên trường Baloo 2 xanh Windows ở màn mở đầu & font tiêu đề nhúng offline)
 const $  = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -2686,39 +2700,71 @@ function exportBrainPack(){
 <script id="splash-quote-js">
 (() => {
   const quotes = [
-    ['Có công mài sắt, có ngày nên kim.', 'Tục ngữ'],
-    ['Muốn con hay chữ thì yêu lấy thầy.', 'Ca dao'],
-    ['Tiên học lễ, hậu học văn.', 'Châm ngôn'],
-    ['Học đi đôi với hành.', 'Châm ngôn'],
-    ['Không thầy đố mày làm nên.', 'Tục ngữ'],
-    ['Uống nước nhớ nguồn.', 'Thành ngữ'],
-    ['Dạy con từ thuở còn thơ.', 'Ca dao'],
-    ['Mỗi học sinh là một hạt mầm; đánh giá đúng lúc giúp các em lớn lên tự tin.', 'Châm ngôn']
+    ["Có công mài sắt, có ngày nên kim.", "Tục ngữ"],
+    ["Muốn con hay chữ thì yêu lấy thầy.", "Ca dao"],
+    ["Tiên học lễ, hậu học văn.", "Châm ngôn"],
+    ["Học đi đôi với hành.", "Châm ngôn"],
+    ["Không thầy đố mày làm nên.", "Tục ngữ"],
+    ["Uống nước nhớ nguồn.", "Thành ngữ"],
+    ["Dạy con từ thuở còn thơ.", "Ca dao"],
+    ["Học thầy không tày học bạn.", "Tục ngữ"],
+    ["Học một biết mười.", "Thành ngữ"],
+    ["Học ăn, học nói, học gói, học mở.", "Tục ngữ"],
+    ["Đi một ngày đàng, học một sàng khôn.", "Tục ngữ"],
+    ["Học khôn đến chết, học nết đến già.", "Tục ngữ"],
+    ["Thua keo này, bày keo khác.", "Tục ngữ"],
+    ["Có chí thì nên.", "Tục ngữ"],
+    ["Kiến tha lâu cũng đầy tổ.", "Tục ngữ"],
+    ["Nước chảy đá mòn.", "Thành ngữ"],
+    ["Lửa thử vàng, gian nan thử sức.", "Tục ngữ"],
+    ["Thất bại là mẹ thành công.", "Châm ngôn"],
+    ["Mỗi ngày đến trường là một ngày vui.", "Châm ngôn"],
+    ["Đánh giá đúng lúc giúp học sinh tự tin tiến bộ.", "Châm ngôn"],
+    ["Nhìn cây sửa đất, nhìn con sửa mình.", "Ca dao"],
+    ["Gần mực thì đen, gần đèn thì sáng.", "Tục ngữ"],
+    ["Ăn quả nhớ kẻ trồng cây.", "Tục ngữ"],
+    ["Tôn sư trọng đạo.", "Thành ngữ"],
+    ["Nhất tự vi sư, bán tự vi sư.", "Thành ngữ"],
+    ["Học, học nữa, học mãi.", "Châm ngôn"],
+    ["Tri thức là sức mạnh.", "Châm ngôn"],
+    ["Sách mở ra trước mắt ta những chân trời mới.", "Châm ngôn"],
+    ["Không có việc gì khó, chỉ sợ lòng không bền.", "Châm ngôn"],
+    ["Tuổi nhỏ làm việc nhỏ, tùy theo sức của mình.", "Châm ngôn"],
+    ["Giữ vở sạch, viết chữ đẹp.", "Châm ngôn"],
+    ["Nét chữ, nết người.", "Thành ngữ"],
+    ["Mỗi học sinh là một hạt mầm; đánh giá đúng lúc giúp các em lớn lên tự tin.", "Châm ngôn"],
+    ["Kiên trì hôm nay, vững vàng ngày mai.", "Châm ngôn"],
+    ["Sai lầm là bậc thang để bước tới hiểu biết.", "Châm ngôn"],
+    ["Lắng nghe để hiểu, đánh giá để nâng đỡ.", "Châm ngôn"],
+    ["Điểm số ghi lại kết quả, lời nhận xét mở đường tiến bộ.", "Châm ngôn"],
+    ["Một lời động viên đúng lúc có thể thắp sáng cả hành trình học tập.", "Châm ngôn"],
+    ["Học bằng tò mò, lớn lên bằng trải nghiệm.", "Châm ngôn"],
+    ["Thầy cô gieo hạt tri thức, học sinh nở hoa tương lai.", "Châm ngôn"]
   ];
   const body = document.getElementById('splashQuoteBody');
   const text = document.getElementById('splashQuoteText');
   const source = document.getElementById('splashQuoteSource');
-  const dots = document.getElementById('splashQuoteDots');
-  if (!body || !text || !source || !dots) return;
-  quotes.forEach((_, i) => {
-    const dot = document.createElement('span');
-    if (i === 0) dot.className = 'on';
-    dots.appendChild(dot);
-  });
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let index = 0;
+  if (!body || !text || !source) return;
+  const params = new URLSearchParams(location.search);
+  const fixed = params.has('quote') ? Number(params.get('quote')) : null;
+  let bag = [];
+  const refill = () => {
+    bag = quotes.map((_, i) => i);
+    for (let i = bag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [bag[i], bag[j]] = [bag[j], bag[i]];
+    }
+  };
+  const nextIndex = () => { if (!bag.length) refill(); return bag.pop(); };
+  const show = i => { text.textContent = quotes[i][0]; source.textContent = '— ' + quotes[i][1]; };
+  show(Number.isInteger(fixed) && quotes[fixed] ? fixed : nextIndex());
+  if (fixed !== null || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   window.setInterval(() => {
     const enter = document.getElementById('btnEnter');
     if (!enter || enter.hidden || document.hidden) return;
     body.classList.add('is-fading');
-    window.setTimeout(() => {
-      index = (index + 1) % quotes.length;
-      text.textContent = quotes[index][0];
-      source.textContent = '— ' + quotes[index][1];
-      [...dots.children].forEach((dot, i) => dot.classList.toggle('on', i === index));
-      body.classList.remove('is-fading');
-    }, 460);
-  }, 6500);
+    window.setTimeout(() => { show(nextIndex()); body.classList.remove('is-fading'); }, 390);
+  }, 7000);
 })();
 </script>
 </body>
