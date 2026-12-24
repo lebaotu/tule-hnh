@@ -10,6 +10,7 @@ const r1=n=>CORE.isFiniteNum(n)?(Math.round(n*10)/10).toLocaleString("vi-VN"):"�
 const fmtScore=v=>v==="MIEN"?"Miễn":CORE.isFiniteNum(v)?r1(v):"—";
 const fmtScore10=v=>v==="MIEN"?"Miễn":CORE.isFiniteNum(v)?(Math.round(v*10)/10).toLocaleString("vi-VN"):"—";
 const STORE_KEY="bn008-store-v2", BACKUP_KEY="bn008-backups-v1";
+let LAST_STORAGE_ERROR=null;
 function sampleData(){return CORE.createSampleStore();}
 function loadStore(){
  try{
@@ -20,24 +21,51 @@ function loadStore(){
  try{legacyData=JSON.parse(localStorage.getItem("bn008-data")||"null")}catch(e){}
  try{legacySources=JSON.parse(localStorage.getItem("bn008-sources")||"null")}catch(e){}
  const migrated=CORE.migrateLegacyData(legacyData,legacySources);
- saveStore(migrated);
+ try{localStorage.setItem(STORE_KEY,JSON.stringify(migrated))}catch(e){}
  return migrated;
 }
-function saveStore(st){
- const normSt=CORE.normalizeStore(st);
- try{localStorage.setItem(STORE_KEY,JSON.stringify(normSt))}catch(e){}
-}
 function loadBackups(){try{const b=JSON.parse(localStorage.getItem(BACKUP_KEY)||"[]");return Array.isArray(b)?b:[]}catch(e){return[]}}
-function saveBackups(arr){
- const copy=Array.isArray(arr)?arr.slice(0,5):[];
- while(copy.length){
-  try{localStorage.setItem(BACKUP_KEY,JSON.stringify(copy));return;}
-  catch(e){copy.pop();}
- }
- try{localStorage.setItem(BACKUP_KEY,"[]")}catch(e){}
-}
 let STORE=loadStore();
 let BACKUPS=loadBackups();
+function persistStoreChange(nextStore,backupSnapshot,nextBackupsOverride){
+ const baseBackups=nextBackupsOverride!==undefined?nextBackupsOverride:BACKUPS;
+ const tx=CORE.persistStoreTransaction(
+  localStorage,
+  {storeKey:STORE_KEY,backupKey:BACKUP_KEY},
+  STORE,
+  nextStore,
+  baseBackups,
+  backupSnapshot||null
+ );
+ if(!tx.ok){
+  LAST_STORAGE_ERROR=tx;
+  return tx;
+ }
+ LAST_STORAGE_ERROR=null;
+ STORE=tx.store;
+ BACKUPS=tx.backups;
+ refreshAnalysis();
+ return tx;
+}
+function storageErrorBannerHTML(){
+ if(!LAST_STORAGE_ERROR)return "";
+ return `<section class="card" id="storageErrBox" style="margin-bottom:16px;border-color:rgba(255,93,93,.55)">
+  <h2 style="color:var(--dotext)">Lỗi lưu trữ trình duyệt (localStorage đầy hoặc bị khóa)</h2>
+  <div class="mn-notice err">${esc(LAST_STORAGE_ERROR.error)}${LAST_STORAGE_ERROR.detail?`<br><small>Chi tiết kỹ thuật: ${esc(LAST_STORAGE_ERROR.detail)}</small>`:""}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+   <button class="btn" id="downloadFallbackJson" type="button">Tải tệp JSON dữ liệu mới về máy</button>
+   <button class="btn ghost" id="dismissStorageErr" type="button">Đóng cảnh báo</button>
+  </div>
+ </section>`;
+}
+function bindStorageErrorBanner(onDismiss){
+ const dl=$("#downloadFallbackJson"),dm=$("#dismissStorageErr");
+ if(dl)dl.onclick=()=>{
+  if(!LAST_STORAGE_ERROR||!LAST_STORAGE_ERROR.fallbackExport)return;
+  download("mach-ngoc-du-phong-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(LAST_STORAGE_ERROR.fallbackExport,null,2),"application/json;charset=utf-8");
+ };
+ if(dm)dm.onclick=()=>{LAST_STORAGE_ERROR=null;if(onDismiss)onDismiss();else{const b=$("#storageErrBox");if(b)b.remove();}};
+}
 const SETTINGS=Object.assign({theme:"auto",glass:"daydu",motion:"on",palette:"bien",bg:"suong",sound:"on",nguongYeu:60,nguongKha:75},(()=>{try{return JSON.parse(localStorage.getItem("bn008-settings"))||{}}catch(e){return{}}})());
 SETTINGS.palette={ngoc:"la"}[SETTINGS.palette]||SETTINGS.palette;
 SETTINGS.bg={mach:"vuon",guong:"suong",sao:"cham"}[SETTINGS.bg]||SETTINGS.bg;
@@ -406,7 +434,17 @@ function statCards(){
  <div class="card stat"><b class="num num-red">${A.need.length} em</b><span>cần hỗ trợ &lt;${SETTINGS.nguongYeu}${A.exempt.length||A.unscored.length?` · ${A.exempt.length} Miễn · ${A.unscored.length} trống`:""}</span></div></div>`;
 }
 function provenanceStripHTML(){
- if(!A.provenance.length)return `<div class="mn-notice err">Chưa có nguồn dữ liệu nào trong lõi. Vào nhánh <b>Nhập dữ liệu</b> để nạp gói chuẩn 002, 003 hoặc CSV/JSON.</div>`;
+ const yr=A.explicitYear||A.selectedYear;
+ if(!A.provenance.length){
+  if(A.explicitYear&&A.hasAnyData){
+   return `<div class="mn-notice"><b>Chưa có dữ liệu năm học ${esc(A.explicitYear)}:</b> Bộ Não không tự lấy dữ liệu của năm học khác. Chọn năm học khác trong bộ lọc hoặc nhập gói năm ${esc(A.explicitYear)} tại nhánh <a href="${L("nhap-du-lieu/")}" style="text-decoration:underline;color:var(--ngoctx)">Nhập dữ liệu</a>.</div>`;
+  }
+  return `<div class="mn-notice err">Chưa có nguồn dữ liệu nào trong lõi. Vào nhánh <b>Nhập dữ liệu</b> để nạp gói chuẩn 002, 003 hoặc CSV/JSON.</div>`;
+ }
+ const missing=[];
+ if(A.missing002ForYear)missing.push(`002 Ngân hàng câu hỏi chưa có dữ liệu năm ${yr}`);
+ if(A.missing003ForYear)missing.push(`003 Sổ đánh giá chưa có dữ liệu năm ${yr}`);
+ if(A.missingTopics8ForYear)missing.push(`8 chủ đề chưa có dữ liệu năm ${yr} (hiện chỉ có năm ${A.topics8SchoolYear||"chưa ghi năm"})`);
  return `<div class="mn-meta-strip">${A.provenance.map(p=>`<div class="mn-meta-item">
   <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
    <b>${esc(p.code)} · ${esc(p.name)}</b>
@@ -414,12 +452,17 @@ function provenanceStripHTML(){
   </div>
   <small>Năm học: <b>${esc(p.schoolYear||"—")}</b> · Cập nhật: <b>${esc(CORE.formatDateTimeVN(p.updatedAt))}</b></small>
   <small>Độ phủ: ${esc(p.coverageText)}</small>
- </div>`).join("")}</div>`;
+ </div>`).join("")}</div>
+ ${missing.length?`<div class="mn-notice" style="margin-top:10px"><b>Lọc năm học nghiêm ngặt (${esc(yr)}):</b> ${esc(missing.join(" · "))}. Không tự lấy dữ liệu của năm học khác.</div>`:""}`;
 }
 function qbank002SectionHTML(){
+ const yr=A.explicitYear||A.selectedYear;
  if(!A.has002){
+  const msg=yr&&A.years002.length
+   ? `Chưa có dữ liệu nguồn 002 (Ngân hàng câu hỏi) cho năm học <b>${esc(yr)}</b> (hiện có các năm: ${esc(A.years002.join(", "))}). Bộ Não không tự lấy dữ liệu năm khác.`
+   : `Chưa nhập gói <code>question-bank-summary</code> từ nguồn 002${yr?` cho năm học <b>${esc(yr)}</b>`:""}. Xuất “Gói cho Bộ Não” trong sản phẩm 002 rồi nạp tại nhánh <a href="${L("nhap-du-lieu/")}" style="text-decoration:underline;color:var(--ngoctx)">Nhập dữ liệu</a>.`;
   return `<section class="card" style="margin-top:16px"><h2>002 · Ngân hàng câu hỏi Tin học</h2>
-  <p style="color:var(--mut);margin-top:6px">Chưa nhập gói <code>question-bank-summary</code> từ nguồn 002. Xuất “Gói cho Bộ Não” trong sản phẩm 002 rồi nạp tại nhánh <a href="${L("nhap-du-lieu/")}" style="text-decoration:underline;color:var(--ngoctx)">Nhập dữ liệu</a>.</p></section>`;
+  <div class="mn-notice" style="margin-top:8px">${msg}</div></section>`;
  }
  const qb=A.qbank, t=qb.totals;
  const topicsEntries=Object.entries(qb.topics||{}).sort((a,b)=>b[1]-a[1]);
@@ -455,9 +498,13 @@ function qbank002SectionHTML(){
  </section>`;
 }
 function periodic003SectionHTML(){
+ const yr=A.explicitYear||A.selectedYear;
  if(!A.has003){
+  const msg=yr&&A.years003.length
+   ? `Chưa có dữ liệu nguồn 003 (Sổ đánh giá Tin học) cho năm học <b>${esc(yr)}</b> (hiện có các năm: ${esc(A.years003.join(", "))}). Bộ Não không tự lấy dữ liệu năm khác.`
+   : `Chưa nhập gói <code>student-scores</code> từ Sổ đánh giá Tin học (003)${yr?` cho năm học <b>${esc(yr)}</b>`:""}. Xuất “Gói cho Bộ Não” trong sản phẩm 003 rồi nạp tại nhánh <a href="${L("nhap-du-lieu/")}" style="text-decoration:underline;color:var(--ngoctx)">Nhập dữ liệu</a>.`;
   return `<section class="card" style="margin-top:16px"><h2>003 · Sổ đánh giá Tin học</h2>
-  <p style="color:var(--mut);margin-top:6px">Chưa nhập gói <code>student-scores</code> từ Sổ đánh giá Tin học (003). Xuất “Gói cho Bộ Não” trong sản phẩm 003 rồi nạp tại nhánh <a href="${L("nhap-du-lieu/")}" style="text-decoration:underline;color:var(--ngoctx)">Nhập dữ liệu</a>.</p></section>`;
+  <div class="mn-notice" style="margin-top:8px">${msg}</div></section>`;
  }
  const p=A.periodic;
  const lvlEntries=Object.entries(p.byLevel||{}).sort((a,b)=>b[1]-a[1]);
@@ -485,11 +532,11 @@ function periodic003SectionHTML(){
  </section>`;
 }
 function filterBarHTML(idPrefix){
- const years=Array.from(new Set([...(A.years003||[]),...(A.years002||[]),...(STORE.topicMeta&&STORE.topicMeta.schoolYear?[STORE.topicMeta.schoolYear]:[])])).sort().reverse();
- const selYear=UI_FILTER.schoolYear||(A.periodic?A.periodic.schoolYear:(years[0]||""));
+ const years=(A.availableYears||[]).slice().reverse();
+ const selYear=UI_FILTER.schoolYear||A.selectedYear||(years[0]||"");
  return `<section class="card noprint" style="margin-bottom:16px">
   <div class="mn-filter-bar">
-   <div><label class="f" for="${idPrefix}Year">Lọc năm học</label><select id="${idPrefix}Year">${years.length?years.map(y=>`<option value="${esc(y)}" ${y===selYear?"selected":""}>${esc(y)}</option>`).join(""):'<option value="">2026-2027</option>'}</select></div>
+   <div><label class="f" for="${idPrefix}Year">Lọc năm học (nghiêm ngặt)</label><select id="${idPrefix}Year">${years.length?years.map(y=>`<option value="${esc(y)}" ${y===selYear?"selected":""}>${esc(y)}</option>`).join(""):'<option value="">Chưa có năm học</option>'}</select></div>
    <div><label class="f" for="${idPrefix}Class">Lọc lớp</label><select id="${idPrefix}Class"><option value="">Tất cả 21 lớp</option>${CLASSES.map(c=>`<option value="${esc(c)}" ${c===UI_FILTER.lop?"selected":""}>Lớp ${esc(c)}</option>`).join("")}</select></div>
    <div><button class="btn ghost" id="${idPrefix}Reset" type="button">Đặt lại bộ lọc</button></div>
   </div>
@@ -512,26 +559,27 @@ function branchSound(i){
  g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+k*.09+.34);o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+k*.09);o.stop(ctx.currentTime+k*.09+.4);});}catch(e){}
 }
 function pageHome(){
- const lowClass=A.sortedClass.length?`Lớp cần chú ý: ${A.sortedClass[0][0]} · ${r1(A.sortedClass[0][1])}`:(A.has003&&A.periodic.sortedClass.length?`Lớp định kỳ thấp nhất (003): ${A.periodic.sortedClass[0][0]} · ${r1(A.periodic.sortedClass[0][1])}`:"Chưa có điểm lớp");
- const weakTopicTxt=A.weakTopic>=0?`Mạch yếu nhất: ${TOPICS[A.weakTopic]}`:"Chưa có điểm 8 chủ đề";
+ const lowClass=A.sortedClass.length&&(!A.has003||A.hasRealTopics8)?`Lớp cần chú ý: ${A.sortedClass[0][0]} · ${r1(A.sortedClass[0][1])}`:(A.has003&&A.periodic.sortedClass.length?`Lớp định kỳ thấp nhất (003): ${A.periodic.sortedClass[0][0]} · ${r1(A.periodic.sortedClass[0][1])}`:"Chưa có điểm lớp");
+ const weakTopicTxt=(A.hasRealTopics8||(!A.has003&&A.isSampleTopics))&&A.weakTopic>=0?`Mạch yếu nhất: ${TOPICS[A.weakTopic]}`:"Chưa có điểm thật 8 chủ đề";
  const activeCount=A.has003&&!A.hasRealTopics8?A.periodic.totalStudents:A.st.length;
  const needCount=A.has003&&!A.hasRealTopics8?A.periodic.need.length:A.need.length;
  const riskCount=A.has003&&!A.hasRealTopics8?A.periodic.risk.length:A.risk.length;
  const excCount=A.has003&&!A.hasRealTopics8?A.periodic.excellent.length:A.excellent.length;
+ const hiddenCount=(A.hasRealTopics8||(!A.has003&&A.isSampleTopics))?A.hidden.length:0;
  const sourceMini=[A.has002?"002":null,A.has003?"003":null,A.hasRealTopics8?"8 chủ đề thật":A.isSampleTopics?"8 chủ đề mẫu":null].filter(Boolean).join(" · ")||"Chưa nhập";
  const cards=[
   ["tong-quan/","Tổng quan","Nguồn dữ liệu 002/003, độ phủ, Vòng Mạch Ngọc và ba khối.",A.has003&&!A.hasRealTopics8?`003: TB ${r1(A.periodic.avg100)} · độ phủ ${r1(A.periodic.coveragePct)}%`:`Mạch chung ${r1(A.overall)} điểm`],
   ["lop/","Lớp học","Ruộng bậc thang tri thức 21 lớp, bấm từng lớp xem sâu.",lowClass],
-  ["hoc-sinh/","Học sinh","Hồ sơ từng em theo năm học, kỳ (003) và điểm 8 chủ đề tách riêng.",`${needCount} em cần hỗ trợ · ${riskCount} em sát ngưỡng`],
+  ["hoc-sinh/","Học sinh","Hồ sơ từng em tách theo năm+lớp+mã; ghép liên năm khi thầy xác nhận.",`${needCount} em cần hỗ trợ · ${riskCount} em sát ngưỡng`],
   ["chu-de/","Chủ đề","Tám mạch kiến thức và ma trận tương quan (tương quan ≠ nhân quả).",weakTopicTxt],
-  ["canh-bao/","Cảnh báo","Bộ não tự phát hiện mẫu bất thường và xếp thứ tự ưu tiên.",`${A.hidden.length} em hổng ẩn cần chú ý`],
+  ["canh-bao/","Cảnh báo","Bộ não tự phát hiện mẫu bất thường và xếp thứ tự ưu tiên.",`${hiddenCount} em hổng ẩn${A.has003&&!A.hasRealTopics8?" (chưa có 8 chủ đề thật)":" cần chú ý"}`],
   ["du-bao/","Mô phỏng","Mô phỏng kịch bản can thiệp bằng thanh trượt (không khẳng định dự báo 2 tuần khi chưa có chuỗi thời gian).",A.hasTimeSeries?"Có chuỗi nhiều kỳ thật 003":"Chế độ mô phỏng tham khảo"],
-  ["nhap-du-lieu/","Nhập dữ liệu","Chuẩn hóa CSV/JSON tule-bo-nao, xem trước, xác nhận, sao lưu & hoàn tác.","Nguồn: "+sourceMini],
+  ["nhap-du-lieu/","Nhập dữ liệu","Chuẩn hóa CSV/JSON tule-bo-nao, xem trước, nhập bổ sung an toàn, sao lưu & hoàn tác.","Nguồn: "+sourceMini],
   ["bao-cao/","Báo cáo","Báo cáo in được và xuất Excel chuẩn gồm nguồn, độ phủ, 002 & 003.",`${excCount} em xuất sắc · ${BACKUPS.length} bản sao lưu`],
   ["cai-dat/","Cài đặt","Giao diện, kính, ngưỡng cảnh báo và QR Drive tạo cục bộ.","QR ngoại tuyến · nhớ theo máy"]];
  shell("Trang chính Bộ Não",`Một bộ não, chín nhánh con thật: mỗi nhánh một trang riêng, dữ liệu riêng, biểu đồ riêng, chung một lõi phân tích ${fmt(activeCount)} hồ sơ.`,
  `<section class="hero"><div class="card"><h2 style="font-size:27px;margin-bottom:8px">21 lớp là 21 ngôi sao, 708 em là mạch dữ liệu sống</h2>
- <p style="color:var(--mut);line-height:1.6">Lõi dữ liệu Pha 1 kết nối chuẩn nguồn <b>002 Ngân hàng câu hỏi</b>, <b>003 Sổ đánh giá Tin học</b> và điểm 8 chủ đề tách biệt; giữ nguyên điểm trống và Miễn, có xem trước, sao lưu và hoàn tác ngay trên máy.</p>
+ <p style="color:var(--mut);line-height:1.6">Lõi dữ liệu Pha 1 kết nối chuẩn nguồn <b>002 Ngân hàng câu hỏi</b>, <b>003 Sổ đánh giá Tin học</b> và điểm 8 chủ đề tách biệt; giữ nguyên điểm trống và Miễn, nhập bổ sung an toàn, có xem trước, sao lưu và hoàn tác ngay trên máy.</p>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn" href="${L("tong-quan/")}">Vào Tổng quan</a><a class="btn ghost" href="${L("hoc-sinh/")}">Hồ sơ học sinh</a><a class="btn ghost" href="${L("nhap-du-lieu/")}">Nhập dữ liệu chuẩn</a></div></div>
  <div class="card petals">
   <div class="petal" style="background:linear-gradient(140deg,var(--acc2),var(--acc));transform:rotate(-38deg) translate(-86px,26px)"></div>
@@ -571,13 +619,20 @@ function pageHome(){
  $("#soundToggle").onclick=e=>{SETTINGS.sound=SETTINGS.sound==="off"?"on":"off";saveSettings();e.target.textContent=SETTINGS.sound==="off"?"Bật âm thanh":"Tắt âm thanh";if(SETTINGS.sound==="on")branchSound(cur);};
 }
 function pageTongQuan(){
- const topicsCard=A.hasAnyTopics8
-  ? `<section class="card"><h2>Tám mạch chủ đề ${A.isSampleTopics?'<span class="pill vang">Dữ liệu mẫu</span>':'<span class="pill ngoc">Dữ liệu thật</span>'}</h2>
+ const yr=A.explicitYear||A.selectedYear;
+ const showTopics8=A.hasRealTopics8||(!A.has003&&A.isSampleTopics);
+ const topicsCard=showTopics8
+  ? `<section class="card"><h2>Tám mạch chủ đề ${A.isSampleTopics?'<span class="pill vang">Dữ liệu mẫu</span>':'<span class="pill ngoc">Dữ liệu thật</span>'} <span class="pill">${esc(A.topics8SchoolYear||"Chưa ghi năm")}</span></h2>
      <p style="color:var(--mut);margin:6px 0 10px">${A.strongTopic>=0&&A.weakTopic>=0?`Mạch mạnh nhất <b>${TOPICS[A.strongTopic]}</b> (${r1(A.topicAvg[A.strongTopic])}), mạch thấp nhất <b>${TOPICS[A.weakTopic]}</b> (${r1(A.topicAvg[A.weakTopic])}). Độ phủ ô điểm: ${r1(A.topicsCoveragePct)}%.`:"Chưa có điểm số hợp lệ trong 8 chủ đề."}</p>${bars(TOPICS,A.topicAvg)}
      <h2 style="margin-top:18px">Ba khối, một mạch (8 chủ đề)</h2>${Object.keys(A.gradeAvg).length?bars(Object.keys(A.gradeAvg).map(g=>"Khối "+g),Object.values(A.gradeAvg)):`<p style="color:var(--mut)">Chưa có điểm theo khối.</p>`}</section>`
   : `<section class="card"><h2>Tám mạch chủ đề</h2>
-     <div class="mn-notice">Chưa có tệp điểm 8 chủ đề. ${A.has003?"Nguồn 003 chỉ cung cấp điểm kiểm tra định kỳ theo từng kỳ — Bộ Não giữ tách biệt và tuyệt đối không tự tạo điểm 8 chủ đề.":"Nhập tệp CSV/JSON 8 chủ đề tại nhánh Nhập dữ liệu khi sẵn sàng."}</div>
-     ${A.has003&&Object.keys(A.periodic.gradeAvg).length?`<h3 style="margin:14px 0 8px">Điểm định kỳ theo khối (Nguồn 003 · quy đổi 100)</h3>${bars(Object.keys(A.periodic.gradeAvg).map(g=>"Khối "+g),Object.values(A.periodic.gradeAvg))}`:""}</section>`;
+     <div class="mn-notice">${A.missingTopics8ForYear
+      ? `Chưa có dữ liệu điểm 8 chủ đề cho năm học <b>${esc(yr)}</b> (bảng 8 chủ đề hiện có thuộc năm ${esc(A.topics8SchoolYear||"chưa ghi năm")}). Bộ Não không trộn dữ liệu khác năm.`
+      : A.has003&&A.isSampleTopics
+       ? `Đang hiển thị dữ liệu thật nguồn 003 (${esc(A.periodic.schoolYear)}). Dữ liệu mẫu 8 chủ đề được tách riêng và <b>không gộp</b> vào báo cáo dữ liệu thật.`
+       : `Chưa có tệp điểm 8 chủ đề${yr?` cho năm học <b>${esc(yr)}</b>`:""}. ${A.has003?"Nguồn 003 chỉ cung cấp điểm kiểm tra định kỳ theo từng kỳ — Bộ Não giữ tách biệt và tuyệt đối không tự tạo điểm 8 chủ đề.":"Nhập tệp CSV/JSON 8 chủ đề tại nhánh Nhập dữ liệu khi sẵn sàng."}`
+     }</div>
+     ${A.has003&&Object.keys(A.periodic.gradeAvg).length?`<h3 style="margin:14px 0 8px">Điểm định kỳ theo khối (Nguồn 003 · ${esc(A.periodic.schoolYear)} · quy đổi 100)</h3>${bars(Object.keys(A.periodic.gradeAvg).map(g=>"Khối "+g),Object.values(A.periodic.gradeAvg))}`:""}</section>`;
 
  const insightLines=[];
  if(A.has003){
@@ -588,9 +643,9 @@ function pageTongQuan(){
   const t=A.qbank.totals;
   insightLines.push(`Nguồn <b>002 Ngân hàng câu hỏi (${esc(A.qbank.schoolYear)})</b>: ${fmt(t.questions)} câu (${fmt(t.approved)} đã duyệt, ${fmt(t.pending)} chờ duyệt, ${fmt(t.needFix)} cần sửa) và ${fmt(t.exams)} bộ đề.`);
  }
- if(A.hasAnyTopics8&&A.weakTopic>=0&&A.strongTopic>=0){
+ if(showTopics8&&A.weakTopic>=0&&A.strongTopic>=0){
   const clsTxt=A.sortedClass.length>=2?` Lớp ${A.sortedClass[0][0]} thấp nhất (${r1(A.sortedClass[0][1])}), cách lớp dẫn đầu ${A.sortedClass[A.sortedClass.length-1][0]} ${r1(A.sortedClass[A.sortedClass.length-1][1]-A.sortedClass[0][1])} điểm.`:"";
-  insightLines.push(`Mạch 8 chủ đề (${A.isSampleTopics?"dữ liệu mẫu":"dữ liệu thật"}): điểm thấp nhất ở <b>${TOPICS[A.weakTopic]}</b> (${r1(A.topicAvg[A.weakTopic])}).${clsTxt}`);
+  insightLines.push(`Mạch 8 chủ đề (${A.isSampleTopics?"dữ liệu mẫu":"dữ liệu thật"} · ${esc(A.topics8SchoolYear||"chưa ghi năm")}): điểm thấp nhất ở <b>${TOPICS[A.weakTopic]}</b> (${r1(A.topicAvg[A.weakTopic])}).${clsTxt}`);
  }
  const methodNote=A.hasTimeSeries
   ? "Đã có chuỗi điểm thật qua nhiều kỳ từ nguồn 003 để đối chiếu tiến triển theo thời gian; mọi kịch bản can thiệp ở nhánh Mô phỏng vẫn chỉ mang tính tham khảo. Tương quan giữa các chủ đề không đồng nghĩa nhân quả."
@@ -607,14 +662,14 @@ function pageTongQuan(){
  ${periodic003SectionHTML()}
  ${qbank002SectionHTML()}
  <section class="card" style="margin-top:16px"><h2>Nhận định của bộ não</h2>
-  ${insightLines.map(x=>`<p style="line-height:1.65;margin-top:8px">${x}</p>`).join("")||`<p style="color:var(--mut);margin-top:8px">Chưa đủ dữ liệu số để tổng hợp nhận định.</p>`}
+  ${insightLines.map(x=>`<p style="line-height:1.65;margin-top:8px">${x}</p>`).join("")||`<p style="color:var(--mut);margin-top:8px">Chưa có dữ liệu cho năm học ${esc(yr||"—")} để tổng hợp nhận định.</p>`}
   <div class="mn-notice">${methodNote}</div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn" href="${L("hoc-sinh/")}">Xem hồ sơ học sinh</a><a class="btn ghost" href="${L("bao-cao/")}">Mở báo cáo</a><a class="btn ghost" href="${L("du-bao/")}">Mở mô phỏng</a></div>
  </section>`);
  bindFilterBar("tq",pageTongQuan);
 }
 function pageLop(){
- const use003=A.has003&&!A.hasAnyTopics8;
+ const use003=A.has003&&!A.hasRealTopics8;
  if(use003){
   const p=A.periodic;
   const avail=p.classesCovered;
@@ -628,15 +683,17 @@ function pageLop(){
    return {ten:pr.ten,avg100:avg(sc),scored:sc.filter(CORE.isFiniteNum).length,ex,em};
   });
   shell("Lớp học 21 sao",`Thống kê theo lớp từ nguồn 003 (${esc(p.schoolYear)}) — điểm định kỳ tách biệt với 8 chủ đề.`,
-  `<section class="card"><h2>Hồ sơ định kỳ lớp ${esc(sel)} · Năm học ${esc(p.schoolYear)}</h2>
+  `${filterBarHTML("lop")}
+   <section class="card"><h2>Hồ sơ định kỳ lớp ${esc(sel)} · Năm học ${esc(p.schoolYear)}</h2>
    <p style="color:var(--mut);margin:6px 0 12px">${g.length} học sinh · TB định kỳ quy đổi: <b>${r1(p.classAvg[sel])}</b></p>
    <div style="overflow-x:auto"><table><thead><tr><th>Kỳ</th><th>Có điểm</th><th>Miễn</th><th>Trống</th><th>TB quy đổi 100</th></tr></thead><tbody>
     ${perRows.map(r=>`<tr><td><b>${esc(r.ten)}</b></td><td>${r.scored}</td><td>${r.ex}</td><td>${r.em}</td><td><b>${r1(r.avg100)}</b></td></tr>`).join("")}
    </tbody></table></div>
    <div class="seg" style="margin-top:14px">${avail.map(c=>`<button class="${c===sel?"on":""}" onclick="location.search='?lop=${encodeURIComponent(c)}'">${c}</button>`).join("")}</div>
-   <div class="mn-notice">Chưa có tệp điểm 8 chủ đề cho ruộng bậc thang; Bộ Não không tự chế điểm chủ đề từ sổ 003.</div></section>
+   <div class="mn-notice">Chưa có tệp điểm thật 8 chủ đề cho ruộng bậc thang; Bộ Não không tự chế điểm chủ đề từ sổ 003 và không trộn dữ liệu mẫu vào dữ liệu thật.</div></section>
    <section class="card" style="margin-top:16px"><h2>Xếp hạng lớp theo điểm định kỳ 003</h2>
     ${p.sortedClass.length?bars(p.sortedClass.slice().reverse().map(x=>"Lớp "+x[0]),p.sortedClass.slice().reverse().map(x=>x[1])):`<p style="color:var(--mut)">Chưa có điểm định kỳ để xếp hạng lớp.</p>`}</section>`);
+  bindFilterBar("lop",pageLop);
   return;
  }
  const avail=CLASSES.filter(c=>A.st.some(s=>s.lop===c));
@@ -644,100 +701,191 @@ function pageLop(){
  if(!sel||!avail.includes(sel))sel=A.sortedClass.length?A.sortedClass[0][0]:(avail[0]||"3/1");
  const g=A.st.filter(s=>s.lop===sel),need=g.filter(s=>{const m=stuAvg(s);return CORE.isFiniteNum(m)&&m<SETTINGS.nguongYeu});
  shell("Lớp học 21 sao","Ruộng bậc thang tri thức: mỗi ô là điểm trung bình một lớp ở một chủ đề (ô trống hiện —, không quy thành 0).",
- `<section class="card"><h2>Ruộng bậc thang tri thức · ${avail.length} lớp × 8 chủ đề</h2><p style="color:var(--mut);margin:6px 0 12px">Phối hai màu dịu theo chủ đề đang chọn: điểm nghẽn nghiêng tông ấm, mạch khỏe nghiêng tông chính.</p>${heatTable()}</section>
+ `${filterBarHTML("lop")}
+ <section class="card"><h2>Ruộng bậc thang tri thức · ${avail.length} lớp × 8 chủ đề ${A.hasAnyTopics8?`<span class="pill">${esc(A.topics8SchoolYear||"Chưa ghi năm")}</span>`:""}</h2><p style="color:var(--mut);margin:6px 0 12px">Phối hai màu dịu theo chủ đề đang chọn: điểm nghẽn nghiêng tông ấm, mạch khỏe nghiêng tông chính.</p>${heatTable()}</section>
  <div class="grid g2" style="margin-top:16px">
  <section class="card"><h2>Hồ sơ lớp ${esc(sel)}</h2><p style="color:var(--mut);margin:6px 0 10px">${g.length} em · mạch chung ${r1(A.classAvg[sel])} · ${need.length} em cần hỗ trợ.</p>
  ${bars(TOPICS,TOPICS.map((t,i)=>avg(g.map(s=>s.diem[i]))))}
  <div class="seg" style="margin-top:14px">${avail.map(c=>`<button class="${c===sel?"on":""}" onclick="location.search='?lop=${encodeURIComponent(c)}'">${c}</button>`).join("")}</div></section>
  <section class="card"><h2>Xếp hạng mạch lớp</h2>${A.sortedClass.length?bars(A.sortedClass.slice().reverse().map(x=>"Lớp "+x[0]),A.sortedClass.slice().reverse().map(x=>x[1])):`<p style="color:var(--mut)">Chưa có lớp nào có điểm số.</p>`}</section></div>`);
+ bindFilterBar("lop",pageLop);
 }
 function pageHocSinh(){
- const years003=A.years003||[];
- const defaultSrc=A.has003&&!A.hasRealTopics8?"003":(A.hasAnyTopics8?"all":"003");
- const defaultYear=UI_FILTER.schoolYear||(A.periodic?A.periodic.schoolYear:(years003[years003.length-1]||""));
- shell("Học sinh từng em","Tra cứu theo họ tên hoặc mã học sinh, lọc năm học, lớp, nguồn dữ liệu và nhóm trạng thái; xem lịch sử điểm định kỳ thật (003) tách biệt với điểm 8 chủ đề.",
- `<section class="card">
+ const allYears=(A.availableYears||[]).slice().reverse();
+ const canMergeReal=A.has003&&A.hasRealTopics8;
+ const defaultSrc=A.has003&&!A.hasRealTopics8?"003":(canMergeReal?"all":(A.hasAnyTopics8?"topics8":"003"));
+ const defaultYear=UI_FILTER.schoolYear||A.selectedYear||(allYears[0]||"");
+ shell("Học sinh từng em","Tra cứu theo họ tên hoặc mã học sinh; tách hồ sơ theo năm+lớp+mã (không tự nối xuyên năm), hỗ trợ thầy xác nhận ghép liên năm và tách riêng dữ liệu mẫu với dữ liệu thật.",
+ `${storageErrorBannerHTML()}
+ <section class="card">
   <div class="mn-filter-bar">
    <div><label class="f" for="q">Tìm theo họ tên hoặc mã</label><input id="q" placeholder="Ví dụ: Hồ Nhật Nam An hoặc hs-3-1-1" autocomplete="off"></div>
-   <div><label class="f" for="fnam">Năm học (003)</label><select id="fnam">${years003.length?years003.slice().reverse().map(y=>`<option value="${esc(y)}" ${y===defaultYear?"selected":""}>${esc(y)}</option>`).join(""):'<option value="">Chưa có gói 003</option>'}</select></div>
+   <div><label class="f" for="fnam">Năm học (lọc nghiêm ngặt)</label><select id="fnam">${allYears.length?allYears.map(y=>`<option value="${esc(y)}" ${y===defaultYear?"selected":""}>${esc(y)}</option>`).join(""):'<option value="">Chưa có năm học</option>'}</select></div>
    <div><label class="f" for="flop">Lọc lớp</label><select id="flop"><option value="">Tất cả 21 lớp</option>${CLASSES.map(c=>`<option value="${esc(c)}">Lớp ${esc(c)}</option>`).join("")}</select></div>
    <div><label class="f" for="fsrc">Nguồn danh sách</label><select id="fsrc">
     <option value="003" ${defaultSrc==="003"?"selected":""}>003 · Sổ đánh giá (thật)</option>
-    <option value="topics8" ${defaultSrc==="topics8"?"selected":""}>8 chủ đề (${A.isSampleTopics?"mẫu":"thật"})</option>
-    <option value="all" ${defaultSrc==="all"?"selected":""}>Gộp theo mã (tách 2 nguồn)</option>
+    <option value="topics8" ${defaultSrc==="topics8"?"selected":""}>8 chủ đề (${A.isSampleTopics?"dữ liệu mẫu riêng":"thật"})</option>
+    ${canMergeReal?`<option value="all" ${defaultSrc==="all"?"selected":""}>Kết hợp 003 + 8 chủ đề thật (cùng năm)</option>`:""}
    </select></div>
-   <div><label class="f" for="fnhom">Nhóm trạng thái</label><select id="fnhom"><option value="">Tất cả</option><option value="need">Cần hỗ trợ</option><option value="risk">Sát ngưỡng</option><option value="hidden">Hổng ẩn (8 chủ đề)</option><option value="excellent">Xuất sắc</option><option value="exempt">Miễn</option><option value="empty">Chưa có điểm (trống)</option></select></div>
+   <div><label class="f" for="fnhom">Nhóm trạng thái</label><select id="fnhom"><option value="">Tất cả</option><option value="need">Cần hỗ trợ</option><option value="risk">Sát ngưỡng</option><option value="hidden">Hổng ẩn (8 chủ đề)</option><option value="excellent">Xuất sắc</option><option value="exempt">Miễn (kỳ mới nhất)</option><option value="empty">Chưa có điểm (trống)</option></select></div>
   </div>
+  ${A.has003&&A.isSampleTopics?`<div class="mn-notice" style="margin-top:10px"><b>Tách biệt dữ liệu thật và mẫu:</b> Dữ liệu mẫu 8 chủ đề không gộp vào hồ sơ học sinh thật từ nguồn 003.</div>`:""}
   <p id="dem" style="margin:14px 0;font-weight:800;color:var(--vangtext)"></p>
-  <div style="overflow-x:auto"><table style="min-width:820px"><thead><tr><th>Họ tên</th><th>Mã</th><th>Lớp</th><th>Định kỳ 003</th><th>Mức 003</th><th>8 chủ đề</th><th>Trạng thái</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div style="overflow-x:auto"><table style="min-width:860px"><thead><tr><th>Họ tên</th><th>Mã</th><th>Lớp</th><th>Định kỳ 003 (kỳ mới nhất)</th><th>Mức 003</th><th>8 chủ đề</th><th>Trạng thái</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
  </section>
- <section class="card" id="hoso" style="margin-top:16px"><h2>Hồ sơ một em</h2><p style="color:var(--mut)">Bấm “Xem hồ sơ” ở bảng trên để xem lịch sử từng kỳ thật (003) và điểm 8 chủ đề tách riêng (nếu có).</p></section>`);
+ <section class="card" id="hoso" style="margin-top:16px"><h2>Hồ sơ một em</h2><p style="color:var(--mut)">Bấm “Xem hồ sơ” ở bảng trên để xem lịch sử từng kỳ thật (003), kiểm tra cảnh báo trùng mã khác tên, xác nhận ghép liên năm và xem điểm 8 chủ đề tách riêng (nếu có).</p></section>`);
+ bindStorageErrorBanner(pageHocSinh);
 
  const buildUnifiedList=()=>{
   const yr=$("#fnam").value;
   const src=$("#fsrc").value;
   const yObj=yr&&STORE.source003.years[yr]?STORE.source003.years[yr]:null;
+  const topicsYear=(STORE.topicMeta&&STORE.topicMeta.schoolYear)||"";
+  const storeIsSample=Boolean(STORE.topicMeta&&STORE.topicMeta.sourceCode==="mau");
   const map={};
+
   if((src==="003"||src==="all")&&yObj){
    const periods=yObj.periods&&yObj.periods.length?yObj.periods:CORE.DEFAULT_PERIODS;
    Object.values(yObj.students||{}).forEach(s=>{
+    const pk=s.profileKey||CORE.makeProfileKey(yr,s.lop,s.ma);
     const info=CORE.latestPeriodicScoreOf(s,periods);
-    map[s.ma]={ma:s.ma,ten:s.ten,lop:s.lop,s003:s,info003:info,s8:null,ts8:null};
+    map[pk]={profileKey:pk,schoolYear:yr,ma:s.ma,ten:s.ten,lop:s.lop,s003:s,info003:info,s8:null,ts8:null,isSample8:false};
    });
   }
-  if(src==="topics8"||src==="all"){
-   STORE.students.forEach(s=>{
-    const ts8=CORE.studentTopicStats(s);
-    if(map[s.ma]){map[s.ma].s8=s;map[s.ma].ts8=ts8;}
-    else map[s.ma]={ma:s.ma,ten:s.ten,lop:s.lop,s003:null,info003:null,s8:s,ts8};
-   });
+  if((src==="topics8"||(src==="all"&&!storeIsSample))&&STORE.students.length){
+   const yearMatches=!yr||topicsYear===yr;
+   if(yearMatches){
+    STORE.students.forEach(s=>{
+     const ts8=CORE.studentTopicStats(s);
+     const pk=CORE.makeProfileKey(yr||topicsYear||"unknown",s.lop,s.ma);
+     if(src==="all"&&map[pk]){
+      // Chỉ gắn thêm 8 chủ đề thật nếu cùng năm, cùng lớp, cùng mã và không khác họ tên
+      if(!map[pk].ten||!s.ten||norm(map[pk].ten)===norm(s.ten)){
+       map[pk].s8=s;map[pk].ts8=ts8;map[pk].isSample8=storeIsSample;
+      }
+     }else if(src==="topics8"||!map[pk]){
+      const tKey=src==="topics8"?("t8|"+pk):pk;
+      map[tKey]={profileKey:tKey,schoolYear:topicsYear||yr||"Chưa ghi năm",ma:s.ma,ten:s.ten,lop:s.lop,s003:null,info003:null,s8:s,ts8,isSample8:storeIsSample};
+     }
+    });
+   }
   }
   return Object.values(map);
  };
 
  const primaryScore=item=>{
-  if(item.info003&&item.info003.latestScore100!==null)return item.info003.latestScore100;
+  if(item.info003){
+   if(item.info003.latestPeriodIsExempt)return null;
+   if(item.info003.latestScore100!==null)return item.info003.latestScore100;
+  }
   if(item.ts8&&item.ts8.avg!==null)return item.ts8.avg;
   return null;
  };
- const isExemptItem=item=>Boolean((item.info003&&item.info003.anyExempt&&item.info003.latestScore100===null)||(item.ts8&&item.ts8.isAllExempt));
+ const isExemptItem=item=>Boolean(
+  (item.info003&&(item.info003.latestPeriodIsExempt||(item.info003.anyExempt&&item.info003.latestScore100===null)))||
+  (item.ts8&&item.ts8.isAllExempt)
+ );
 
  const renderProfile=item=>{
-  const hist=CORE.getStudentHistory(STORE,item.ma);
+  const profHist=item.s003?CORE.getStudentProfileHistory(STORE,item.profileKey):null;
+  const hist=profHist?profHist.rows:[];
   const scoredHist=hist.filter(h=>!h.mien&&CORE.isFiniteNum(h.diem100));
   let trendNote="Chưa đủ chuỗi thời gian nhiều kỳ thật (cần ≥2 kỳ có điểm) — không khẳng định dự báo 2 tuần.";
   if(scoredHist.length>=2){
    const first=scoredHist[0],last=scoredHist[scoredHist.length-1],delta=CORE.round1(last.diem10-first.diem10);
    trendNote=`<b>Lịch sử thật qua ${scoredHist.length} kỳ có điểm:</b> từ ${r1(first.diem10)} (${esc(first.schoolYear)} · ${esc(first.periodName)}) đến ${r1(last.diem10)} (${esc(last.schoolYear)} · ${esc(last.periodName)}), chênh lệch ${delta>=0?"+":""}${r1(delta)} điểm.`;
   }
+
+  let latestExemptCallout="";
+  if(item.info003&&item.info003.latestPeriodIsExempt){
+   const prevTxt=item.info003.lastScore10!==null
+    ? ` (điểm kỳ trước ${esc(item.info003.lastScorePeriod)} là ${r1(item.info003.lastScore10)}/10 được giữ tách riêng, tuyệt đối không gắn cho kỳ Miễn).`
+    : ".";
+   latestExemptCallout=`<div class="mn-notice"><b>Trạng thái kỳ mới nhất (${esc(item.info003.latestPeriodId)}): Miễn</b>${prevTxt}</div>`;
+  }
+
+  const identityNote=profHist&&profHist.profile
+   ? `<div class="mn-kpi-row" style="margin:8px 0">
+      <span class="mn-kpi">Hồ sơ: ${esc(profHist.profile.schoolYear)} · Lớp ${esc(profHist.profile.lop)} · ${esc(profHist.profile.ma)}</span>
+      ${profHist.profile.personId?`<span class="pill ngoc">ID ổn định: ${esc(profHist.profile.personId)}</span>`:(profHist.profile.isEphemeralSeatId?`<span class="pill vang">Mã theo lớp-số thứ tự · không tự nối xuyên năm</span>`:`<span class="pill">Tách theo năm+lớp+mã</span>`)}
+      ${profHist.isMultiYearLinked?`<span class="pill ngoc">Đã ghép ${profHist.linkedProfiles.length} năm học</span>`:""}
+     </div>`
+   : "";
+
+  const mismatchHTML=profHist&&profHist.mismatchedSameId.length
+   ? `<div class="mn-notice err" id="mismatchBox"><b>Cảnh báo trùng mã ở năm học khác nhưng khác họ tên — tuyệt đối không ghép chung:</b><ul class="mn-issue-list">${profHist.mismatchedSameId.map(m=>`<li><b>${esc(m.schoolYear)} · Lớp ${esc(m.lop)} · ${esc(m.ma)} · ${esc(m.ten)}:</b> ${esc(m.reason)}</li>`).join("")}</ul></div>`
+   : "";
+
+  const linkPanelHTML=(()=>{
+   if(!profHist)return "";
+   const parts=[];
+   if(profHist.isMultiYearLinked){
+    parts.push(`<div class="mn-notice ok"><b>Hồ sơ liên năm đang nối:</b> ${profHist.linkedProfiles.map(x=>`${esc(x.schoolYear)} · Lớp ${esc(x.lop)} (${esc(x.ma)}${x.linkReason==="teacher-confirmed"?" · thầy đã xác nhận":x.linkReason==="person-id"?" · khớp ID ổn định":""})`).join(" ↔ ")}
+     <div style="margin-top:8px"><button class="btn ghost" id="unlinkProfileBtn" type="button">Hủy ghép liên năm cho hồ sơ này</button></div></div>`);
+   }
+   if(profHist.candidates.length){
+    parts.push(`<div class="mn-notice" id="linkCandidatesBox"><b>Gợi ý hồ sơ cùng họ tên ở năm học khác (chưa ghép tự động — cần thầy xác nhận):</b>
+     <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+      ${profHist.candidates.map(c=>`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">
+       <span><b>${esc(c.ten)}</b> · Năm ${esc(c.schoolYear)} · Lớp ${esc(c.lop)} · Mã ${esc(c.ma)} — <small>${esc(c.reason)}</small></span>
+       <button class="btn ghost" type="button" data-link-target="${esc(c.profileKey)}">Xác nhận cùng học sinh</button>
+      </div>`).join("")}
+     </div></div>`);
+   }
+   return parts.join("");
+  })();
+
   const histHTML=hist.length
-   ? `<div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>Năm học</th><th>Lớp</th><th>Kỳ</th><th>Điểm (thang 10)</th><th>Quy đổi 100</th><th>Mức đánh giá</th><th>Trạng thái</th><th>Nguồn</th></tr></thead><tbody>
-      ${hist.map(h=>`<tr><td>${esc(h.schoolYear)}</td><td>${esc(h.lop)}</td><td><b>${esc(h.periodName)}</b></td><td><b>${h.mien?"Miễn":fmtScore10(h.diem10)}</b></td><td>${h.mien?"Miễn":fmtScore(h.diem100)}</td><td>${esc(h.mucTen||h.muc||"—")}</td><td>${h.mien?'<span class="pill vang">Miễn</span>':CORE.isFiniteNum(h.diem10)?'<span class="pill ngoc">Có điểm</span>':'<span class="pill muted">Trống</span>'}</td><td>${esc(h.nguon||"—")}</td></tr>`).join("")}
-     </tbody></table></div><div class="mn-notice ok">${trendNote}</div>`
-   : `<div class="mn-notice">Chưa có lịch sử điểm định kỳ (nguồn 003) cho mã học sinh <b>${esc(item.ma)}</b>.</div>`;
+   ? `<div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>Năm học</th><th>Lớp</th><th>Mã</th><th>Kỳ</th><th>Điểm (thang 10)</th><th>Quy đổi 100</th><th>Mức đánh giá</th><th>Trạng thái</th><th>Nguồn</th></tr></thead><tbody>
+      ${hist.map(h=>`<tr><td>${esc(h.schoolYear)}</td><td>${esc(h.lop)}</td><td>${esc(h.ma)}</td><td><b>${esc(h.periodName)}</b></td><td><b>${h.mien?"Miễn":fmtScore10(h.diem10)}</b></td><td>${h.mien?"Miễn":fmtScore(h.diem100)}</td><td>${esc(h.mucTen||h.muc||"—")}</td><td>${h.mien?'<span class="pill vang">Miễn</span>':CORE.isFiniteNum(h.diem10)?'<span class="pill ngoc">Có điểm</span>':'<span class="pill muted">Trống</span>'}</td><td>${esc(h.nguon||"—")}</td></tr>`).join("")}
+     </tbody></table></div>${latestExemptCallout}<div class="mn-notice ok">${trendNote}</div>`
+   : `<div class="mn-notice">Chưa có lịch sử điểm định kỳ (nguồn 003) cho hồ sơ <b>${esc(item.ma)}</b> trong năm học <b>${esc(item.schoolYear)}</b>.</div>`;
 
   let topic8HTML="";
   if(item.s8&&Array.isArray(item.s8.diem)){
    const ts=item.ts8;
    const weakTxt=ts.minIdx>=0?`yếu nhất ${TOPICS[ts.minIdx]} (${fmtScore(ts.minVal)})`:"chưa có điểm chủ đề";
    const strongTxt=ts.maxIdx>=0?`mạnh nhất ${TOPICS[ts.maxIdx]} (${fmtScore(ts.maxVal)})`:"";
-   topic8HTML=`<h3 style="margin:16px 0 6px">Điểm 8 chủ đề ${A.isSampleTopics?'<span class="pill vang">Dữ liệu mẫu</span>':'<span class="pill ngoc">Dữ liệu thật</span>'}</h3>
+   topic8HTML=`<h3 style="margin:16px 0 6px">Điểm 8 chủ đề ${item.isSample8?'<span class="pill vang">Dữ liệu mẫu</span>':'<span class="pill ngoc">Dữ liệu thật</span>'} <span class="pill">${esc(A.topics8SchoolYear||"Chưa ghi năm")}</span></h3>
     <p style="color:var(--mut);margin-bottom:10px">Mạch chung: <b>${ts.isAllExempt?"Miễn":r1(ts.avg)}</b> · ${weakTxt}${strongTxt?" · "+strongTxt:""} · ${ts.scoredCount} ô có điểm · ${ts.exemptCount} Miễn · ${ts.emptyCount} trống.</p>
     ${bars(TOPICS,item.s8.diem)}`;
   }else{
    topic8HTML=`<h3 style="margin:16px 0 6px">Điểm 8 chủ đề</h3>
-    <div class="mn-notice">Chưa có dữ liệu 8 chủ đề cho em này. Điểm định kỳ (003) và điểm 8 chủ đề được lưu tách biệt — Bộ Não <b>tuyệt đối không tự tạo điểm chủ đề</b>.</div>`;
+    <div class="mn-notice">Chưa có dữ liệu thật 8 chủ đề cho em này ở năm học ${esc(item.schoolYear)}. Điểm định kỳ (003) và điểm 8 chủ đề được lưu tách biệt — Bộ Não <b>tuyệt đối không tự tạo điểm chủ đề</b> và không trộn dữ liệu mẫu vào hồ sơ thật.</div>`;
   }
 
-  $("#hoso").innerHTML=`<h2>Hồ sơ ${esc(item.ten||item.ma)} · ${esc(item.ma)} · Lớp ${esc(item.lop)}</h2>
+  $("#hoso").innerHTML=`<h2>Hồ sơ ${esc(item.ten||item.ma)} · ${esc(item.ma)} · Lớp ${esc(item.lop)} · ${esc(item.schoolYear)}</h2>
+   ${identityNote}
+   <div id="linkMsg"></div>
+   ${mismatchHTML}
+   ${linkPanelHTML}
    <h3 style="margin:12px 0 4px">Lịch sử đánh giá định kỳ (Nguồn 003 · Sổ đánh giá Tin học)</h3>
    ${histHTML}
    ${topic8HTML}`;
+
+  $$("#hoso button[data-link-target]").forEach(btn=>{
+   btn.onclick=()=>{
+    const r=CORE.confirmStudentLink(STORE,item.profileKey,btn.dataset.linkTarget);
+    if(!r.ok){$("#linkMsg").innerHTML=`<div class="mn-notice err">${esc(r.error)}</div>`;return;}
+    const tx=persistStoreChange(r.store,r.backupSnapshot);
+    if(!tx.ok){pageHocSinh();return;}
+    renderProfile(item);
+    $("#linkMsg").innerHTML=`<div class="mn-notice ok">Đã xác nhận ghép lịch sử liên năm (đã tự tạo bản sao lưu trước khi lưu).</div>`;
+   };
+  });
+  const unl=$("#unlinkProfileBtn");
+  if(unl)unl.onclick=()=>{
+   const r=CORE.unlinkStudentProfile(STORE,item.profileKey);
+   const tx=persistStoreChange(r.store,r.backupSnapshot);
+   if(!tx.ok){pageHocSinh();return;}
+   renderProfile(item);
+   $("#linkMsg").innerHTML=`<div class="mn-notice">Đã hủy ghép liên năm cho hồ sơ này.</div>`;
+  };
   $("#hoso").scrollIntoView({behavior:"smooth"});
  };
 
  const render=()=>{
-  const q=norm($("#q").value),lop=$("#flop").value,nhom=$("#fnhom").value;
+  const yr=$("#fnam").value,q=norm($("#q").value),lop=$("#flop").value,nhom=$("#fnhom").value,src=$("#fsrc").value;
   const allItems=buildUnifiedList();
   let list=allItems.filter(it=>(!q||norm(it.ten).includes(q)||norm(it.ma).includes(q))&&(!lop||it.lop===lop));
   if(nhom==="need")list=list.filter(it=>{const m=primaryScore(it);return m!==null&&m<SETTINGS.nguongYeu});
@@ -754,22 +902,34 @@ function pageHocSinh(){
    return sa-sb;
   });
 
-  $("#dem").textContent=`Tìm thấy ${fmt(list.length)} học sinh · đang hiện ${Math.min(50,list.length)} em đầu tiên`;
+  $("#dem").textContent=`Tìm thấy ${fmt(list.length)} hồ sơ${yr?" (năm "+yr+")":""} · đang hiện ${Math.min(50,list.length)} em đầu tiên`;
   if(!list.length){
-   $("#rows").innerHTML=`<tr><td colspan="8" style="color:var(--mut)">Không có học sinh khớp bộ lọc hiện tại.</td></tr>`;
+   const emptyReason=!allItems.length&&yr
+    ? `Chưa có dữ liệu nguồn ${src==="003"?"003 (Sổ đánh giá)":src==="topics8"?"8 chủ đề":"đã chọn"} cho năm học ${esc(yr)} — Bộ Não không tự lấy dữ liệu năm khác.`
+    : "Không có học sinh khớp bộ lọc hiện tại.";
+   $("#rows").innerHTML=`<tr><td colspan="8" style="color:var(--mut)">${emptyReason}</td></tr>`;
    return;
   }
   const shown=list.slice(0,50);
   $("#rows").innerHTML=shown.map(it=>{
-   const sc003=it.info003?(it.info003.anyExempt&&it.info003.latestScore100===null?"Miễn":(it.info003.latestScore10!==null?`${r1(it.info003.latestScore10)} (${esc(it.info003.latestPeriod)})`:"—")):"—";
+   let sc003="—";
+   if(it.info003){
+    if(it.info003.latestPeriodIsExempt){
+     sc003=`<span class="pill vang">Miễn (${esc(it.info003.latestPeriodId)})</span>${it.info003.lastScore10!==null?`<br><small style="color:var(--mut)">Kỳ trước (${esc(it.info003.lastScorePeriod)}): ${r1(it.info003.lastScore10)}</small>`:""}`;
+    }else if(it.info003.latestScore10!==null){
+     sc003=`<b>${r1(it.info003.latestScore10)}</b> <small>(${esc(it.info003.latestPeriod)})</small>`;
+    }else if(it.info003.anyExempt){
+     sc003=`<span class="pill vang">Miễn</span>`;
+    }
+   }
    const muc003=it.info003&&it.info003.latestMuc?esc(CORE.SUMMARY_LEVELS[it.info003.latestMuc]||it.info003.latestMuc):"—";
    const sc8=it.ts8?(it.ts8.isAllExempt?"Miễn":r1(it.ts8.avg)):"Chưa có";
    const m=primaryScore(it);
    const tag=isExemptItem(it)?'<span class="pill vang">Miễn</span>':m===null?'<span class="pill muted">Chưa có điểm</span>':m<SETTINGS.nguongYeu?'<span class="pill do">Cần hỗ trợ</span>':m<SETTINGS.nguongYeu+10?'<span class="pill vang">Sát ngưỡng</span>':m>=90?'<span class="pill ngoc">Xuất sắc</span>':'<span class="pill">Ổn định</span>';
-   return `<tr><td><b>${esc(it.ten||"Chưa có tên")}</b></td><td>${esc(it.ma)}</td><td>${esc(it.lop)}</td><td><b>${sc003}</b></td><td>${muc003}</td><td>${sc8}</td><td>${tag}</td><td><button class="btn ghost" style="padding:7px 13px" data-ma="${esc(it.ma)}">Xem hồ sơ</button></td></tr>`;
+   return `<tr><td><b>${esc(it.ten||"Chưa có tên")}</b></td><td>${esc(it.ma)}</td><td>${esc(it.lop)}</td><td>${sc003}</td><td>${muc003}</td><td>${sc8}</td><td>${tag}</td><td><button class="btn ghost" style="padding:7px 13px" data-pkey="${esc(it.profileKey)}">Xem hồ sơ</button></td></tr>`;
   }).join("");
   $$("#rows button").forEach(b=>b.onclick=()=>{
-   const it=shown.find(x=>x.ma===b.dataset.ma);
+   const it=shown.find(x=>x.profileKey===b.dataset.pkey);
    if(it)renderProfile(it);
   });
  };
@@ -779,57 +939,72 @@ function pageHocSinh(){
  render();
 }
 function pageChuDe(){
- if(!A.hasAnyTopics8){
-  shell("Chủ đề tám mạch","Phân tích 8 chủ đề và ma trận tương quan thống kê (tách biệt với nguồn 003).",
-  `<section class="card"><h2>Chưa có dữ liệu điểm 8 chủ đề</h2>
-   <div class="mn-notice">Hiện tại lõi dữ liệu chưa có bảng điểm 8 chủ đề. Nguồn 003 (Sổ đánh giá Tin học) chỉ cung cấp điểm định kỳ theo kỳ, và Bộ Não <b>tuyệt đối không tự tạo điểm 8 chủ đề</b>. Nhập tệp CSV/JSON 8 chủ đề tại nhánh <a href="${L("nhap-du-lieu/")}" style="text-decoration:underline;color:var(--ngoctx)">Nhập dữ liệu</a> khi có số liệu thật.</div>
+ const yr=A.explicitYear||A.selectedYear;
+ const showTopics8=A.hasRealTopics8||(!A.has003&&A.isSampleTopics);
+ if(!showTopics8){
+  shell("Chủ đề tám mạch","Phân tích 8 chủ đề và ma trận tương quan thống kê (tách biệt với nguồn 003 và không trộn dữ liệu khác năm).",
+  `${filterBarHTML("cd")}
+   <section class="card"><h2>Chưa có dữ liệu điểm 8 chủ đề${yr?" cho năm học "+esc(yr):""}</h2>
+   <div class="mn-notice">${A.missingTopics8ForYear
+    ? `Chưa có dữ liệu điểm 8 chủ đề cho năm học <b>${esc(yr)}</b> (bảng 8 chủ đề hiện có thuộc năm ${esc(A.topics8SchoolYear||"chưa ghi năm")}). Bộ Não không hiển thị dữ liệu của năm học khác.`
+    : A.has003&&A.isSampleTopics
+     ? `Đang có dữ liệu thật nguồn 003 (${esc(A.periodic.schoolYear)}). Dữ liệu mẫu 8 chủ đề không gộp vào phân tích dữ liệu thật; nhập tệp CSV/JSON 8 chủ đề thật tại nhánh <a href="${L("nhap-du-lieu/")}" style="text-decoration:underline;color:var(--ngoctx)">Nhập dữ liệu</a> khi có số liệu.`
+     : `Hiện tại lõi dữ liệu chưa có bảng điểm 8 chủ đề. Nguồn 003 (Sổ đánh giá Tin học) chỉ cung cấp điểm định kỳ theo kỳ, và Bộ Não <b>tuyệt đối không tự tạo điểm 8 chủ đề</b>. Nhập tệp CSV/JSON 8 chủ đề tại nhánh <a href="${L("nhap-du-lieu/")}" style="text-decoration:underline;color:var(--ngoctx)">Nhập dữ liệu</a> khi có số liệu thật.`
+   }</div>
   </section>`);
+  bindFilterBar("cd",pageChuDe);
   return;
  }
  const pairs=[];
  for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){if(CORE.isFiniteNum(A.corr[i][j]))pairs.push([A.corr[i][j],TOPICS[i],TOPICS[j]]);}
  pairs.sort((a,b)=>b[0]-a[0]);
  shell("Chủ đề tám mạch","Mỗi mạch kiến thức một thẻ dữ liệu riêng, kèm ma trận tương quan thống kê (tương quan không đồng nghĩa nhân quả).",
- `<div class="grid g4">${TOPICS.map((t,i)=>{
+ `${filterBarHTML("cd")}
+ <div class="grid g4">${TOPICS.map((t,i)=>{
   const tc=A.topicCounts[i];
   const pct=CORE.isFiniteNum(A.topicAvg[i])?A.topicAvg[i]:0;
   return `<section class="card"><span class="pill ${i===A.weakTopic?"do":i===A.strongTopic?"ngoc":"vang"}">Mạch ${i+1}</span><h3 style="margin:8px 0 4px;font-size:19px">${esc(t)}</h3>
   <div class="stat"><b>${r1(A.topicAvg[i])}</b><span>TB (${tc.scored} có điểm · ${tc.under} dưới ngưỡng · ${tc.exempt} Miễn · ${tc.empty} trống)</span></div>
   <div class="bar" style="margin-top:12px"><i style="width:${pct}%"></i></div></section>`;
  }).join("")}</div>
- <section class="card matrix" style="margin-top:16px"><h2>Ma trận tương quan tám mạch</h2>
+ <section class="card matrix" style="margin-top:16px"><h2>Ma trận tương quan tám mạch <span class="pill">${esc(A.topics8SchoolYear||"Chưa ghi năm")}</span></h2>
  <div class="mn-notice"><b>Tương quan không đồng nghĩa nhân quả:</b> Hệ số gần 1,00 chỉ cho thấy hai chủ đề có xu hướng cùng tăng hoặc cùng giảm trong tập số liệu hiện tại; cải thiện một chủ đề không tự động kéo chủ đề kia tăng theo mà cần kiểm chứng bằng dạy học thực tế.</div>
  <div class="heat"><table><tr><th></th>${TOPICS.map(t=>`<th>${esc(t.split(" ")[0])}</th>`).join("")}</tr>
  ${TOPICS.map((t,i)=>`<tr><th>${esc(t)}</th>${A.corr[i].map(v=>`<td class="cell" style="background:${CORE.isFiniteNum(v)?heatColor(45+v*50):"var(--card2)"};color:${heatText()}">${CORE.isFiniteNum(v)?v.toFixed(2).replace(".",","):"—"}</td>`).join("")}</tr>`).join("")}</table></div>
  ${pairs.length?`<p style="line-height:1.65;margin-top:12px"><b>Cặp cùng biến thiên mạnh nhất:</b> ${esc(pairs[0][1])} ↔ ${esc(pairs[0][2])} (${pairs[0][0].toFixed(2).replace(".",",")}). <b>Cặp ít liên hệ nhất:</b> ${esc(pairs[pairs.length-1][1])} ↔ ${esc(pairs[pairs.length-1][2])} (${pairs[pairs.length-1][0].toFixed(2).replace(".",",")}).</p>`:""}</section>`);
+ bindFilterBar("cd",pageChuDe);
 }
 function pageCanhBao(){
  const use003=A.has003&&!A.hasRealTopics8;
- const cluster=(use003?A.periodic.sortedClass:A.sortedClass).slice(0,3);
- const needCnt=use003?A.periodic.need.length:A.need.length;
- const riskCnt=use003?A.periodic.risk.length:A.risk.length;
- const excCnt=use003?A.periodic.excellent.length:A.excellent.length;
- const totalCnt=use003?A.periodic.totalStudents:A.st.length;
- const exemptCnt=use003?A.periodic.exempt.length:A.exempt.length;
- const emptyCnt=use003?A.periodic.empty.length:A.unscored.length;
- shell("Cảnh báo tự phát hiện",`Bộ não rà ${fmt(totalCnt)} hồ sơ đang phân tích, gom nhóm cần quan tâm theo thứ tự ưu tiên — tách riêng học sinh Miễn và chưa có điểm.`,
- `<div class="grid g2">
+ const showTopics8=A.hasRealTopics8||(!A.has003&&A.isSampleTopics);
+ const cluster=(use003?A.periodic.sortedClass:(showTopics8?A.sortedClass:[])).slice(0,3);
+ const needCnt=use003?A.periodic.need.length:(showTopics8?A.need.length:0);
+ const riskCnt=use003?A.periodic.risk.length:(showTopics8?A.risk.length:0);
+ const excCnt=use003?A.periodic.excellent.length:(showTopics8?A.excellent.length:0);
+ const totalCnt=use003?A.periodic.totalStudents:(showTopics8?A.st.length:0);
+ const exemptCnt=use003?A.periodic.exempt.length:(showTopics8?A.exempt.length:0);
+ const emptyCnt=use003?A.periodic.empty.length:(showTopics8?A.unscored.length:0);
+ const hiddenCnt=showTopics8?A.hidden.length:0;
+ shell("Cảnh báo tự phát hiện",`Bộ não rà ${fmt(totalCnt)} hồ sơ đang phân tích, gom nhóm cần quan tâm theo thứ tự ưu tiên — tách riêng học sinh Miễn, chưa có điểm và không trộn dữ liệu mẫu vào dữ liệu thật.`,
+ `${filterBarHTML("cb")}
+ <div class="grid g2">
  <section class="card alert"><span class="pill do">Ưu tiên 1</span><h3 style="margin-top:8px">Cụm lớp cần chú ý trước</h3>
- <p>${cluster.length?cluster.map(([c,v])=>`Lớp ${c} (${r1(v)})`).join(" · ")+" đang có điểm trung bình thấp nhất trong tập hiện tại.":"Chưa đủ lớp có điểm số để xếp cụm ưu tiên."}</p>
+ <p>${cluster.length?cluster.map(([c,v])=>`Lớp ${c} (${r1(v)})`).join(" · ")+" đang có điểm trung bình thấp nhất trong tập hiện tại.":"Chưa đủ lớp có điểm số trong năm học đang chọn để xếp cụm ưu tiên."}</p>
  ${cluster.length?`<p style="margin-top:10px"><a class="btn" href="${L("lop/")}?lop=${encodeURIComponent(cluster[0][0])}">Mở hồ sơ lớp ${esc(cluster[0][0])}</a></p>`:""}</section>
  <section class="card alert"><span class="pill do">Ưu tiên 2</span><h3 style="margin-top:8px">${fmt(needCnt)} em dưới ngưỡng ${SETTINGS.nguongYeu}</h3>
  <p>Tính trên học sinh đã có điểm số (đã loại trừ ${fmt(exemptCnt)} em Miễn và ${fmt(emptyCnt)} em chưa có điểm để không báo sai).</p>
  <p style="margin-top:10px"><a class="btn ghost" href="${L("hoc-sinh/")}">Lọc nhóm cần hỗ trợ</a></p></section>
- <section class="card alert vang"><span class="pill vang">Ưu tiên 3</span><h3 style="margin-top:8px">${fmt(A.hidden.length)} em hổng ẩn (8 chủ đề)</h3>
- <p>${A.hasAnyTopics8?`Điểm chung ≥ ${SETTINGS.nguongKha} nhưng có ít nhất một chủ đề dưới ${SETTINGS.nguongYeu}.`:"Chưa có dữ liệu 8 chủ đề — nguồn 003 chỉ lưu điểm định kỳ."}</p></section>
+ <section class="card alert vang"><span class="pill vang">Ưu tiên 3</span><h3 style="margin-top:8px">${fmt(hiddenCnt)} em hổng ẩn (8 chủ đề)</h3>
+ <p>${showTopics8?`Điểm chung ≥ ${SETTINGS.nguongKha} nhưng có ít nhất một chủ đề dưới ${SETTINGS.nguongYeu} (${esc(A.topics8SchoolYear||"chưa ghi năm")}).`:"Chưa có dữ liệu thật 8 chủ đề cho năm học đang chọn — nguồn 003 chỉ lưu điểm định kỳ và không trộn dữ liệu mẫu vào cảnh báo thật."}</p></section>
  <section class="card alert vang"><span class="pill vang">Ưu tiên 4</span><h3 style="margin-top:8px">${fmt(riskCnt)} em sát ngưỡng</h3>
  <p>Nằm trong vùng ${SETTINGS.nguongYeu} đến dưới ${SETTINGS.nguongYeu+10} điểm. ${A.hasTimeSeries?"Đối chiếu thêm lịch sử nhiều kỳ 003 ở hồ sơ học sinh.":"Hiện chưa có chuỗi thời gian thật nên chưa khẳng định dự báo tụt mức 2 tuần."}</p>
  <p style="margin-top:10px"><a class="btn ghost" href="${L("du-bao/")}">Mở mô phỏng kịch bản</a></p></section>
  <section class="card alert ngoc"><span class="pill ngoc">Phát huy</span><h3 style="margin-top:8px">${fmt(excCnt)} em xuất sắc (≥90)</h3>
  <p>Có thể giao vai bạn đồng hành hỗ trợ trong giờ thực hành nhóm nhỏ.</p></section>
- <section class="card alert ngoc"><span class="pill ngoc">Độ phủ & nguồn</span><h3 style="margin-top:8px">${use003?"Nguồn 003 · "+esc(A.periodic.schoolYear):(A.isSampleTopics?"Dữ liệu mẫu 8 chủ đề":"Dữ liệu thật 8 chủ đề")}</h3>
+ <section class="card alert ngoc"><span class="pill ngoc">Độ phủ & nguồn</span><h3 style="margin-top:8px">${use003?"Nguồn 003 · "+esc(A.periodic.schoolYear):(showTopics8?(A.isSampleTopics?"Dữ liệu mẫu 8 chủ đề":"Dữ liệu thật 8 chủ đề"):"Chưa có dữ liệu năm "+esc(A.explicitYear||A.selectedYear||"—"))}</h3>
  <p>Có ${fmt(exemptCnt)} em diện Miễn và ${fmt(emptyCnt)} em chưa có điểm được bảo toàn đúng trạng thái. Vào <a href="${L("tong-quan/")}" style="text-decoration:underline">Tổng quan</a> để xem chi tiết mọi nguồn.</p></section>
  </div>`);
+ bindFilterBar("cb",pageCanhBao);
 }
 function pageDuBao(){
  const use003=A.has003&&!A.hasRealTopics8;
@@ -953,8 +1128,9 @@ function buildExcelBlob(){
   pushRow3(H(`002 Ngân hàng câu hỏi (${A.qbank.schoolYear})`),H("Giá trị"),H("Chi tiết"),24);
   pushRow3(C("Tổng câu hỏi / Bộ đề"),C(`${t.questions} câu · ${t.exams} bộ đề`),C(`Đã duyệt: ${t.approved} · Chờ duyệt: ${t.pending} · Cần sửa: ${t.needFix}`));
  }
- if(A.hasAnyTopics8){
-  pushRow3(H(`Tám chủ đề (${A.isSampleTopics?"Mẫu":"Thật"})`),H("Điểm TB"),H("Có điểm / Miễn / Trống / Dưới ngưỡng"),24);
+ const showTopics8Excel=A.hasRealTopics8||(!A.has003&&A.isSampleTopics);
+ if(showTopics8Excel){
+  pushRow3(H(`Tám chủ đề (${A.isSampleTopics?"Mẫu":"Thật"} · ${A.topics8SchoolYear||"Chưa ghi năm"})`),H("Điểm TB"),H("Có điểm / Miễn / Trống / Dưới ngưỡng"),24);
   TOPICS.forEach((t,i)=>{
    const tc=A.topicCounts[i];
    pushRow3(C(t),N(A.topicAvg[i]),C(`${tc.scored} có điểm · ${tc.exempt} Miễn · ${tc.empty} trống · ${tc.under} dưới ${SETTINGS.nguongYeu}`));
@@ -962,8 +1138,8 @@ function buildExcelBlob(){
  }
 
  pushFull(H("Lưu ý phương pháp & ghi nhận"),24);
- pushFull(C("1. Điểm trống và học sinh Miễn được giữ đúng trạng thái, tuyệt đối không đổi thành 0."));
- pushFull(C("2. Điểm định kỳ (003) và điểm 8 chủ đề được lưu tách biệt; Bộ Não không tự tạo điểm chủ đề từ sổ đánh giá."));
+ pushFull(C("1. Điểm trống và học sinh Miễn được giữ đúng trạng thái, tuyệt đối không đổi thành 0; không gắn điểm kỳ trước cho kỳ Miễn."));
+ pushFull(C("2. Điểm định kỳ (003) và điểm 8 chủ đề được lưu tách biệt; Bộ Não không tự tạo điểm chủ đề từ sổ đánh giá và không trộn mẫu vào thật."));
  pushFull(C(A.hasTimeSeries?"3. Đã có chuỗi nhiều kỳ thật từ nguồn 003; thanh trượt ở nhánh Mô phỏng vẫn chỉ là kịch bản tham khảo.":"3. Chưa có chuỗi thời gian thật — các kịch bản can thiệp chỉ gọi là mô phỏng, không khẳng định dự báo 2 tuần."));
  pushFull(C("4. Tương quan thống kê giữa các chủ đề không đồng nghĩa với quan hệ nhân quả."));
  const sigRow1=rows1.length+1;
@@ -973,27 +1149,28 @@ function buildExcelBlob(){
  merges1.push(`F${sigRow1}:H${sigRow1}`,`F${sigRow2}:H${sigRow2}`);
 
  // Sheet 2: Theo lớp
- const use003Only=A.has003&&!A.hasAnyTopics8;
+ const use003Only=A.has003&&!A.hasRealTopics8;
  let rows2,merges2,widths2;
  if(use003Only){
   const p=A.periodic;
   const h2=head("THỐNG KÊ THEO LỚP (NGUỒN 003)",`Năm học ${p.schoolYear} · Điểm định kỳ quy đổi thang 100 (tách biệt 8 chủ đề)`,8);
-  rows2=[...h2.rows,{h:30,cells:["Lớp","Sĩ số","Có điểm","Miễn","Trống","TB thang 10","Quy đổi 100","Dưới ngưỡng"].map(v=>H(v))},
+  rows2=[...h2.rows,{h:30,cells:["Lớp","Sĩ số","Có điểm","Miễn (kỳ mới nhất)","Trống","TB thang 10","Quy đổi 100","Dưới ngưỡng"].map(v=>H(v))},
    ...p.classesCovered.map(c=>{
     const g=p.students.filter(s=>s.lop===c);
     let sc=0,ex=0,em=0,under=0;
     const vals10=[],vals100=[];
     g.forEach(s=>{
      const info=CORE.latestPeriodicScoreOf(s,p.periods);
-     if(info.latestScore100!==null){sc++;vals100.push(info.latestScore100);vals10.push(info.latestScore10);if(info.latestScore100<SETTINGS.nguongYeu)under++;}
+     if(info.latestPeriodIsExempt){ex++;}
+     else if(info.latestScore100!==null){sc++;vals100.push(info.latestScore100);vals10.push(info.latestScore10);if(info.latestScore100<SETTINGS.nguongYeu)under++;}
      else if(info.anyExempt)ex++;
      else em++;
     });
     return {cells:[C("Lớp "+c),N(g.length),N(sc),N(ex),N(em),N(avg(vals10)),N(avg(vals100),15),N(under)]};
    })];
-  merges2=h2.merges;widths2=[12,10,12,10,10,14,14,14];
+  merges2=h2.merges;widths2=[12,10,12,16,10,14,14,14];
  }else{
-  const h2=head("THỐNG KÊ THEO LỚP","Điểm trung bình từng lớp theo 8 chủ đề (ô trống để trắng, Miễn không quy thành 0)",13);
+  const h2=head("THỐNG KÊ THEO LỚP",`Điểm trung bình từng lớp theo 8 chủ đề (${A.topics8SchoolYear||"chưa ghi năm"} · ô trống để trắng, Miễn không quy thành 0)`,13);
   const availCls=CLASSES.filter(c=>A.st.some(s=>s.lop===c));
   rows2=[...h2.rows,{h:34,cells:["Lớp","Sĩ số",...TOPICS,"Chung","Dưới ngưỡng","Miễn/Trống"].map(v=>H(v))},
    ...availCls.map(c=>{
@@ -1008,17 +1185,17 @@ function buildExcelBlob(){
  let rows3,merges3,widths3;
  if(use003Only){
   const p=A.periodic;
-  const h3=head("DANH SÁCH HỌC SINH (NGUỒN 003)",`Năm học ${p.schoolYear} · Giữ nguyên họ tên, lớp, điểm trống và Miễn`,8);
-  rows3=[...h3.rows,{h:30,cells:["STT","Họ tên","Mã","Lớp","Điểm gần nhất (10)","Quy đổi 100","Mức gần nhất","Trạng thái"].map(v=>H(v))},
+  const h3=head("DANH SÁCH HỌC SINH (NGUỒN 003)",`Năm học ${p.schoolYear} · Giữ nguyên họ tên, lớp, điểm trống và Miễn (không gắn điểm kỳ cũ cho kỳ Miễn)`,8);
+  rows3=[...h3.rows,{h:30,cells:["STT","Họ tên","Mã","Lớp","Kỳ mới nhất (10)","Quy đổi 100","Mức kỳ mới nhất","Trạng thái"].map(v=>H(v))},
    ...p.students.slice().sort((a,b)=>a.lop.localeCompare(b.lop,"vi",{numeric:true})||norm(a.ten).localeCompare(norm(b.ten))).map((s,i)=>{
     const info=CORE.latestPeriodicScoreOf(s,p.periods);
-    const isEx=info.anyExempt&&info.latestScore100===null;
-    const status=isEx?"Miễn":info.latestScore100===null?"Chưa có điểm":info.latestScore100<SETTINGS.nguongYeu?"Cần hỗ trợ":info.latestScore100<SETTINGS.nguongYeu+10?"Sát ngưỡng":info.latestScore100>=90?"Xuất sắc":"Ổn định";
+    const isEx=info.latestPeriodIsExempt||(info.anyExempt&&info.latestScore100===null);
+    const status=isEx?(info.latestPeriodId?`Miễn (${info.latestPeriodId})`:"Miễn"):info.latestScore100===null?"Chưa có điểm":info.latestScore100<SETTINGS.nguongYeu?"Cần hỗ trợ":info.latestScore100<SETTINGS.nguongYeu+10?"Sát ngưỡng":info.latestScore100>=90?"Xuất sắc":"Ổn định";
     return {cells:[N(i+1),C(s.ten),C(s.ma),C(s.lop),isEx?C("Miễn"):N(info.latestScore10),isEx?C("Miễn"):N(info.latestScore100,15),C(info.latestMuc?(CORE.SUMMARY_LEVELS[info.latestMuc]||info.latestMuc):""),C(status)]};
    })];
-  merges3=h3.merges;widths3=[8,28,14,10,16,14,22,16];
+  merges3=h3.merges;widths3=[8,28,14,10,16,14,22,18];
  }else{
-  const h3=head("DANH SÁCH HỌC SINH (8 CHỦ ĐỀ)","Họ tên, lớp, điểm 8 chủ đề (giữ nguyên trống và Miễn, không đổi thành 0)",15);
+  const h3=head("DANH SÁCH HỌC SINH (8 CHỦ ĐỀ)",`Năm ${A.topics8SchoolYear||"chưa ghi"} · Họ tên, lớp, điểm 8 chủ đề (giữ nguyên trống và Miễn, không đổi thành 0)`,15);
   rows3=[...h3.rows,{h:34,cells:["STT","Họ tên","Mã","Lớp",...TOPICS,"Chung","Chủ đề yếu nhất","Trạng thái"].map(v=>H(v))},
    ...A.st.slice().sort((a,b)=>a.lop.localeCompare(b.lop,"vi",{numeric:true})||norm(a.ten).localeCompare(norm(b.ten))).map((s,i)=>{
     const ts=CORE.studentTopicStats(s);
@@ -1035,11 +1212,13 @@ function buildExcelBlob(){
   {name:"Học sinh",xml:xlsxSheet(rows3,widths3,merges3)}
  ];
 
- // Sheet 4: Lịch sử 003 chi tiết (nếu đã nhập nguồn 003)
+ // Sheet 4: Lịch sử 003 chi tiết (đúng năm đang lọc nếu chọn năm cụ thể)
  if(A.has003){
   const h4=head("LỊCH SỬ ĐÁNH GIÁ ĐỊNH KỲ (003)","Lưu theo năm học, học sinh và từng kỳ — giữ nguyên điểm trống và Miễn",10);
   const rows4=[...h4.rows,{h:28,cells:["Năm học","Mã HS","Họ tên","Lớp","Kỳ","Điểm (10)","Quy đổi 100","Mức đánh giá","Miễn","Nguồn"].map(v=>H(v))}];
-  const yearsToExport=UI_FILTER.schoolYear&&STORE.source003.years[UI_FILTER.schoolYear]?[UI_FILTER.schoolYear]:Object.keys(STORE.source003.years).sort();
+  const yearsToExport=A.explicitYear
+   ? (STORE.source003.years[A.explicitYear]?[A.explicitYear]:[])
+   : [A.periodic.schoolYear];
   yearsToExport.forEach(yr=>{
    const yObj=STORE.source003.years[yr];
    const periods=(yObj.periods&&yObj.periods.length)?yObj.periods:CORE.DEFAULT_PERIODS;
@@ -1108,10 +1287,11 @@ function exportExcel(){
 }
 
 let PENDING_PREVIEW=null;
+let PENDING_RESTORE_SAMPLE=false;
 function renderPreviewPanel(prep){
  if(!prep)return "";
  if(prep.fatalError){
-  return `<section class="card" style="margin-top:16px"><h2>Xem trước gói nhập · Lỗi cấu trúc</h2>
+  return `<section class="card" id="previewCard" style="margin-top:16px"><h2>Xem trước gói nhập · Từ chối do lỗi cấu trúc</h2>
    <div class="mn-notice err">${esc(prep.fatalError)}</div>
    <button class="btn ghost" id="cancelImport" type="button">Đóng thông báo</button></section>`;
  }
@@ -1134,6 +1314,28 @@ function renderPreviewPanel(prep){
   </tbody></table></div>`;
  }
 
+ const canReplace=(prep.kind==="003"||prep.kind==="topics8")&&s.wouldDropRecords>0;
+ const droppedList=(prep.droppedStudents||[]).slice(0,10).map(d=>`${d.ten||d.ma} (${d.lop||"—"} · ${d.ma})`).join(", ");
+ const replaceOptionHTML=canReplace
+  ? `<div class="mn-notice" id="replaceOptionBox" style="margin-top:12px">
+     <b>Chế độ nhập mặc định: Nhập bổ sung an toàn</b> — giữ nguyên <b>${fmt(s.preservedExistingRecords)}</b> hồ sơ cũ không có mặt hoặc bị bỏ qua do lỗi trong tệp mới, và giữ nguyên điểm các kỳ cũ đã lưu.
+     <label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;cursor:pointer">
+      <input type="checkbox" id="optReplaceMode" style="margin-top:3px">
+      <span>Chuyển sang chế độ <b>Thay toàn bộ năm học ${esc(prep.schoolYear||"")}</b> (chỉ dùng khi thầy cố ý muốn loại bỏ hồ sơ không có trong tệp mới)</span>
+     </label>
+     <div id="replaceConfirmBox" style="display:none;margin-top:10px;padding:10px;border-radius:10px;border:1px solid rgba(255,93,93,.45)">
+      <b style="color:var(--dotext)">Cảnh báo thay toàn bộ: sẽ loại ${fmt(s.wouldDropRecords)} hồ sơ cũ</b>
+      <div style="font-size:13px;color:var(--mut);margin-top:4px">Ví dụ hồ sơ bị loại: ${esc(droppedList)}${s.wouldDropRecords>10?` … và ${fmt(s.wouldDropRecords-10)} hồ sơ khác`:""}. Bộ Não sẽ tự tạo bản sao lưu trước khi ghi để hoàn tác.</div>
+      <label style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;cursor:pointer">
+       <input type="checkbox" id="optConfirmReplace" style="margin-top:3px">
+       <span>Tôi xác nhận thay toàn bộ năm học và đã biết sẽ loại <b>${fmt(s.wouldDropRecords)}</b> hồ sơ cũ.</span>
+      </label>
+     </div>
+    </div>`
+  : (prep.kind==="003"||prep.kind==="topics8"
+     ? `<div class="mn-notice ok" style="margin-top:10px"><b>Chế độ nhập bổ sung an toàn:</b> Thêm mới, cập nhật dòng hợp lệ và giữ nguyên các kỳ cũ / hồ sơ cũ nếu có dòng lỗi bị bỏ qua.</div>`
+     : "");
+
  return `<section class="card" id="previewCard" style="margin-top:16px">
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">
    <h2>Xem trước trước khi nhập · ${esc(prep.fileName)}</h2>
@@ -1144,18 +1346,23 @@ function renderPreviewPanel(prep){
    <span class="mn-kpi">Chuẩn: ${esc(prep.schema)}${prep.schemaVersion?" v"+prep.schemaVersion:""}</span>
    <span class="mn-kpi">Năm học: ${esc(prep.schoolYear||"—")}</span>
    <span class="mn-kpi">Hợp lệ: ${fmt(s.validRows)} / ${fmt(s.totalRows)}</span>
-   <span class="mn-kpi">Dòng lỗi: ${fmt(s.errorRows)}</span>
-   <span class="mn-kpi">Mã trùng: ${fmt(s.duplicateRows)}</span>
+   <span class="mn-kpi">Thêm mới: ${fmt(s.addedRecords)}</span>
+   <span class="mn-kpi">Cập nhật: ${fmt(s.updatedRecords)}</span>
+   <span class="mn-kpi">Giữ nguyên: ${fmt(s.unchangedRecords)}</span>
+   <span class="mn-kpi">Bỏ qua lỗi: ${fmt(s.errorRows)}</span>
+   <span class="mn-kpi">Bỏ qua trùng: ${fmt(s.duplicateRows)}</span>
    <span class="mn-kpi">Xung đột: ${fmt(s.conflictRows)}</span>
+   ${s.preservedExistingRecords?`<span class="mn-kpi">Giữ hồ sơ cũ: ${fmt(s.preservedExistingRecords)}</span>`:""}
    ${prep.kind!=="002"&&prep.kind!=="backup"?`<span class="mn-kpi">Có điểm: ${fmt(s.scoredCells)} · Miễn: ${fmt(s.exemptCells)} · Trống: ${fmt(s.emptyCells)}</span>`:""}
   </div>
   ${issuesHTML("Cảnh báo",prep.warnings,"")}
-  ${issuesHTML("Dòng lỗi đã bỏ qua",prep.errors,"err")}
+  ${issuesHTML("Dòng lỗi đã bỏ qua (giữ nguyên bản ghi cũ nếu có)",prep.errors,"err")}
   ${issuesHTML("Mã học sinh trùng (giữ bản ghi đầu)",prep.duplicates,"err")}
   ${issuesHTML("Xung đột so với dữ liệu hiện có",prep.conflicts,"")}
+  ${replaceOptionHTML}
   ${sampleTable}
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
-   <button class="btn" id="confirmImport" type="button" ${prep.ok?"":"disabled"}>Xác nhận nhập (tự sao lưu trước)</button>
+   <button class="btn" id="confirmImport" type="button" ${prep.ok?"":"disabled"}>Xác nhận nhập bổ sung (tự sao lưu trước)</button>
    <button class="btn ghost" id="cancelImport" type="button">Hủy xem trước</button>
   </div>
  </section>`;
@@ -1177,39 +1384,55 @@ function sourceCardsHTML(){
    <small>${fmt(t.students||0)} học sinh · ${fmt(t.classes||0)} lớp · ${fmt(t.scoredRecords||0)} lượt có điểm · ${fmt(t.exemptRecords||0)} Miễn · ${fmt(t.emptyRecords||0)} trống${t.avg10!=null?" · TB "+r1(t.avg10)+"/10":""}</small>
    <small>Xuất: ${esc(CORE.formatDateTimeVN(y.generatedAt))} · Nhập: ${esc(CORE.formatDateTimeVN(y.importedAt))} · Tách riêng với 8 chủ đề</small></div>`);
  });
- if(A.hasAnyTopics8){
-  blocks.push(`<div class="mn-meta-item"><b>${A.isSampleTopics?"MAU · Dữ liệu mẫu 8 chủ đề":"8CD · "+esc((STORE.topicMeta&&STORE.topicMeta.sourceName)||"Dữ liệu 8 chủ đề")}</b>
-   <small>${fmt(STORE.students.length)} HS · ${fmt(A.topicsScoredCells)} ô điểm · ${fmt(A.topicsExemptCells)} Miễn · ${fmt(A.topicsEmptyCells)} trống · độ phủ ${r1(A.topicsCoveragePct)}%</small>
-   <small>Cập nhật: ${esc(CORE.formatDateTimeVN(STORE.topicMeta&&STORE.topicMeta.updatedAt))}</small></div>`);
+ if(A.storeHasTopics8){
+  const isSample=Boolean(STORE.topicMeta&&STORE.topicMeta.sourceCode==="mau");
+  const yr8=(STORE.topicMeta&&STORE.topicMeta.schoolYear)||"Chưa ghi năm";
+  blocks.push(`<div class="mn-meta-item"><b>${isSample?"MAU · Dữ liệu mẫu 8 chủ đề":"8CD · "+esc((STORE.topicMeta&&STORE.topicMeta.sourceName)||"Dữ liệu 8 chủ đề")} (${esc(yr8)})</b>
+   <small>${fmt(STORE.students.length)} HS · Cập nhật: ${esc(CORE.formatDateTimeVN(STORE.topicMeta&&STORE.topicMeta.updatedAt))}</small>
+   <small>${isSample?"Dữ liệu mẫu tách riêng, không trộn vào hồ sơ thật 003.":"Bảng điểm thật 8 chủ đề tách riêng với 003."}</small></div>`);
  }
  if(!blocks.length)return `<p style="color:var(--mut);line-height:1.6">Chưa có nguồn nào được nạp. Chọn tệp JSON chuẩn <b>tule-bo-nao</b> từ <b>002 Ngân hàng câu hỏi</b>, <b>003 Sổ đánh giá Tin học</b> hoặc CSV điểm ở khung phía trên.</p>`;
  return `<div class="mn-meta-strip">${blocks.join("")}</div>`;
 }
 function pageNhap(flashMsg=""){
  const lastBk=BACKUPS.length?BACKUPS[0]:null;
- shell("Nhập dữ liệu thật","Chuẩn hóa CSV/JSON tule-bo-nao (002, 003 và 8 chủ đề): kiểm tra nguồn, phiên bản, năm học, lớp, mã học sinh và thang điểm; xem trước, xác nhận nhập, sao lưu và hoàn tác ngay trên máy.",
- `<div class="grid g2">
+ const hasReal=CORE.storeHasRealData(STORE);
+ const restoreConfirmHTML=PENDING_RESTORE_SAMPLE
+  ? `<div class="mn-notice err" id="restoreConfirmPanel" style="margin-top:12px">
+     <b>Xác nhận khôi phục dữ liệu mẫu 708 em:</b> ${hasReal.hasRealTopics8?"Bộ Não đang chứa dữ liệu thật 8 chủ đề — khôi phục mẫu sẽ thay bảng 8 chủ đề hiện có (sẽ tự tạo bản sao lưu trước).":"Bộ Não đang chứa dữ liệu thật (002/003) — thầy có chắc muốn nạp thêm bảng mẫu 708 em không? (Dữ liệu mẫu luôn tách riêng, không trộn vào hồ sơ thật)."}
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button class="btn danger" id="confirmRestoreSample" type="button">Xác nhận khôi phục mẫu (tự sao lưu trước)</button>
+      <button class="btn ghost" id="cancelRestoreSample" type="button">Hủy</button>
+     </div>
+    </div>`
+  : "";
+
+ shell("Nhập dữ liệu thật","Chuẩn hóa CSV/JSON tule-bo-nao (002, 003 và 8 chủ đề): kiểm tra nguồn, phiên bản, năm học, lớp, mã học sinh và thang điểm; nhập bổ sung an toàn, xem trước, xác nhận, sao lưu và hoàn tác ngay trên máy.",
+ `${storageErrorBannerHTML()}
+ <div class="grid g2">
  <section class="card"><h2>Trạng thái lõi dữ liệu & Sao lưu</h2>
- <p style="line-height:1.65;margin:8px 0">Tệp chỉ xử lí cục bộ trên trình duyệt — dữ liệu điểm và nhận xét không gửi ra dịch vụ ngoài. Trước mỗi lần nhập hoặc xóa mẫu, Bộ Não tự tạo bản sao lưu để hoàn tác.</p>
+ <p style="line-height:1.65;margin:8px 0">Tệp chỉ xử lí cục bộ trên trình duyệt — dữ liệu điểm và nhận xét không gửi ra dịch vụ ngoài. Trước mỗi lần nhập hoặc xóa mẫu, Bộ Não tự tạo bản sao lưu và kiểm tra đọc lại bộ nhớ trước khi xác nhận.</p>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
  <button class="btn" id="backupJson" type="button">Sao lưu tệp JSON</button>
  <button class="btn ghost" id="undoBtn" type="button" ${lastBk?"":"disabled"} title="${lastBk?esc(lastBk.reason+" · "+CORE.formatDateTimeVN(lastBk.createdAt)):"Chưa có bản sao lưu"}">Hoàn tác (${BACKUPS.length})</button>
- <button class="btn danger" id="delSample" type="button" ${A.isSampleTopics?"":"disabled"}>Xóa dữ liệu mẫu</button>
+ <button class="btn danger" id="delSample" type="button" ${(STORE.topicMeta&&STORE.topicMeta.sourceCode==="mau"&&STORE.students.length)?"":"disabled"}>Xóa dữ liệu mẫu</button>
  <button class="btn ghost" id="restoreSample" type="button">Khôi phục mẫu 708 em</button>
  <button class="btn ghost" id="tpl8" type="button">Mẫu CSV 8 chủ đề</button>
  <button class="btn ghost" id="tpl003" type="button">Mẫu CSV định kỳ 003</button>
  <button class="btn ghost" id="exportStats" type="button">Xuất Excel chuẩn</button></div>
+ ${restoreConfirmHTML}
  ${lastBk?`<p style="color:var(--mut);font-size:13.5px;margin-top:10px">Bản hoàn tác gần nhất: <b>${esc(lastBk.reason)}</b> (${esc(CORE.formatDateTimeVN(lastBk.createdAt))})</p>`:""}
  <p id="msg" style="margin-top:12px;font-weight:800;color:var(--vangtext)">${esc(flashMsg)}</p></section>
  <section class="card"><h2>Chọn tệp CSV / JSON chuẩn tule-bo-nao</h2>
  <label class="f" for="file">Chọn tệp để kiểm tra và xem trước</label><input type="file" id="file" accept=".csv,.json,text/csv,application/json">
- <p style="color:var(--mut);line-height:1.6;margin-top:12px">Hỗ trợ Pha 1: <b>002 Ngân hàng câu hỏi</b> (<code>question-bank-summary</code>), <b>003 Sổ đánh giá Tin học</b> (<code>student-scores</code> theo năm học & từng kỳ), <b>CSV/JSON 8 chủ đề</b>, <b>CSV định kỳ</b> và <b>tệp sao lưu Mạch Ngọc</b>. Giữ nguyên điểm trống và <b>Miễn</b>, không đổi thành 0.</p></section></div>
+ <p style="color:var(--mut);line-height:1.6;margin-top:12px">Hỗ trợ Pha 1: <b>002 Ngân hàng câu hỏi</b> (<code>question-bank-summary</code>), <b>003 Sổ đánh giá Tin học</b> (<code>student-scores</code> theo năm học & từng kỳ), <b>CSV/JSON 8 chủ đề</b>, <b>CSV định kỳ</b> và <b>tệp sao lưu Mạch Ngọc</b>. Giữ nguyên điểm trống và <b>Miễn</b>, từ chối nguồn giả danh hoặc sai phiên bản.</p></section></div>
  <div id="importPreview">${renderPreviewPanel(PENDING_PREVIEW)}</div>
  <section class="card" style="margin-top:16px"><h2>Nguồn đã nhận diện trong lõi</h2>${sourceCardsHTML()}</section>
  ${(STORE.importLog&&STORE.importLog.length)?`<section class="card" style="margin-top:16px"><h2>Nhật ký nhập gần đây</h2>
   <div style="overflow-x:auto"><table><thead><tr><th>Thời điểm</th><th>Nguồn</th><th>Năm học</th><th>Trạng thái</th><th>Tóm tắt</th></tr></thead><tbody>
    ${STORE.importLog.slice(0,8).map(l=>`<tr><td>${esc(CORE.formatDateTimeVN(l.importedAt))}</td><td><b>${esc(l.sourceCode)}</b></td><td>${esc(l.schoolYear||"—")}</td><td><span class="pill ${l.status==="reimport"?"vang":"ngoc"}">${l.status==="reimport"?"Nhập lặp":l.status==="restored"?"Khôi phục":"Đã nhập"}</span></td><td>${esc(l.summary)}</td></tr>`).join("")}
   </tbody></table></div></section>`:""}`);
+ bindStorageErrorBanner(()=>pageNhap());
 
  $("#backupJson").onclick=()=>{
   const payload=CORE.createBackupExport(STORE);
@@ -1219,35 +1442,88 @@ function pageNhap(flashMsg=""){
  $("#undoBtn").onclick=()=>{
   const res=CORE.undoBackup(BACKUPS);
   if(!res){$("#msg").textContent="Chưa có bản sao lưu nào để hoàn tác.";return;}
-  STORE=res.restoredStore;BACKUPS=res.remainingBackups;
-  saveStore(STORE);saveBackups(BACKUPS);PENDING_PREVIEW=null;refreshAnalysis();
+  const tx=persistStoreChange(res.restoredStore,null,res.remainingBackups);
+  if(!tx.ok){pageNhap("Không thể lưu trạng thái hoàn tác vào bộ nhớ trình duyệt — dữ liệu hiện tại vẫn giữ nguyên.");return;}
+  PENDING_PREVIEW=null;PENDING_RESTORE_SAMPLE=false;
   pageNhap(`Đã hoàn tác về mốc "${res.backupMeta.reason}" (${CORE.formatDateTimeVN(res.backupMeta.createdAt)}).`);
  };
  $("#delSample").onclick=()=>{
   const res=CORE.clearSampleOnly(STORE);
-  BACKUPS=CORE.pushBackup(BACKUPS,res.backupSnapshot);
-  STORE=res.store;saveStore(STORE);saveBackups(BACKUPS);PENDING_PREVIEW=null;refreshAnalysis();
+  const tx=persistStoreChange(res.store,res.backupSnapshot);
+  if(!tx.ok){pageNhap("Không thể lưu thay đổi do bộ nhớ trình duyệt đầy — dữ liệu cũ giữ nguyên.");return;}
+  PENDING_PREVIEW=null;PENDING_RESTORE_SAMPLE=false;
   pageNhap("Đã xóa dữ liệu mẫu 8 chủ đề (giữ nguyên nguồn 002 và 003 đã nhập). Bấm Hoàn tác nếu cần khôi phục.");
  };
  $("#restoreSample").onclick=()=>{
-  const res=CORE.restoreSampleData(STORE);
-  BACKUPS=CORE.pushBackup(BACKUPS,res.backupSnapshot);
-  STORE=res.store;saveStore(STORE);saveBackups(BACKUPS);PENDING_PREVIEW=null;refreshAnalysis();
+  const check=CORE.restoreSampleData(STORE,{confirmed:false});
+  if(!check.ok&&check.requiresConfirmation){
+   PENDING_RESTORE_SAMPLE=true;
+   pageNhap("Đang có dữ liệu thật — vui lòng xác nhận riêng ở khung màu đỏ nếu vẫn muốn khôi phục dữ liệu mẫu 708 em.");
+   return;
+  }
+  const tx=persistStoreChange(check.store,check.backupSnapshot);
+  if(!tx.ok){pageNhap("Không thể lưu dữ liệu mẫu do bộ nhớ trình duyệt đầy — dữ liệu cũ giữ nguyên.");return;}
+  PENDING_PREVIEW=null;PENDING_RESTORE_SAMPLE=false;
   pageNhap("Đã khôi phục dữ liệu mẫu 708 em (nguồn 002 và 003 vẫn được giữ nguyên).");
  };
+ const cRestore=$("#confirmRestoreSample"),xRestore=$("#cancelRestoreSample");
+ if(xRestore)xRestore.onclick=()=>{PENDING_RESTORE_SAMPLE=false;pageNhap("Đã hủy khôi phục mẫu — dữ liệu thật không thay đổi.");};
+ if(cRestore)cRestore.onclick=()=>{
+  const res=CORE.restoreSampleData(STORE,{confirmed:true});
+  const tx=persistStoreChange(res.store,res.backupSnapshot);
+  if(!tx.ok){PENDING_RESTORE_SAMPLE=false;pageNhap("Không thể lưu dữ liệu mẫu do bộ nhớ trình duyệt đầy — dữ liệu cũ giữ nguyên.");return;}
+  PENDING_PREVIEW=null;PENDING_RESTORE_SAMPLE=false;
+  pageNhap("Đã xác nhận khôi phục dữ liệu mẫu 708 em (bản cũ đã được sao lưu để hoàn tác).");
+ };
+
  $("#tpl8").onclick=()=>download("mau-nhap-8-chu-de.csv","ma,ten,lop,nam_hoc,"+TOPICS.join(",")+"\nHS001,Nguyễn Minh An,3/1,2026-2027,80,78,,70,68,82,64,76\nHS002,Trần Thu Hà,3/1,2026-2027,Miễn,Miễn,Miễn,Miễn,Miễn,Miễn,Miễn,Miễn\n");
  $("#tpl003").onclick=()=>download("mau-nhap-dinh-ky-003.csv","ma,ten,lop,nam_hoc,ky,diem10,muc,mien,nguon\nhs-3-1-1,Nguyễn Gia Bảo (mẫu),3/1,2026-2027,CKHKI,9,HTT,false,002\nhs-3-1-2,Lê Ngọc Lan (mẫu),3/1,2026-2027,CKHKI,,HT,false,002\nhs-3-1-3,Trần Minh Khôi (mẫu),3/1,2026-2027,CKHKI,,MIEN,true,\n");
  $("#exportStats").onclick=exportExcel;
 
  const bindPreviewButtons=()=>{
   const okBtn=$("#confirmImport"),cancelBtn=$("#cancelImport");
+  const repChk=$("#optReplaceMode"),repBox=$("#replaceConfirmBox"),repConf=$("#optConfirmReplace");
+  const syncReplaceUI=()=>{
+   if(!okBtn)return;
+   if(repChk&&repChk.checked){
+    if(repBox)repBox.style.display="";
+    okBtn.textContent="Xác nhận THAY TOÀN BỘ năm học (tự sao lưu trước)";
+    okBtn.disabled=!(PENDING_PREVIEW&&PENDING_PREVIEW.ok&&repConf&&repConf.checked);
+   }else{
+    if(repBox)repBox.style.display="none";
+    if(repConf)repConf.checked=false;
+    okBtn.textContent="Xác nhận nhập bổ sung (tự sao lưu trước)";
+    okBtn.disabled=!(PENDING_PREVIEW&&PENDING_PREVIEW.ok);
+   }
+  };
+  if(repChk)repChk.onchange=syncReplaceUI;
+  if(repConf)repConf.onchange=syncReplaceUI;
+  syncReplaceUI();
+
   if(cancelBtn)cancelBtn.onclick=()=>{PENDING_PREVIEW=null;pageNhap("Đã hủy xem trước — dữ liệu hiện có không thay đổi.");};
   if(okBtn)okBtn.onclick=()=>{
    if(!PENDING_PREVIEW||!PENDING_PREVIEW.ok)return;
-   const res=CORE.commitImport(STORE,PENDING_PREVIEW);
-   BACKUPS=CORE.pushBackup(BACKUPS,res.backupSnapshot);
-   STORE=res.store;saveStore(STORE);saveBackups(BACKUPS);PENDING_PREVIEW=null;refreshAnalysis();
-   pageNhap(res.summaryMessage);
+   const isReplace=Boolean(repChk&&repChk.checked);
+   const isConfirmed=Boolean(repConf&&repConf.checked);
+   if(isReplace&&!isConfirmed){
+    $("#msg").textContent="Thầy cần đánh dấu xác nhận riêng trước khi thay toàn bộ năm học.";
+    return;
+   }
+   let res;
+   try{
+    res=CORE.commitImport(STORE,PENDING_PREVIEW,{importMode:isReplace?"replace":"merge",confirmReplace:isReplace&&isConfirmed});
+   }catch(err){
+    $("#msg").textContent="Lỗi khi nhập dữ liệu: "+err.message;
+    return;
+   }
+   const tx=persistStoreChange(res.store,res.backupSnapshot);
+   if(!tx.ok){
+    // Giữ nguyên PENDING_PREVIEW và báo lỗi thật kèm nút tải JSON dự phòng
+    pageNhap("LỖI LƯU TRỮ: Nhập dữ liệu CHƯA được lưu vì bộ nhớ trình duyệt đầy. Dữ liệu cũ và bản sao lưu cũ vẫn an toàn — bấm nút tải tệp JSON dự phòng phía trên.");
+    return;
+   }
+   PENDING_PREVIEW=null;PENDING_RESTORE_SAMPLE=false;
+   pageNhap(res.summaryMessage+(tx.warning?" ("+tx.warning+")":""));
   };
  };
  bindPreviewButtons();
@@ -1266,6 +1542,7 @@ function pageNhap(flashMsg=""){
  };
 }
 function pageBaoCao(){
+ const showTopics8=A.hasRealTopics8||(!A.has003&&A.isSampleTopics);
  const methodNote=A.hasTimeSeries
   ? "Đã có chuỗi điểm thật qua nhiều kỳ từ nguồn 003; mọi kịch bản can thiệp ở nhánh Mô phỏng vẫn là mô phỏng tham khảo, không phải dự báo chắc chắn 2 tuần. Tương quan không đồng nghĩa nhân quả."
   : "Chưa có chuỗi thời gian nhiều kỳ thật — các kịch bản can thiệp chỉ gọi là mô phỏng, không khẳng định dự báo 2 tuần. Tương quan thống kê không đồng nghĩa nhân quả.";
@@ -1275,18 +1552,18 @@ function pageBaoCao(){
  <button class="btn" onclick="window.print()">In báo cáo</button>
  <button class="btn ghost" id="dl">Xuất Excel chuẩn</button>
  <a class="btn ghost" href="${L("tong-quan/")}">Về Tổng quan</a></div>
- <h2 style="margin:18px 0 6px">Báo cáo Bộ Não Dữ Liệu Số${UI_FILTER.lop?" · Lớp "+esc(UI_FILTER.lop):""}</h2>
+ <h2 style="margin:18px 0 6px">Báo cáo Bộ Não Dữ Liệu Số${A.selectedYear?" · Năm học "+esc(A.selectedYear):""}${UI_FILTER.lop?" · Lớp "+esc(UI_FILTER.lop):""}</h2>
  <p style="color:var(--mut)">Trường Tiểu học Huỳnh Ngọc Huệ · xuất lúc ${esc(CORE.formatDateTimeVN(new Date().toISOString()))}</p>
  <h3 style="margin:16px 0 6px">Nguồn dữ liệu · Thời điểm cập nhật · Độ phủ</h3>
  ${provenanceStripHTML()}
  <div style="height:14px"></div>${statCards()}
- ${A.has003?periodic003SectionHTML():""}
- ${A.has002?qbank002SectionHTML():""}
- ${A.hasAnyTopics8?`<h3 style="margin:20px 0 8px">Tám mạch chủ đề ${A.isSampleTopics?'<span class="pill vang">Dữ liệu mẫu</span>':'<span class="pill ngoc">Dữ liệu thật</span>'}</h3>${bars(TOPICS,A.topicAvg)}`:""}
+ ${periodic003SectionHTML()}
+ ${qbank002SectionHTML()}
+ ${showTopics8?`<h3 style="margin:20px 0 8px">Tám mạch chủ đề ${A.isSampleTopics?'<span class="pill vang">Dữ liệu mẫu</span>':'<span class="pill ngoc">Dữ liệu thật</span>'} <span class="pill">${esc(A.topics8SchoolYear||"Chưa ghi năm")}</span></h3>${bars(TOPICS,A.topicAvg)}`:""}
  <h3 style="margin:20px 0 8px">Kết luận và lưu ý phương pháp</h3>
  <ol style="line-height:1.75;padding-left:22px">
-  <li>Điểm trống và học sinh thuộc diện <b>Miễn</b> được giữ đúng nghĩa trên toàn bộ bảng biểu và tệp Excel xuất ra — không đổi thành 0.</li>
-  <li>Điểm kiểm tra định kỳ từ <b>003 Sổ đánh giá Tin học</b> lưu tách biệt với điểm 8 chủ đề; Bộ Não tuyệt đối không tự tạo điểm chủ đề.</li>
+  <li>Điểm trống và học sinh thuộc diện <b>Miễn</b> được giữ đúng nghĩa trên toàn bộ bảng biểu và tệp Excel xuất ra — không đổi thành 0 và không gắn điểm kỳ cũ cho kỳ Miễn.</li>
+  <li>Điểm kiểm tra định kỳ từ <b>003 Sổ đánh giá Tin học</b> lưu tách biệt với điểm 8 chủ đề; Bộ Não tuyệt đối không tự tạo điểm chủ đề và không trộn dữ liệu mẫu vào dữ liệu thật.</li>
   <li>${esc(methodNote)}</li>
  </ol></section>`);
  bindFilterBar("bc",pageBaoCao);
@@ -1294,7 +1571,8 @@ function pageBaoCao(){
 }
 function pageCaiDat(){
  shell("Cài đặt bộ não","Mức kính, âm thanh, hoạt ảnh, đồng bộ Drive (QR cục bộ) và ngưỡng cảnh báo nhớ theo từng máy — máy phòng Tin yếu chọn kính Nhẹ (gốc).",
-  `<section class="card"><h2>Thông tin</h2>
+  `${storageErrorBannerHTML()}
+  <section class="card"><h2>Thông tin</h2>
  <div class="author-info">
   <div class="author-photo-col">
    <button type="button" class="avatar-large" id="avatarLarge" title="Chạm để thêm hoặc thay ảnh chân dung" aria-label="Thêm hoặc thay ảnh chân dung tác giả"><span id="avatarLargeInner">${authorPhoto()?`<img src="${authorPhoto()}" alt="Ảnh chân dung tác giả Lê Bảo Tú">`:'Tú'}</span><span class="avatar-cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>
@@ -1326,14 +1604,15 @@ function pageCaiDat(){
 <div class="mn-code-row"><input id="syncCode" type="password" style="padding:12px;border-radius:12px" placeholder="STH1-..." value="${esc(localStorage.getItem('bn008-sync-code')||'')}"><button class="btn ghost" id="toggleCode" type="button">Hiện mã</button></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="syncSave" type="button">Sao lưu lên Drive</button><button class="btn ghost" id="syncLoad" type="button">Khôi phục từ Drive</button><button class="btn ghost" id="syncNewCode" type="button">Tạo mã cầu nối</button><button class="btn ghost" id="syncQr" type="button">Hiện QR nối máy (cục bộ)</button><button class="btn ghost" id="syncGuide" type="button">Hướng dẫn cấp quyền</button></div>
 <div id="syncQrBox" style="margin-top:14px"></div><p id="syncMsg" style="margin-top:12px;font-weight:800;color:var(--vangtext)"></p></section><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><a class="btn" href="${L("canh-bao/")}">Xem cảnh báo theo ngưỡng mới</a><a class="btn ghost" href="${L("")}">Về trang chính</a></div>`);
+ bindStorageErrorBanner(pageCaiDat);
  const seg=(id,key)=>$$(id+" button").forEach(b=>b.onclick=()=>{SETTINGS[key]=b.dataset.v;saveSettings();applySettings();pageCaiDat();});
 
  const syncMsg=t=>{$("#syncMsg").textContent=t};
- const syncCfg=()=>{const url=$("#syncUrl").value.trim(),code=$("#syncCode").value.trim();localStorage.setItem("bn008-sync-url",url);localStorage.setItem("bn008-sync-code",code);return{url,code}};
+ const syncCfg=()=>{const url=$("#syncUrl").value.trim(),code=$("#syncCode").value.trim();try{localStorage.setItem("bn008-sync-url",url);localStorage.setItem("bn008-sync-code",code);}catch(e){}return{url,code}};
  $("#toggleCode").onclick=()=>{const inp=$("#syncCode");const show=inp.type==="password";inp.type=show?"text":"password";$("#toggleCode").textContent=show?"Ẩn mã":"Hiện mã";};
  $("#syncNewCode").onclick=()=>{$("#syncCode").value="STH1-"+Math.random().toString(36).slice(2,8).toUpperCase()+"-"+Math.random().toString(36).slice(2,8).toUpperCase();syncCfg();syncMsg("Đã tạo mã cầu nối. Dán mã này vào Apps Script khi triển khai.")};
  $("#syncSave").onclick=async()=>{const{url,code}=syncCfg();if(!url||!code)return syncMsg("Thiếu địa chỉ Web App hoặc mã cầu nối.");syncMsg("Đang sao lưu lên Drive…");try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"save",code,data:{coreVersion:CORE.CORE_VERSION,store:STORE},settings:SETTINGS,savedAt:new Date().toISOString()})});const j=await r.json();syncMsg(j.ok?"Đã sao lưu lên Drive lúc "+j.savedAt:"Drive báo lỗi: "+(j.error||r.status))}catch(e){syncMsg("Chưa nối được Apps Script. Kiểm tra địa chỉ Web App và quyền Anyone.")}};
- $("#syncLoad").onclick=async()=>{const{url,code}=syncCfg();if(!url||!code)return syncMsg("Thiếu địa chỉ Web App hoặc mã cầu nối.");syncMsg("Đang khôi phục từ Drive…");try{const r=await fetch(url+"?action=load&code="+encodeURIComponent(code));const j=await r.json();if(!j.ok)throw new Error(j.error||r.status);const bk=CORE.createBackupSnapshot(STORE,"Trước khi khôi phục từ Drive");BACKUPS=CORE.pushBackup(BACKUPS,bk);saveBackups(BACKUPS);if(j.data&&j.data.store){STORE=CORE.normalizeStore(j.data.store);}else if(j.data){STORE=CORE.migrateLegacyData(j.data,null);}saveStore(STORE);if(j.settings){Object.assign(SETTINGS,j.settings);saveSettings()}syncMsg("Đã khôi phục bản sao lưu "+j.savedAt+". Đang tải lại…");setTimeout(()=>location.reload(),700)}catch(e){syncMsg("Chưa khôi phục được: "+e.message)}};
+ $("#syncLoad").onclick=async()=>{const{url,code}=syncCfg();if(!url||!code)return syncMsg("Thiếu địa chỉ Web App hoặc mã cầu nối.");syncMsg("Đang khôi phục từ Drive…");try{const r=await fetch(url+"?action=load&code="+encodeURIComponent(code));const j=await r.json();if(!j.ok)throw new Error(j.error||r.status);let nextStore=null;if(j.data&&j.data.store){const err=CORE.validateBackupStoreObject(j.data.store);if(err)throw new Error("Dữ liệu sao lưu trên Drive bị sai cấu trúc: "+err);nextStore=CORE.normalizeStore(j.data.store);}else if(j.data){nextStore=CORE.migrateLegacyData(j.data,null);}else{throw new Error("Không tìm thấy dữ liệu store hợp lệ từ Drive.");}const bk=CORE.createBackupSnapshot(STORE,"Trước khi khôi phục từ Drive");const tx=persistStoreChange(nextStore,bk);if(!tx.ok){pageCaiDat();return;}if(j.settings){Object.assign(SETTINGS,j.settings);saveSettings()}syncMsg("Đã khôi phục bản sao lưu "+j.savedAt+". Đang tải lại…");setTimeout(()=>location.reload(),700)}catch(e){syncMsg("Chưa khôi phục được: "+e.message)}};
  $("#syncGuide").onclick=()=>{syncMsg("Mở script.google.com bằng tài khoản Drive của thầy → Dự án mới → dán Code.gs trong thư mục apps-script → Triển khai → Ứng dụng web → Thực thi: Tôi, Quyền truy cập: Anyone → Cấp quyền Drive → chép địa chỉ /exec dán vào ô trên.")};
  $("#syncQr").onclick=()=>{
   const{url,code}=syncCfg();
@@ -1358,19 +1637,35 @@ function pageCaiDat(){
   const riskCnt=A.has003&&!A.hasRealTopics8?A.periodic.risk.length:A.risk.length;
   $("#setMsg").textContent=`Ngưỡng mới: ${needCnt} em cần hỗ trợ, ${riskCnt} em sát ngưỡng.`};
  $("#kha").oninput=e=>{SETTINGS.nguongKha=+e.target.value;$("#khaVal").textContent=e.target.value;saveSettings();refreshAnalysis();
-  $("#setMsg").textContent=`Ngưỡng khá mới: phát hiện ${A.hidden.length} em hổng ẩn (8 chủ đề).`};
+  const hiddenCnt=(A.hasRealTopics8||(!A.has003&&A.isSampleTopics))?A.hidden.length:0;
+  $("#setMsg").textContent=`Ngưỡng khá mới: phát hiện ${hiddenCnt} em hổng ẩn (8 chủ đề).`};
 }
 function pageEmpty(){
  const name=(BRANCHES.find(([p])=>p===PAGE+"/")||["","Trang chính"])[1];
  shell(name,"Bộ não chưa có nguồn dữ liệu nào để phân tích.",
- `<section class="card"><h2>Chưa có dữ liệu</h2>
+ `${storageErrorBannerHTML()}
+ <section class="card"><h2>Chưa có dữ liệu</h2>
  <p style="color:var(--mut);line-height:1.65;margin:8px 0 14px">Nhập tệp CSV/JSON chuẩn tule-bo-nao (002, 003 hoặc 8 chủ đề) ở nhánh Nhập dữ liệu, hoàn tác bản sao lưu trước đó, hoặc khôi phục dữ liệu mẫu 708 em. Cài đặt vẫn mở bình thường.</p>
  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="${L("nhap-du-lieu/")}">Nhập dữ liệu thật</a>
  ${BACKUPS.length?`<button class="btn ghost" id="undoEmpty" type="button">Hoàn tác gần nhất</button>`:""}
  <button class="btn ghost" id="restoreEmpty" type="button">Khôi phục mẫu 708 em</button>
  <a class="btn ghost" href="${L("cai-dat/")}">Mở Cài đặt</a></div></section>`);
- $("#restoreEmpty").onclick=()=>{const r=CORE.restoreSampleData(STORE);BACKUPS=CORE.pushBackup(BACKUPS,r.backupSnapshot);STORE=r.store;saveStore(STORE);saveBackups(BACKUPS);location.reload();};
- const u=$("#undoEmpty");if(u)u.onclick=()=>{const r=CORE.undoBackup(BACKUPS);if(r){STORE=r.restoredStore;BACKUPS=r.remainingBackups;saveStore(STORE);saveBackups(BACKUPS);location.reload();}};
+ bindStorageErrorBanner(pageEmpty);
+ $("#restoreEmpty").onclick=()=>{
+  const r=CORE.restoreSampleData(STORE,{confirmed:true});
+  const tx=persistStoreChange(r.store,r.backupSnapshot);
+  if(!tx.ok){pageEmpty();return;}
+  location.reload();
+ };
+ const u=$("#undoEmpty");
+ if(u)u.onclick=()=>{
+  const r=CORE.undoBackup(BACKUPS);
+  if(r){
+   const tx=persistStoreChange(r.restoredStore,null,r.remainingBackups);
+   if(!tx.ok){pageEmpty();return;}
+   location.reload();
+  }
+ };
 }
 addEventListener("storage",e=>{if(e.key==="bn008-settings"||e.key===STORE_KEY||e.key===BACKUP_KEY||e.key==="bn008-data")location.reload();});
 const PAGES={home:pageHome,"tong-quan":pageTongQuan,"lop":pageLop,"hoc-sinh":pageHocSinh,"chu-de":pageChuDe,"canh-bao":pageCanhBao,"du-bao":pageDuBao,"nhap-du-lieu":pageNhap,"bao-cao":pageBaoCao,"cai-dat":pageCaiDat};
