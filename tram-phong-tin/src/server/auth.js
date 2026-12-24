@@ -32,9 +32,10 @@ const LOCKOUT_MS = 60_000;
  *   device tokens become immediately invalid (both live and after Hub restart).
  */
 class AuthManager {
-  constructor({ signingSecret = null, storageDir = null, hubBindHost = "127.0.0.1", allowedLanCidrs = null } = {}) {
+  constructor({ signingSecret = null, storageDir = null, hubBindHost = "127.0.0.1", allowedLanCidrs = null, allowLoopbackEndpoint = true } = {}) {
     this.storageDir = storageDir ? path.resolve(storageDir) : null;
     this.hubBindHost = hubBindHost;
+    this.allowLoopbackEndpoint = Boolean(allowLoopbackEndpoint);
     this.allowedLanCidrs = Array.isArray(allowedLanCidrs) ? [...allowedLanCidrs] : null;
     this.signingSecret = signingSecret || this._loadOrCreateSigningSecret() || randomSecret(32);
     this.users = new Map();
@@ -241,6 +242,14 @@ class AuthManager {
     return null;
   }
 
+  validateEndpoint(endpointHost) {
+    return validateApprovedDeviceEndpointHost(endpointHost, {
+      hubBindHost: this.hubBindHost,
+      allowedLanCidrs: this.allowedLanCidrs,
+      allowLoopbackEndpoint: this.allowLoopbackEndpoint
+    });
+  }
+
   issueEnrollmentCode({
     roomId,
     deviceId,
@@ -249,10 +258,7 @@ class AuthManager {
     ttlSeconds = 600,
     approvedBy = "teacher"
   }) {
-    const check = validateApprovedDeviceEndpointHost(endpointHost, {
-      hubBindHost: this.hubBindHost,
-      allowedLanCidrs: this.allowedLanCidrs
-    });
+    const check = this.validateEndpoint(endpointHost);
     if (!check.ok) {
       const err = new Error(check.error);
       err.status = 400;
@@ -357,10 +363,7 @@ class AuthManager {
     // Strict Teacher-Approved Endpoint Binding:
     // Student device can NEVER change or redirect endpoint_host away from what teacher approved!
     const approvedHost = rec.endpoint_host || "127.0.0.1";
-    const approvedCheck = validateApprovedDeviceEndpointHost(approvedHost, {
-      hubBindHost: this.hubBindHost,
-      allowedLanCidrs: this.allowedLanCidrs
-    });
+    const approvedCheck = this.validateEndpoint(approvedHost);
     if (!approvedCheck.ok) {
       return { ok: false, status: 403, error_code: approvedCheck.error_code, error: approvedCheck.error };
     }
@@ -479,6 +482,10 @@ class AuthManager {
       const reg = this.registeredDevices.get(`${res.payload.room_id}:${res.payload.device_id}`);
       if (!reg || reg.revoked) {
         return { ok: false, status: 401, error: "Thiết bị chưa đăng ký hoặc đã bị thu hồi quyền." };
+      }
+      // Previously persisted simulation credentials cannot be reused on physical LAN.
+      if (!this.validateEndpoint(reg.endpoint_host || "127.0.0.1").ok) {
+        return { ok: false, status: 401, error: "Địa chỉ máy đã ghép không còn thuộc phạm vi mạng an toàn; cần GV ghép lại." };
       }
       const expectedCv = typeof reg.credential_version === "number" ? reg.credential_version : 1;
       if (res.payload.cv !== expectedCv) {

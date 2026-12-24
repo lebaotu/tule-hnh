@@ -172,7 +172,8 @@ class LanHubServer {
       signingSecret,
       storageDir,
       hubBindHost: this.host,
-      allowedLanCidrs: this.allowedLanCidrs
+      allowedLanCidrs: this.allowedLanCidrs,
+      allowLoopbackEndpoint: datasetKind === "synthetic" && isLoopbackHost(this.host)
     });
     this.store = new ClassroomStore({ datasetKind, storageDir });
     this.audit = new AuditLogger({ filePath: auditFilePath });
@@ -233,15 +234,15 @@ class LanHubServer {
   }
 
   resolveAdapterTargets(roomId, deviceObjectsOrIds) {
-    return deviceObjectsOrIds.map((item) => {
+    const simulation = this.auth.allowLoopbackEndpoint && isLoopbackHost(this.host);
+    return deviceObjectsOrIds.flatMap((item) => {
       const deviceId = typeof item === "string" ? item : item.device_id;
-      const room = this.store.getRoom(roomId);
-      const dev = room && room.devices.get(deviceId);
-      const host =
-        (dev && dev.endpoint_host) ||
-        this.auth.getDeviceEndpointHost(roomId, deviceId) ||
-        "127.0.0.1";
-      return { device_id: deviceId, host };
+      // On physical LAN only use an approved registration. In particular, never
+      // turn a missing/stale target into the teacher's own loopback address.
+      const approvedHost = this.auth.getDeviceEndpointHost(roomId, deviceId);
+      const host = approvedHost || (simulation ? "127.0.0.1" : null);
+      if (!host || !this.auth.validateEndpoint(host).ok) return [];
+      return [{ device_id: deviceId, host }];
     });
   }
 
@@ -267,6 +268,15 @@ class LanHubServer {
 
     if (isSafeRelease) {
       return { ok: true, targets: rawTargets, skippedRevoked: [] };
+    }
+    // Real LAN cannot dispatch to an unregistered/invalid target. Safe releases
+    // still clear local state, with the adapter target list filtered separately.
+    if ((!this.auth.allowLoopbackEndpoint || !isLoopbackHost(this.host)) &&
+        this.resolveAdapterTargets(room.room_id, rawTargets).length !== rawTargets.length) {
+      return {
+        ok: false, status: 403, error_code: "DEVICE_ENDPOINT_NOT_APPROVED",
+        error: "Có máy chưa được ghép đúng địa chỉ LAN; chỉ chọn các máy đã được giáo viên phê duyệt."
+      };
     }
 
     const revokedTargets = [];
