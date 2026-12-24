@@ -396,3 +396,28 @@ body.access-locked #app{visibility:hidden}
 .author-meta{flex:1 1 260px;min-width:0;color:var(--mut);line-height:1.65}
 .author-meta b{color:var(--ink)}
 @media(max-width:560px){.author-photo-col{width:112px}.avatar-large{width:96px;height:96px;font-size:32px}}
+
+/* Lõi dữ liệu Pha 1 — thẻ nguồn, xem trước nhập, lọc năm học/lớp, QR cục bộ */
+.mn-meta-strip{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-top:10px}
+.mn-meta-item{flex:1 1 240px;padding:12px 14px;border-radius:16px 16px 16px 5px;border:1px solid var(--line);background:var(--card2)}
+.mn-meta-item b{display:block;font-size:14.5px;color:var(--ink)}
+.mn-meta-item small{display:block;color:var(--mut);font-weight:700;line-height:1.45;margin-top:3px}
+.mn-meta-item small b{display:inline;font-size:inherit;color:var(--ink)}
+.mn-filter-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;align-items:end;margin:12px 0 4px}
+.mn-filter-bar label.f{margin:0 0 5px;font-size:13.5px}
+.mn-notice{padding:12px 15px;border-radius:14px 14px 14px 5px;border:1px solid var(--line);border-left:5px solid var(--vang);background:var(--card2);color:var(--ink);font-size:14.5px;line-height:1.55;margin:12px 0}
+.mn-notice.ok{border-left-color:var(--ngoc)}
+.mn-notice.err{border-left-color:var(--do)}
+.mn-kpi-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.mn-kpi{padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:13.5px;font-weight:800;color:var(--ink)}
+.mn-issue-list{max-height:220px;overflow:auto;margin:8px 0;padding-left:20px;line-height:1.55;font-size:13.5px;color:var(--mut)}
+.mn-issue-list li{margin:4px 0}
+.mn-issue-list b{color:var(--ink)}
+.mn-qr-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:8px;padding:14px;border-radius:18px;background:#fff;color:#111;border:1px solid var(--line)}
+.mn-qr-wrap svg{width:220px;height:220px;display:block}
+.mn-code-row{display:flex;gap:8px;align-items:center}
+.mn-code-row input{flex:1 1 auto;min-width:0}
+.mn-code-row .btn{flex:0 0 auto;white-space:nowrap}
+.pill.muted{color:var(--mut);border-color:var(--line)}
+.btn[disabled]{opacity:.52;cursor:not-allowed;transform:none!important}
+
