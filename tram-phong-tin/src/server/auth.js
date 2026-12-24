@@ -117,7 +117,21 @@ class AuthManager {
   revokeDevice(roomId, deviceId) {
     const key = `${roomId}:${deviceId}`;
     const reg = this.registeredDevices.get(key);
-    if (reg) reg.revoked = true;
+    if (reg) {
+      reg.revoked = true;
+    } else {
+      this.registeredDevices.set(key, {
+        room_id: roomId,
+        device_id: deviceId,
+        revoked: true,
+        revoked_at: new Date().toISOString()
+      });
+    }
+  }
+
+  isDeviceRevoked(roomId, deviceId) {
+    const reg = this.registeredDevices.get(`${roomId}:${deviceId}`);
+    return Boolean(reg && reg.revoked);
   }
 
   createConfirmation({ actorId, roomId, action, targetKey, warningMessage = "" }) {

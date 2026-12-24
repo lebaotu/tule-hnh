@@ -5,7 +5,7 @@
 
 ---
 
-## 1. Ma trận kiểm thử tự động hồi quy (`tests/core.test.js` + `tests/hardening.test.js` — 17/17 PASS × 5 lần liên tiếp = 85/85, 0 lỗi, 0 race)
+## 1. Ma trận kiểm thử tự động hồi quy (`tests/core.test.js` + `tests/hardening.test.js` — 19/19 PASS × 5 lần liên tiếp = 95/95, 0 lỗi, 0 race)
 
 ### 1.1. Bộ kiểm thử lõi gốc (`tests/core.test.js` — 12/12 PASS)
 
@@ -24,7 +24,7 @@
 | **TC12** | Liên thông Mạch Ngọc / 001: gói v1 đủ 11 trường chuẩn; `AntiStaleWatermarkGuard` chặn gói `seq` cũ và chặn trộn `synthetic`/`production` | Schema validator + Watermark guard | **PASS (5/5)** |
 | **TC13** | Tiến trình hệ điều hành độc lập (`src/agent/run-agent.js`) khởi chạy qua `child_process.spawn`, đăng ký & kết nối TCP thật tới `LanHubServer` | Real Linux OS child process | **PASS (5/5)** |
 
-### 1.2. Bộ kiểm thử khắc phục 5 hạng mục nghiệm thu của D (`tests/hardening.test.js` — 5/5 PASS)
+### 1.2. Bộ kiểm thử khắc phục các hạng mục nghiệm thu của D (`tests/hardening.test.js` — 7/7 PASS)
 
 | Mã TC | Hạng mục của D được kiểm chứng | Kết quả (5/5 lần chạy) |
 |---|---|---|
@@ -33,6 +33,8 @@
 | **D3** | Thu hồi quyền (`revoke`) đóng ngay luồng SSE đang mở (`closed_sse_streams >= 1`) và chặn lệnh kế tiếp (`401`); heartbeat `401`/`403` và HTTP timeout thật (tarpit server) tự mở khóa + bỏ focus + dừng chia sẻ; cả kết thúc tiết (`ket_thuc`) và chuyển phiên (`/session/new`) đều giải phóng thực ở Hub + Adapter + Agent và vô hiệu hóa token phiên cũ (`403`) | **PASS (5/5)** |
 | **D4** | Tách `desired_state` (kèm `desired_state_version`) và `reported_state` (kèm `applied_state_version`), có `POST /commands/:id/ack`; tiêm heartbeat cũ (`heartbeat_seq` / `applied_state_version` thấp hơn) bị bỏ qua (`stale_state_ignored: true`), không ghi đè trạng thái mới | **PASS (5/5)** |
 | **D5** | Bootstrap mẫu (`/api/v1/auth/teacher-session`) bắt buộc loopback + `synthetic` (trả `403` khi `datasetKind === "production"`); chặn bind LAN thực (`192.168.x.x`, `10.x.x.x`) ngay cả khi đặt `ALLOW_LAN_BIND=1` vì chưa có TLS + auth thật; watermark liên thông bền vững trên đĩa qua restart và chặn gói chéo phòng (`403`) | **PASS (5/5)** |
+| **D6** | Thiết bị đã `revoke` (`M01`) bị chặn `lock`/`focus_on`/`notice`/`screenshare/start` (`403 DEVICE_REVOKED`) **TRƯỚC khi gọi adapter** (`adapter.history.length` không tăng, trạng thái adapter giữ nguyên `unlocked`/`idle`); lệnh nhóm/phòng tự loại `M01` (`skipped_revoked`) và áp dụng đúng cho máy hợp lệ còn lại (`M02`); thao tác giải phóng an toàn (`unlock`/`focus_off`/`screenshare/stop`) vẫn được phép | **PASS (5/5)** |
+| **D7** | Sau `stage = ket_thuc` (`session.active = false`), chặn `lock`/`focus_on`/`notice`/`power_shutdown`/`commands/confirm`/`screenshare/start` (`409 SESSION_INACTIVE`) **TRƯỚC khi gọi adapter** (adapter & agent đều giữ `unlocked`/`idle`); vẫn cho phép `unlock`/`focus_off`/`screenshare/stop` an toàn và mở lại bình thường khi kích hoạt lại phiên | **PASS (5/5)** |
 
 ---
 
@@ -48,17 +50,17 @@ Chi tiết đầy đủ lưu tại [`evidence/loadtest-40-report.json`](./eviden
 
 | Kịch bản tải | Số lượt | Trung bình (ms) | p50 (ms) | **p95 (ms)** | p99 (ms) | Max (ms) |
 |---|---:|---:|---:|---:|---:|---:|
-| Đăng ký 40 máy (`enrollment`) | 40 | 1.76 | 1.45 | **3.36** | 4.97 | 4.97 |
-| Heartbeat đồng thời 40 máy × 10 vòng | 400 | 38.89 | 33.72 | **80.03** | 92.17 | 94.72 |
-| Gửi lệnh toàn phòng 40 máy (`commands_all40`) | 12 | 1.93 | 1.70 | **3.90** | 3.90 | 3.90 |
-| Xác nhận gói học liệu 64 KB có ghi đĩa (`package_ack_40`) | 40 | 225.83 | 226.00 | **228.66** | 228.95 | 228.95 |
-| Nộp bài 32 KB đồng thời 40 máy có `fsync` đĩa (`submission_32kb_40`) | 40 | 663.21 | 660.87 | **667.75** | 668.10 | 668.10 |
-| Bão thử lại trùng khóa 40 máy (`idempotent_retry_40`) | 40 | 53.11 | 55.27 | **56.58** | 56.87 | 56.87 |
+| Đăng ký 40 máy (`enrollment`) | 40 | 1.91 | 1.51 | **3.70** | 5.61 | 5.61 |
+| Heartbeat đồng thời 40 máy × 10 vòng | 400 | 36.83 | 34.59 | **58.99** | 66.86 | 69.03 |
+| Gửi lệnh toàn phòng 40 máy (`commands_all40`) | 12 | 2.29 | 2.08 | **4.75** | 4.75 | 4.75 |
+| Xác nhận gói học liệu 64 KB có ghi đĩa (`package_ack_40`) | 40 | 246.86 | 247.13 | **251.60** | 252.40 | 252.40 |
+| Nộp bài 32 KB đồng thời 40 máy có `fsync` đĩa (`submission_32kb_40`) | 40 | 724.29 | 721.94 | **729.69** | 730.05 | 730.05 |
+| Bão thử lại trùng khóa 40 máy (`idempotent_retry_40`) | 40 | 59.59 | 57.12 | **63.09** | 63.54 | 63.54 |
 
 - **Tài nguyên đo được (Hub + driver tạo tải 40 client):**
-  - Tổng thời gian kịch bản: **1774.03 ms**
-  - Peak RSS RAM: **101.58 MB**
-  - CPU tiến trình: **1439.67 ms** (81.15% trên 1 lõi).
+  - Tổng thời gian kịch bản: **1870.98 ms**
+  - Peak RSS RAM: **102.31 MB**
+  - CPU tiến trình: **1453.58 ms** (77.69% trên 1 lõi).
 
 ---
 

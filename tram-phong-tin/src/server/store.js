@@ -118,6 +118,7 @@ class ClassroomStore {
         group_label: seat.group_label,
         status: "offline",
         registered: false,
+        revoked: false,
         runtime_mode: "unregistered",
         simulated: true,
         // Separated Desired State (Hub command plane) vs Reported State (Agent ACK/heartbeat plane)
@@ -364,6 +365,7 @@ class ClassroomStore {
     const dev = room.devices.get(deviceId);
     if (!dev) return null;
     dev.registered = true;
+    dev.revoked = false;
     dev.agent_version = agentVersion;
     dev.runtime_mode = runtimeMode;
     dev.simulated = runtimeMode !== "veyon_endpoint";
@@ -371,6 +373,16 @@ class ClassroomStore {
     dev.last_seen = new Date().toISOString();
     dev.last_seen_ms = Date.now();
     dev.last_heartbeat_seq = 0;
+    return dev;
+  }
+
+  markRevoked(roomId, deviceId) {
+    const room = this.getRoom(roomId);
+    if (!room) return null;
+    const dev = room.devices.get(deviceId);
+    if (!dev) return null;
+    dev.revoked = true;
+    dev.status = "offline";
     return dev;
   }
 

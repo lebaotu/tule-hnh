@@ -635,4 +635,228 @@ describe("Kiểm thử khắc phục 5 hạng mục nghiệm thu độc lập c�
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it("D6: Thiết bị đã revoke bị chặn lock/focus/notice/chia sẻ TRƯỚC khi gọi adapter; nhóm/phòng bỏ qua máy revoked và giữ đúng phạm vi còn lại; thao tác giải phóng an toàn vẫn cho phép", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tram-d6-"));
+    const adapter = new MockControlAdapter();
+    const hub = new LanHubServer({
+      host: "127.0.0.1",
+      port: 0,
+      adapter,
+      storageDir: path.join(tmpDir, "hub-data"),
+      datasetKind: "synthetic"
+    });
+    const info = await hub.start();
+
+    try {
+      const login = await httpJson(`${info.url}/api/v1/auth/teacher-session`, "POST", null, { room_id: "ROOM-DEMO-01" });
+      const teacherToken = login.data.token;
+
+      async function makeAgent(deviceId) {
+        const c = await httpJson(`${info.url}/api/v1/auth/enrollment-code`, "POST", teacherToken, {
+          room_id: "ROOM-DEMO-01",
+          device_id: deviceId
+        });
+        const ag = new StudentAgent({
+          hubUrl: info.url,
+          roomId: "ROOM-DEMO-01",
+          deviceId,
+          vaultDir: path.join(tmpDir, `vault-${deviceId}`),
+          heartbeatIntervalMs: 5000
+        });
+        await ag.enroll(c.data.enrollment_code);
+        ag.startLoops();
+        await ag.sendHeartbeat();
+        assert.equal(await waitFor(() => ag.sseConnected, 2000), true);
+        return ag;
+      }
+
+      const agM01 = await makeAgent("M01");
+      const agM02 = await makeAgent("M02");
+
+      // Lock M01 first, then revoke M01 -> SSE closes, agent & adapter unlock
+      await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/commands`, "POST", teacherToken, {
+        action: "lock",
+        target_scope: { mode: "single", device_ids: ["M01"] }
+      });
+      assert.equal(await waitFor(() => agM01.lockState === "locked_screen", 2000), true);
+
+      const rev = await httpJson(`${info.url}/api/v1/auth/revoke`, "POST", teacherToken, {
+        room_id: "ROOM-DEMO-01",
+        device_id: "M01"
+      });
+      assert.equal(rev.status, 200);
+      assert.equal(await waitFor(() => !agM01.sseConnected && agM01.lockState === "unlocked", 2000), true);
+      assert.equal(adapter.virtualState.get("M01").lock_state, "unlocked");
+
+      const callsBeforeBlocked = adapter.history.length;
+
+      // Direct lock / focus_on / notice / screenshare on revoked M01 -> MUST BE REJECTED (403) WITHOUT calling adapter!
+      for (const action of ["lock", "focus_on", "notice"]) {
+        const res = await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/commands`, "POST", teacherToken, {
+          action,
+          target_scope: { mode: "single", device_ids: ["M01"] },
+          params: action === "notice" ? { message: "Blocked" } : {}
+        });
+        assert.equal(res.status, 403, `Hành động '${action}' lên M01 đã revoke phải bị chặn 403`);
+        assert.equal(res.data.error_code, "DEVICE_REVOKED");
+      }
+
+      const shareRevoked = await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/screenshare/start`, "POST", teacherToken, {
+        mode: "broadcast_teacher",
+        target_scope: { mode: "single", device_ids: ["M01"] },
+        ttl_sec: 120
+      });
+      assert.equal(shareRevoked.status, 403);
+      assert.equal(shareRevoked.data.error_code, "DEVICE_REVOKED");
+
+      // Adapter MUST NOT have been called at all, and M01 adapter state MUST remain unlocked & idle!
+      assert.equal(adapter.history.length, callsBeforeBlocked, "Adapter không được bị gọi khi lệnh lên máy revoked bị chặn");
+      assert.equal(adapter.virtualState.get("M01").lock_state, "unlocked");
+      assert.equal(adapter.virtualState.get("M01").focus_mode, false);
+      assert.equal(adapter.virtualState.get("M01").screen_share_state, "idle");
+
+      // Group command on TO-1 (contains revoked M01 + valid M02): skips M01, applies cleanly to M02!
+      const grpFocus = await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/commands`, "POST", teacherToken, {
+        action: "focus_on",
+        target_scope: { mode: "group", group_id: "TO-1" }
+      });
+      assert.equal(grpFocus.status, 200);
+      assert.equal(grpFocus.data.targets.includes("M01"), false, "M01 đã revoke không được có trong targets");
+      assert.equal(grpFocus.data.targets.includes("M02"), true, "M02 hợp lệ vẫn phải nhận lệnh nhóm");
+      assert.deepEqual(grpFocus.data.skipped_revoked, ["M01"]);
+      assert.equal(await waitFor(() => agM02.focusMode === true, 2000), true);
+      assert.equal(adapter.virtualState.get("M01").lock_state, "unlocked");
+      assert.equal(adapter.virtualState.get("M02").lock_state, "focus_mode");
+
+      // Broadcast to 'all' skips M01 and shares cleanly to M02
+      const shareAll = await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/screenshare/start`, "POST", teacherToken, {
+        mode: "broadcast_teacher",
+        target_scope: { mode: "all" },
+        ttl_sec: 120
+      });
+      assert.equal(shareAll.status, 200);
+      assert.equal(shareAll.data.screenshare.targets.includes("M01"), false);
+      assert.equal(shareAll.data.screenshare.targets.includes("M02"), true);
+      assert.equal(adapter.virtualState.get("M01").screen_share_state, "idle");
+
+      // Safe release actions (unlock / focus_off / screenshare stop) STILL allowed on revoked M01 or room when needed
+      const safeUnlockM01 = await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/commands`, "POST", teacherToken, {
+        action: "unlock",
+        target_scope: { mode: "single", device_ids: ["M01"] }
+      });
+      assert.equal(safeUnlockM01.status, 200);
+      const safeStop = await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/screenshare/stop`, "POST", teacherToken, {});
+      assert.equal(safeStop.status, 200);
+
+      agM01.stop();
+      agM02.stop();
+    } finally {
+      await hub.stop();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("D7: Sau stage ket_thuc (phiên không active), chặn lock/focus/notice/chia sẻ/confirm TRƯỚC khi gọi adapter; vẫn cho phép unlock/focus_off/stop_share an toàn", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tram-d7-"));
+    const adapter = new MockControlAdapter();
+    const hub = new LanHubServer({
+      host: "127.0.0.1",
+      port: 0,
+      adapter,
+      storageDir: path.join(tmpDir, "hub-data"),
+      datasetKind: "synthetic"
+    });
+    const info = await hub.start();
+
+    try {
+      const login = await httpJson(`${info.url}/api/v1/auth/teacher-session`, "POST", null, { room_id: "ROOM-DEMO-01" });
+      const teacherToken = login.data.token;
+
+      const c = await httpJson(`${info.url}/api/v1/auth/enrollment-code`, "POST", teacherToken, {
+        room_id: "ROOM-DEMO-01",
+        device_id: "M02"
+      });
+      const agM02 = new StudentAgent({
+        hubUrl: info.url,
+        roomId: "ROOM-DEMO-01",
+        deviceId: "M02",
+        vaultDir: path.join(tmpDir, "vault-M02"),
+        heartbeatIntervalMs: 5000
+      });
+      await agM02.enroll(c.data.enrollment_code);
+      agM02.startLoops();
+      await agM02.sendHeartbeat();
+      assert.equal(await waitFor(() => agM02.sseConnected, 2000), true);
+
+      // Move session to ket_thuc (session.active = false)
+      const endRes = await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/session/stage`, "POST", teacherToken, {
+        stage: "ket_thuc"
+      });
+      assert.equal(endRes.status, 200);
+      assert.equal(endRes.data.session.active, false);
+
+      const callsBefore = adapter.history.length;
+
+      // Attempting lock / focus_on / notice / power_shutdown / confirm / screenshare/start MUST return 409 SESSION_INACTIVE & NOT call adapter!
+      for (const action of ["lock", "focus_on", "notice", "power_shutdown"]) {
+        const res = await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/commands`, "POST", teacherToken, {
+          action,
+          target_scope: { mode: "single", device_ids: ["M02"] },
+          params: action === "notice" ? { message: "After class" } : {}
+        });
+        assert.equal(res.status, 409, `Hành động '${action}' sau ket_thuc phải bị chặn 409`);
+        assert.equal(res.data.error_code, "SESSION_INACTIVE");
+      }
+
+      const confEnded = await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/commands/confirm`, "POST", teacherToken, {
+        action: "lock",
+        target_scope: { mode: "all" }
+      });
+      assert.equal(confEnded.status, 409);
+      assert.equal(confEnded.data.error_code, "SESSION_INACTIVE");
+
+      const shareEnded = await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/screenshare/start`, "POST", teacherToken, {
+        mode: "broadcast_teacher",
+        target_scope: { mode: "single", device_ids: ["M02"] },
+        ttl_sec: 120
+      });
+      assert.equal(shareEnded.status, 409);
+      assert.equal(shareEnded.data.error_code, "SESSION_INACTIVE");
+
+      // Adapter MUST NOT have been called; adapter, Hub, and agent all stay unlocked & idle!
+      assert.equal(adapter.history.length, callsBefore, "Adapter không được bị gọi khi phiên đã ket_thuc");
+      assert.equal(adapter.virtualState.get("M02"), undefined);
+      assert.equal(agM02.lockState, "unlocked");
+
+      // Safe release actions (unlock, focus_off, screenshare/stop) STILL allowed when session is inactive!
+      const safeUnlock = await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/commands`, "POST", teacherToken, {
+        action: "unlock",
+        target_scope: { mode: "single", device_ids: ["M02"] }
+      });
+      assert.equal(safeUnlock.status, 200);
+      const safeFocusOff = await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/commands`, "POST", teacherToken, {
+        action: "focus_off",
+        target_scope: { mode: "single", device_ids: ["M02"] }
+      });
+      assert.equal(safeFocusOff.status, 200);
+      const safeStopShare = await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/screenshare/stop`, "POST", teacherToken, {});
+      assert.equal(safeStopShare.status, 200);
+
+      // Re-opening session restores normal control on M02 cleanly
+      await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/session/stage`, "POST", teacherToken, { stage: "thuc_hanh" });
+      const lockAgain = await httpJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/commands`, "POST", teacherToken, {
+        action: "lock",
+        target_scope: { mode: "single", device_ids: ["M02"] }
+      });
+      assert.equal(lockAgain.status, 200);
+      assert.equal(await waitFor(() => agM02.lockState === "locked_screen", 2000), true);
+      assert.equal(adapter.virtualState.get("M02").lock_state, "locked_screen");
+
+      agM02.stop();
+    } finally {
+      await hub.stop();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
 });

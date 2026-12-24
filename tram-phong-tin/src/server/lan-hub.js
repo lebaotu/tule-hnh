@@ -20,6 +20,8 @@ const MIME_TYPES = {
   ".svg": "image/svg+xml"
 };
 
+const SAFE_RELEASE_COMMAND_ACTIONS = new Set(["unlock", "focus_off"]);
+
 function isLoopbackHost(host) {
   return host === "127.0.0.1" || host === "::1" || host === "localhost";
 }
@@ -123,6 +125,75 @@ class LanHubServer {
     this.sseClients = new Set(); // { req, res, roomId, role, deviceId, jti, sessionId }
     this.server = http.createServer((req, res) => this.handleRequest(req, res));
     this.watchdogTimer = null;
+  }
+
+  /**
+   * Server-side guard evaluated BEFORE invoking ControlAdapter or mutating state:
+   * - Safe release actions (unlock, focus_off, stop_share) remain allowed even when
+   *   session is inactive or targeting revoked devices.
+   * - All other control/focus/share actions are BLOCKED if session is inactive (409)
+   *   or targeting revoked device(s) explicitly (403), and automatically exclude
+   *   revoked devices from group/all scopes while preserving remaining eligible targets.
+   */
+  guardControlTargets({ room, targetScope, isSafeRelease = false }) {
+    if (!isSafeRelease && (!room.session.active || room.session.stage === "ket_thuc")) {
+      return {
+        ok: false,
+        status: 409,
+        error_code: "SESSION_INACTIVE",
+        error: "Phiên tiết học đã kết thúc hoặc chưa hoạt động; chặn lệnh điều khiển/focus/chia sẻ (chỉ cho phép mở khóa/bỏ focus/dừng chia sẻ an toàn)."
+      };
+    }
+
+    const rawTargets = this.store.resolveTargets(room, targetScope);
+    if (rawTargets.length === 0) {
+      return {
+        ok: false,
+        status: 400,
+        error_code: "NO_TARGETS",
+        error: "Không có máy mục tiêu nào khớp phạm vi đã chọn."
+      };
+    }
+
+    if (isSafeRelease) {
+      return { ok: true, targets: rawTargets, skippedRevoked: [] };
+    }
+
+    const revokedTargets = [];
+    const eligibleTargets = [];
+    for (const dev of rawTargets) {
+      if (dev.revoked || this.auth.isDeviceRevoked(room.room_id, dev.device_id)) {
+        revokedTargets.push(dev);
+      } else {
+        eligibleTargets.push(dev);
+      }
+    }
+
+    if (targetScope && targetScope.mode === "single" && revokedTargets.length > 0) {
+      return {
+        ok: false,
+        status: 403,
+        error_code: "DEVICE_REVOKED",
+        revoked_devices: revokedTargets.map((d) => d.device_id),
+        error: `Thiết bị đã bị thu hồi quyền (revoked): ${revokedTargets.map((d) => d.device_id).join(", ")}; chặn lệnh điều khiển/focus/chia sẻ.`
+      };
+    }
+
+    if (eligibleTargets.length === 0) {
+      return {
+        ok: false,
+        status: 403,
+        error_code: "DEVICE_REVOKED",
+        revoked_devices: revokedTargets.map((d) => d.device_id),
+        error: "Tất cả thiết bị trong phạm vi mục tiêu đều đã bị thu hồi quyền (revoked)."
+      };
+    }
+
+    return {
+      ok: true,
+      targets: eligibleTargets,
+      skippedRevoked: revokedTargets.map((d) => d.device_id)
+    };
   }
 
   broadcastEvent(roomId, eventName, data, { onlyDeviceIds = null, onlyStaff = false } = {}) {
@@ -528,8 +599,7 @@ class LanHubServer {
               await this.adapter.executeAction({ action: "unlock", targets: safetyReleased });
               await this.adapter.executeAction({ action: "stop_share", targets: safetyReleased });
             }
-            const dev = room.devices.get(body.device_id);
-            if (dev) dev.status = "offline";
+            this.store.markRevoked(roomId, body.device_id);
           }
         }
 
@@ -791,7 +861,28 @@ class LanHubServer {
         const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
         const body = await readJsonBody(req);
-        const targets = this.store.resolveTargets(room, body.target_scope);
+        const isSafeRelease = SAFE_RELEASE_COMMAND_ACTIONS.has(body.action);
+        const guard = this.guardControlTargets({ room, targetScope: body.target_scope, isSafeRelease });
+        if (!guard.ok) {
+          this.audit.record({
+            roomId,
+            sessionId: room.session.session_id,
+            actorRole: principal.role,
+            actorId: principal.actor_id,
+            action: `command_confirm:${body.action}`,
+            targets: guard.revoked_devices || [],
+            outcome: "denied",
+            adapterMode: this.adapter.describe().mode,
+            detail: guard.error
+          });
+          return sendJson(res, guard.status, {
+            error: guard.error,
+            error_code: guard.error_code,
+            ...(guard.revoked_devices ? { revoked_devices: guard.revoked_devices } : {})
+          });
+        }
+
+        const targets = guard.targets;
         const targetKey = makeTargetKey(body.target_scope);
         const warning = body.action === "power_shutdown"
           ? `CẢNH BÁO GIỮ BÀI: Bạn sắp tắt ${targets.length} máy. Hãy đảm bảo học sinh đã lưu/nộp bài trước khi xác nhận.`
@@ -803,7 +894,11 @@ class LanHubServer {
           targetKey,
           warningMessage: warning
         });
-        return sendJson(res, 201, { ...conf, target_count: targets.length });
+        return sendJson(res, 201, {
+          ...conf,
+          target_count: targets.length,
+          ...(guard.skippedRevoked.length > 0 ? { skipped_revoked: guard.skippedRevoked } : {})
+        });
       }
 
       // 11. Dispatch targeted classroom command (single / group / all)
@@ -812,10 +907,27 @@ class LanHubServer {
         if (!principal) return;
         const body = await readJsonBody(req);
         const action = body.action;
-        const targets = this.store.resolveTargets(room, body.target_scope);
-        if (targets.length === 0) {
-          return sendJson(res, 400, { error: "Không có máy mục tiêu nào khớp phạm vi đã chọn." });
+        const isSafeRelease = SAFE_RELEASE_COMMAND_ACTIONS.has(action);
+        const guard = this.guardControlTargets({ room, targetScope: body.target_scope, isSafeRelease });
+        if (!guard.ok) {
+          this.audit.record({
+            roomId,
+            sessionId: room.session.session_id,
+            actorRole: principal.role,
+            actorId: principal.actor_id,
+            action: `command:${action}`,
+            targets: guard.revoked_devices || [],
+            outcome: "denied",
+            adapterMode: this.adapter.describe().mode,
+            detail: guard.error
+          });
+          return sendJson(res, guard.status, {
+            error: guard.error,
+            error_code: guard.error_code,
+            ...(guard.revoked_devices ? { revoked_devices: guard.revoked_devices } : {})
+          });
         }
+        const targets = guard.targets;
 
         const targetKey = makeTargetKey(body.target_scope);
         const needsTwoStepConfirm =
@@ -908,7 +1020,7 @@ class LanHubServer {
           targets: targetIds,
           outcome: adapterRes.ok ? "allowed" : "failed",
           adapterMode: adapterRes.mode,
-          detail: `Gửi lệnh '${action}' tới ${targetIds.length} máy (${targetKey}).`
+          detail: `Gửi lệnh '${action}' tới ${targetIds.length} máy (${targetKey})${guard.skippedRevoked.length ? `; bỏ qua máy revoked: ${guard.skippedRevoked.join(",")}` : ""}.`
         });
 
         return sendJson(res, 200, {
@@ -916,6 +1028,7 @@ class LanHubServer {
           command_id: commandId,
           action,
           targets: targetIds,
+          skipped_revoked: guard.skippedRevoked,
           state_versions: stateVersions,
           adapter_mode: adapterRes.mode,
           simulated: adapterRes.simulated,
@@ -929,8 +1042,30 @@ class LanHubServer {
         if (!principal) return;
         const body = await readJsonBody(req);
         const mode = body.mode || "broadcast_teacher";
-        const targets = this.store.resolveTargets(room, body.target_scope || { mode: "all" });
-        if (targets.length === 0) return sendJson(res, 400, { error: "Không có máy nhận chia sẻ." });
+        const guard = this.guardControlTargets({
+          room,
+          targetScope: body.target_scope || { mode: "all" },
+          isSafeRelease: false
+        });
+        if (!guard.ok) {
+          this.audit.record({
+            roomId,
+            sessionId: room.session.session_id,
+            actorRole: principal.role,
+            actorId: principal.actor_id,
+            action: `screenshare:${mode}`,
+            targets: guard.revoked_devices || [],
+            outcome: "denied",
+            adapterMode: this.adapter.describe().mode,
+            detail: guard.error
+          });
+          return sendJson(res, guard.status, {
+            error: guard.error,
+            error_code: guard.error_code,
+            ...(guard.revoked_devices ? { revoked_devices: guard.revoked_devices } : {})
+          });
+        }
+        const targets = guard.targets;
 
         const ttlSec = Math.min(Math.max(Number(body.ttl_sec) || 300, 15), 1800);
         const now = Date.now();
@@ -975,6 +1110,7 @@ class LanHubServer {
         return sendJson(res, 200, {
           ok: true,
           screenshare: room.screenshare,
+          skipped_revoked: guard.skippedRevoked,
           adapter_mode: adapterRes.mode,
           simulated: adapterRes.simulated
         });

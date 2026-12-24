@@ -26,12 +26,16 @@
    - `isSafeLanBindHost` khóa cứng chỉ cho loopback ở M1 (từ chối `192.168.x.x`/`10.x.x.x`/`0.0.0.0` ngay cả khi đặt `ALLOW_LAN_BIND=1` nếu chưa có TLS + xác thực thật).
    - `POST /auth/teacher-session` từ chối `403` nếu không phải loopback hoặc `dataset_kind !== "synthetic"`.
    - Watermark liên thông Mạch Ngọc/001 lưu bền vững trên đĩa qua restart và chặn gói chéo phòng (`403`) (được kiểm trong `D5`).
+6. **Chặn lệnh điều khiển/focus/chia sẻ với thiết bị `revoked` hoặc phiên không `active` (`ket_thuc`) TRƯỚC khi gọi adapter (khắc phục 2 ca độc lập của D):**
+   - Bổ sung `guardControlTargets(...)` trong `src/server/lan-hub.js` và cờ `revoked` đồng bộ giữa `AuthManager` và `ClassroomStore`.
+   - Mọi lệnh `lock`, `focus_on`, `notice`, `open_allowed_app`, `power_shutdown`, `commands/confirm` và `screenshare/start` bị chặn ngay **trước khi gọi `adapter.executeAction`**: trả `403 DEVICE_REVOKED` nếu nhắm thiết bị đã thu hồi (tự bỏ qua máy revoked trong phạm vi `group`/`all` và giữ nguyên máy hợp lệ còn lại), trả `409 SESSION_INACTIVE` khi phiên đã `ket_thuc`.
+   - Các thao tác giải phóng an toàn (`unlock`, `focus_off`, `screenshare/stop`) vẫn được phép khi cần (được kiểm trong `D6` & `D7`, xác minh trực tiếp `adapter.history.length` không tăng và trạng thái adapter không đổi).
 
 ---
 
 ## 2. Kết quả chạy kiểm chứng sau sửa lỗi
 
-- **Lặp 5 lần liên tiếp bộ test đầy đủ (`npm test`):** **5/5 lần PASS · 17/17 ca mỗi lần (tổng 85/85 PASS, 0 FAIL, 0 flaky/race)** — chi tiết tại [`TEST-MATRIX.md`](./TEST-MATRIX.md).
-- **Thử tải 40 client có ghi bền vững đĩa (`npm run loadtest`):** **PASS 40/40** (`durable_submissions_verified: 40`, `duplicate_retries_deduplicated: 40`, `0` lỗi) — p95 heartbeat `80.03 ms`, p95 lệnh 40 máy `3.90 ms`, p95 nộp bài 32 KB ghi `fsync` đồng thời 40 máy `667.75 ms`, p95 bão retry `56.58 ms`, Peak RSS RAM `101.58 MB` ([`evidence/loadtest-40-report.md`](./evidence/loadtest-40-report.md)).
-- **Giao diện M1:** giữ nguyên giao diện tạm tối giản hiện tại để M thiết kế chính thức ở giai đoạn sau; không tiêu quota cho tính năng M2 trước khi D nghiệm thu lõi M1.
+- **Lặp 5 lần liên tiếp bộ test đầy đủ (`npm test`):** **5/5 lần PASS · 19/19 ca mỗi lần (tổng 95/95 PASS, 0 FAIL, 0 flaky/race)** — chi tiết tại [`TEST-MATRIX.md`](./TEST-MATRIX.md).
+- **Thử tải 40 client có ghi bền vững đĩa (`npm run loadtest`):** **PASS 40/40** (`durable_submissions_verified: 40`, `duplicate_retries_deduplicated: 40`, `0` lỗi) — p95 heartbeat `58.99 ms`, p95 lệnh 40 máy `4.75 ms`, p95 nộp bài 32 KB ghi `fsync` đồng thời 40 máy `729.69 ms`, p95 bão retry `63.09 ms`, Peak RSS RAM `102.31 MB` ([`evidence/loadtest-40-report.md`](./evidence/loadtest-40-report.md)).
+- **Giao diện M1:** giữ nguyên giao diện tạm tối giản hiện tại để M thiết kế chính thức ở giai đoạn sau; không mở M2 và không gộp `main` trước khi D nghiệm thu lõi M1.
 - **Lưu ý trung thực:** Cả An và D **chưa kiểm chứng Veyon thật trên Windows** (vẫn nằm ở mốc M2 sau khi D duyệt M1).
