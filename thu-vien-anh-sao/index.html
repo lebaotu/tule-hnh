@@ -457,7 +457,7 @@ body.world-toan .mua-card-cover{ background:linear-gradient(160deg,#1e6fb8 0%,#0
 .khoa-khach-code{font-size:40px; font-weight:800; letter-spacing:.35em; text-indent:.35em; color:var(--ink); margin:6px 0;}
 .khoa-khach-exp{color:var(--muted); font-size:14.5px;}
 </style>
-<!-- Truyện Tri Thức v3.5.5 (24/12/2026): giữ nguyên bố cục, bổ sung chủ đề/nền 3x3 ở màn chào + avatar trong app -->
+<!-- Truyện Tri Thức v3.5.6 (24/12/2026): giữ nguyên bố cục, sửa chọn ảnh chân dung trên iPhone + nút nhấn dạng lá đồng bộ UI/UX -->
 <style>
 /* ===== Tông màu theo chủ đề (chỉ đổi biến màu, không đổi bố cục) ===== */
 html[data-tt-theme="bien"]{--tt-accent:#0e7490;--tt-accent2:#14b8a6}
@@ -527,6 +527,26 @@ html[data-tt-mode="light"] body.world-toan{--gold:#d97a16;--gold-bright:#f59a23;
 html[data-tt-mode="dark"] body.world-toan{--gold:#f5a83d;--gold-bright:#f5a83d;--gold-soft:#4a3416;--line:#2e4a5f;--bg:#0a1626;--bg2:#081120}
 .tt-avatar-menu{border-radius:18px 18px 18px 6px;box-shadow:0 18px 48px rgba(10,20,40,.28)}
 .tt-avatar-menu button{border-radius:12px 12px 12px 4px}
+
+/* ===== v3.5.6: nút nhấn dạng lá Bộ Não đồng bộ UI/UX; avatar/chủ đề vẫn tròn ===== */
+.btn{border-radius:16px 16px 16px 5px;transition:transform .12s,box-shadow .12s}
+.btn.big{border-radius:22px 22px 22px 7px}
+.btn:active{transform:translateY(2px)}
+.btn:focus-visible,.chip:focus-visible,.icon-btn:focus-visible,.tt-photo-big:focus-visible{outline:3px solid var(--gold-bright,#e9bc3f);outline-offset:3px}
+.btn-gold{position:relative;overflow:hidden}
+.btn-gold:after{content:"";position:absolute;inset:-40% auto -40% -35%;width:28%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:ttShine 2.8s infinite;pointer-events:none}
+@keyframes ttShine{0%,55%{left:-35%}85%,100%{left:115%}}
+@media(prefers-reduced-motion:reduce){.btn-gold:after{animation:none}}
+.icon-btn{border-radius:14px 14px 14px 5px}
+.chip{border-radius:999px 999px 999px 6px}
+.stepper button{border-radius:11px 11px 11px 4px}
+.radio-card{border-radius:16px 16px 16px 5px}
+label.tt-photo-big,label.btn{cursor:pointer}
+.tt-photo-status{min-height:24px;margin-top:10px;font-weight:700;color:#2e7d4f}
+html[data-tt-mode="dark"] .tt-photo-status{color:#5cc98a}
+.tt-photo-status.err{color:#b3402e}
+html[data-tt-mode="dark"] .tt-photo-status.err{color:#ef8266}
+.tt-visually-hidden{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 <script>
 (function(){
@@ -938,7 +958,7 @@ html[data-tt-mode="dark"] body.world-toan{--gold:#f5a83d;--gold-bright:#f5a83d;-
       <div class="info-list">
         <p><b>Tác giả:</b> Lê Bảo Tú — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ.</p>
         <p><b>Về thư viện:</b> 7 thế giới truyện theo 7 môn học (Tin học, Toán, Tiếng Việt, Tiếng Anh, Khoa học, Công nghệ, Lịch sử &amp; Địa lí) — 315 mùa, 1.330 tập. Học sinh phiêu lưu cùng Biệt đội Ánh Sao; mỗi tập truyện ôn đúng kiến thức của một bài học, câu hỏi thử thách rút từ ngân hàng câu hỏi của đúng bài đó.</p>
-        <p><b>Phiên bản:</b> v3.5.5</p>
+        <p><b>Phiên bản:</b> v3.5.6</p>
       </div>
     </div>
   </div>
@@ -1104,7 +1124,7 @@ var CAU_TIENG_ANH_THEO_LOP = {};
 var CAU_KHOA_HOC_THEO_LOP = {};
 var CAU_CONG_NGHE_THEO_LOP = {};
 var CAU_LICH_SU_DIA_LI_THEO_LOP = {};
-var PHIEN_BAN = "v3.5.5";
+var PHIEN_BAN = "v3.5.6";
 var DICH_VU_DL_URL = "https://script.google.com/macros/s/AKfycbyzLjsUUtfUBXK3LZXBNtQfy36dX0EMtXVBQspmpRipNAE3QSI8yopI0zzS8EFMiS0gcw/exec";
 var PB_DULIEU = "v3.1.3";
 var AM_TINH_URL = "https://pub-349d00f579b3482c83e10c2141fc507e.r2.dev"; /* Kho tinh Cloudflare R2: goc phat MP3 long tieng cong khai (v3.2) */
@@ -7543,7 +7563,7 @@ document.addEventListener("DOMContentLoaded", init);
   <button type="button" id="tt-avatar-settings">Cài đặt</button>
   <button type="button" id="tt-avatar-lock">Khóa và về màn chào</button>
 </div>
-<input id="tt-avatar-file" type="file" accept="image/*" hidden>
+<input id="tt-avatar-file" class="tt-visually-hidden" type="file" accept="image/*,.heic,.heif">
 <div class="tt-theme-controls" id="tt-theme-controls">
   <button type="button" class="tt-round-btn" id="tt-theme-btn" aria-label="Chủ đề và nền trang" aria-haspopup="true" aria-expanded="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.9 0-.8-.6-1.3-.6-2.1 0-.9.8-1.5 1.8-1.5H17a4.5 4.5 0 0 0 4.5-4.5C21.5 6.4 17.2 3 12 3z"/><circle cx="7.5" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="11" cy="7" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.5" cy="9" r="1.15" fill="currentColor" stroke="none"/></svg>
@@ -7656,27 +7676,46 @@ document.addEventListener("DOMContentLoaded", init);
   if(settingsWrap){
     var photoPanel=document.createElement('div');
     photoPanel.className='panel tt-photo-panel'; photoPanel.id='tt-photo-panel';
-    photoPanel.innerHTML='<h3>Ảnh chân dung</h3><div class="tt-photo-row"><button type="button" class="tt-photo-big" id="tt-photo-big" aria-label="Thêm hoặc thay ảnh chân dung"><span class="tt-photo-face">Tú</span><span class="tt-photo-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button><div><div class="sr-t" style="font-weight:700">Chạm vào ảnh để thêm hoặc thay ảnh</div><div class="sr-d">Ảnh chỉ lưu trên thiết bị này, không hiện ở màn chào và không gửi đi.</div><div class="tt-photo-actions"><button type="button" class="btn" id="tt-photo-choose">Chọn ảnh</button><button type="button" class="btn" id="tt-photo-delete">Xóa ảnh</button></div></div></div>';
+    photoPanel.innerHTML='<h3>Ảnh chân dung</h3><div class="tt-photo-row"><label class="tt-photo-big" id="tt-photo-big" for="tt-avatar-file" tabindex="0" aria-label="Thêm hoặc thay ảnh chân dung"><span class="tt-photo-face">Tú</span><span class="tt-photo-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></label><div><div class="sr-t" style="font-weight:700">Chạm vào ảnh để thêm hoặc thay ảnh</div><div class="sr-d">Ảnh chỉ lưu trên thiết bị này, không hiện ở màn chào và không gửi đi.</div><div class="tt-photo-actions"><label class="btn btn-gold" for="tt-avatar-file">Chọn ảnh</label><button type="button" class="btn" id="tt-photo-delete">Xóa ảnh</button></div><div class="tt-photo-status" id="tt-photo-status" role="status" aria-live="polite"></div></div></div>';
     settingsWrap.appendChild(photoPanel);
-    photoPanel.querySelector('#tt-photo-big').addEventListener('click',function(){file.click()});
-    photoPanel.querySelector('#tt-photo-choose').addEventListener('click',function(){file.click()});
+    function sayPhoto(msg,err){var st=document.getElementById('tt-photo-status');if(st){st.textContent=msg;st.className='tt-photo-status'+(err?' err':'')}}
     photoPanel.querySelector('#tt-photo-delete').addEventListener('click',function(){
       try{localStorage.removeItem(PHOTO_KEY);localStorage.removeItem('tt_avatar_mau_2026_12_24')}catch(e){}
-      paint();
+      paint(); sayPhoto('Đã xóa ảnh chân dung.');
     });
   }
-  file.addEventListener('change',function(){
+  function sayPhoto2(msg,err){var st=document.getElementById('tt-photo-status');if(st){st.textContent=msg;st.className='tt-photo-status'+(err?' err':'')}}
+  async function decodePhoto(f){
+    if(window.createImageBitmap){try{return await createImageBitmap(f)}catch(e){}}
+    return await new Promise(function(resolve,reject){
+      var url=URL.createObjectURL(f),img=new Image();
+      img.onload=function(){URL.revokeObjectURL(url);resolve(img)};
+      img.onerror=function(){URL.revokeObjectURL(url);reject(new Error('decode'))};
+      img.src=url;
+    });
+  }
+  file.addEventListener('change',async function(){
     var f=file.files&&file.files[0]; if(!f)return;
-    var img=new Image(); var url=URL.createObjectURL(f);
-    img.onload=function(){
-      var side=Math.min(img.naturalWidth,img.naturalHeight), out=Math.min(512,side);
+    sayPhoto2('Đang xử lí ảnh…');
+    try{
+      var img=await decodePhoto(f);
+      var w=img.width||img.naturalWidth, h=img.height||img.naturalHeight;
+      if(!w||!h)throw new Error('empty');
+      var side=Math.min(w,h), out=Math.min(512,side);
       var c=document.createElement('canvas'); c.width=c.height=out;
-      c.getContext('2d').drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,out,out);
-      try{localStorage.setItem(PHOTO_KEY,c.toDataURL('image/jpeg',.88))}catch(e){}
-      URL.revokeObjectURL(url); file.value=''; paint();
-    };
-    img.onerror=function(){URL.revokeObjectURL(url);file.value=''};
-    img.src=url;
+      c.getContext('2d').drawImage(img,(w-side)/2,(h-side)/2,side,side,0,0,out,out);
+      var data=c.toDataURL('image/jpeg',.88);
+      try{localStorage.setItem(PHOTO_KEY,data)}
+      catch(e){
+        var c2=document.createElement('canvas'); c2.width=c2.height=384;
+        c2.getContext('2d').drawImage(c,0,0,384,384);
+        data=c2.toDataURL('image/jpeg',.8);
+        localStorage.setItem(PHOTO_KEY,data);
+      }
+      paint(); sayPhoto2('Đã thay ảnh chân dung.');
+    }catch(e){
+      sayPhoto2('Chưa đọc được ảnh này. Thầy chọn ảnh JPG/PNG hoặc chụp màn hình rồi chọn lại.',true);
+    }finally{file.value=''}
   });
   document.addEventListener('click',function(e){
     if(!menu.contains(e.target))menu.classList.remove('open');
