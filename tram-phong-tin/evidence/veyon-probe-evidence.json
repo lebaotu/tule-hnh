@@ -1,0 +1,120 @@
+{
+  "schema": "tram-phong-tin-veyon-probe-v1",
+  "probed_at": "2026-12-24T14:13:13.288Z",
+  "environment": {
+    "platform": "linux",
+    "os_release": "Linux 6.18.65 (x64)",
+    "host_scope": "Isolated Linux VM (không cài lên máy trường, không quét mạng thật, không dùng add-on thương mại)"
+  },
+  "cli_probe": {
+    "available": true,
+    "platform": "linux",
+    "binary": "veyon-cli",
+    "version": "4.7.5",
+    "has_webapi_plugin": true,
+    "has_authkeys_plugin": true,
+    "has_screenlock_feature": true,
+    "has_demo_feature": true,
+    "feature_count": 34,
+    "plugin_count": 26,
+    "features": [
+      "Demo",
+      "DemoServer",
+      "FullScreenDemo",
+      "WindowDemo",
+      "ShareOwnScreenFullScreen",
+      "ShareOwnScreenWindow",
+      "ShareUserScreenFullScreen",
+      "ShareUserScreenWindow",
+      "StartApp",
+      "OpenWebsite",
+      "FileTransfer",
+      "PowerOn",
+      "Reboot",
+      "PowerDown",
+      "PowerDownNow",
+      "InstallUpdatesAndPowerDown",
+      "PowerDownConfirmed",
+      "PowerDownDelayed",
+      "RemoteView",
+      "RemoteControl",
+      "ClipboardExchange",
+      "ScreenLock",
+      "InputDevicesLock",
+      "Screenshot",
+      "TextMessage",
+      "UserLogin",
+      "UserLogoff",
+      "SystemTrayIcon",
+      "MonitoringMode",
+      "QueryApplicationVersion",
+      "QueryActiveFeatures",
+      "UserSessionInfo",
+      "QueryScreens",
+      "DesktopAccessDialog"
+    ],
+    "plugins": [
+      "LinuxPlatformPlugin",
+      "AuthKeys",
+      "BuiltinX11VncServer",
+      "BuiltinDirectory",
+      "Demonstration",
+      "DesktopServices",
+      "ExternalVncServer",
+      "FileTransfer",
+      "HeadlessVncServer",
+      "LDAP Basic",
+      "PowerControl",
+      "RemoteAccess",
+      "ScreenLock",
+      "Screenshot",
+      "SystemUserGroups",
+      "TextMessage",
+      "UserSessionControl",
+      "WebAPI",
+      "SystemTrayIcon",
+      "MonitoringMode",
+      "DesktopAccessDialog",
+      "Config",
+      "FeatureCommands",
+      "Plugin",
+      "ServiceControl",
+      "Shell"
+    ],
+    "probe_duration_ms": 141
+  },
+  "dry_run_command_sample": {
+    "ok": true,
+    "mode": "MÔ PHỎNG",
+    "simulated": true,
+    "results": [
+      {
+        "device_id": "M01",
+        "ok": true,
+        "simulated": true,
+        "adapter_mode": "MÔ PHỎNG",
+        "command_preview": [
+          "veyon-cli",
+          "feature",
+          "start",
+          "127.0.0.1",
+          "ScreenLock"
+        ]
+      }
+    ]
+  },
+  "honest_scope_summary": {
+    "verified_in_m1": [
+      "Cài đặt gói veyon-master / veyon-service GPLv2 trong Linux VM cô lập.",
+      "Phát hiện thực tế yêu cầu thư viện libqca-qt5-2-plugins để hỗ trợ RSA CryptoCore trên Ubuntu 24.04.",
+      "Xác nhận trực tiếp các module lõi miễn phí GPLv2: authkeys, config, feature, networkobjects, plugin, power, remoteaccess, service, shell, webapi.",
+      "Xác nhận các tính năng lõi miễn phí: ScreenLock, InputDevicesLock, FullScreenDemo, WindowDemo, ShareUserScreenFullScreen, StartApp, OpenWebsite, FileTransfer, TextMessage, RemoteView, RemoteControl, DesktopAccessDialog.",
+      "Xác nhận plugin WebAPI nằm trong lõi GPLv2 miễn phí (không cần mua add-on)."
+    ],
+    "not_yet_verified_in_m1": [
+      "Chưa kiểm thử truyền hình ảnh VNC / chiếu màn hình thật từ máy Windows Giáo viên sang máy Windows Học sinh.",
+      "Chưa kiểm thử phân phối khóa RSA authkeys giữa 2 máy vật lý qua switch phòng Tin.",
+      "Chưa kiểm thử Windows UAC / Secure Desktop / hiệu năng khung hình trên 40 máy thật."
+    ]
+  }
+}
