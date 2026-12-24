@@ -1,0 +1,185 @@
+{
+  "schema": "tram-phong-tin-modules-map",
+  "version": "1.0.0",
+  "updated_at": "2026-12-24T14:05:00Z",
+  "scope_note": "Thiết kế đầy đủ 10 module lớn của Trạm Điều Hành Phòng Tin (LAN là lõi, Internet chỉ mở rộng). Trạng thái triển khai ghi rõ theo mốc M0–M5; không giả lập chức năng chưa xây.",
+  "architecture_principles": [
+    "LAN là lõi vận hành; mất Internet không làm gián đoạn chức năng lớp học.",
+    "Dự phòng đa phòng, đa giáo viên, 40 máy/phòng (M01–M40 theo bố cục dãy vật lý).",
+    "Tách lớp rõ: Teacher Console | LAN Hub | Student Agent | Control Adapter (Veyon GPLv2 / Mock MÔ PHỎNG) | Data/Session Engine | Offline & Online Bridges.",
+    "Không phụ thuộc trình duyệt đơn thuần để điều khiển hệ điều hành máy học sinh.",
+    "Phân quyền tối thiểu, xác thực từng máy/phiên, nhật ký không chứa bí mật, mở khóa fail-safe khi mất kết nối hoặc kết thúc phiên."
+  ],
+  "modules": [
+    {
+      "id": "M01_TONG_QUAN",
+      "code": "01",
+      "name": "Tổng quan & Bản đồ lớp học sống",
+      "feature_branches": [
+        "Bản đồ lớp học theo vị trí vật lý M01–M40 (bàn GV, bảng/máy chiếu, cửa vào, 5 dãy × 8 máy, 2 lối đi)",
+        "Trạng thái thực từng máy: online / offline / lỗi / đang khóa / đang chia sẻ / đã nộp bài",
+        "Dòng tiết học (Vào lớp → Hướng dẫn → Thực hành → Hỗ trợ → Nộp bài → Kết thúc)",
+        "Phiên tiết học & chia nhóm/tổ học sinh",
+        "Lịch sử phiên và nhật ký sự kiện lớp"
+      ],
+      "contracts": ["RoomLayoutV1", "DeviceStateV1", "LessonSessionV1", "LessonFlowStageV1"],
+      "owned_states": ["room.layout", "devices[].status", "session.stage", "groups[]"],
+      "offline_capable": true,
+      "milestone": "M1 (lõi hoạt động thật)",
+      "security_scope": ["room:read", "session:manage"]
+    },
+    {
+      "id": "M02_DIEU_HANH_LOP",
+      "code": "02",
+      "name": "Điều hành lớp",
+      "feature_branches": [
+        "Chọn chính xác 1 máy / nhóm (tổ/dãy) / tất cả máy trong phòng",
+        "Gửi thông báo ngắn tới màn hình học sinh",
+        "Khóa / mở khóa màn hình & thiết bị nhập (có xác nhận 2 bước khi khóa hàng loạt)",
+        "Mở ứng dụng / học liệu định sẵn (whitelist theo phòng, không chạy lệnh tùy ý)",
+        "Chế độ tập trung (giảm xao nhãng, mở khóa fail-safe khi hết tiết/mất kết nối)"
+      ],
+      "contracts": ["CommandRequestV1", "CommandAckV1", "ConfirmationTokenV1"],
+      "owned_states": ["devices[].lock_state", "devices[].focus_mode", "commands.history"],
+      "offline_capable": true,
+      "milestone": "M1 (lõi định tuyến + xác nhận + fail-safe; adapter OS chạy qua Veyon ở M2)",
+      "security_scope": ["control:dispatch", "control:bulk_confirm"]
+    },
+    {
+      "id": "M03_TRINH_CHIEU_HO_TRO",
+      "code": "03",
+      "name": "Trình chiếu & Hỗ trợ minh bạch",
+      "feature_branches": [
+        "Xem màn hình máy được chọn (chỉ trong phiên học, có thông báo minh bạch)",
+        "Chiếu màn hình GV tới máy học sinh (toàn màn hình hoặc cửa sổ)",
+        "Chiếu màn hình 1 học sinh tiêu biểu cho cả lớp xem",
+        "Trao quyền điều khiển minh bạch có giới hạn thời gian (TTL)",
+        "Nút Dừng chia sẻ tức thì từ cả GV và tín hiệu trạng thái rõ trên máy HS"
+      ],
+      "contracts": ["ScreenShareSessionV1", "RemoteSupportGrantV1"],
+      "owned_states": ["screenshare.active", "screenshare.source_device_id", "screenshare.targets", "support.grants[]"],
+      "offline_capable": true,
+      "milestone": "M1 (hợp đồng phiên + cờ minh bạch + dừng chia sẻ + kiểm chứng CLI Veyon); M2 (tích hợp thực Veyon Windows/Linux)",
+      "security_scope": ["screen:view", "screen:broadcast", "screen:control_timed"],
+      "privacy_guarantees": [
+        "Hiển thị thông báo rõ ràng khi màn hình đang được xem hoặc điều khiển",
+        "Mặc định KHÔNG ghi hình, KHÔNG ghi bàn phím, KHÔNG bật webcam, KHÔNG chạy ngoài giờ/ngoài phiên"
+      ]
+    },
+    {
+      "id": "M04_GIAO_THU_BAI",
+      "code": "04",
+      "name": "Giao & Thu bài tin cậy",
+      "feature_branches": [
+        "Phân phối gói học liệu / dự án Scratch (.sb3) / bài tập JSON qua LAN kèm SHA-256 checksum",
+        "Thu bài học sinh kèm biên nhận (receipt_id) và SHA-256 checksum",
+        "Bảng trạng thái từng máy (chưa nhận / đã nhận / đang làm / lưu cục bộ / đã nộp)",
+        "Tự lưu cục bộ trên máy HS khi mất mạng LAN và tự thử lại idempotent khi kết nối lại (không nhân bản bài nộp)"
+      ],
+      "contracts": ["MaterialPackageV1", "PackageDeliveryAckV1", "SubmissionUploadV1", "SubmissionReceiptV1"],
+      "owned_states": ["packages[]", "deliveries[package_id][device_id]", "submissions[client_submission_id]"],
+      "offline_capable": true,
+      "milestone": "M1 (triển khai thật end-to-end với agent cô lập)",
+      "security_scope": ["materials:distribute", "submissions:collect", "submissions:submit"]
+    },
+    {
+      "id": "M05_KIEM_TRA_THI",
+      "code": "05",
+      "name": "Kiểm tra & Thi trên mạng LAN",
+      "feature_branches": [
+        "Tận dụng kho đề A/M1/D1 và ngân hàng câu hỏi 002 hiện có (đọc tham chiếu, không nhân bản kho gốc)",
+        "Phiên thi riêng theo phòng, phát mã đề theo máy/nhóm, đồng hồ đồng bộ từ LAN Hub",
+        "Tự lưu bài làm định kỳ trên máy HS (chống mất điện/rớt mạng)",
+        "Chấm tự động theo quy tắc (trắc nghiệm) & để GV duyệt/chấm thực hành; KHÔNG để AI tự chấm điểm cuối",
+        "Cảnh báo rời trang/chuyển cửa sổ chỉ là tín hiệu ghi nhận để GV xem xét (không tự khóa/tự hủy bài)"
+      ],
+      "contracts": ["ExamSessionV1", "ExamPaperRefV1", "ExamAttemptV1", "FocusSignalV1", "ExamExportV1"],
+      "owned_states": ["exams.sessions[]", "exams.attempts[]", "exams.signals[]"],
+      "offline_capable": true,
+      "milestone": "M3",
+      "security_scope": ["exam:manage", "exam:take", "exam:grade_review"]
+    },
+    {
+      "id": "M06_TRO_CHOI_LAN",
+      "code": "06",
+      "name": "Trò chơi LAN lớp học",
+      "feature_branches": [
+        "Quiz LAN thời gian thực (cá nhân / theo tổ / theo dãy máy)",
+        "Bảng điểm theo phiên tiết học, hoạt động tương tác không cần Internet",
+        "Tái sử dụng nội dung ngân hàng câu hỏi và ý tưởng trò chơi nội bộ hệ sinh thái thầy Tú (002, Kho học liệu số, Xưởng Game, Hành trình tri thức); không sao chép trò chơi của bên khác"
+      ],
+      "contracts": ["LanGameSessionV1", "QuestionBankRefV1", "TeamScoreboardV1"],
+      "owned_states": ["games.active", "games.teams[]", "games.scores[]"],
+      "offline_capable": true,
+      "milestone": "M3",
+      "security_scope": ["game:host", "game:play"]
+    },
+    {
+      "id": "M07_INTERNET_TUY_CHON",
+      "code": "07",
+      "name": "Internet tùy chọn (Mở rộng)",
+      "feature_branches": [
+        "Phân phối liên kết tài nguyên học tập được phép theo whitelist khi phòng có mạng",
+        "Chế độ tập trung cục bộ (ưu tiên tài nguyên LAN ngay cả khi có Internet)",
+        "Cầu nối tùy chọn Google Classroom / Google Drive khi GV bật đồng bộ",
+        "Nguyên tắc degradation an toàn: ngắt Internet lập tức vẫn vận hành 100% lõi LAN"
+      ],
+      "contracts": ["AllowedResourceListV1", "OptionalCloudSyncJobV1"],
+      "owned_states": ["internet.connectivity", "internet.whitelist[]", "cloud_sync.queue[]"],
+      "offline_capable": true,
+      "milestone": "M4",
+      "security_scope": ["internet:policy", "cloud:sync_manual"]
+    },
+    {
+      "id": "M08_BAO_TRI",
+      "code": "08",
+      "name": "Bảo trì thiết bị phòng máy",
+      "feature_branches": [
+        "Theo dõi tình trạng phần cứng/phần mềm máy (CPU/RAM/ổ đĩa/trạng thái sẵn sàng)",
+        "Báo hỏng ngay trên bản đồ lớp và đồng bộ sang 001 Quản lí phòng Tin",
+        "Theo dõi phiên bản client/Veyon và cập nhật có xác nhận + thí điểm (canary 2–3 máy trước khi nhân rộng)",
+        "Tắt máy / khởi động lại có xác nhận 2 bước và cảnh báo giữ bài đang làm chưa nộp"
+      ],
+      "contracts": ["DeviceHealthV1", "IncidentReportV1", "CanaryUpdatePlanV1", "PowerActionRequestV1"],
+      "owned_states": ["maintenance.health[]", "maintenance.incidents[]", "maintenance.rollouts[]"],
+      "offline_capable": true,
+      "milestone": "M4",
+      "security_scope": ["maintenance:read", "maintenance:power_confirm", "maintenance:update_admin"]
+    },
+    {
+      "id": "M09_BAO_CAO_KET_NOI",
+      "code": "09",
+      "name": "Báo cáo & Liên thông hệ sinh thái",
+      "feature_branches": [
+        "Xuất/nhập gói chuẩn liên thông với Mạch Ngọc (tule-bo-nao) và 001 Quản lí phòng Tin",
+        "Mọi gói đều có envelope versioned: version, source, room_id, device_id, session_id, school_year, time, dataset_kind",
+        "KHÔNG nhân bản kho đề/kho điểm; dùng tham chiếu ID và nguồn dữ liệu rõ ràng",
+        "Chống ghi đè dữ liệu mới bằng gói cũ (monotonic sequence + timestamp guard + checksum)",
+        "Tách tuyệt đối dữ liệu mẫu (synthetic) và dữ liệu thật (production)"
+      ],
+      "contracts": ["StandardEnvelopeV1", "MachNgocBridgePacketV1", "Room001IncidentPacketV1"],
+      "owned_states": ["bridges.last_export_seq", "bridges.import_watermarks"],
+      "offline_capable": true,
+      "milestone": "M1 (envelope + anti-stale-overwrite guard + xuất gói thử nghiệm); M4 (đồng bộ 2 chiều có duyệt)",
+      "security_scope": ["bridge:export", "bridge:import_admin"]
+    },
+    {
+      "id": "M10_CAI_DAT_PHAN_QUYEN",
+      "code": "10",
+      "name": "Cài đặt, Phân quyền & Bảo mật",
+      "feature_branches": [
+        "Đăng ký máy học sinh theo phòng (enrollment token dùng một lần + per-device secret)",
+        "Phân quyền 3 vai: Giáo viên / Quản trị kỹ thuật / Học sinh (least privilege)",
+        "Thu hồi phiên/thiết bị tức thì (revoke)",
+        "Nhật ký kiểm toán (audit log) dạng append-only, tự động lọc sạch mọi bí mật/token",
+        "Sao lưu & khôi phục cấu hình theo phòng",
+        "Chế độ hiển thị Nhẹ / Cân bằng / Cao cho máy phòng Tin cấu hình thấp"
+      ],
+      "contracts": ["DeviceEnrollmentV1", "PrincipalRoleV1", "AuditEventV1", "RoomConfigV1"],
+      "owned_states": ["auth.devices[]", "auth.sessions[]", "auth.revoked_tokens[]", "audit.log", "ui.performance_mode"],
+      "offline_capable": true,
+      "milestone": "M1 (enrollment, RBAC, revoke, audit redaction, chế độ Nhẹ); M4 (sao lưu/khôi phục đa phòng)",
+      "security_scope": ["admin:enroll", "admin:revoke", "audit:read", "settings:write"]
+    }
+  ]
+}

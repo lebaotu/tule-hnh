@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lebaotu.github.io/tule-hnh/tram-phong-tin/contracts/schema-v1.json",
+  "title": "Trạm Điều Hành Phòng Tin — Versioned Data Contracts v1",
+  "description": "Hợp đồng dữ liệu có phiên bản cho lõi LAN, giao/thu bài, điều hành lớp và liên thông Mạch Ngọc / 001 Quản lí phòng Tin. Mọi gói đều tách rõ dữ liệu mẫu (synthetic) và dữ liệu thật (production).",
+  "$defs": {
+    "StandardEnvelopeV1": {
+      "type": "object",
+      "required": [
+        "schema",
+        "version",
+        "source",
+        "room_id",
+        "device_id",
+        "session_id",
+        "school_year",
+        "time",
+        "dataset_kind",
+        "seq",
+        "payload"
+      ],
+      "properties": {
+        "schema": { "const": "tram-phong-tin-packet" },
+        "version": { "type": "string", "pattern": "^1\\.[0-9]+\\.[0-9]+$" },
+        "source": {
+          "type": "object",
+          "required": ["product_code", "component", "instance_id"],
+          "properties": {
+            "product_code": { "enum": ["tram-phong-tin", "001-quan-li-phong-tin", "mach-ngoc", "002-ngan-hang-cau-hoi"] },
+            "component": { "enum": ["lan-hub", "teacher-console", "student-agent", "bridge-exporter"] },
+            "instance_id": { "type": "string", "minLength": 3, "maxLength": 64 }
+          }
+        },
+        "room_id": { "type": "string", "pattern": "^ROOM-[A-Z0-9_-]{2,32}$" },
+        "device_id": { "type": ["string", "null"], "pattern": "^(M[0-9]{2}|HUB|CONSOLE|ALL)$" },
+        "session_id": { "type": ["string", "null"], "minLength": 3, "maxLength": 80 },
+        "school_year": { "type": "string", "pattern": "^20[0-9]{2}-20[0-9]{2}$" },
+        "time": { "type": "string", "format": "date-time" },
+        "dataset_kind": { "enum": ["synthetic", "production"] },
+        "seq": { "type": "integer", "minimum": 1 },
+        "checksum_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "payload": { "type": "object" }
+      }
+    },
+    "RoomLayoutV1": {
+      "type": "object",
+      "required": ["room_id", "name", "capacity", "columns", "rows_per_column", "aisles_after_columns", "seats"],
+      "properties": {
+        "room_id": { "type": "string" },
+        "name": { "type": "string" },
+        "capacity": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "columns": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "rows_per_column": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "aisles_after_columns": { "type": "array", "items": { "type": "integer" } },
+        "front_landmarks": {
+          "type": "array",
+          "items": { "enum": ["teacher_desk", "board_projector", "door"] }
+        },
+        "seats": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["device_id", "label", "col", "row", "group_id"],
+            "properties": {
+              "device_id": { "type": "string", "pattern": "^M[0-9]{2}$" },
+              "label": { "type": "string" },
+              "col": { "type": "integer", "minimum": 1 },
+              "row": { "type": "integer", "minimum": 1 },
+              "group_id": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "LessonFlowStageV1": {
+      "type": "string",
+      "enum": ["vao_lop", "huong_dan", "thuc_hanh", "ho_tro", "nop_bai", "ket_thuc"]
+    },
+    "DeviceStateV1": {
+      "type": "object",
+      "required": ["device_id", "room_id", "status", "runtime_mode", "lock_state", "last_seen"],
+      "properties": {
+        "device_id": { "type": "string" },
+        "room_id": { "type": "string" },
+        "status": { "enum": ["online", "offline", "error", "unregistered"] },
+        "runtime_mode": { "enum": ["isolated_agent_process", "simulated_load_client", "veyon_endpoint"] },
+        "simulated": { "type": "boolean" },
+        "lock_state": { "enum": ["unlocked", "locked_screen", "locked_input", "focus_mode"] },
+        "screen_share_state": { "enum": ["idle", "viewing_by_teacher", "receiving_broadcast", "sharing_to_class", "remote_support_timed"] },
+        "student_alias": { "type": ["string", "null"] },
+        "group_id": { "type": "string" },
+        "last_seen": { "type": ["string", "null"], "format": "date-time" },
+        "agent_version": { "type": "string" }
+      }
+    },
+    "CommandRequestV1": {
+      "type": "object",
+      "required": ["command_id", "room_id", "session_id", "target_scope", "action", "issued_at"],
+      "properties": {
+        "command_id": { "type": "string" },
+        "room_id": { "type": "string" },
+        "session_id": { "type": "string" },
+        "target_scope": {
+          "type": "object",
+          "required": ["mode"],
+          "properties": {
+            "mode": { "enum": ["single", "group", "all"] },
+            "device_ids": { "type": "array", "items": { "type": "string" } },
+            "group_id": { "type": "string" }
+          }
+        },
+        "action": {
+          "enum": [
+            "notice",
+            "lock",
+            "unlock",
+            "focus_on",
+            "focus_off",
+            "open_allowed_app",
+            "start_broadcast",
+            "stop_share",
+            "request_support_view",
+            "power_shutdown"
+          ]
+        },
+        "params": { "type": "object" },
+        "confirmation_token": { "type": ["string", "null"] },
+        "issued_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "MaterialPackageV1": {
+      "type": "object",
+      "required": ["package_id", "room_id", "session_id", "title", "format", "filename", "size_bytes", "checksum_sha256", "content_base64", "created_at"],
+      "properties": {
+        "package_id": { "type": "string" },
+        "room_id": { "type": "string" },
+        "session_id": { "type": "string" },
+        "title": { "type": "string" },
+        "format": { "enum": ["sb3", "json", "zip", "pdf", "txt"] },
+        "filename": { "type": "string" },
+        "size_bytes": { "type": "integer", "minimum": 1 },
+        "checksum_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "content_base64": { "type": "string" },
+        "target_scope": { "type": "object" },
+        "created_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "SubmissionUploadV1": {
+      "type": "object",
+      "required": ["client_submission_id", "package_id", "room_id", "session_id", "device_id", "filename", "checksum_sha256", "content_base64", "saved_locally_at"],
+      "properties": {
+        "client_submission_id": { "type": "string", "description": "Khóa chống trùng lặp (idempotency key) sinh phía máy học sinh khi lưu bài." },
+        "package_id": { "type": "string" },
+        "room_id": { "type": "string" },
+        "session_id": { "type": "string" },
+        "device_id": { "type": "string" },
+        "filename": { "type": "string" },
+        "checksum_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "content_base64": { "type": "string" },
+        "saved_locally_at": { "type": "string", "format": "date-time" },
+        "offline_retry_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "SubmissionReceiptV1": {
+      "type": "object",
+      "required": ["receipt_id", "client_submission_id", "device_id", "package_id", "checksum_sha256", "size_bytes", "received_at", "deduplicated"],
+      "properties": {
+        "receipt_id": { "type": "string" },
+        "client_submission_id": { "type": "string" },
+        "device_id": { "type": "string" },
+        "package_id": { "type": "string" },
+        "checksum_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "size_bytes": { "type": "integer", "minimum": 1 },
+        "received_at": { "type": "string", "format": "date-time" },
+        "deduplicated": { "type": "boolean" }
+      }
+    },
+    "AuditEventV1": {
+      "type": "object",
+      "required": ["event_id", "time", "room_id", "actor_role", "actor_id", "action", "outcome", "adapter_mode"],
+      "properties": {
+        "event_id": { "type": "string" },
+        "time": { "type": "string", "format": "date-time" },
+        "room_id": { "type": "string" },
+        "session_id": { "type": ["string", "null"] },
+        "actor_role": { "enum": ["teacher", "admin", "student", "system"] },
+        "actor_id": { "type": "string" },
+        "action": { "type": "string" },
+        "targets": { "type": "array", "items": { "type": "string" } },
+        "outcome": { "enum": ["allowed", "denied", "failed", "failsafe_triggered"] },
+        "adapter_mode": { "enum": ["MÔ PHỎNG", "VEYON_CLI_GPLV2", "CORE_LAN"] },
+        "redacted": { "const": true },
+        "detail": { "type": "string" }
+      }
+    }
+  }
+}

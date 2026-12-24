@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light" data-perf="balanced">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trạm Điều Hành Phòng Tin — Bản kiểm chứng lõi M1</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="env-banner" id="envBanner" role="status">
+    <span class="badge-sim" id="adapterBadge">MÔ PHỎNG</span>
+    <span id="envDetail">Đang kết nối LAN Hub cục bộ (127.0.0.1) · Dữ liệu mẫu (synthetic) · Chưa kết nối máy thật</span>
+    <div class="env-controls">
+      <select id="roomSelect" aria-label="Chọn phòng Tin"></select>
+      <button type="button" class="btn-chip" id="themeToggle">Tối / Sáng</button>
+      <button type="button" class="btn-chip" id="perfToggle">Chế độ: Cân bằng</button>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">TPT</div>
+      <div>
+        <h1>Trạm Điều Hành Phòng Tin <span class="ver-tag">POC M1 · Lõi LAN</span></h1>
+        <p class="subtitle" id="sessionSubtitle">Phiên học mẫu · Khung kiểm chứng chức năng cho D &amp; M duyệt bố cục</p>
+      </div>
+    </div>
+    <div class="kpi-strip" id="kpiStrip">
+      <div class="kpi"><strong id="kpiOnline">0/40</strong><span>Trực tuyến</span></div>
+      <div class="kpi"><strong id="kpiAgents">0</strong><span>Tiến trình cô lập</span></div>
+      <div class="kpi"><strong id="kpiSim">0</strong><span>Client mô phỏng</span></div>
+      <div class="kpi"><strong id="kpiLocked">0</strong><span>Đang khóa/tập trung</span></div>
+      <div class="kpi"><strong id="kpiSub">0</strong><span>Biên nhận nộp bài</span></div>
+    </div>
+  </header>
+
+  <!-- Dòng tiết học (Lesson Flow Bar) -->
+  <section class="lesson-flow" aria-label="Dòng tiết học">
+    <div class="section-head">
+      <h2>Dòng tiết học</h2>
+      <span class="flow-hint" id="flowHint">Chọn chặng để điều phối nhịp lớp học — chặng Kết thúc sẽ tự động mở khóa fail-safe.</span>
+    </div>
+    <ol class="flow-steps" id="flowSteps"></ol>
+  </section>
+
+  <!-- Banner chia sẻ màn hình minh bạch -->
+  <section class="share-banner hidden" id="shareBanner" role="alert">
+    <div>
+      <strong>TRẠNG THÁI CHIA SẺ MÀN HÌNH MINH BẠCH</strong>
+      <p id="shareBannerText"></p>
+    </div>
+    <button type="button" class="btn-danger" id="btnStopShareNow">Dừng chia sẻ ngay</button>
+  </section>
+
+  <main class="workspace">
+    <!-- Cột trái: Bản đồ lớp học sống (5 dãy x 8 máy + 2 lối đi) -->
+    <section class="card map-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Bản đồ lớp học sống</h2>
+          <p class="muted">Bố cục 5 dãy dọc × 8 máy (M01–M40), 2 lối đi · Bấm máy để chọn hoặc chọn nhanh theo tổ</p>
+        </div>
+        <div class="quick-select" id="quickSelect">
+          <button type="button" class="btn-chip active" data-scope="all">Tất cả online</button>
+          <button type="button" class="btn-chip" data-group="TO-1">Tổ 1</button>
+          <button type="button" class="btn-chip" data-group="TO-2">Tổ 2</button>
+          <button type="button" class="btn-chip" data-group="TO-3">Tổ 3</button>
+          <button type="button" class="btn-chip" data-group="TO-4">Tổ 4</button>
+          <button type="button" class="btn-chip" data-group="TO-5">Tổ 5</button>
+          <button type="button" class="btn-chip" id="btnClearSelect">Bỏ chọn</button>
+        </div>
+      </div>
+
+      <div class="front-wall">
+        <div class="landmark teacher">Bàn Giáo viên (GV)</div>
+        <div class="landmark board">Bảng &amp; Máy chiếu lớp</div>
+        <div class="landmark door">Cửa vào phòng Tin</div>
+      </div>
+
+      <div class="room-floor" id="roomFloor" aria-label="Sơ đồ 40 máy phòng Tin"></div>
+
+      <div class="legend">
+        <span><i class="dot online"></i> Trực tuyến</span>
+        <span><i class="dot isolated"></i> Tiến trình HS cô lập thật</span>
+        <span><i class="dot locked"></i> Đang khóa / Tập trung</span>
+        <span><i class="dot share"></i> Đang chia sẻ minh bạch</span>
+        <span><i class="dot offline"></i> Ngoại tuyến</span>
+        <span><i class="dot submitted"></i> Đã nộp bài (receipt)</span>
+      </div>
+    </section>
+
+    <!-- Cột phải: Bảng điều hành thật + Giao/Thu bài + Audit -->
+    <aside class="side-panel">
+      <section class="card">
+        <div class="panel-head">
+          <h2>Điều hành mục tiêu</h2>
+          <span class="scope-pill" id="scopePill">Phạm vi: Tất cả máy online</span>
+        </div>
+
+        <div class="action-grid">
+          <button type="button" class="btn-primary" id="btnNotice">Gửi thông báo</button>
+          <button type="button" class="btn-warn" id="btnLock">Khóa màn hình</button>
+          <button type="button" class="btn-ok" id="btnUnlock">Mở khóa</button>
+          <button type="button" class="btn-secondary" id="btnFocusOn">Bật tập trung</button>
+          <button type="button" class="btn-secondary" id="btnOpenScratch">Mở Scratch mẫu</button>
+          <button type="button" class="btn-secondary" id="btnBroadcast">Chiếu GV minh bạch</button>
+        </div>
+
+        <div class="notice-input">
+          <label for="noticeText">Nội dung thông báo gửi máy HS:</label>
+          <input id="noticeText" type="text" value="Các em lưu bài và chuẩn bị nộp vào thư mục LAN nhé!" maxlength="200">
+        </div>
+
+        <!-- Hộp xác nhận 2 bước cho khóa hàng loạt / tắt máy -->
+        <div class="confirm-box hidden" id="confirmBox">
+          <strong>Xác nhận 2 bước bắt buộc</strong>
+          <p id="confirmWarning"></p>
+          <div class="confirm-actions">
+            <button type="button" class="btn-danger" id="btnConfirmExecute">Xác nhận thực thi</button>
+            <button type="button" class="btn-chip" id="btnConfirmCancel">Hủy bỏ</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="panel-head">
+          <h2>Giao học liệu &amp; Thu bài (SHA-256)</h2>
+          <button type="button" class="btn-primary btn-sm" id="btnDistributePkg">Phát gói SB3/JSON mẫu</button>
+        </div>
+        <div class="list-box" id="packagesList">
+          <p class="muted">Chưa có gói học liệu nào được phát trong phiên.</p>
+        </div>
+        <h3 class="subhead">Biên nhận thu bài (Chống trùng lặp)</h3>
+        <div class="list-box" id="submissionsList">
+          <p class="muted">Chưa có bài nộp nào.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="panel-head">
+          <h2>Nhật ký kiểm toán (Đã lọc bí mật)</h2>
+          <button type="button" class="btn-chip" id="btnExportBridge">Xuất gói Mạch Ngọc v1</button>
+        </div>
+        <div class="audit-list" id="auditList"></div>
+      </section>
+    </aside>
+  </main>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
