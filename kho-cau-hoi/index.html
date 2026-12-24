@@ -880,7 +880,7 @@ footer.site{margin-top:44px}
                     <button type="button" class="btn small ghost" id="btnRemovePhoto" style="color:#fb7185;display:none">Xóa ảnh</button>
                   </div>
                   <div class="author-meta">
-                    <p class="hint"><span class="tag lv-nb">Phiên bản 1.7.3</span></p>
+                    <p class="hint"><span class="tag lv-nb">Phiên bản 1.7.4</span></p>
                     <p class="hint" style="margin-top:8px">Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học<br>Trường Tiểu học Huỳnh Ngọc Huệ</p>
                     <p class="hint" style="margin-top:8px">Ngân hàng câu hỏi Tin học 3–5, trộn đề và xuất gói thống kê cho Bộ Não Dữ Liệu Số.</p>
                     <p class="hint" style="margin-top:8px">Ảnh chân dung chỉ lưu trên thiết bị này — không gửi đi nơi nào khác, không hiện ở màn chào trước cổng mã.</p>
@@ -2406,7 +2406,7 @@ footer.site{margin-top:44px}
 (function(){var st=document.createElement('style');st.textContent='.avatar-menu{position:fixed;top:70px;right:14px;z-index:1000;width:min(280px,calc(100vw - 28px));padding:8px;border-radius:20px;border:1px solid var(--line,var(--glass-bd,rgba(0,0,0,.12)));background:var(--surface2,var(--glass,rgba(255,255,255,.92)));color:var(--ink);box-shadow:0 18px 48px rgba(0,0,0,.22);backdrop-filter:blur(20px) saturate(1.35);font:inherit}.avatar-menu[hidden]{display:none!important}.avatar-menu button{display:flex;width:100%;align-items:center;gap:10px;padding:12px 14px;border:0;border-radius:14px;background:transparent;color:inherit;font:inherit;font-weight:750;text-align:left;cursor:pointer}.avatar-menu button:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}body.splash-open .topcontrols{opacity:1;visibility:visible;pointer-events:auto;transform:none}body.splash-open #avatarSmall{display:none!important}body:not(.splash-open) #btnPalette,body:not(.splash-open) #btnMode{display:none!important}.topcontrols{right:14px}@media(max-width:640px){.topcontrols{right:14px}}';document.head.appendChild(st);
 var av=document.getElementById('avatarSmall');if(!av)return;var bypass=false;
 var menu=document.createElement('div');menu.className='avatar-menu';menu.hidden=true;menu.setAttribute('role','menu');
-menu.innerHTML='<button type="button" data-act="palette">Chủ đề & nền trang</button><button type="button" data-act="mode">Tự động / Sáng / Tối</button><button type="button" data-act="settings">Cài đặt</button><button type="button" data-act="lock">Khóa và về màn chào</button>';
+menu.innerHTML='<button type="button" data-act="settings">Cài đặt</button><button type="button" data-act="lock">Khóa và về màn chào</button>';
 document.body.appendChild(menu);
 av.setAttribute('aria-haspopup','menu');av.setAttribute('aria-expanded','false');
 av.addEventListener('click',function(e){if(bypass)return;e.preventDefault();e.stopImmediatePropagation();menu.hidden=!menu.hidden;av.setAttribute('aria-expanded',String(!menu.hidden));},true);
