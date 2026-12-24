@@ -1,13 +1,17 @@
-# TEST-MATRIX — Ma trận kiểm thử & Bằng chứng M1 + M2
+# TEST-MATRIX — Ma trận kiểm thử & Bằng chứng M1 + M2 (Sau khắc phục 5 điểm D tái hiện)
 
-> **Môi trường kiểm chứng:** Linux Ubuntu 24.04 VM cô lập (`Linux 6.18.65 x64`, 4 vCPU, Node.js `v22.23.5`, OpenSSL `3.0.13`, `veyon-cli 4.7.5`), mạng loopback `127.0.0.1` (HTTP + HTTPS TLS 1.2/1.3 với Room CA nội bộ), dữ liệu mẫu (`synthetic`), lưu trữ bền vững trên đĩa (`fsync` + atomic rename).
-> **Tái chạy tự động:** `cd tram-phong-tin && npm test && npm run loadtest && npm run loadtest:large && npm run probe:veyon`.
+> **Môi trường kiểm chứng:** Linux Ubuntu 24.04 VM cô lập (`Linux 6.18.65 x64`, 4 vCPU, Node.js `v22.23.5`, `veyon-cli 4.7.5`), TLS nội bộ ECDSA P-256 sinh thuần bằng Node.js (**0 phụ thuộc OpenSSL**, kiểm chéo `openssl verify: OK`), dữ liệu mẫu (`synthetic`), lưu trữ bền vững trên đĩa (`fsync` + atomic rename).
+> **Tái chạy tự động:**
+> - Toàn bộ có phân tách `PASS/SKIP/FAIL`: `cd tram-phong-tin && npm test`
+> - Riêng bộ Portable (0 phụ thuộc Veyon CLI / OpenSSL): `npm run test:portable`
+> - Riêng bộ Veyon OS: `npm run test:veyon`
+> - Thử tải & kiểm tra Veyon: `npm run loadtest && npm run loadtest:large && npm run probe:veyon`
 
 ---
 
-## 1. Ma trận kiểm thử tự động hồi quy (`tests/core.test.js` + `tests/hardening.test.js` + `tests/m2.test.js` — 27/27 PASS × 5 lượt liên tiếp = 135/135, 0 lỗi, 0 race)
+## 1. Ma trận kiểm thử tự động hồi quy (5 lượt liên tiếp = 165/165 PASS trên máy có Veyon CLI; 31 PASS / 2 SKIP / 0 FAIL khi thiếu Veyon CLI)
 
-### 1.1. Bộ kiểm thử lõi M1 (`tests/core.test.js` — 12/12 PASS × 5)
+### 1.1. Bộ kiểm thử lõi M1 (`tests/core.test.js` — 12/12 PASS × 5, Portable)
 
 | Mã TC | Nhóm chức năng / Bảo mật | Phạm vi thực tế | Kết quả (5/5 lượt) |
 |---|---|---|---|
@@ -24,53 +28,64 @@
 | **TC12** | Liên thông Mạch Ngọc / 001: gói v1 đủ 11 trường chuẩn; `AntiStaleWatermarkGuard` chặn gói `seq` cũ và chặn trộn `synthetic`/`production` | Schema validator + Watermark guard | **PASS (5/5)** |
 | **TC13** | Tiến trình hệ điều hành độc lập (`src/agent/run-agent.js`) khởi chạy qua `child_process.spawn`, đăng ký & kết nối TCP thật tới `LanHubServer` | Real Linux OS child process | **PASS (5/5)** |
 
-### 1.2. Bộ kiểm thử hardening M1 theo nghiệm thu của D (`tests/hardening.test.js` — 7/7 PASS × 5)
+### 1.2. Bộ kiểm thử hardening M1 theo nghiệm thu của D (`tests/hardening.test.js` — 7/7 PASS × 5, Portable)
 
 | Mã TC | Hạng mục của D được kiểm chứng | Kết quả (5/5 lượt) |
 |---|---|---|
-| **D1** | Lưu nguyên tệp nhị phân + SHA-256 + biên nhận bền vững trên đĩa (`fsync` + atomic rename); **dừng hẳn và khởi động lại Hub** vẫn nạp lại đúng biên nhận và tải lại đúng từng byte qua `GET /submissions/:receiptId/download`; không xóa `offline-queue.json` nếu chưa nhận `durable: true`; thử nộp song song (`Promise.all`) khi reconnect không mất/không trùng | **PASS (5/5)** |
-| **D2** | Package ACK từ chối `403` máy ngoài danh sách phát; bài nộp kiểm chặt đúng gói (`404`), đúng máy nhận gói (`403`), đúng phiên (`409`); cùng `client_submission_id` nhưng khác nội dung trả **`409 CONFLICT` (`SUBMISSION_ID_CONFLICT`)**, không trả biên nhận cũ | **PASS (5/5)** |
-| **D3** | Thu hồi quyền (`revoke`) đóng ngay luồng SSE đang mở (`closed_sse_streams >= 1`) và chặn lệnh kế tiếp (`401`); heartbeat `401`/`403` và HTTP timeout thật (tarpit server) tự mở khóa + bỏ focus + dừng chia sẻ; cả kết thúc tiết (`ket_thuc`) và chuyển phiên (`/session/new`) đều giải phóng thực ở Hub + Adapter + Agent và vô hiệu hóa token phiên cũ (`403`) | **PASS (5/5)** |
-| **D4** | Tách `desired_state` (kèm `desired_state_version`) và `reported_state` (kèm `applied_state_version`), có `POST /commands/:id/ack`; tiêm heartbeat cũ (`heartbeat_seq` / `applied_state_version` thấp hơn) bị bỏ qua (`stale_state_ignored: true`), không ghi đè trạng thái mới | **PASS (5/5)** |
-| **D5** | Bootstrap mẫu (`/api/v1/auth/teacher-session`) bắt buộc loopback + `synthetic` (trả `403` khi `datasetKind === "production"`); chặn bind LAN thực khi chưa có TLS + Auth + Confirm; watermark liên thông bền vững trên đĩa qua restart và chặn gói chéo phòng (`403`) | **PASS (5/5)** |
-| **D6** | Thiết bị đã `revoke` (`M01`) bị chặn `lock`/`focus_on`/`notice`/`screenshare/start` (`403 DEVICE_REVOKED`) **TRƯỚC khi gọi adapter**; nhóm/phòng tự loại `M01` (`skipped_revoked`) và giữ đúng phạm vi còn lại (`M02`); thao tác giải phóng an toàn vẫn cho phép | **PASS (5/5)** |
-| **D7** | Sau `stage = ket_thuc` (`session.active = false`), chặn `lock`/`focus_on`/`notice`/`power_shutdown`/`commands/confirm`/`screenshare/start` (`409 SESSION_INACTIVE`) **TRƯỚC khi gọi adapter**; vẫn cho phép `unlock`/`focus_off`/`screenshare/stop` an toàn | **PASS (5/5)** |
+| **D1** | Lưu nguyên tệp nhị phân + SHA-256 + biên nhận bền vững trên đĩa (`fsync` + atomic rename); **dừng hẳn và khởi động lại Hub** vẫn nạp lại đúng biên nhận và tải lại đúng từng byte; không xóa `offline-queue.json` trước khi nhận `durable: true`; thử nộp song song (`Promise.all`) khi reconnect không mất/không trùng | **PASS (5/5)** |
+| **D2** | Package ACK từ chối `403` máy ngoài danh sách phát; bài nộp kiểm chặt đúng gói (`404`), đúng máy nhận gói (`403`), đúng phiên (`409`); cùng `client_submission_id` nhưng khác nội dung trả **`409 CONFLICT` (`SUBMISSION_ID_CONFLICT`)** | **PASS (5/5)** |
+| **D3** | Thu hồi quyền (`revoke`) đóng ngay luồng SSE đang mở và chặn lệnh kế tiếp (`401`); heartbeat `401`/`403` và HTTP timeout thật tự mở khóa + bỏ focus + dừng chia sẻ; cả `ket_thuc` và `/session/new` đều giải phóng thực và vô hiệu hóa token phiên cũ (`403`) | **PASS (5/5)** |
+| **D4** | Tách `desired_state` vs `reported_state`, có `POST /commands/:id/ack`; tiêm heartbeat cũ bị bỏ qua (`stale_state_ignored: true`) | **PASS (5/5)** |
+| **D5** | Bootstrap mẫu bắt buộc loopback + `synthetic`; chặn bind LAN thực khi chưa đủ 4 điều kiện; watermark liên thông bền vững trên đĩa qua restart và chặn gói chéo phòng (`403`) | **PASS (5/5)** |
+| **D6** | Thiết bị đã `revoke` (`M01`) bị chặn `lock`/`focus_on`/`notice`/`screenshare/start` (`403 DEVICE_REVOKED`) **TRƯỚC khi gọi adapter**; nhóm/phòng tự loại `M01` và giữ đúng phạm vi còn lại (`M02`) | **PASS (5/5)** |
+| **D7** | Sau `stage = ket_thuc`, chặn `lock`/`focus_on`/`notice`/`power_shutdown`/`commands/confirm`/`screenshare/start` (`409 SESSION_INACTIVE`) **TRƯỚC khi gọi adapter**; vẫn cho phép giải phóng an toàn | **PASS (5/5)** |
 
-### 1.3. Bộ kiểm thử mới M2 (`tests/m2.test.js` — 8/8 PASS × 5)
+### 1.3. Bộ kiểm thử M2 Portable & Hồi quy 5 điểm D (`tests/m2.test.js` — 12/12 PASS × 5, 0 phụ thuộc Veyon/OpenSSL)
 
-| Mã TC | Hạng mục M2 được kiểm chứng | Phân loại bằng chứng | Kết quả (5/5 lượt) |
+| Mã TC | Hạng mục M2 / Hồi quy D được kiểm chứng | Phân loại | Kết quả (5/5 lượt) |
 |---|---|---|---|
-| **M2-01** | Xác thực GV thật (`scrypt` + random salt), phân quyền theo `allowed_rooms` (`403`), khóa tạm brute-force sau 5 lần sai (`429`), khóa cứng bootstrap mẫu (`403 BOOTSTRAP_DISABLED`), xác nhận **0 mật khẩu thô** trong `users.json` và `audit.jsonl` | Real OS crypto + disk persistence | **PASS (5/5)** |
-| **M2-02** | Sinh Room CA nội bộ & Server Cert (`openssl` ECDSA P-256), chạy Hub qua **HTTPS TLS 1.2/1.3 thật**, từ chối client không ghim CA, ghép máy dùng mã 1 lần kèm `endpoint_host` và nhận lệnh SSE qua HTTPS | Real Linux OS (`openssl` + `node:https`) | **PASS (5/5)** |
-| **M2-03** | Ranh giới mạng LAN opt-in 4 điều kiện: mặc định loopback; chặn RFC1918 thiếu TLS/Auth/Confirm; chỉ cho phép RFC1918 khi đủ cả 4; tuyệt đối chặn `0.0.0.0`, `::`, IP WAN công cộng (cả khởi động lẫn API `network-config`) | Unit + HTTP API guard | **PASS (5/5)** |
-| **M2-04** | `VeyonCliAdapter` (GPLv2 thuần): tách bạch `VEYON_CLI_DRY_RUN` (`simulated: true, real_os_control: false`) vs `VEYON_CLI_GPLV2`; ánh xạ đúng `endpoint_host` từng máy; gửi `TextMessage` minh bạch trước `remoteaccess view`; gọi `veyon-cli` thật tới cổng đóng báo lỗi trung thực `ok: false, real_os_control: false` | Real Linux OS (`veyon-cli 4.7.5`) + Dry-run check | **PASS (5/5)** |
-| **M2-05** | Phát & thu tệp `.sb3` nhị phân nguyên bytes (512 KB) qua **HTTPS TLS**: kiểm SHA-256 hai chiều, chặn máy ngoài danh sách tải (`403`), lưu offline khi rớt mạng → reconnect tự nộp bền vững → **khởi động lại Hub** vẫn tải lại khớp từng byte | Real Linux OS (`node:https` + `fsync` disk) | **PASS (5/5)** |
-| **M2-06** | Kiểm soát giới hạn kích thước tệp (`maxPackageBytes`, `maxSubmissionBytes`): trả đúng **`413 PAYLOAD_TOO_LARGE`** cho cả phát gói và thu bài nhị phân | HTTP API enforcement | **PASS (5/5)** |
-| **M2-07** | Tiến trình OS độc lập (`src/agent/run-agent.js`) khởi chạy qua `child_process.spawn` kết nối **HTTPS TLS thật** với chứng chỉ Room CA pin và nhận heartbeat/SSE | Real Linux OS child process + TLS | **PASS (5/5)** |
-| **M2-08** | Xác minh đầy đủ bộ cài thử & tháo gỡ Windows 10/11 64-bit (`windows/`), tài liệu nghiệm thu 2 máy cho D, cấu hình mẫu sạch không chứa bí mật/IP thật, và tài liệu `UI-HANDOVER-FOR-M.md` | Static & hygiene verification | **PASS (5/5)** |
+| **M2-01** | Xác thực GV thật (`scrypt` + random salt), phân quyền `allowed_rooms` (`403`), khóa tạm brute-force (`429`), tắt bootstrap mẫu (`403`), 0 mật khẩu thô trong `users.json` & `audit.jsonl` | Real OS crypto + disk | **PASS (5/5)** |
+| **M2-02** | Sinh Room CA & Server Cert ECDSA P-256 **thuần Node.js** (0 OpenSSL), kiểm `X509Certificate.verify` & `checkIP`, chạy HTTPS TLS thật, chặn client thiếu CA, ghép máy & SSE qua HTTPS | Real OS (`node:crypto` + `node:https`) | **PASS (5/5)** |
+| **M2-03** | Ranh giới mạng LAN opt-in 4 điều kiện: mặc định loopback; chặn RFC1918 thiếu TLS/Auth/Confirm; chặn WAN/`0.0.0.0`/broadcast/malformed IP và CIDR `0.0.0.0/0` | Unit + HTTP guard | **PASS (5/5)** |
+| **M2-04** | `VeyonCliAdapter` (Portable): dựng lệnh GPLv2 sạch đúng `endpoint_host` đã duyệt, gửi `TextMessage` trước `remoteaccess view`, tách bạch DRY-RUN (`simulated: true, real_os_control: false`) | Portable adapter test | **PASS (5/5)** |
+| **M2-05** | Phát & thu tệp `.sb3` nhị phân nguyên bytes (512 KB) qua HTTPS TLS thuần Node.js, chặn máy ngoài danh sách tải (`403`), offline → reconnect → restart Hub khớp từng byte | Real OS (`node:https` + `fsync`) | **PASS (5/5)** |
+| **M2-06** | Giới hạn kích thước tệp (`413 PAYLOAD_TOO_LARGE`) cho cả phát gói và thu bài nhị phân | HTTP API enforcement | **PASS (5/5)** |
+| **M2-07** | Tiến trình OS độc lập `run-agent.js` đọc JSON có UTF-8 BOM, ghép 1 lần `--enroll-only` qua HTTPS TLS, **không lưu mã ghép thô**, khởi động lại tự nối lại bằng chứng thực bền vững | Real Linux OS process + TLS | **PASS (5/5)** |
+| **M2-08** | Xác minh bộ cài thử Windows 10/11 64-bit: **0 cờ `--cwd`**, ghi UTF-8 không BOM (`UTF8Encoding($false)`), dùng `init-teacher.js` & `--enroll-only`, **0 mã ghép thô trong `.cmd`**, giữ cổng an toàn OS | Static & hygiene check | **PASS (5/5)** |
+| **M2-R1** | **Hồi quy D1:** Chặn thiết bị tự đổi `endpoint_host` (`403 ENDPOINT_HOST_MISMATCH`), chặn sai source IP LAN (`403 SOURCE_IP_MISMATCH`), chặn trùng IP máy khác (`409 ENDPOINT_HOST_CONFLICT`), chặn WAN/broadcast/ngoài dải CIDR (`400`), heartbeat không đổi được `endpoint_host` | Security regression | **PASS (5/5)** |
+| **M2-R2** | **Hồi quy D2:** Token đã thu hồi vẫn bị từ chối `401` **sau khi khởi động lại Hub** (`revoked-tokens.json`); ghép lại thiết bị vô hiệu ngay mọi token cũ (cả trực tiếp lẫn sau restart qua `credential_version`); mã ghép hết hiệu lực khi chuyển phiên (`/session/new`) và khi `ket_thuc` | Persistence & session regression | **PASS (5/5)** |
+| **M2-R3** | **Hồi quy D3:** `init-teacher.js` đọc thành công cấu hình JSON có **UTF-8 BOM PowerShell 5.1** và sinh TLS nội bộ thuần Node.js (không cần OpenSSL) | Installer portability regression | **PASS (5/5)** |
+| **M2-R4** | **Hồi quy D4:** `StudentAgent` báo trung thực `failsafe_scope: "in_memory_state_only"`, `real_os_failsafe_applied: false`; Hub & `VeyonCliAdapter` mặc định chặn `lock`/`focus_on`/`power_shutdown`/`screenshare/start` trên `veyon-real` bằng **`503 REAL_OS_CONTROL_GATED`** khi `real_os_failsafe_verified=false` trong khi vẫn cho phép `unlock`/`stop_share` an toàn | Real-OS fail-safe gate regression | **PASS (5/5)** |
+
+### 1.4. Bộ kiểm thử tích hợp Veyon OS riêng biệt (`tests/veyon-os.test.js` — Tách khỏi Portable)
+
+| Mã TC | Mục tiêu | Trên máy có `veyon-cli 4.7.5` | Trên môi trường thiếu `veyon-cli` (`PATH="/nonexistent"`) |
+|---|---|---|---|
+| **VO-01** | Xác minh nhị phân `veyon-cli` GPLv2 (>= 4.5.0), đủ tính năng lõi & 0 add-on thương mại | **PASS (5/5)** | **SKIP** (không giả PASS · `VEYON OS GATE: SKIPPED_MISSING_VEYON_CLI_GATE_OPEN`) |
+| **VO-02** | Gọi `veyon-cli` thật tới cổng đóng `127.0.0.1:19999` báo lỗi trung thực (`ok=false, real_os_control=false`) | **PASS (5/5)** | **SKIP** (không giả PASS · `VEYON OS GATE: SKIPPED_MISSING_VEYON_CLI_GATE_OPEN`) |
 
 ---
 
-## 2. Kết quả thử tải 40 Client mô phỏng (Cơ bản & Tệp lớn HTTPS TLS)
+## 2. Kết quả thử tải 40 Client mô phỏng (Cơ bản & Tệp lớn HTTPS TLS thuần Node.js)
 
 ### 2.1. Thử tải 40 client cơ bản (`scripts/loadtest-40.js`)
 Chi tiết tại [`evidence/loadtest-40-report.json`](./evidence/loadtest-40-report.json) và [`evidence/loadtest-40-report.md`](./evidence/loadtest-40-report.md):
 - `40/40` máy đăng ký & trực tuyến (`0` lỗi trên 400 heartbeat), `40/40` bài nộp 32 KB ghi bền vững (`fsync`), `40/40` retry trùng khóa được chống trùng.
-- Độ trễ p95: Đăng ký **10.76 ms**, Heartbeat 40×10 **66.36 ms**, Lệnh toàn phòng **4.26 ms**, Xác nhận gói 64 KB **216.69 ms**, Nộp 32 KB `fsync` **610.08 ms**, Retry trùng khóa **63.10 ms**.
-- Tài nguyên: tổng **1921.27 ms**, Peak RSS RAM **102.34 MB**, CPU tiến trình **1391.12 ms** (72.41% của 1 lõi).
+- Độ trễ p95: Đăng ký **11.26 ms**, Heartbeat 40×10 **70.03 ms**, Lệnh toàn phòng **5.03 ms**, Xác nhận gói 64 KB **234.76 ms**, Nộp 32 KB `fsync` **658.21 ms**, Retry trùng khóa **65.79 ms**.
+- Tài nguyên: tổng **2024.33 ms**, Peak RSS RAM **101.74 MB**, CPU tiến trình **1514.48 ms** (74.81% của 1 lõi).
 
 ### 2.2. Thử tải 40 client tệp lớn SB3 qua HTTPS TLS (`scripts/loadtest-40-large.js`)
 Chi tiết tại [`evidence/loadtest-40-large-report.json`](./evidence/loadtest-40-large-report.json) và [`evidence/loadtest-40-large-report.md`](./evidence/loadtest-40-large-report.md):
-- **Môi trường:** 40 client mô phỏng trên loopback `127.0.0.1` qua **HTTPS TLS 1.2/1.3 thật (xác minh Room CA nội bộ)**.
+- **Môi trường:** 40 client mô phỏng trên loopback `127.0.0.1` qua **HTTPS TLS 1.2/1.3 thật (chứng chỉ Room CA thuần Node.js)**.
 - **Xác minh:** `40/40` tải gói SB3 **2 MB** (tổng **80 MB**) khớp SHA-256; `40/40` nộp bài SB3 **1 MB** đồng thời ghi bền vững `fsync` (tổng **40 MB**); `40/40` retry 1 MB trùng khóa được chống trùng.
 
 | Kịch bản tải tệp lớn HTTPS TLS | Số lượt | Trung bình (ms) | p50 (ms) | **p95 (ms)** | Max (ms) | Thông lượng loopback |
 |---|---:|---:|---:|---:|---:|---:|
-| Tải gói 2 MB SB3 × 40 máy qua HTTPS TLS (80 MB) | 40 | 1802.42 | 1536.25 | **3637.86** | 3742.97 | **21.19 MB/s** (wall 3.77 s) |
-| Nộp bài 1 MB SB3 × 40 máy `fsync` qua HTTPS TLS (40 MB) | 40 | 2524.31 | 2524.49 | **2525.67** | 2527.25 | **15.79 MB/s** (wall 2.53 s) |
-| Bão thử lại trùng khóa 1 MB × 40 máy qua HTTPS TLS | 40 | 318.66 | 320.48 | **320.92** | 321.09 | — |
+| Tải gói 2 MB SB3 × 40 máy qua HTTPS TLS (80 MB) | 40 | 1716.39 | 1521.99 | **3489.65** | 3591.12 | **22.02 MB/s** (wall 3.63 s) |
+| Nộp bài 1 MB SB3 × 40 máy `fsync` qua HTTPS TLS (40 MB) | 40 | 2198.41 | 2198.62 | **2198.70** | 2198.95 | **18.15 MB/s** (wall 2.20 s) |
+| Bão thử lại trùng khóa 1 MB × 40 máy qua HTTPS TLS | 40 | 695.53 | 695.54 | **695.81** | 695.84 | — |
 
-- **Tài nguyên đo được (Hub + 40 client giữ bộ đệm trong cùng 1 tiến trình):** Tổng wall **7.81 s**, Peak RSS RAM **461.23 MB**, CPU **7198.36 ms**.
+- **Tài nguyên đo được (Hub + 40 client giữ bộ đệm trong cùng 1 tiến trình):** Tổng wall **7.71 s**, Peak RSS RAM **461.43 MB**, CPU **7211.44 ms**.
 - **Dự kiến giới hạn băng thông phòng Tin 40 máy (hiệu suất dây ~75%):**
   - Uplink máy GV **100 Mbps** (~9.4 MB/s): phát 2 MB → 40 máy ~**8.5s**, thu 1 MB × 40 máy ~**4.3s**, phát 10 MB → 40 máy ~**42.6s** → khuyến nghị giữ tệp ≤ 5 MB hoặc phát theo tổ khi chiếu Veyon.
   - Uplink máy GV **1 Gbps** (~94 MB/s): phát 2 MB → 40 máy ~**0.85s**, thu 1 MB × 40 máy ~**0.43s**, phát 10 MB → 40 máy ~**4.3s**.
@@ -81,13 +96,15 @@ Chi tiết tại [`evidence/loadtest-40-large-report.json`](./evidence/loadtest-
 
 Chi tiết tại [`evidence/veyon-probe-evidence.json`](./evidence/veyon-probe-evidence.json):
 - Xác minh nhị phân thật `veyon-cli 4.7.5` GPLv2 (>= 4.5.0) trên Ubuntu 24.04 VM cô lập: 34 tính năng & 26 plugin miễn phí, **0 add-on thương mại**.
-- Xác minh kiểm tra trung thực (`dryRun=false` tới `127.0.0.1:19999`): trả `ok: false, real_os_control: false`, chứng minh không bao giờ coi dry-run hay lệnh thất bại là điều khiển thật.
+- Xác minh cổng an toàn mặc định (`realOsFailsafeVerified=false`) chặn lệnh `lock` với **`503 REAL_OS_CONTROL_GATED`**.
+- Xác minh kiểm tra trung thực (`dryRun=false` tới `127.0.0.1:19999`): trả `ok: false, real_os_control: false`.
 
 ---
 
 ## 4. Điều CHƯA kiểm chứng ở M2 (Trung thực, chờ D nghiệm thu 2 máy Windows thật)
 
 1. **Chưa chạy cài đặt/gỡ cài đặt và `veyon-wcli.exe` trên 2 máy Windows 10/11 64-bit vật lý** (Windows Firewall, UAC/Secure Desktop, chiếu & xem hỗ trợ VNC thực tế qua mạng LAN thật). Kịch bản kiểm tra sẵn sàng tại [`windows/TEST-2-WINDOWS-PC.md`](./windows/TEST-2-WINDOWS-PC.md) và [`windows/verify-2pc-windows.ps1`](./windows/verify-2pc-windows.ps1).
-2. **Chưa đo thực tế trên switch & dây mạng vật lý của phòng Tin** (con số băng thông 100 Mbps / 1 Gbps mới là dự báo từ thử tải loopback TLS).
-3. **Giao diện hiện tại vẫn là bản tạm đủ dùng** để kiểm chức năng; thiết kế đồ họa chính thức thuộc quyền chủ trì của M ([`UI-HANDOVER-FOR-M.md`](./UI-HANDOVER-FOR-M.md)).
+2. **Chưa xác minh fail-safe tự mở khóa ở mức OS trên Windows thật** → mặc định giữ tắt điều khiển OS thật (`real_os_failsafe_verified=false`) để bảo vệ người dùng thật.
+3. **Chưa đo thực tế trên switch & dây mạng vật lý của phòng Tin** (con số băng thông 100 Mbps / 1 Gbps mới là dự báo từ thử tải loopback TLS).
+4. **Giao diện hiện tại vẫn là bản tạm đủ dùng** để kiểm chức năng; thiết kế đồ họa chính thức thuộc quyền chủ trì của M ([`UI-HANDOVER-FOR-M.md`](./UI-HANDOVER-FOR-M.md)).
 

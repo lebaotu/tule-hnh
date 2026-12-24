@@ -2,13 +2,15 @@
   "role": "teacher-hub",
   "room_id": "ROOM-DEMO-01",
   "bind_host": "127.0.0.1",
+  "allowed_lan_cidrs": null,
   "port": 4780,
   "tls_enabled": true,
   "real_auth_enabled": true,
   "lan_opt_in_confirmed": false,
+  "real_os_failsafe_verified": false,
   "control_adapter": "veyon-dryrun",
   "veyon_binary": "C:\\Program Files\\Veyon\\veyon-wcli.exe",
   "data_dir": "C:\\Users\\DemoTeacher\\AppData\\Local\\TramPhongTin\\Teacher\\data",
   "dataset_kind": "synthetic",
-  "note": "Mẫu cấu hình 100% dữ liệu giả. Chỉ đổi bind_host sang IP LAN nội bộ (RFC1918) và lan_opt_in_confirmed=true khi giáo viên chủ động xác nhận thử nghiệm trên LAN cô lập."
+  "note": "Mẫu cấu hình 100% dữ liệu giả (UTF-8 không BOM). Chỉ đổi bind_host sang IP LAN nội bộ (RFC1918), đặt allowed_lan_cidrs và lan_opt_in_confirmed=true khi giáo viên chủ động xác nhận. Giữ real_os_failsafe_verified=false cho đến khi D xác minh fail-safe ở mức OS trên Windows thật."
 }

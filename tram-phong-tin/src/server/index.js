@@ -6,10 +6,11 @@ const { LanHubServer, isPrivateRfc1918Host } = require("./lan-hub");
 const { MockControlAdapter } = require("../adapters/mock-control-adapter");
 const { VeyonCliAdapter } = require("../adapters/veyon-cli-adapter");
 const { ensureInternalTlsMaterial } = require("../common/tls");
+const { stripUtf8Bom } = require("../common/network");
 
 function loadConfigFile(configPath) {
   if (!configPath || !fs.existsSync(configPath)) return {};
-  return JSON.parse(fs.readFileSync(configPath, "utf8"));
+  return JSON.parse(stripUtf8Bom(fs.readFileSync(configPath, "utf8")));
 }
 
 async function main() {
@@ -22,6 +23,9 @@ async function main() {
   const adapterKind = process.env.CONTROL_ADAPTER || fileCfg.control_adapter || "mock";
   const realAuthEnabled = process.env.REAL_AUTH === "1" || Boolean(fileCfg.real_auth_enabled);
   const lanOptInConfirmed = process.env.LAN_OPT_IN_CONFIRMED === "1" || Boolean(fileCfg.lan_opt_in_confirmed);
+  const realOsFailsafeVerified =
+    process.env.REAL_OS_FAILSAFE_VERIFIED === "1" || Boolean(fileCfg.real_os_failsafe_verified);
+  const allowedLanCidrs = Array.isArray(fileCfg.allowed_lan_cidrs) ? fileCfg.allowed_lan_cidrs : null;
   const tlsEnabled = process.env.TLS_ENABLED === "1" || Boolean(fileCfg.tls_enabled) || isPrivateRfc1918Host(host);
 
   const runtimeRoot = process.env.DATA_DIR || fileCfg.data_dir || path.resolve(__dirname, "../../.runtime");
@@ -31,7 +35,11 @@ async function main() {
 
   let adapter;
   if (adapterKind === "veyon-real") {
-    adapter = new VeyonCliAdapter({ dryRun: false, binaryPath: fileCfg.veyon_binary || null });
+    adapter = new VeyonCliAdapter({
+      dryRun: false,
+      realOsFailsafeVerified,
+      binaryPath: fileCfg.veyon_binary || null
+    });
   } else if (adapterKind === "veyon-dryrun") {
     adapter = new VeyonCliAdapter({ dryRun: true, binaryPath: fileCfg.veyon_binary || null });
   } else {
@@ -56,10 +64,11 @@ async function main() {
     tlsConfig,
     realAuthEnabled,
     lanOptInConfirmed,
+    allowedLanCidrs,
+    realOsFailsafeVerified,
     datasetKind: fileCfg.dataset_kind || "synthetic"
   });
 
-  // Optional CLI provisioning for teacher account (env-based for installer only; never logged)
   if (process.env.INIT_TEACHER_USER && process.env.INIT_TEACHER_PASSWORD) {
     hub.auth.upsertUser({
       username: process.env.INIT_TEACHER_USER,
@@ -70,7 +79,9 @@ async function main() {
   }
 
   const info = await hub.start();
-  console.log(`[LAN-HUB] Đang chạy tại ${info.url} (TLS=${info.tls_enabled}, RealAuth=${realAuthEnabled}, LANOptIn=${lanOptInConfirmed})`);
+  console.log(
+    `[LAN-HUB] Đang chạy tại ${info.url} (TLS=${info.tls_enabled}, RealAuth=${realAuthEnabled}, LANOptIn=${lanOptInConfirmed}, RealOsFailsafeVerified=${realOsFailsafeVerified})`
+  );
   if (info.ca_fingerprint_sha256) {
     console.log(`[LAN-HUB] CA SHA-256 Pin: ${info.ca_fingerprint_sha256}`);
   }
@@ -91,3 +102,5 @@ if (require.main === module) {
     process.exit(1);
   });
 }
+
+module.exports = { loadConfigFile };

@@ -8,6 +8,13 @@ const execFileAsync = promisify(execFile);
 
 const HOST_RE = /^[a-zA-Z0-9._:-]{1,128}$/;
 const MIN_VEYON_VERSION = [4, 5, 0];
+const RESTRICTIVE_OS_ACTIONS = new Set([
+  "lock",
+  "focus_on",
+  "power_shutdown",
+  "start_broadcast",
+  "request_support_view"
+]);
 
 function parseSemver(raw) {
   const m = /(\d+)\.(\d+)(?:\.(\d+))?/.exec(String(raw || ""));
@@ -25,24 +32,30 @@ function isVersionAtLeast(ver, minVer) {
 }
 
 /**
- * VeyonCliAdapter (M2) — strictly uses free, open-source Veyon GPLv2 Core CLI
+ * VeyonCliAdapter (M2 Hardened) — strictly uses free, open-source Veyon GPLv2 Core CLI
  * (`veyon-cli` on Linux, `veyon-wcli.exe` on Windows).
  *
  * Guarantees:
- * - ZERO commercial add-ons (no Auvidus, Chat, Entra ID, Internet Access Control,
- *   Network Discovery, or Screen Recorder).
+ * - ZERO commercial add-ons.
  * - ZERO shell interpolation (always execFile with validated argument arrays).
- * - NEVER reports dry-run as real OS control:
- *   * dryRun=true  -> mode="VEYON_CLI_DRY_RUN", simulated=true, real_os_control=false
- *   * dryRun=false -> mode="VEYON_CLI_GPLV2",   simulated=false, real_os_control=true (ONLY if exit code 0)
- * - Fail-safe unlock stops BOTH ScreenLock and InputDevicesLock.
- * - Transparent support sends explicit TextMessage notice before view/control.
+ * - Fail-safe safety gate: when dryRun=false, restrictive OS actions (lock, focus_on,
+ *   power_shutdown, start_broadcast, request_support_view) are BLOCKED by default unless
+ *   `realOsFailsafeVerified === true` (real Windows OS fail-safe release verified by D).
+ *   Safe release actions (unlock, focus_off, stop_share) remain always allowed.
+ * - NEVER reports dry-run or gated mode as real OS control.
  */
 class VeyonCliAdapter extends ControlAdapter {
-  constructor({ binaryPath = null, dryRun = true, allowedApps = {}, commandTimeoutMs = 6000 } = {}) {
+  constructor({
+    binaryPath = null,
+    dryRun = true,
+    realOsFailsafeVerified = false,
+    allowedApps = {},
+    commandTimeoutMs = 6000
+  } = {}) {
     super();
     this.binaryPath = binaryPath || (process.platform === "win32" ? "veyon-wcli.exe" : "veyon-cli");
     this.dryRun = Boolean(dryRun);
+    this.realOsFailsafeVerified = Boolean(realOsFailsafeVerified);
     this.commandTimeoutMs = commandTimeoutMs;
     this.allowedApps = {
       "scratch-offline": process.platform === "win32"
@@ -55,14 +68,19 @@ class VeyonCliAdapter extends ControlAdapter {
   }
 
   describe() {
+    const gated = !this.dryRun && !this.realOsFailsafeVerified;
     return {
       name: "veyon-cli-adapter",
       mode: this.dryRun ? "VEYON_CLI_DRY_RUN" : "VEYON_CLI_GPLV2",
       simulated: this.dryRun,
-      real_os_control: !this.dryRun,
+      real_os_control: !this.dryRun && this.realOsFailsafeVerified,
+      real_os_control_gated: gated,
+      real_os_failsafe_verified: this.realOsFailsafeVerified,
       badge: this.dryRun
         ? "VEYON CLI DRY-RUN (MÔ PHỎNG — Không điều khiển OS thật)"
-        : "VEYON CLI GPLv2 (Điều khiển OS qua LAN)",
+        : gated
+          ? "VEYON CLI GPLv2 (ĐANG KHÓA ĐIỀU KHIỂN OS THẬT — Chưa xác minh fail-safe OS Windows)"
+          : "VEYON CLI GPLv2 (Điều khiển OS qua LAN — Đã xác minh fail-safe OS)",
       platform: process.platform,
       binary: this.binaryPath,
       license: "GNU GPLv2 (chỉ dùng lõi mở miễn phí, 0 add-on thương mại)",
@@ -71,6 +89,7 @@ class VeyonCliAdapter extends ControlAdapter {
       capabilities: [...ALLOWED_ADAPTER_ACTIONS],
       honest_limitations: [
         "Chế độ dryRun=true tuyệt đối không được coi là điều khiển OS thật.",
+        "Khi chưa xác minh fail-safe tự mở khóa ở mức OS trên Windows thật (realOsFailsafeVerified=false), mọi lệnh khóa/hạn chế/tắt máy/chia sẻ OS thật đều bị khóa cổng (503 REAL_OS_CONTROL_GATED).",
         "Trên Linux Ubuntu 24.04 cần cài kèm libqca-qt5-2-plugins để hỗ trợ RSA CryptoCore.",
         "Trên Windows 10/11 dùng veyon-wcli.exe cùng cặp khóa RSA AuthKeys; cần D nghiệm thu thực tế trên 2 máy Windows (xem windows/TEST-2-WINDOWS-PC.md)."
       ]
@@ -208,7 +227,9 @@ class VeyonCliAdapter extends ControlAdapter {
       ok: probe.available && probe.version_supported,
       mode: this.dryRun ? "VEYON_CLI_DRY_RUN" : "VEYON_CLI_GPLV2",
       simulated: this.dryRun,
-      real_os_control: !this.dryRun && probe.available && probe.version_supported,
+      real_os_control: !this.dryRun && this.realOsFailsafeVerified && probe.available && probe.version_supported,
+      real_os_control_gated: !this.dryRun && !this.realOsFailsafeVerified,
+      real_os_failsafe_verified: this.realOsFailsafeVerified,
       probe
     };
   }
@@ -217,6 +238,24 @@ class VeyonCliAdapter extends ControlAdapter {
     const mode = this.dryRun ? "VEYON_CLI_DRY_RUN" : "VEYON_CLI_GPLV2";
     if (!ALLOWED_ADAPTER_ACTIONS.has(action)) {
       return { ok: false, mode, simulated: this.dryRun, real_os_control: false, error: `Action not allowed: ${action}` };
+    }
+
+    if (!this.dryRun && !this.realOsFailsafeVerified && RESTRICTIVE_OS_ACTIONS.has(action)) {
+      const gatedRes = {
+        ok: false,
+        status: 503,
+        error_code: "REAL_OS_CONTROL_GATED",
+        mode,
+        simulated: false,
+        real_os_control: false,
+        real_os_control_gated: true,
+        real_os_failsafe_verified: false,
+        error:
+          "Đang tắt chức năng điều khiển OS thật (lock/focus/shutdown/chia sẻ) vì chưa xác minh fail-safe tự mở khóa ở mức hệ điều hành trên Windows thật. Chỉ cho phép lệnh giải phóng an toàn hoặc chế độ mô phỏng/dry-run.",
+        results: []
+      };
+      this.history.push({ action, mode, simulated: false, gated: true, count: targets.length, ok: false, at: new Date().toISOString() });
+      return gatedRes;
     }
 
     const env = { ...process.env, XDG_RUNTIME_DIR: process.env.XDG_RUNTIME_DIR || "/tmp/runtime-veyon-probe" };

@@ -11,7 +11,19 @@ param(
 $ErrorActionPreference = "Stop"
 Write-Host "=== GỠ BỎ BẢN CÀI THỬ — MÁY GIÁO VIÊN ===" -ForegroundColor Cyan
 
-# Xóa quy tắc tường lửa thử nghiệm nếu có (bỏ qua nếu không đủ quyền admin)
+# 1. Dừng tiến trình Node của bản cài thử này (nếu đang chạy) để tránh khóa tệp khi gỡ
+try {
+  $procs = Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($InstallDir, [System.StringComparison]::OrdinalIgnoreCase) -ge 0 }
+  foreach ($p in $procs) {
+    Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
+    Write-Host "[OK] Đã dừng tiến trình LAN Hub thử nghiệm (PID $($p.ProcessId))."
+  }
+} catch {
+  Write-Host "[THÔNG TIN] Không phát hiện tiến trình LAN Hub đang chạy."
+}
+
+# 2. Xóa quy tắc tường lửa thử nghiệm nếu có (bỏ qua nếu không đủ quyền admin)
 try {
   Get-NetFirewallRule -DisplayName "TramPhongTin-LAN-Hub" -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue
   Write-Host "[OK] Đã xóa quy tắc tường lửa TramPhongTin-LAN-Hub (nếu tồn tại)."

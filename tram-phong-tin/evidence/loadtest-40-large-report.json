@@ -1,6 +1,6 @@
 {
   "schema": "tram-phong-tin-loadtest-large-v2",
-  "generated_at": "2026-12-24T15:34:15.631Z",
+  "generated_at": "2026-12-24T15:53:26.817Z",
   "environment": {
     "os": "Linux 6.18.65 (x64)",
     "node": "v22.23.5",
@@ -24,34 +24,34 @@
   "latency": {
     "package_2mb_download_40_tls": {
       "count": 40,
-      "avg_ms": 1802.42,
-      "p50_ms": 1536.25,
-      "p95_ms": 3637.86,
-      "p99_ms": 3742.97,
-      "max_ms": 3742.97
+      "avg_ms": 1716.39,
+      "p50_ms": 1521.99,
+      "p95_ms": 3489.65,
+      "p99_ms": 3591.12,
+      "max_ms": 3591.12
     },
     "submission_1mb_durable_40_tls": {
       "count": 40,
-      "avg_ms": 2524.31,
-      "p50_ms": 2524.49,
-      "p95_ms": 2525.67,
-      "p99_ms": 2527.25,
-      "max_ms": 2527.25
+      "avg_ms": 2198.41,
+      "p50_ms": 2198.62,
+      "p95_ms": 2198.7,
+      "p99_ms": 2198.95,
+      "max_ms": 2198.95
     },
     "idempotent_retry_1mb_40_tls": {
       "count": 40,
-      "avg_ms": 318.66,
-      "p50_ms": 320.48,
-      "p95_ms": 320.92,
-      "p99_ms": 321.09,
-      "max_ms": 321.09
+      "avg_ms": 695.53,
+      "p50_ms": 695.54,
+      "p95_ms": 695.81,
+      "p99_ms": 695.84,
+      "max_ms": 695.84
     }
   },
   "throughput_loopback": {
-    "download_80mb_wall_ms": 3774.84,
-    "download_mb_per_sec": 21.19,
-    "upload_durable_40mb_wall_ms": 2533.77,
-    "upload_durable_mb_per_sec": 15.79
+    "download_80mb_wall_ms": 3633.8,
+    "download_mb_per_sec": 22.02,
+    "upload_durable_40mb_wall_ms": 2204.41,
+    "upload_durable_mb_per_sec": 18.15
   },
   "school_lan_bandwidth_projection": {
     "note": "Ước tính lý thuyết cho phòng Tin 40 máy (hiệu suất thực tế ~75% băng thông dây); cần xác nhận lại khi đo trên switch thật của trường.",
@@ -71,8 +71,8 @@
     }
   },
   "resources": {
-    "total_wall_ms": 7812.55,
-    "process_cpu_ms": 7198.36,
-    "peak_rss_mb": 461.23
+    "total_wall_ms": 7712.94,
+    "process_cpu_ms": 7211.44,
+    "peak_rss_mb": 461.43
   }
 }

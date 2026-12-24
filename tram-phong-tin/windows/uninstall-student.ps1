@@ -11,6 +11,18 @@ param(
 $ErrorActionPreference = "Stop"
 Write-Host "=== GỠ BỎ BẢN CÀI THỬ — MÁY HỌC SINH ===" -ForegroundColor Cyan
 
+# Dừng tiến trình Student Agent thuộc thư mục cài thử này trước khi xóa tệp
+try {
+  $procs = Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($InstallDir, [System.StringComparison]::OrdinalIgnoreCase) -ge 0 }
+  foreach ($p in $procs) {
+    Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
+    Write-Host "[OK] Đã dừng tiến trình Student Agent thử nghiệm (PID $($p.ProcessId))."
+  }
+} catch {
+  Write-Host "[THÔNG TIN] Không phát hiện tiến trình Student Agent đang chạy."
+}
+
 if (Test-Path $InstallDir) {
   if ($RemoveData) {
     Remove-Item -Path $InstallDir -Recurse -Force

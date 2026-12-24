@@ -5,17 +5,21 @@ const path = require("node:path");
 const http = require("node:http");
 const https = require("node:https");
 const { sha256Hex, randomId } = require("../common/crypto");
+const { stripUtf8Bom } = require("../common/network");
 const { writeFileDurableSync } = require("../server/store");
 
 /**
- * Isolated StudentAgent (M2 hardened):
+ * Isolated StudentAgent (M2 Hardened — D Audit fixes):
  * - Works over BOTH plain HTTP (loopback M1 tests) and HTTPS TLS 1.2/1.3 with strict
  *   Internal Room CA certificate verification (`caCertPem`, rejectUnauthorized: true).
+ * - Persists issued device token into `vaultDir/agent-credentials.json` so restarts reconnect
+ *   cleanly WITHOUT reusing expired one-time pairing codes or keeping raw pairing codes on disk.
  * - Downloads large packages via raw binary stream (`download_url`) and verifies SHA-256.
- * - Uploads student submissions via raw binary stream (`/submissions/binary`) with zero
- *   base64 overhead, keeping `offline-queue.json` intact until durable receipt is confirmed.
- * - Enforces deterministic local fail-safe (unlock + clear focus + stop share) on 401/403,
- *   timeout, SSE revocation, session end, or session transition.
+ * - Uploads student submissions via raw binary stream (`/submissions/binary`), keeping
+ *   `offline-queue.json` intact until durable receipt is confirmed.
+ * - Honest fail-safe reporting: clearly distinguishes `in_memory_state_only` (default JS state
+ *   release) from verified OS-level release (`osFailsafeDriver` + `realOsFailsafeVerified`).
+ *   NEVER claims an in-memory state reset unlocked a real Windows OS lock!
  */
 class StudentAgent {
   constructor({
@@ -30,7 +34,9 @@ class StudentAgent {
     heartbeatIntervalMs = 2000,
     heartbeatRequestTimeoutMs = 2000,
     failsafeTimeoutMs = 5000,
-    useBinaryUpload = true
+    useBinaryUpload = true,
+    osFailsafeDriver = null,
+    realOsFailsafeVerified = false
   }) {
     this.hubUrl = hubUrl.replace(/\/+$/, "");
     this.isHttps = this.hubUrl.startsWith("https://");
@@ -44,9 +50,12 @@ class StudentAgent {
     this.heartbeatRequestTimeoutMs = heartbeatRequestTimeoutMs;
     this.failsafeTimeoutMs = failsafeTimeoutMs;
     this.useBinaryUpload = Boolean(useBinaryUpload);
+    this.osFailsafeDriver = typeof osFailsafeDriver === "function" ? osFailsafeDriver : null;
+    this.realOsFailsafeVerified = Boolean(realOsFailsafeVerified && this.osFailsafeDriver);
 
     this.token = null;
     this.deviceSecret = null;
+    this.credentialVersion = null;
     this.currentSessionId = null;
     this.authRevoked = false;
 
@@ -76,8 +85,49 @@ class StudentAgent {
     fs.mkdirSync(path.join(this.vaultDir, "packages"), { recursive: true });
     fs.mkdirSync(path.join(this.vaultDir, "submissions"), { recursive: true });
     this.queueFile = path.join(this.vaultDir, "offline-queue.json");
+    this.credentialsFile = path.join(this.vaultDir, "agent-credentials.json");
     if (!fs.existsSync(this.queueFile)) {
       writeFileDurableSync(this.queueFile, "[]");
+    }
+  }
+
+  savePersistedCredentials(enrollData) {
+    const record = {
+      room_id: this.roomId,
+      device_id: this.deviceId,
+      hub_url: this.hubUrl,
+      endpoint_host: enrollData.endpoint_host || this.endpointHost,
+      token: enrollData.token,
+      device_secret: enrollData.device_secret || null,
+      jti: enrollData.jti || null,
+      credential_version: enrollData.credential_version || 1,
+      expires_at: enrollData.expires_at || null,
+      enrolled_at: new Date().toISOString()
+    };
+    writeFileDurableSync(this.credentialsFile, JSON.stringify(record, null, 2));
+    try {
+      fs.chmodSync(this.credentialsFile, 0o600);
+    } catch {
+      // ignore on platforms without POSIX chmod
+    }
+  }
+
+  loadPersistedCredentials() {
+    if (!fs.existsSync(this.credentialsFile)) return false;
+    try {
+      const rec = JSON.parse(stripUtf8Bom(fs.readFileSync(this.credentialsFile, "utf8")));
+      if (!rec || !rec.token || rec.room_id !== this.roomId || rec.device_id !== this.deviceId) {
+        return false;
+      }
+      this.token = rec.token;
+      this.deviceSecret = rec.device_secret || null;
+      this.endpointHost = rec.endpoint_host || this.endpointHost;
+      this.credentialVersion = rec.credential_version || null;
+      this.authRevoked = false;
+      this.lastHubContactMs = Date.now();
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -88,7 +138,9 @@ class StudentAgent {
       screen_share_state: this.screenShareState,
       screen_share_banner: this.screenShareBanner,
       last_notice: this.lastNotice,
-      active_app: this.activeApp
+      active_app: this.activeApp,
+      failsafe_scope: this.realOsFailsafeVerified ? "os_driver_verified" : "in_memory_state_only",
+      real_os_failsafe_verified: this.realOsFailsafeVerified
     };
   }
 
@@ -107,10 +159,26 @@ class StudentAgent {
     this.focusMode = false;
     this.screenShareState = "idle";
     this.screenShareBanner = null;
+
+    let realOsApplied = false;
+    let osDriverError = null;
+    if (this.osFailsafeDriver) {
+      try {
+        const res = this.osFailsafeDriver({ reason, device_id: this.deviceId, room_id: this.roomId });
+        realOsApplied = Boolean(res && res.ok === true && this.realOsFailsafeVerified);
+      } catch (err) {
+        osDriverError = err.message;
+      }
+    }
+
     if (hadRestrictions || reason.includes("auth") || reason.includes("revoked")) {
       this.eventsLog.push({
         type: "failsafe_local_release",
         reason,
+        failsafe_scope: realOsApplied ? "os_driver_verified" : "in_memory_state_only",
+        real_os_failsafe_applied: realOsApplied,
+        real_os_failsafe_verified: this.realOsFailsafeVerified,
+        ...(osDriverError ? { os_driver_error: osDriverError } : {}),
         at: new Date().toISOString()
       });
     }
@@ -118,7 +186,7 @@ class StudentAgent {
 
   readQueue() {
     try {
-      return JSON.parse(fs.readFileSync(this.queueFile, "utf8"));
+      return JSON.parse(stripUtf8Bom(fs.readFileSync(this.queueFile, "utf8")));
     } catch {
       return [];
     }
@@ -211,8 +279,11 @@ class StudentAgent {
     }
     this.token = res.data.token;
     this.deviceSecret = res.data.device_secret;
+    this.endpointHost = res.data.endpoint_host || this.endpointHost;
+    this.credentialVersion = res.data.credential_version || 1;
     this.authRevoked = false;
     this.lastHubContactMs = Date.now();
+    this.savePersistedCredentials(res.data);
     return res.data;
   }
 

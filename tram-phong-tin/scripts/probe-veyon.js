@@ -17,10 +17,15 @@ async function main() {
     stop_share: await dryAdapter.executeAction({ action: "stop_share", targets: [{ device_id: "M01", host: "127.0.0.1" }] })
   };
 
-  // 2. Real non-dry-run probe against an intentionally closed loopback port (127.0.0.1:19999)
-  // Proves VeyonCliAdapter(dryRun:false) actually executes veyon-cli and honestly reports failure (ok:false)
-  // instead of faking success when no Veyon Server is listening!
-  const realAdapter = new VeyonCliAdapter({ dryRun: false, commandTimeoutMs: 3000 });
+  // 2. Default real-OS safety gate check (realOsFailsafeVerified=false -> MUST block lock with 503 REAL_OS_CONTROL_GATED)
+  const gatedAdapter = new VeyonCliAdapter({ dryRun: false, realOsFailsafeVerified: false, commandTimeoutMs: 3000 });
+  const defaultGateCheck = await gatedAdapter.executeAction({
+    action: "lock",
+    targets: [{ device_id: "M01", host: "127.0.0.1:19999" }]
+  });
+
+  // 3. Isolated non-dry-run honesty check against closed loopback port 127.0.0.1:19999
+  const realAdapter = new VeyonCliAdapter({ dryRun: false, realOsFailsafeVerified: true, commandTimeoutMs: 3000 });
   const realUnreachableCheck = await realAdapter.executeAction({
     action: "lock",
     targets: [{ device_id: "M01", host: "127.0.0.1:19999" }]
@@ -36,23 +41,28 @@ async function main() {
     },
     cli_probe: probe,
     dry_run_command_samples: dryRunSamples,
+    default_real_os_failsafe_gate_check: {
+      description: "Mặc định realOsFailsafeVerified=false phải chặn lệnh khóa OS thật (503 REAL_OS_CONTROL_GATED) trước khi gọi veyon-cli.",
+      result: defaultGateCheck
+    },
     real_cli_unreachable_honesty_check: {
-      description: "Gọi veyon-cli thật (dryRun=false) tới 127.0.0.1:19999 không có Veyon Server; adapter phải báo thất bại trung thực (ok=false, real_os_control=false).",
+      description: "Gọi veyon-cli thật (dryRun=false) tới cổng đóng 127.0.0.1:19999 không có Veyon Server; adapter phải báo thất bại trung thực (ok=false, real_os_control=false).",
       result: realUnreachableCheck
     },
     evidence_classification: {
       verified_on_real_linux_os: [
         "Xác minh nhị phân veyon-cli GPLv2 4.7.5 (>= 4.5.0) trong Linux VM cô lập.",
         "Xác minh 34 tính năng và 26 plugin miễn phí GPLv2 (AuthKeys, WebAPI, ScreenLock, InputDevicesLock, FullScreenDemo, WindowDemo, TextMessage, DesktopAccessDialog).",
-        "Xác minh thực thi veyon-cli thật (dryRun=false) trả lỗi trung thực khi endpoint không chạy Veyon Server (không giả lập thành công)."
+        "Xác minh cổng an toàn realOsFailsafeVerified=false chặn lệnh khóa OS thật với 503 REAL_OS_CONTROL_GATED.",
+        "Xác minh thực thi veyon-cli thật tới cổng đóng trả lỗi trung thực (ok=false, real_os_control=false)."
       ],
       simulated_only: [
         "Chế độ VEYON_CLI_DRY_RUN chỉ dựng mảng tham số lệnh (simulated=true, real_os_control=false).",
-        "MockControlAdapter chạy trạng thái ảo trong bộ nhớ cho hồi quy & tải 40 client."
+        "MockControlAdapter và StudentAgent (failsafe_scope=in_memory_state_only) chỉ đổi trạng thái nội bộ."
       ],
       not_yet_verified_needs_2_windows_pcs: [
-        "Chưa chạy bộ cài & veyon-wcli.exe trên Windows 10/11 64-bit thật.",
-        "Chưa kiểm chiếu màn hình / xem hỗ trợ VNC thật giữa 2 máy Windows (GV <-> HS) qua mạng LAN vật lý.",
+        "Chưa chạy bộ cài & veyon-wcli.exe trên 2 máy Windows 10/11 64-bit thật.",
+        "Chưa xác minh fail-safe tự mở khóa ở mức OS trên Windows thật -> giữ tắt điều khiển OS thật mặc định.",
         "Đã chuẩn bị sẵn kịch bản nghiệm thu 2 máy Windows tại windows/TEST-2-WINDOWS-PC.md và windows/verify-2pc-windows.ps1 để D kiểm chứng thực địa."
       ]
     }
