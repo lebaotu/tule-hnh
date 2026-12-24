@@ -1,8 +1,8 @@
 {
   "name": "tram-phong-tin",
-  "version": "0.2.0-m2",
+  "version": "0.3.0-m3",
   "private": true,
-  "description": "Trạm Điều Hành Phòng Tin — M2 bản kỹ thuật LAN có xác thực GV thật, TLS nội bộ thuần Node.js, Veyon GPLv2 adapter (khóa cổng OS thật cho đến khi xác minh fail-safe), bộ cài thử Windows 10/11 và truyền tệp SB3/JSON nguyên bytes (Node.js 20/22+, 0 thư viện runtime ngoài).",
+  "description": "Trạm Điều Hành Phòng Tin — M3 bản LAN bổ sung Kiểm tra/Thi LAN (Module 05) và Trò chơi LAN 3 cơ chế (Module 06) trên nền TLS nội bộ, Auth GV thật và hợp đồng tham chiếu kho 002/A/M1/D1 (Node.js 20/22+, 0 thư viện runtime ngoài).",
   "engines": {
     "node": ">=20.0.0"
   },
@@ -10,10 +10,11 @@
     "start": "node src/server/index.js",
     "demo": "node scripts/demo-poc.js",
     "test": "node scripts/run-tests.js",
-    "test:portable": "node --test tests/core.test.js tests/hardening.test.js tests/m2.test.js",
-    "test:veyon": "node --test tests/veyon-os.test.js",
-    "test:m1": "node --test tests/core.test.js tests/hardening.test.js",
-    "test:m2": "node --test tests/m2.test.js",
+    "test:portable": "node --test --test-reporter=tap tests/core.test.js tests/hardening.test.js tests/m2.test.js tests/m3-exam.test.js",
+    "test:veyon": "node --test --test-reporter=tap tests/veyon-os.test.js",
+    "test:m1": "node --test --test-reporter=tap tests/core.test.js tests/hardening.test.js",
+    "test:m2": "node --test --test-reporter=tap tests/m2.test.js",
+    "test:m3:exam": "node --test --test-reporter=tap tests/m3-exam.test.js",
     "loadtest": "node scripts/loadtest-40.js",
     "loadtest:large": "node scripts/loadtest-40-large.js",
     "probe:veyon": "node scripts/probe-veyon.js"

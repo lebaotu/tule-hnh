@@ -84,11 +84,19 @@ class StudentAgent {
     fs.mkdirSync(this.vaultDir, { recursive: true });
     fs.mkdirSync(path.join(this.vaultDir, "packages"), { recursive: true });
     fs.mkdirSync(path.join(this.vaultDir, "submissions"), { recursive: true });
+    fs.mkdirSync(path.join(this.vaultDir, "exams"), { recursive: true });
     this.queueFile = path.join(this.vaultDir, "offline-queue.json");
+    this.examQueueFile = path.join(this.vaultDir, "exam-queue.json");
     this.credentialsFile = path.join(this.vaultDir, "agent-credentials.json");
     if (!fs.existsSync(this.queueFile)) {
       writeFileDurableSync(this.queueFile, "[]");
     }
+    if (!fs.existsSync(this.examQueueFile)) {
+      writeFileDurableSync(this.examQueueFile, "[]");
+    }
+    this.examReceipts = new Map();
+    this.examClockOffsetMs = 0;
+    this._examFlushPromise = null;
   }
 
   savePersistedCredentials(enrollData) {
@@ -675,12 +683,161 @@ class StudentAgent {
         if (this.readQueue().length > 0) {
           await this.flushOfflineQueue();
         }
+        if (this.readExamQueue().length > 0) {
+          await this.flushExamQueue();
+        }
         return true;
       }
     } catch {
       this.checkLocalFailsafeTimeout();
     }
     return false;
+  }
+
+  // --- Module 05: Exam LAN client methods (local draft + Hub clock + offline queue) ---
+
+  _examDraftFile(examId) {
+    return path.join(this.vaultDir, "exams", `${examId}-draft.json`);
+  }
+
+  readExamQueue() {
+    try {
+      return JSON.parse(stripUtf8Bom(fs.readFileSync(this.examQueueFile, "utf8")));
+    } catch {
+      return [];
+    }
+  }
+
+  writeExamQueue(items) {
+    writeFileDurableSync(this.examQueueFile, JSON.stringify(items, null, 2));
+  }
+
+  loadLocalExamDraft(examId) {
+    const f = this._examDraftFile(examId);
+    if (!fs.existsSync(f)) return null;
+    try {
+      return JSON.parse(stripUtf8Bom(fs.readFileSync(f, "utf8")));
+    } catch {
+      return null;
+    }
+  }
+
+  saveLocalExamDraft(examId, answers) {
+    const prev = this.loadLocalExamDraft(examId);
+    const nextSeq = (prev && typeof prev.draft_seq === "number" ? prev.draft_seq : 0) + 1;
+    const record = {
+      exam_id: examId,
+      device_id: this.deviceId,
+      draft_seq: nextSeq,
+      answers: { ...(answers || {}) },
+      saved_locally_at: new Date().toISOString()
+    };
+    writeFileDurableSync(this._examDraftFile(examId), JSON.stringify(record, null, 2));
+    return record;
+  }
+
+  async joinExam(examId, examCode) {
+    const res = await this.apiCall("POST", `/api/v1/rooms/${encodeURIComponent(this.roomId)}/exams/${encodeURIComponent(examId)}/join`, {
+      exam_code: examCode
+    });
+    if (res.ok && res.data && res.data.clock && typeof res.data.clock.server_now_ms === "number") {
+      this.examClockOffsetMs = res.data.clock.server_now_ms - Date.now();
+    }
+    return res;
+  }
+
+  async syncExamDraft(examId, answers = null) {
+    const local = answers !== null ? this.saveLocalExamDraft(examId, answers) : this.loadLocalExamDraft(examId);
+    if (!local) return { ok: false, error: "Chưa có bản nháp cục bộ." };
+    try {
+      const res = await this.apiCall("POST", `/api/v1/rooms/${encodeURIComponent(this.roomId)}/exams/${encodeURIComponent(examId)}/autosave`, {
+        answers: local.answers,
+        draft_seq: local.draft_seq,
+        saved_locally_at: local.saved_locally_at
+      });
+      if (res.ok && res.data && res.data.clock && typeof res.data.clock.server_now_ms === "number") {
+        this.examClockOffsetMs = res.data.clock.server_now_ms - Date.now();
+      }
+      return { ...res, local };
+    } catch (err) {
+      return { ok: false, offline_saved: true, local, error: err.message };
+    }
+  }
+
+  async sendExamAdvisorySignal(examId, signalType, detail = "") {
+    return this.apiCall("POST", `/api/v1/rooms/${encodeURIComponent(this.roomId)}/exams/${encodeURIComponent(examId)}/signals`, {
+      signal_type: signalType,
+      detail
+    });
+  }
+
+  async submitExamWork({ examId, answers, clientSubmissionId = null }) {
+    const local = this.saveLocalExamDraft(examId, answers);
+    const subId = clientSubmissionId || randomId(`exsub-${this.deviceId.toLowerCase()}`);
+    const queue = this.readExamQueue();
+    queue.push({
+      client_submission_id: subId,
+      exam_id: examId,
+      answers: local.answers,
+      saved_locally_at: local.saved_locally_at,
+      retry_count: 0
+    });
+    this.writeExamQueue(queue);
+    const flush = await this.flushExamQueue();
+    return { client_submission_id: subId, saved_locally_at: local.saved_locally_at, flush };
+  }
+
+  async flushExamQueue() {
+    if (this._examFlushPromise) return this._examFlushPromise;
+    this._examFlushPromise = this._doFlushExamQueue().finally(() => {
+      this._examFlushPromise = null;
+    });
+    return this._examFlushPromise;
+  }
+
+  async _doFlushExamQueue() {
+    const initial = this.readExamQueue();
+    if (initial.length === 0) return { uploaded: [], remaining: 0 };
+
+    const confirmed = new Set();
+    const retryMap = new Map();
+    const uploaded = [];
+
+    for (const item of initial) {
+      try {
+        const res = await this.apiCall(
+          "POST",
+          `/api/v1/rooms/${encodeURIComponent(this.roomId)}/exams/${encodeURIComponent(item.exam_id)}/submit`,
+          {
+            client_submission_id: item.client_submission_id,
+            answers: item.answers,
+            saved_locally_at: item.saved_locally_at,
+            offline_retry_count: item.retry_count
+          },
+          { timeoutMs: 10_000 }
+        );
+        const durableOk = res.ok && res.data && typeof res.data.receipt_id === "string" && res.data.durable === true;
+        if (durableOk) {
+          this.examReceipts.set(item.client_submission_id, res.data);
+          confirmed.add(item.client_submission_id);
+          uploaded.push(res.data);
+        } else {
+          retryMap.set(item.client_submission_id, item.retry_count + 1);
+        }
+      } catch {
+        retryMap.set(item.client_submission_id, item.retry_count + 1);
+      }
+    }
+
+    const latest = this.readExamQueue();
+    const next = [];
+    for (const entry of latest) {
+      if (confirmed.has(entry.client_submission_id)) continue;
+      if (retryMap.has(entry.client_submission_id)) entry.retry_count = retryMap.get(entry.client_submission_id);
+      next.push(entry);
+    }
+    this.writeExamQueue(next);
+    return { uploaded, remaining: next.length };
   }
 
   setNetworkOffline(offline) {

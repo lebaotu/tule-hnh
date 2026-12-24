@@ -12,6 +12,8 @@ const { ClassroomStore, writeFileDurableSync } = require("./store");
 const { MockControlAdapter } = require("../adapters/mock-control-adapter");
 const { randomId } = require("../common/crypto");
 const { inspectCert } = require("../common/tls");
+const { ExamEngine } = require("../modules/exam-engine");
+const { inspectAvailableQuestionBanks } = require("../modules/question-bank-ref");
 const {
   stripUtf8Bom,
   isLoopbackHost,
@@ -176,6 +178,7 @@ class LanHubServer {
       allowLoopbackEndpoint: datasetKind === "synthetic" && isLoopbackHost(this.host)
     });
     this.store = new ClassroomStore({ datasetKind, storageDir });
+    this.exams = new ExamEngine({ storageDir, datasetKind });
     this.audit = new AuditLogger({ filePath: auditFilePath });
     this.heartbeatTimeoutMs = heartbeatTimeoutMs;
     this.watchdogIntervalMs = watchdogIntervalMs;
@@ -579,7 +582,7 @@ class LanHubServer {
         return sendJson(res, 200, {
           ok: true,
           service: "tram-phong-tin-lan-hub",
-          version: "0.2.0-m2",
+          version: "0.3.0-m3",
           dataset_kind: this.store.datasetKind,
           bind_host: this.host,
           allowed_lan_cidrs: this.allowedLanCidrs,
@@ -589,12 +592,24 @@ class LanHubServer {
           real_os_failsafe_verified: this.realOsFailsafeVerified,
           real_os_control_enabled: Boolean(!adapterDesc.simulated && this.realOsFailsafeVerified && adapterDesc.real_os_failsafe_verified),
           durable_storage: Boolean(this.store.storageDir),
+          modules_active: ["M01", "M02", "M03", "M04", "M05_EXAM_LAN"],
           limits: {
             max_package_bytes: this.maxPackageBytes,
             max_submission_bytes: this.maxSubmissionBytes
           },
           tls: this.getTlsPublicInfo(),
           adapter: adapterDesc
+        });
+      }
+
+      // 1c. Read-only Question Bank Reference Catalog (NEVER duplicates original 002 / A-M1-D1 banks)
+      if (req.method === "GET" && pathname === "/api/v1/question-banks") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"] });
+        if (!principal) return;
+        return sendJson(res, 200, {
+          read_only: true,
+          dataset_kind: this.store.datasetKind,
+          banks: inspectAvailableQuestionBanks()
         });
       }
 
@@ -1893,6 +1908,318 @@ class LanHubServer {
         const readRes = this.store.readSubmissionContent(roomId, receiptId);
         if (!readRes.ok) return sendJson(res, readRes.status, { error: readRes.error });
         return sendJson(res, 200, { receipt: readRes.receipt, verified_on_disk: true });
+      }
+
+      // 15d. Module 05 — KIỂM TRA / THI LAN routes
+      if (req.method === "GET" && subPath === "/exams") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
+        if (!principal) return;
+        return sendJson(res, 200, { room_id: roomId, exams: this.exams.listExamsForRoom(roomId) });
+      }
+
+      if (req.method === "POST" && subPath === "/exams") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const guard = this.guardControlTargets({
+          room,
+          targetScope: body.target_scope || { mode: "all" },
+          isSafeRelease: false
+        });
+        if (!guard.ok) {
+          return sendJson(res, guard.status, {
+            error: guard.error,
+            error_code: guard.error_code,
+            ...(guard.revoked_devices ? { revoked_devices: guard.revoked_devices } : {})
+          });
+        }
+        const created = this.exams.createExam({
+          roomId,
+          sessionId: room.session.session_id,
+          createdBy: principal.actor_id,
+          title: body.title,
+          period: body.period,
+          sourceRef: body.source_ref || "synthetic:demo-v1",
+          externalQuestions: body.external_questions || null,
+          questionIds: body.question_ids || null,
+          filters: body.filters || {},
+          questionCount: body.question_count,
+          durationSec: body.duration_sec,
+          graceSec: body.grace_sec,
+          examCode: body.exam_code,
+          shuffleQuestions: body.shuffle_questions !== false,
+          shuffleOptions: body.shuffle_options !== false,
+          passPercent: body.pass_percent,
+          targetDeviceIds: guard.targets.map((d) => d.device_id)
+        });
+        if (!created.ok) {
+          return sendJson(res, created.status, { error: created.error, error_code: created.error_code });
+        }
+        const summary = this.exams.summarizeExamForTeacher(created.exam);
+        this.broadcastEvent(
+          roomId,
+          "exam_created",
+          {
+            exam_id: created.exam.exam_id,
+            title: created.exam.title,
+            session_id: created.exam.session_id,
+            duration_sec: created.exam.duration_sec,
+            ends_at: created.exam.ends_at
+          },
+          { onlyDeviceIds: created.exam.target_device_ids }
+        );
+        this.broadcastEvent(roomId, "state_changed", { reason: "exam_created", exam_id: created.exam.exam_id }, { onlyStaff: true });
+        this.audit.record({
+          roomId,
+          sessionId: room.session.session_id,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "exam:create",
+          targets: created.exam.target_device_ids,
+          outcome: "allowed",
+          adapterMode: "CORE_LAN",
+          detail: `Tạo phiên thi '${created.exam.title}' (${created.exam.exam_id}, nguồn=${created.exam.source_ref}, ${created.exam.questions.length} câu, ${created.exam.duration_sec}s) cho ${created.exam.target_device_ids.length} máy.`
+        });
+        return sendJson(res, 201, {
+          ...summary,
+          skipped_revoked: guard.skippedRevoked
+        });
+      }
+
+      const examDetailMatch = /^\/exams\/([^/]+)$/.exec(subPath);
+      if (req.method === "GET" && examDetailMatch) {
+        const examId = decodeURIComponent(examDetailMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const ex = this.exams.getExam(roomId, examId);
+        if (!ex) return sendJson(res, 404, { error: "Không tìm thấy phiên kiểm tra." });
+        return sendJson(res, 200, this.exams.summarizeExamForTeacher(ex));
+      }
+
+      const examClockMatch = /^\/exams\/([^/]+)\/clock$/.exec(subPath);
+      if (req.method === "GET" && examClockMatch) {
+        const examId = decodeURIComponent(examClockMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin", "student"], roomId });
+        if (!principal) return;
+        const ex = this.exams.getExam(roomId, examId);
+        if (!ex) return sendJson(res, 404, { error: "Không tìm thấy phiên kiểm tra." });
+        if (principal.role === "student" && !ex.target_device_ids.includes(principal.device_id)) {
+          return sendJson(res, 403, { error: "Máy không thuộc phạm vi phiên kiểm tra này." });
+        }
+        return sendJson(res, 200, this.exams.computeClock(ex));
+      }
+
+      const examJoinMatch = /^\/exams\/([^/]+)\/join$/.exec(subPath);
+      if (req.method === "POST" && examJoinMatch) {
+        const examId = decodeURIComponent(examJoinMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const dev = room.devices.get(principal.device_id);
+        const resJoin = this.exams.joinExam({
+          roomId,
+          examId,
+          deviceId: principal.device_id,
+          studentAlias: dev ? dev.student_alias : null,
+          examCode: body.exam_code
+        });
+        if (!resJoin.ok) {
+          this.audit.record({
+            roomId,
+            sessionId: room.session.session_id,
+            actorRole: "student",
+            actorId: principal.device_id,
+            action: "exam:join",
+            outcome: "denied",
+            adapterMode: "CORE_LAN",
+            detail: resJoin.error
+          });
+          return sendJson(res, resJoin.status, { error: resJoin.error, error_code: resJoin.error_code });
+        }
+        this.broadcastEvent(roomId, "state_changed", { reason: "exam_joined", exam_id: examId, device_id: principal.device_id }, { onlyStaff: true });
+        return sendJson(res, 200, resJoin.paper);
+      }
+
+      const examAutosaveMatch = /^\/exams\/([^/]+)\/autosave$/.exec(subPath);
+      if (req.method === "POST" && examAutosaveMatch) {
+        const examId = decodeURIComponent(examAutosaveMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const resDraft = this.exams.saveDraft({
+          roomId,
+          examId,
+          deviceId: principal.device_id,
+          answers: body.answers,
+          draftSeq: body.draft_seq,
+          savedLocallyAt: body.saved_locally_at
+        });
+        if (!resDraft.ok) return sendJson(res, resDraft.status, { error: resDraft.error, error_code: resDraft.error_code });
+        return sendJson(res, 200, resDraft);
+      }
+
+      const examSignalMatch = /^\/exams\/([^/]+)\/signals$/.exec(subPath);
+      if (req.method === "POST" && examSignalMatch) {
+        const examId = decodeURIComponent(examSignalMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const resSig = this.exams.recordAdvisorySignal({
+          roomId,
+          examId,
+          deviceId: principal.device_id,
+          signalType: body.signal_type,
+          detail: body.detail
+        });
+        if (!resSig.ok) return sendJson(res, resSig.status, { error: resSig.error, error_code: resSig.error_code });
+        this.broadcastEvent(
+          roomId,
+          "exam_signal_advisory",
+          { exam_id: examId, device_id: principal.device_id, signal: resSig.signal },
+          { onlyStaff: true }
+        );
+        return sendJson(res, 201, resSig);
+      }
+
+      const examSubmitMatch = /^\/exams\/([^/]+)\/submit$/.exec(subPath);
+      if (req.method === "POST" && examSubmitMatch) {
+        const examId = decodeURIComponent(examSubmitMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const resSub = this.exams.submitExam({
+          roomId,
+          examId,
+          deviceId: principal.device_id,
+          clientSubmissionId: body.client_submission_id,
+          answers: body.answers,
+          savedLocallyAt: body.saved_locally_at,
+          offlineRetryCount: body.offline_retry_count
+        });
+        if (!resSub.ok) {
+          this.audit.record({
+            roomId,
+            sessionId: room.session.session_id,
+            actorRole: "student",
+            actorId: principal.device_id,
+            action: "exam:submit",
+            outcome: "denied",
+            adapterMode: "CORE_LAN",
+            detail: resSub.error
+          });
+          return sendJson(res, resSub.status, { error: resSub.error, error_code: resSub.error_code });
+        }
+        this.audit.record({
+          roomId,
+          sessionId: room.session.session_id,
+          actorRole: "student",
+          actorId: principal.device_id,
+          action: resSub.receipt.deduplicated ? "exam:submit_deduplicated" : "exam:submit",
+          targets: [principal.device_id],
+          outcome: "allowed",
+          adapterMode: "CORE_LAN",
+          detail: `Nộp bài thi ${examId} (receipt=${resSub.receipt.receipt_id}, timing=${resSub.receipt.timing_status}, durable=${resSub.receipt.durable}, dedup=${resSub.receipt.deduplicated}).`
+        });
+        this.broadcastEvent(roomId, "exam_submission_received", { exam_id: examId, receipt: resSub.receipt }, { onlyStaff: true });
+        return sendJson(res, resSub.status, resSub.receipt);
+      }
+
+      const examCloseMatch = /^\/exams\/([^/]+)\/close$/.exec(subPath);
+      if (req.method === "POST" && examCloseMatch) {
+        const examId = decodeURIComponent(examCloseMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const closed = this.exams.closeExam({
+          roomId,
+          examId,
+          closedBy: principal.actor_id,
+          reason: body.reason || "teacher_closed"
+        });
+        if (!closed.ok) return sendJson(res, closed.status, { error: closed.error, error_code: closed.error_code });
+        this.broadcastEvent(roomId, "exam_closed", { exam_id: examId, auto_finalized: closed.auto_finalized_devices });
+        this.broadcastEvent(roomId, "state_changed", { reason: "exam_closed", exam_id: examId }, { onlyStaff: true });
+        this.audit.record({
+          roomId,
+          sessionId: room.session.session_id,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "exam:close",
+          targets: closed.auto_finalized_devices,
+          outcome: "allowed",
+          adapterMode: "CORE_LAN",
+          detail: `Đóng phiên thi ${examId}; tự chốt ${closed.auto_finalized_devices.length} bản nháp chưa nộp.`
+        });
+        return sendJson(res, 200, closed);
+      }
+
+      const examReviewMatch = /^\/exams\/([^/]+)\/review\/([^/]+)$/.exec(subPath);
+      if (req.method === "POST" && examReviewMatch) {
+        const examId = decodeURIComponent(examReviewMatch[1]);
+        const targetDeviceId = decodeURIComponent(examReviewMatch[2]);
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const reviewed = this.exams.reviewAttempt({
+          roomId,
+          examId,
+          deviceId: targetDeviceId,
+          reviewedBy: principal.actor_id,
+          reviewStatus: body.review_status || "approved",
+          manualAdjustment: body.manual_adjustment || 0,
+          teacherNote: body.teacher_note || ""
+        });
+        if (!reviewed.ok) return sendJson(res, reviewed.status, { error: reviewed.error, error_code: reviewed.error_code });
+        this.audit.record({
+          roomId,
+          sessionId: room.session.session_id,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "exam:review",
+          targets: [targetDeviceId],
+          outcome: "allowed",
+          adapterMode: "CORE_LAN",
+          detail: `GV duyệt bài thi ${examId} của ${targetDeviceId}: status=${reviewed.review.review_status}, final_score=${reviewed.review.final_score}.`
+        });
+        this.broadcastEvent(roomId, "state_changed", { reason: "exam_reviewed", exam_id: examId, device_id: targetDeviceId }, { onlyStaff: true });
+        return sendJson(res, 200, reviewed);
+      }
+
+      const examExportMatch = /^\/exams\/([^/]+)\/export$/.exec(subPath);
+      if (req.method === "GET" && examExportMatch) {
+        const examId = decodeURIComponent(examExportMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const format = String(parsed.searchParams.get("format") || "json").toLowerCase();
+        const exported = this.exams.exportExamResults({
+          roomId,
+          examId,
+          format,
+          exportedBy: principal.actor_id
+        });
+        if (!exported.ok) return sendJson(res, exported.status, { error: exported.error, error_code: exported.error_code });
+        this.audit.record({
+          roomId,
+          sessionId: room.session.session_id,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: `exam:export_${format}`,
+          outcome: "allowed",
+          adapterMode: "CORE_LAN",
+          detail: `Xuất kết quả phiên thi ${examId} định dạng ${format}.`
+        });
+        if (format === "csv") {
+          const buf = Buffer.from(exported.body, "utf8");
+          res.writeHead(200, {
+            "Content-Type": exported.contentType,
+            "Content-Length": buf.length,
+            "Content-Disposition": `attachment; filename="${examId}-results.csv"`,
+            "Cache-Control": "no-store"
+          });
+          res.end(buf);
+          return;
+        }
+        return sendJson(res, 200, exported.envelope);
       }
 
       // 16. Bridge export & anti-stale-overwrite verification for Mạch Ngọc / 001
