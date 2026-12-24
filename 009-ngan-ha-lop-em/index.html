@@ -551,7 +551,7 @@ html[data-theme="dark"] .nh-gate input{background:rgba(255,255,255,.08)}
 <main class="nh-hero"><div><div class="nh-eyebrow">MỖI LỚP MỘT NGÂN HÀ</div><h1 class="nh-title">Ngân Hà <span>Lớp Em</span></h1><p class="nh-lead">Mỗi học sinh là một ngôi sao. Thầy gọi tên, ghi nhận và thắp sáng hành trình của cả lớp trong từng tiết học.</p>
 <div class="nh-stats"><div class="nh-stat"><b id="nh-stat-hs">708</b><span>học sinh</span></div><div class="nh-stat"><b id="nh-stat-lop">21</b><span>lớp học</span></div><div class="nh-stat"><b id="nh-stat-nv">52</b><span>nhân vật</span></div></div>
 <div id="nh-enter-box"><button class="nh-cta" id="btn-enter">Vào lớp học</button><div class="nh-quote"><p id="nh-quote"></p><small id="nh-quote-src"></small></div></div>
-<div class="nh-gate" id="nh-gate"><h2>Nhập mã truy cập</h2><p>Nhập mã 6 số của Ngân Hà để mở Sảnh lớp học.</p><input id="nh-code" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••" aria-label="Mã truy cập 6 số"><p class="nh-msg" id="nh-msg" role="alert"></p><button class="nh-cta" id="nh-gate-ok">Vào Ngân Hà</button></div></div>
+<div class="nh-gate" id="nh-gate"><h2>Nhập mã truy cập</h2><p>Nhập mã 8 số của thầy để mở Sảnh lớp học.</p><input id="nh-code" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="8" placeholder="••••••••" aria-label="Mã truy cập 8 số"><p class="nh-msg" id="nh-msg" role="alert"></p><button class="nh-cta" id="nh-gate-ok">Vào Ngân Hà</button></div></div>
 <div class="nh-coverwrap"><div class="nh-orbit"><i></i></div><img class="splash-cover" id="splash-cover" alt="Ảnh bìa Ngân Hà Lớp Em — lớp học hóa thành dải ngân hà" /><span class="nh-star nh-s1">★</span><span class="nh-star nh-s2">★</span><span class="nh-star nh-s3">★</span></div></main>
 <div class="author-card"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Tác giả: <b>Lê Bảo Tú</b></span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M3 13h18"/></svg><span>Chức vụ: <b>Giáo viên Tin học</b></span></div></div>
 </section>
@@ -4451,7 +4451,7 @@ function seedDB(){
   cauHinh:{quyTac:JSON.parse(JSON.stringify(QUY_TAC_MAC_DINH)),capSao:JSON.parse(JSON.stringify(CAP_MAC_DINH)),
    huyChuongBat:{},qua:JSON.parse(JSON.stringify(QUA_MAC_DINH)),
    loiChao:["Giỏi lắm, {ten} ơi!","Tuyệt vời, {ten}!","{ten} tỏa sáng rồi!","Cả lớp vỗ tay cho {ten} nào!"],
-   amThanh:true,tenGiaoVien:"",pinHash:null,gioTiet:JSON.parse(JSON.stringify(GIO_TIET_MD))}};
+   amThanh:true,tenGiaoVien:"",gioTiet:JSON.parse(JSON.stringify(GIO_TIET_MD))}};
  HUY_CHUONG.forEach(h=>DB.cauHinh.huyChuongBat[h.ma]=true);
  const nh=DB.namHocHienTai;
  DB.namHoc[nh]={lop:{},tiet:{},soCai:[],doiQua:[]};
@@ -4496,7 +4496,15 @@ function diTruNhanVatV12(){
  [DB.namHoc,DB.luuTru].forEach(kho=>{if(!kho)return;Object.values(kho).forEach(nd=>{if(!nd||!nd.lop)return;Object.values(nd.lop).forEach(lop=>xuLyRoster(lop.thanhVien||[]));});});
  Object.keys(DB.hocSinh).forEach(id=>{if(daPhu.has(id))return;const s=DB.hocSinh[id];const be=s.gioiTinh==="Nữ"?NV_NU:NV_NAM;if(be.indexOf(s.nhanVat)<0){const g=ganNhanVat(s.gioiTinh,{});s.nhanVat=g.nhanVat;s.bienThe=g.bienThe;}});
 }
+function xoaMaCu(){
+ if(!DB||!DB.cauHinh)return;
+ let changed=false;
+ if(Object.prototype.hasOwnProperty.call(DB.cauHinh,"maHash")){delete DB.cauHinh.maHash;changed=true;}
+ if(Object.prototype.hasOwnProperty.call(DB.cauHinh,"pinHash")){delete DB.cauHinh.pinHash;changed=true;}
+ if(changed)save(true);
+}
 function diTruNeuCan(){
+ xoaMaCu();
  if(!DB||!DB.hocSinh||DB.daDiTruNhanVatV12)return;
  try{diTruNhanVatV12();}catch(e){}
  DB.daDiTruNhanVatV12=true;save(true);
@@ -5626,11 +5634,6 @@ function xuatCho003(lopId){
 
 /* ================= CÀI ĐẶT & THÔNG TIN ================= */
 function openSettings(){
- if(DB.cauHinh.pinHash){
-  openModal(modalHead("Nhập mã PIN","i-shield")+'<p class="muted">Cài đặt đang được khóa bằng mã PIN của thầy.</p><div class="field"><label>Mã PIN</label><input type="password" id="pin-in" inputmode="numeric" maxlength="6" placeholder="4–6 số"/></div><div class="rowflex" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Hủy</button><button class="btn primary" id="pin-ok">Mở Cài đặt</button></div>');
-  $("#pin-ok").onclick=async()=>{const h=await sha256($("#pin-in").value);if(h===DB.cauHinh.pinHash)renderSettings();else toast("Sai mã PIN — thầy thử lại nhé");};
-  return;
- }
  renderSettings();
 }
 function renderSettings(){
@@ -5650,8 +5653,7 @@ function renderSettings(){
  +'<h3 style="margin-top:1rem">'+ic("i-spark")+' Lời chào khi tặng sao (dùng {ten} cho tên em)</h3><div class="field"><textarea id="set-loichao" rows="3">'+C.loiChao.map(esc).join("\n")+"</textarea></div>"
  +'<div class="set-row"><span style="flex:1"><b>Âm thanh</b> <span class="muted small">hiệu ứng xoay vòng, sao rơi, đúng/sai, vinh danh</span></span><button class="btn small" id="set-nghethu">Nghe thử</button><span class="switch"><input type="checkbox" id="set-amthanh" '+(C.amThanh?"checked":"")+'/><span class="tr"></span></span></div>'
  +(lop?'<div class="set-row"><span style="flex:1"><b>Gán lại nhân vật cả lớp '+esc(lop.ten)+'</b> <span class="muted small">xáo trộn lại nhân vật cho mọi em trong lớp</span></span><button class="btn small" id="set-ganlai">Gán lại</button></div>':"")
- +'<h3 style="margin-top:1rem">'+ic("i-shield")+' Mã PIN khóa Cài đặt</h3><div class="rowflex"><input type="password" id="set-pin" inputmode="numeric" maxlength="6" placeholder="Để trống nếu không đặt" style="max-width:200px"/><button class="btn small" id="set-pin-luu">'+(C.pinHash?"Đổi PIN / Gỡ PIN":"Đặt PIN")+'</button>'+(C.pinHash?'<span class="chip gold">Đang có PIN</span>':"")+"</div>"
- +'<h3 style="margin-top:1rem">'+ic("i-shield")+' Mã truy cập vào lớp</h3><div class="set-row"><span style="flex:1"><b>Khóa màn hình chào bằng mã 6 số</b> <span class="muted small">bấm “Vào lớp học” phải nhập đúng mã mới vào được Sảnh Ngân Hà — học sinh không tự vào nghịch được. Đóng app hoặc tải lại trang là khóa lại. App chỉ lưu bản băm của mã.</span></span><button class="btn small" id="set-doima">Đổi mã truy cập</button></div>'
+ +'<h3 style="margin-top:1rem">'+ic("i-shield")+' Mã truy cập vào lớp</h3><div class="set-row"><span style="flex:1"><b>Khóa màn hình chào bằng mã băm 8 số</b> <span class="muted small">đồng bộ với các sản phẩm khác. Bấm “Vào lớp học” phải nhập đúng mã mới vào được Sảnh Ngân Hà; mã gốc không lưu trong ứng dụng, chỉ đối chiếu băm SHA-256 có muối. Sai 5 lần sẽ khóa nhập 60 giây. Đóng app hoặc tải lại trang là khóa lại.</span></span></div>'
  +'<h3 style="margin-top:1rem">'+ic("i-down")+' Dữ liệu & sao lưu</h3><div class="rowflex"><button class="btn small" id="dl-backup">'+ic("i-down")+' Xuất tệp sao lưu toàn bộ</button><label class="btn small" style="margin:0">'+ic("i-up")+' Nhập khôi phục<input type="file" id="dl-restore" accept=".json" class="hidden"/></label></div>'
  +'<div class="rowflex" style="margin-top:.5rem"><select id="dl-lop003">'+Object.values(namData(namHienTai()).lop).map(l=>'<option value="'+l.id+'">Lớp '+esc(l.ten)+"</option>").join("")+'</select><button class="btn small" id="dl-xuat003">Xuất tổng hợp tham gia & nề nếp cho 003</button></div>'
  +'<h3 style="margin-top:1rem">'+ic("i-sync")+' Đồng bộ Google Drive</h3>'
@@ -5663,7 +5665,7 @@ function renderSettings(){
  +'<h3 style="margin-top:1rem">'+ic("i-clock")+' Khung giờ tiết học</h3><p class="muted small">Giờ bắt đầu – kết thúc của từng tiết, dùng cho thẻ “Lịch dạy hôm nay” ở Sảnh Ngân Hà.</p><div id="set-gio">'
  +[["S","Sáng"],["C","Chiều"]].map(b=>'<div class="set-row"><span style="min-width:64px;font-weight:700">'+b[1]+"</span>"+Object.keys(GIO_TIET_MD[b[0]]).map(t=>{const g=(((C.gioTiet||GIO_TIET_MD)[b[0]]||{})[t])||GIO_TIET_MD[b[0]][t];return '<label class="small" style="display:inline-flex;align-items:center;gap:.3rem">Tiết '+t+' <input type="time" data-gio="'+b[0]+t+'-tu" value="'+g[0]+'"/> – <input type="time" data-gio="'+b[0]+t+'-den" value="'+g[1]+'"/></label>';}).join("")+"</div>").join("")+"</div>"
  +(UI.view==="lobby"?'<h3 style="margin-top:1rem">'+ic("i-undo")+' Đặt lại tiến trình lớp</h3><p class="muted small">Xoá sạch sao, lịch sử tiết, số lượt gọi tên, các lượt đổi quà và huy hiệu của MỘT lớp để bắt đầu lại từ đầu (ví dụ sau thời gian thử nghiệm). Danh sách học sinh, nhân vật và chòm sao được giữ nguyên. Quy trình có 2 lớp xác nhận, lớp cuối phải nhập lại mã truy cập.</p><div class="rowflex"><select id="rst-lop">'+Object.values(namData(namHienTai()).lop).sort((a,b)=>a.khoi-b.khoi||a.ten.localeCompare(b.ten,"vi")).map(l=>'<option value="'+l.id+'">Lớp '+esc(l.ten)+"</option>").join("")+'</select><button class="btn small danger" id="rst-go">Đặt lại lớp đã chọn…</button></div>':"")
- +'<h3 style="margin-top:1rem">'+ic("i-book")+' Thông tin</h3><p class="small">Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ.<br/>Nguồn dữ liệu: danh sách học sinh do nhà trường cung cấp; ngân hàng câu hỏi Tin học bám SGK Kết nối tri thức.<br/>Sản phẩm: <b>Ngân Hà Lớp Em</b> · Phiên bản <b>v1.4.0</b></p><p class="small muted">'+GHI_CHU_V134+'</p>'
+ +'<h3 style="margin-top:1rem">'+ic("i-book")+' Thông tin</h3><p class="small">Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ.<br/>Nguồn dữ liệu: danh sách học sinh do nhà trường cung cấp; ngân hàng câu hỏi Tin học bám SGK Kết nối tri thức.<br/>Sản phẩm: <b>Ngân Hà Lớp Em</b> · Phiên bản <b>v1.4.1</b></p><p class="small muted">'+GHI_CHU_V134+'</p>'
  +'<div class="rowflex" style="justify-content:flex-end;margin-top:.6rem"><button class="btn primary" id="set-luu">Lưu cài đặt</button></div>',true);
  /* v1.3: đọc form theo MÃ (id/tên) của từng mục thay vì theo số thứ tự — thứ tự hiển thị
     có lệch với mảng dữ liệu cũng không ghi nhầm sang mục khác. Mọi lần đọc đều lưu ngay xuống bộ nhớ. */
@@ -5693,16 +5695,11 @@ function renderSettings(){
  $("#gq-them").onclick=()=>{docCaiDat();C.qua.push({id:uid("qua"),ten:"Quà mới",gia:20});save();renderSettings();};
  $("#set-nghethu").onclick=()=>{const cu=C.amThanh;C.amThanh=true;SFX.star();setTimeout(()=>SFX.fanfare(),250);C.amThanh=cu;};
  const gl=$("#set-ganlai");if(gl)gl.onclick=()=>{docCaiDat();confirmBox("Gán lại nhân vật cho cả lớp "+lop.ten+"? Nhân vật hiện tại của các em sẽ thay đổi.","Gán lại",()=>{const daDung={};lop.thanhVien.forEach(id=>{const s=DB.hocSinh[id];const g=ganNhanVat(s.gioiTinh,daDung);s.nhanVat=g.nhanVat;s.bienThe=g.bienThe;});save();toast("Đã gán lại nhân vật cho cả lớp");renderSettings();renderClass();});};
- $("#set-pin-luu").onclick=async()=>{docCaiDat();const v=$("#set-pin").value.trim();
-  if(!v){C.pinHash=null;save();toast("Đã gỡ mã PIN");renderSettings();return;}
-  if(!/^\d{4,6}$/.test(v)){toast("PIN phải gồm 4–6 chữ số");return;}
-  C.pinHash=await sha256(v);save();toast("Đã đặt mã PIN cho Cài đặt");renderSettings();};
  $("#dl-backup").onclick=()=>{download("ngan-ha-lop-em-sao-luu-"+todayStr()+".json",JSON.stringify(DB,null,2));toast("Đã xuất tệp sao lưu toàn bộ dữ liệu");};
  $("#dl-restore").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const data=JSON.parse(t);if(!data.hocSinh||!data.namHoc)throw new Error("bad");
    confirmBox("Khôi phục dữ liệu từ tệp này? Bản sao an toàn của dữ liệu hiện tại sẽ được lưu vào kho an toàn trước khi ghi đè.","Khôi phục",()=>{safetyBackup();DB=data;diTruNeuCan();save(true);toast("Đã khôi phục dữ liệu");show("lobby");});
   }catch(err){toast("Tệp không đúng định dạng sao lưu của Ngân Hà Lớp Em");}});};
  $("#dl-xuat003").onclick=()=>xuatCho003($("#dl-lop003").value);
- const dmBtn=$("#set-doima");if(dmBtn)dmBtn.onclick=()=>{docCaiDat();openDoiMaTruyCap();};
  const rstBtn=$("#rst-go");if(rstBtn)rstBtn.onclick=()=>{docCaiDat();moDatLaiLop();};
  $("#sy-ping").onclick=async()=>{docCaiDat();try{await syncPing();toast("Kết nối Drive OK — dịch vụ sẵn sàng");}catch(e){toast("Kiểm tra thất bại: "+e.message);}};
  $("#sy-push").onclick=async()=>{docCaiDat();await syncPush(false);};
@@ -5711,49 +5708,40 @@ function renderSettings(){
  $("#set-luu").onclick=()=>{docCaiDat();closeModal();toast("Đã lưu cài đặt");renderClass();};
 }
 
-/* ================= MÃ KHÓA VÀO LỚP (v1.2) =================
-   App chỉ lưu BĂM SHA-256 của mã trong cấu hình thiết bị (DB.cauHinh.maHash); không có mã gốc ở bất cứ đâu.
-   Chưa từng đổi mã thì dùng băm mặc định dưới đây. Trạng thái đã mở khóa chỉ nằm trong biến nhớ phiên. */
-const MA_HASH_MAC_DINH="daa3054cfe02d8526d336e56deb6d095975d43ef1fa81b3afdfbe3def4a8efd4";
+/* ================= CỔNG MÃ TRUY CẬP 8 SỐ =================
+   Đồng bộ các sản phẩm khác: mã gốc không nằm trong mã nguồn,
+   chỉ đối chiếu băm SHA-256 có muối; sai 5 lần khóa 60 giây. */
+const ACCESS_SALT="tule68-tht-a1:";
+const ACCESS_HASH="c290030edd0d8dfde33140c685543750438afd80d17f350665c0fd6ac9a66c56";
 let DA_MO_KHOA=false;
-function maHieuLuc(){return (DB&&DB.cauHinh&&DB.cauHinh.maHash)||MA_HASH_MAC_DINH;}
+let accessFails=0;
+let accessLockUntil=0;
+async function maDung(v){return /^\d{8}$/.test(v)&&await sha256(ACCESS_SALT+v)===ACCESS_HASH;}
 function openKhoaLop(){
  openModal('<div class="lockbox" id="lockbox"><div class="lock-ic">'+ic("i-shield")+'</div>'
   +'<div class="lock-title">Vào lớp học</div>'
-  +'<p class="muted" style="margin:.25rem 0 .85rem">Thầy nhập mã truy cập 6 số để mở Sảnh Ngân Hà nhé.<br/>Chưa có mã thì chưa vào nghịch lung tung được đâu.</p>'
-  +'<input class="lock-in" id="lock-in" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••" aria-label="Mã truy cập 6 số"/>'
+  +'<p class="muted" style="margin:.25rem 0 .85rem">Thầy nhập mã truy cập 8 số của thầy để mở Sảnh Ngân Hà nhé.<br/>Chưa có mã thì chưa vào nghịch lung tung được đâu.</p>'
+  +'<input class="lock-in" id="lock-in" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••••••" aria-label="Mã truy cập 8 số"/>'
   +'<p class="lock-msg" id="lock-msg" role="alert"></p>'
   +'<div class="rowflex" style="justify-content:center;margin-top:.35rem"><button class="btn" id="lock-cancel">Để sau</button><button class="btn primary" id="lock-ok">'+ic("i-rocket")+' Mở Sảnh Ngân Hà</button></div></div>');
  const inp=$("#lock-in");setTimeout(()=>{if(inp)inp.focus();},60);
  const loi=msg=>{const box=$("#lockbox");if(!box)return;$("#lock-msg").textContent=msg;inp.value="";box.classList.remove("shake","err");void box.offsetWidth;box.classList.add("shake","err");SFX.sai();inp.focus();};
  const thu=async()=>{
+  const left=Math.ceil((accessLockUntil-Date.now())/1000);
+  if(left>0){loi("Đã nhập sai 5 lần. Thầy chờ "+left+" giây rồi thử lại.");return;}
   const v=(inp.value||"").trim();
-  if(!/^\d{6}$/.test(v)){loi("Thầy nhập đủ 6 chữ số nhé");return;}
-  if(await sha256(v)===maHieuLuc()){DA_MO_KHOA=true;closeModal();SFX.ok();show("lobby");}
-  else loi("Mã chưa đúng, thầy thử lại nhé");
+  if(!/^\d{8}$/.test(v)){loi("Mã truy cập gồm đúng 8 chữ số.");return;}
+  if(await maDung(v)){DA_MO_KHOA=true;accessFails=0;accessLockUntil=0;closeModal();SFX.ok();show("lobby");}
+  else{
+   accessFails++;
+   if(accessFails>=5){accessLockUntil=Date.now()+60000;accessFails=0;loi("Đã nhập sai 5 lần. Thầy chờ 60 giây rồi thử lại.");}
+   else loi("Mã chưa đúng. Thầy còn "+(5-accessFails)+" lần thử.");
+  }
  };
  $("#lock-ok").onclick=thu;
  $("#lock-cancel").onclick=()=>closeModal();
  inp.addEventListener("keydown",e=>{if(e.key==="Enter")thu();});
- inp.addEventListener("input",()=>{inp.value=inp.value.replace(/\D/g,"").slice(0,6);});
-}
-function openDoiMaTruyCap(){
- openModal(modalHead("Đổi mã truy cập","i-shield")
-  +'<p class="muted small">Mã truy cập 6 số dùng để vào lớp học từ màn hình chào. App chỉ lưu <b>bản băm SHA-256</b> của mã trong cấu hình trên thiết bị này — không lưu mã gốc ở bất cứ đâu.</p>'
-  +'<div class="field"><label>Mã hiện tại</label><input type="password" id="dm-cur" inputmode="numeric" maxlength="6" autocomplete="off"/></div>'
-  +'<div class="field"><label>Mã mới (đúng 6 chữ số)</label><input type="password" id="dm-new" inputmode="numeric" maxlength="6" autocomplete="off"/></div>'
-  +'<div class="field"><label>Nhập lại mã mới</label><input type="password" id="dm-cf" inputmode="numeric" maxlength="6" autocomplete="off"/></div>'
-  +'<div class="rowflex" style="justify-content:flex-end"><button class="btn" id="dm-cancel">Hủy</button><button class="btn primary" id="dm-ok">Lưu mã mới</button></div>');
- $("#dm-cancel").onclick=()=>renderSettings();
- $("#dm-ok").onclick=async()=>{
-  const cur=$("#dm-cur").value.trim(),nw=$("#dm-new").value.trim(),cf=$("#dm-cf").value.trim();
-  if(await sha256(cur)!==maHieuLuc()){toast("Mã hiện tại chưa đúng — thầy kiểm tra lại nhé");return;}
-  if(!/^\d{6}$/.test(nw)){toast("Mã mới phải gồm đúng 6 chữ số");return;}
-  if(nw!==cf){toast("Hai lần nhập mã mới chưa khớp nhau");return;}
-  DB.cauHinh.maHash=await sha256(nw);save(true);
-  toast("Đã đổi mã truy cập — từ nay vào lớp bằng mã mới nhé thầy");
-  renderSettings();
- };
+ inp.addEventListener("input",()=>{inp.value=inp.value.replace(/\D/g,"").slice(0,8);});
 }
 /* ================= ĐẶT LẠI TIẾN TRÌNH LỚP (v1.2) ================= */
 function thucHienDatLaiLop(lopId){
@@ -5779,13 +5767,13 @@ function moDatLaiLop(){
  $("#rst-cancel").onclick=()=>renderSettings();
  $("#rst-next").onclick=()=>{
   openModal(modalHead("Xác nhận bằng mã truy cập","i-shield")
-   +'<p>Để chắc chắn đây là ý của thầy, hãy nhập lại <b>mã truy cập hiện hành</b> (mã 6 số dùng để vào lớp học).<br/>Nhập sai là toàn bộ việc đặt lại sẽ bị huỷ — <b>không xoá gì cả</b>.</p>'
-   +'<div class="field"><label>Mã truy cập hiện hành</label><input type="password" id="rst-code" inputmode="numeric" maxlength="6" autocomplete="off"/></div>'
+   +'<p>Để chắc chắn đây là ý của thầy, hãy nhập lại <b>mã truy cập hiện hành</b> (mã truy cập 8 số đồng bộ với các sản phẩm khác).<br/>Nhập sai là toàn bộ việc đặt lại sẽ bị huỷ — <b>không xoá gì cả</b>.</p>'
+   +'<div class="field"><label>Mã truy cập hiện hành</label><input type="password" id="rst-code" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="current-password" placeholder="••••••••" aria-label="Mã truy cập 8 số"/></div>'
    +'<div class="rowflex" style="justify-content:flex-end"><button class="btn" id="rst2-cancel">Huỷ bỏ</button><button class="btn danger" id="rst2-ok">Xác nhận đặt lại lớp '+esc(lop.ten)+'</button></div>');
   $("#rst2-cancel").onclick=()=>renderSettings();
   $("#rst2-ok").onclick=async()=>{
    const v=$("#rst-code").value.trim();
-   if(await sha256(v)!==maHieuLuc()){toast("Mã chưa đúng — đã huỷ việc đặt lại, chưa xoá gì cả");renderSettings();return;}
+   if(!await maDung(v)){toast("Mã chưa đúng — đã huỷ việc đặt lại, chưa xoá gì cả");renderSettings();return;}
    thucHienDatLaiLop(lop.id);
    toast("Đã đặt lại lớp "+lop.ten);
    renderSettings();
@@ -5793,10 +5781,10 @@ function moDatLaiLop(){
  };
 }
 /* ================= THÔNG TIN SẢN PHẨM ================= */
-const GHI_CHU_V134="Chuẩn rút gọn Bộ Não–Link: màn chào 2 biểu tượng chủ đề/sáng-tối, vào trong chỉ avatar góc phải trên; 3 chủ đề Biển kính/Lá non/Ubuntu × 3 nền Giấy ô li/Thước kẻ/Viễn thông, tông dịu, thẻ câu khung cố định.";
+const GHI_CHU_V134="v1.4.1: cổng mã băm 8 số đồng bộ các sản phẩm khác, bỏ mã cũ và PIN riêng. Chuẩn rút gọn Bộ Não–Link: màn chào 2 biểu tượng chủ đề/sáng-tối, vào trong chỉ avatar góc phải trên; 3 chủ đề Biển kính/Lá non/Ubuntu × 3 nền Giấy ô li/Thước kẻ/Viễn thông, tông dịu, thẻ câu khung cố định.";
 function openInfo(){
  openModal(modalHead("Thông tin sản phẩm","i-book")
-  +'<p class="small">Sản phẩm: <b>Ngân Hà Lớp Em</b> · Phiên bản <b>v1.4.0</b></p>'
+  +'<p class="small">Sản phẩm: <b>Ngân Hà Lớp Em</b> · Phiên bản <b>v1.4.1</b></p>'
   +'<p class="small">Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, P. Thanh Khê, TP. Đà Nẵng.</p>'
   +'<p class="small">Ứng dụng sinh hoạt lớp học: mỗi lớp là một ngân hà, mỗi học sinh là một ngôi sao — tặng sao theo quy tắc, gọi tên bằng các vỏ trò ngân hà, thi đua chòm sao và Trạm Đổi Sao.</p>'
   +'<p class="small muted">Nguồn dữ liệu: danh sách học sinh do nhà trường cung cấp; ngân hàng câu hỏi Tin học bám SGK Kết nối tri thức.</p>'
@@ -5940,25 +5928,25 @@ let bag=[];function nextQ(){if(!bag.length){bag=QUOTES.map((_,i)=>i);for(let i=b
 const qEl=document.getElementById('nh-quote'),qSrc=document.getElementById('nh-quote-src'),qBox=qEl.closest('.nh-quote');
 function setQ(){const q=nextQ();qEl.textContent='“'+q[0]+'”';qSrc.textContent='— '+q[1];}
 setQ();setInterval(()=>{if(document.getElementById('screen-splash').classList.contains('hidden'))return;qBox.classList.add('fade');setTimeout(()=>{setQ();qBox.classList.remove('fade')},460);},7000);
-/* cổng mã inline, giữ mã 6 số + băm hiện tại */
+/* cổng mã inline băm 8 số đồng bộ các sản phẩm khác */
 const enterBox=document.getElementById('nh-enter-box'),gate=document.getElementById('nh-gate'),code=document.getElementById('nh-code'),msg=document.getElementById('nh-msg');
-let tries=0,lockUntil=0;
 function resetGate(){gate.classList.remove('open');enterBox.style.display='';code.value='';msg.textContent='';}
 document.getElementById('btn-enter').onclick=()=>{try{ac()}catch(e){}panel.classList.remove('open');
  if(typeof DA_MO_KHOA!=='undefined'&&DA_MO_KHOA){show('lobby');return;}
  enterBox.style.display='none';gate.classList.add('open');setTimeout(()=>code.focus(),60);};
 async function tryCode(){
- if(Date.now()<lockUntil){msg.textContent='Thầy chờ một chút rồi thử lại nhé.';return;}
+ const left=Math.ceil((accessLockUntil-Date.now())/1000);
+ if(left>0){msg.textContent='Đã nhập sai 5 lần. Thầy chờ '+left+' giây rồi thử lại.';return;}
  const v=(code.value||'').trim();
- if(!/^\d{6}$/.test(v)){msg.textContent='Thầy nhập đủ 6 chữ số nhé.';return;}
- if(await sha256(v)===maHieuLuc()){DA_MO_KHOA=true;tries=0;resetGate();try{SFX.ok()}catch(e){}show('lobby');}
- else{tries++;code.value='';try{SFX.sai()}catch(e){}
-  if(tries>=5){lockUntil=Date.now()+60000;tries=0;msg.textContent='Sai 5 lần — cổng khóa 60 giây.';}
-  else msg.textContent='Mã chưa đúng. Thầy còn '+(5-tries)+' lần thử.';code.focus();}
+ if(!/^\d{8}$/.test(v)){msg.textContent='Mã truy cập gồm đúng 8 chữ số.';return;}
+ if(await maDung(v)){DA_MO_KHOA=true;accessFails=0;accessLockUntil=0;resetGate();try{SFX.ok()}catch(e){}show('lobby');}
+ else{accessFails++;code.value='';try{SFX.sai()}catch(e){}
+  if(accessFails>=5){accessLockUntil=Date.now()+60000;accessFails=0;msg.textContent='Đã nhập sai 5 lần. Thầy chờ 60 giây rồi thử lại.';}
+  else msg.textContent='Mã chưa đúng. Thầy còn '+(5-accessFails)+' lần thử.';code.focus();}
 }
 document.getElementById('nh-gate-ok').onclick=tryCode;
 code.addEventListener('keydown',e=>{if(e.key==='Enter')tryCode()});
-code.addEventListener('input',()=>{code.value=code.value.replace(/\D/g,'').slice(0,6)});
+code.addEventListener('input',()=>{code.value=code.value.replace(/\D/g,'').slice(0,8)});
 /* avatar duy nhất trong app + ảnh chân dung hai tầng */
 const AV_KEY='nhle009_avatar_v1';
 function paintAvatar(){
