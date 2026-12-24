@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="dark" data-tone="bien" data-bg="giay" data-mode="auto">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -408,6 +408,101 @@ td .av{width:44px;height:44px;border-radius:50%;padding:2px;object-fit:cover;ver
   .overlay{padding:.6rem .45rem}
   .modal{max-height:calc(100dvh - 1.2rem)}
 }
+
+/* ===== v1.4.0 CHUẨN RÚT GỌN BỘ NÃO–LINK ===== */
+:root{--accent:#1f7f9b;--accent2:#315f9e;--soft:#dceef2;--glass:rgba(255,255,255,.62);--page:linear-gradient(145deg,#e8f4f6,#f7f3e8 58%,#e6eef7)}
+html[data-tone="la"]{--accent:#3f8a5f;--accent2:#6b9b55;--soft:#e0efe1}
+html[data-tone="ubuntu"]{--accent:#c65a35;--accent2:#7a4a63;--soft:#f3e2d8}
+html[data-theme="light"]{--bg:#eef4f5;--bg2:#f4f0e6;--panel:rgba(255,255,255,.78);--panel2:rgba(255,255,255,.62);--panel3:rgba(255,255,255,.5);--line:rgba(31,127,155,.24);--ink:#17324a;--ink2:#4d6577;--ink3:#71879a;--cyan:#1f7f9b;--violet:#315f9e;--pink:#b06a7d;--green:#3f8a5f;--card-shadow:0 14px 38px rgba(35,70,95,.14)}
+html[data-theme="light"][data-tone="la"]{--bg:#edf5ee;--bg2:#f5f2e7;--line:rgba(63,138,95,.26);--ink:#1d3b2c;--ink2:#50685a;--ink3:#718578;--cyan:#3f8a5f;--violet:#6b9b55;--page:linear-gradient(145deg,#eaf5ec,#f7f3e7 58%,#e4f0e8)}
+html[data-theme="light"][data-tone="ubuntu"]{--bg:#f7eee7;--bg2:#f3e9ec;--line:rgba(198,90,53,.27);--ink:#40251f;--ink2:#6d554e;--ink3:#8a716a;--cyan:#c65a35;--violet:#7a4a63;--page:linear-gradient(145deg,#f7ece4,#f8f1e7 55%,#efe4ec)}
+html[data-theme="dark"]{--bg:#102636;--bg2:#1b2c42;--panel:rgba(22,42,58,.72);--panel2:rgba(28,50,68,.66);--panel3:rgba(36,60,80,.6);--line:rgba(140,190,205,.28);--ink:#edf5f7;--ink2:#b8c9d2;--ink3:#8fa8b5;--cyan:#6fc3d4;--violet:#93aede;--pink:#d59aab;--green:#8fc49a;--gold:#e3b95e;--gold2:#c9932e;--glass:rgba(20,38,52,.66);--page:linear-gradient(145deg,#102636,#172d3d 55%,#1b2c42);--card-shadow:0 16px 42px rgba(0,0,0,.34)}
+html[data-theme="dark"][data-tone="la"]{--bg:#122a22;--bg2:#20352c;--panel:rgba(24,48,39,.72);--panel2:rgba(30,56,45,.66);--panel3:rgba(38,66,53,.6);--line:rgba(150,205,170,.27);--cyan:#8fc49a;--violet:#b3c98f;--page:linear-gradient(145deg,#122a22,#1a3329 55%,#20352c)}
+html[data-theme="dark"][data-tone="ubuntu"]{--bg:#2b1d24;--bg2:#2d2335;--panel:rgba(52,36,44,.72);--panel2:rgba(62,43,52,.66);--panel3:rgba(74,52,61,.6);--line:rgba(225,170,145,.27);--cyan:#e0a07e;--violet:#c49ab5;--page:linear-gradient(145deg,#2b1d24,#37242a 55%,#2d2335)}
+body{font-family:"Baloo 2",system-ui,sans-serif;background:var(--page);background-attachment:fixed;overflow-x:hidden}
+button,input,select,textarea{font-family:"Baloo 2",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5}
+html[data-bg="giay"] body::before{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:34px 34px}
+html[data-bg="thuoc"] body::before{background-image:repeating-linear-gradient(0deg,transparent 0 31px,var(--line) 31px 32px),repeating-linear-gradient(0deg,transparent 0 7px,var(--line) 7px 8px);background-size:100% 32px,18px 32px;background-repeat:repeat,no-repeat}
+html[data-bg="vienthong"] body::before{background-image:radial-gradient(circle at 12% 22%,var(--accent) 0 2px,transparent 3px),radial-gradient(circle at 72% 18%,var(--accent) 0 2px,transparent 3px),radial-gradient(circle at 86% 68%,var(--accent) 0 2px,transparent 3px),radial-gradient(circle at 28% 78%,var(--accent) 0 2px,transparent 3px),linear-gradient(24deg,transparent 49.8%,var(--line) 50%,transparent 50.2%),linear-gradient(-18deg,transparent 49.8%,var(--line) 50%,transparent 50.2%);opacity:.36}
+#screen-splash,#screen-lobby,#screen-class{position:relative;z-index:1}
+.topbar{background:color-mix(in srgb,var(--panel) 78%,transparent);backdrop-filter:blur(18px) saturate(125%);-webkit-backdrop-filter:blur(18px) saturate(125%)}
+.topbar-in,.wrap{max-width:none;margin:0;padding-left:clamp(12px,2.4vw,30px);padding-right:clamp(12px,2.4vw,30px)}
+.wrap{padding-bottom:2.2rem}
+.panel,.class-card,.modal,.tab-btn,.chip,.iconbtn,.stu,.gift-card,.game-pick,.rule-btn{backdrop-filter:blur(16px) saturate(125%);-webkit-backdrop-filter:blur(16px) saturate(125%)}
+.class-card,.panel,.modal{border-radius:26px}
+.iconbtn{border-radius:50%}
+.btn.primary,.tab-btn.on{background:linear-gradient(100deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 12px 28px color-mix(in srgb,var(--accent) 32%,transparent)}
+.btn{border-radius:16px}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;background:none;border:0;color:var(--ink);padding:0;text-align:left}
+.brand img{width:46px;height:46px;border-radius:50%;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.brand .b1{display:block;font-size:10.5px;font-weight:700;letter-spacing:.09em;line-height:1.05}
+.brand .b2{display:block;font-size:17px;font-weight:800;line-height:1.05;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.avatar-btn{margin-left:auto;width:46px;height:46px;border-radius:50%;border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);background:linear-gradient(145deg,var(--soft),var(--glass));color:var(--ink);font:800 16px "Baloo 2";cursor:pointer;overflow:hidden;padding:0;flex:0 0 auto;box-shadow:0 8px 22px rgba(30,60,80,.16)}
+.avatar-btn img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar-menu{position:fixed;top:70px;right:clamp(12px,2.4vw,30px);z-index:90;width:272px;padding:10px;border-radius:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(125%);box-shadow:0 24px 60px rgba(20,50,70,.24);display:none}
+.avatar-menu.open{display:block}
+.avatar-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:14px 16px;border-radius:15px;font:800 18px "Baloo 2";cursor:pointer}
+.avatar-menu button:hover{background:var(--soft)}
+.author-card{width:min(430px,calc(100vw - 32px));margin:26px auto 4px;padding:15px 22px;border-left:6px solid var(--accent);border-radius:20px;background:var(--glass);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);backdrop-filter:blur(16px) saturate(125%);text-align:left}
+.author-card div{display:flex;gap:10px;align-items:center;font-size:17.5px;line-height:1.45}
+.author-card svg{width:22px;height:22px;color:var(--accent);flex:0 0 auto}
+/* Splash chuẩn rút gọn */
+#screen-splash{min-height:100dvh;display:block;text-align:left;padding:0 0 30px;overflow-x:clip}
+.nh-head{position:relative;z-index:6;display:flex;align-items:center;gap:14px;width:100%;padding:14px clamp(14px,3vw,34px)}
+.nh-head .splash-logo{width:58px;height:58px;margin:0;animation:none;cursor:pointer;object-fit:cover}
+.nh-school{line-height:1.05}.nh-school small{display:block;font-weight:700;letter-spacing:.08em;font-size:13px;color:var(--ink)}
+.nh-school strong{font-size:clamp(20px,2.5vw,30px);background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.nh-controls{margin-left:auto;display:flex;gap:8px}
+.nh-round{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(16px) saturate(125%);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px rgba(30,60,80,.12)}
+.nh-round svg{width:22px;height:22px}
+.nh-panel{position:absolute;top:76px;right:clamp(12px,3vw,30px);z-index:80;width:min(390px,calc(100vw - 24px));padding:20px;border-radius:26px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(125%);box-shadow:0 24px 60px rgba(20,50,70,.22);display:none}
+.nh-panel.open{display:block}.nh-panel h3{margin:2px 0 12px;font-size:21px}
+.nh-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.nh-choice{border:1px solid var(--line);background:rgba(255,255,255,.32);color:var(--ink);border-radius:18px;padding:12px 6px;font:750 16px "Baloo 2";cursor:pointer}
+html[data-theme="dark"] .nh-choice{background:rgba(255,255,255,.07)}
+.nh-choice.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.nh-dot{width:34px;height:34px;border-radius:50%;margin:0 auto 6px;background:linear-gradient(135deg,#79b8c7,#315f9e)}
+.nh-choice[data-tone="la"] .nh-dot{background:linear-gradient(135deg,#8fc49a,#3f8a5f)}
+.nh-choice[data-tone="ubuntu"] .nh-dot{background:linear-gradient(135deg,#d98a63,#7a4a63)}
+.nh-hero{display:grid;grid-template-columns:minmax(330px,.9fr) 1.35fr;gap:clamp(22px,4vw,58px);align-items:center;width:100%;padding:10px clamp(14px,3vw,34px) 8px;min-height:calc(100dvh - 205px)}
+.nh-eyebrow{font-weight:800;letter-spacing:.12em;color:var(--accent);font-size:14px}
+.nh-title{font-size:clamp(54px,7vw,96px);line-height:.98;margin:8px 0 16px;letter-spacing:-.02em;font-weight:800}
+.nh-title span{display:block;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nh-lead{font-size:clamp(19px,2vw,24px);color:var(--ink2);line-height:1.45;max-width:620px;margin:0}
+.nh-stats{display:grid;grid-template-columns:repeat(3,minmax(0,150px));gap:12px;margin:24px 0}
+.nh-stat{padding:14px 18px;border-radius:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(16px) saturate(125%)}
+.nh-stat b{display:block;font-size:34px;line-height:1;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nh-stat span{color:var(--ink2);font-weight:700}
+.nh-cta{position:relative;overflow:hidden;min-width:min(340px,86vw);padding:19px 52px;border:0;border-radius:22px 22px 22px 7px;background:linear-gradient(100deg,var(--accent),var(--accent2));color:#fff;font:800 22px "Baloo 2";cursor:pointer;box-shadow:0 16px 34px color-mix(in srgb,var(--accent) 34%,transparent)}
+.nh-cta::after{content:"";position:absolute;top:-30%;bottom:-30%;width:34%;left:-45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:nhShine 2.8s infinite}
+@keyframes nhShine{55%,100%{left:115%}}
+.nh-quote{height:118px;max-width:560px;margin-top:34px;padding:16px 20px 14px 24px;border-left:6px solid #d9a441;border-radius:0 22px 22px 0;background:var(--glass);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);backdrop-filter:blur(16px) saturate(125%);overflow:hidden}
+.nh-quote p{margin:0;font-style:italic;font-weight:500;font-size:18.5px;line-height:1.35;transition:opacity .45s}
+.nh-quote small{color:var(--ink2);font-style:italic;transition:opacity .45s}
+.nh-quote.fade p,.nh-quote.fade small{opacity:0}
+.nh-gate{display:none;max-width:440px;padding:24px;border-radius:26px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(125%)}
+.nh-gate.open{display:block}.nh-gate h2{margin:0 0 6px;font-size:30px}.nh-gate p{color:var(--ink2);margin:0 0 16px}
+.nh-gate input{width:100%;padding:15px;border-radius:16px;border:1px solid var(--line);font:800 24px "Baloo 2";text-align:center;letter-spacing:.35em;background:rgba(255,255,255,.5);color:var(--ink)}
+html[data-theme="dark"] .nh-gate input{background:rgba(255,255,255,.08)}
+.nh-gate .nh-cta{width:100%;min-width:0;margin-top:14px}
+.nh-gate .nh-msg{min-height:26px;color:var(--red);font-weight:700;margin:10px 0 0}
+.nh-coverwrap{position:relative;padding:14px;border-radius:38px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(125%);box-shadow:0 30px 70px rgba(20,50,80,.2)}
+.nh-coverwrap .splash-cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:28px;display:block;margin:0;border:0;box-shadow:none}
+.nh-orbit{position:absolute;inset:-22px;border:2px dashed color-mix(in srgb,var(--accent) 45%,transparent);border-radius:50%;transform:rotate(-7deg);animation:nhSpin 28s linear infinite;pointer-events:none}
+.nh-orbit i{position:absolute;top:8%;left:16%;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--accent));box-shadow:0 0 24px var(--accent)}
+@keyframes nhSpin{to{transform:rotate(353deg)}}
+.nh-star{position:absolute;color:#e4b95c;text-shadow:0 0 14px #e4b95c;animation:nhTwinkle 2.6s ease-in-out infinite;pointer-events:none}
+.nh-s1{top:7%;right:8%;font-size:34px}.nh-s2{bottom:10%;left:5%;font-size:25px;animation-delay:.8s}.nh-s3{top:45%;right:-8px;font-size:22px;animation-delay:1.4s}
+@keyframes nhTwinkle{50%{transform:scale(1.25) rotate(12deg);opacity:.65}}
+.nh-photo{display:flex;gap:18px;align-items:center;margin:4px 0 14px}
+.nh-photo .ph{position:relative;width:112px;height:112px;flex:0 0 auto}
+.nh-photo .ph .ring{width:112px;height:112px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,var(--soft),var(--glass));border:2px solid color-mix(in srgb,var(--accent) 50%,transparent);font:800 30px "Baloo 2";cursor:pointer;padding:0;color:var(--ink)}
+.nh-photo .ph img{width:100%;height:100%;object-fit:cover}
+.nh-photo .cam{position:absolute;right:2px;bottom:2px;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;pointer-events:none}
+.nh-photo .cam svg{width:18px;height:18px}
+@media(max-width:850px){.nh-hero{grid-template-columns:1fr;min-height:0}.nh-coverwrap{order:-1;margin-top:8px}.nh-orbit{inset:-10px}.nh-title{font-size:58px}.nh-quote{height:126px}.nh-head .splash-logo{width:50px;height:50px}.nh-round{width:42px;height:42px}.nh-school small{font-size:11px}.nh-school strong{font-size:19px}.nh-stat{padding:12px}.nh-stat b{font-size:30px}.brand .b1{display:none}.brand .b2{font-size:15px}.brand img{width:40px;height:40px}.avatar-btn{width:42px;height:42px}.nh-photo .ph,.nh-photo .ph .ring{width:96px;height:96px}}
+@media(prefers-reduced-motion:reduce){.nh-orbit,.nh-star,.nh-cta::after{animation:none}}
 </style>
 </head>
 <body>
@@ -450,35 +545,33 @@ td .av{width:44px;height:44px;border-radius:50%;padding:2px;object-fit:cover;ver
 
 <!-- ================= SPLASH ================= -->
 <section id="screen-splash">
-  <button class="iconbtn splash-theme" id="btn-theme-splash" title="Đổi giao diện sáng / tối"><svg class="ic"><use href="#i-sun"/></svg></button>
-  <img class="splash-logo" id="splash-logo" alt="Logo Trường Tiểu học Huỳnh Ngọc Huệ" />
-  <div class="school-1">TRƯỜNG TIỂU HỌC</div>
-  <div class="school-2">HUỲNH NGỌC HUỆ</div>
-  <img class="splash-cover" id="splash-cover" alt="Ảnh bìa Ngân Hà Lớp Em — lớp học hóa thành dải ngân hà" />
-  <div class="prod-name">Ngân Hà Lớp Em</div>
-  <button class="btn primary btn-enter" id="btn-enter">Vào lớp học</button>
-  <div class="author-oval">
-    <div class="l1">Tác giả: Lê Bảo Tú — Giáo viên Tin học</div>
-    <div>Trường Tiểu học Huỳnh Ngọc Huệ, P. Thanh Khê, TP. Đà Nẵng</div>
-  </div>
+<header class="nh-head"><img class="splash-logo" id="splash-logo" alt="Logo Trường Tiểu học Huỳnh Ngọc Huệ" /><div class="nh-school"><small>TRƯỜNG TIỂU HỌC</small><strong>HUỲNH NGỌC HUỆ</strong></div>
+<div class="nh-controls"><button class="nh-round" id="btn-palette-splash" aria-label="Chủ đề và nền trang" title="Chủ đề và nền trang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-.5-1.5.5-2.5S17 15 19 13.5A9 9 0 0 0 12 3Z"/><circle cx="7.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="16.5" cy="10" r="1" fill="currentColor"/></svg></button><button class="nh-round" id="btn-theme-splash" aria-label="Tự động, sáng hoặc tối" title="Tự động / Sáng / Tối"><svg class="ic"><use href="#i-sun"/></svg></button></div>
+<section class="nh-panel" id="nh-panel"><h3>Chủ đề</h3><div class="nh-grid3"><button class="nh-choice" data-tone="bien"><div class="nh-dot"></div>Biển kính</button><button class="nh-choice" data-tone="la"><div class="nh-dot"></div>Lá non</button><button class="nh-choice" data-tone="ubuntu"><div class="nh-dot"></div>Ubuntu</button></div><h3 style="margin-top:18px">Nền trang</h3><div class="nh-grid3"><button class="nh-choice" data-bg="giay">Giấy ô li</button><button class="nh-choice" data-bg="thuoc">Thước kẻ</button><button class="nh-choice" data-bg="vienthong">Viễn thông</button></div></section></header>
+<main class="nh-hero"><div><div class="nh-eyebrow">MỖI LỚP MỘT NGÂN HÀ</div><h1 class="nh-title">Ngân Hà <span>Lớp Em</span></h1><p class="nh-lead">Mỗi học sinh là một ngôi sao. Thầy gọi tên, ghi nhận và thắp sáng hành trình của cả lớp trong từng tiết học.</p>
+<div class="nh-stats"><div class="nh-stat"><b id="nh-stat-hs">708</b><span>học sinh</span></div><div class="nh-stat"><b id="nh-stat-lop">21</b><span>lớp học</span></div><div class="nh-stat"><b id="nh-stat-nv">52</b><span>nhân vật</span></div></div>
+<div id="nh-enter-box"><button class="nh-cta" id="btn-enter">Vào lớp học</button><div class="nh-quote"><p id="nh-quote"></p><small id="nh-quote-src"></small></div></div>
+<div class="nh-gate" id="nh-gate"><h2>Nhập mã truy cập</h2><p>Nhập mã 6 số của Ngân Hà để mở Sảnh lớp học.</p><input id="nh-code" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••" aria-label="Mã truy cập 6 số"><p class="nh-msg" id="nh-msg" role="alert"></p><button class="nh-cta" id="nh-gate-ok">Vào Ngân Hà</button></div></div>
+<div class="nh-coverwrap"><div class="nh-orbit"><i></i></div><img class="splash-cover" id="splash-cover" alt="Ảnh bìa Ngân Hà Lớp Em — lớp học hóa thành dải ngân hà" /><span class="nh-star nh-s1">★</span><span class="nh-star nh-s2">★</span><span class="nh-star nh-s3">★</span></div></main>
+<div class="author-card"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Tác giả: <b>Lê Bảo Tú</b></span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M3 13h18"/></svg><span>Chức vụ: <b>Giáo viên Tin học</b></span></div></div>
 </section>
 
 <!-- ================= LOBBY ================= -->
 <section id="screen-lobby" class="hidden">
   <div class="topbar"><div class="topbar-in">
+    <button class="brand" data-nh-home title="Về màn hình chào"><img data-nh-logo alt="Logo trường"><span><span class="b1">TRƯỜNG TIỂU HỌC</span><span class="b2">HUỲNH NGỌC HUỆ</span></span></button>
     <span class="title baloo">Sảnh Ngân Hà</span>
     <span class="chip" id="lobby-year-chip"></span>
     <span class="spacer"></span>
     <input class="search" id="lobby-search" type="search" placeholder="Tìm lớp… (vd: 4/3)" />
     <select id="lobby-year" title="Chọn năm học"></select>
     <button class="btn small" id="btn-lobby-import"><svg class="ic"><use href="#i-plus"/></svg>Nhập thêm lớp</button>
-    <button class="iconbtn" id="btn-settings-lobby" title="Cài đặt tổng"><svg class="ic"><use href="#i-gear"/></svg></button>
-    <button class="iconbtn" id="btn-info-lobby" title="Thông tin sản phẩm"><svg class="ic"><use href="#i-info"/></svg></button>
-    <button class="iconbtn" id="btn-theme-lobby" title="Đổi giao diện sáng / tối"><svg class="ic"><use href="#i-sun"/></svg></button>
+    <button class="avatar-btn" data-nh-avatar aria-label="Tài khoản thầy Tú">Tú</button>
   </div></div>
   <div class="wrap">
     <div id="lobby-ro" class="ro-banner hidden">Đây là năm học đã lưu trữ — chỉ xem, không sửa được. Muốn làm việc hãy chọn năm học hiện tại.</div>
     <div id="lobby-classes"></div>
+    <div class="author-card"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Tác giả: <b>Lê Bảo Tú</b></span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M3 13h18"/></svg><span>Chức vụ: <b>Giáo viên Tin học</b></span></div></div>
   </div>
 </section>
 
@@ -492,9 +585,8 @@ td .av{width:44px;height:44px;border-radius:50%;padding:2px;object-fit:cover;ver
     <span class="spacer"></span>
     <button class="iconbtn" id="btn-sync-now" title="Đồng bộ Google Drive"><svg class="ic"><use href="#i-sync"/></svg></button>
     <button class="iconbtn" id="btn-sound" title="Bật / tắt âm thanh"><svg class="ic"><use href="#i-sound"/></svg></button>
-    <button class="iconbtn" id="btn-theme-class" title="Đổi giao diện sáng / tối"><svg class="ic"><use href="#i-sun"/></svg></button>
-    <button class="iconbtn" id="btn-settings" title="Cài đặt &amp; Thông tin"><svg class="ic"><use href="#i-gear"/></svg></button>
     <button class="iconbtn" id="btn-full" title="Toàn màn hình"><svg class="ic"><use href="#i-full"/></svg></button>
+    <button class="avatar-btn" data-nh-avatar aria-label="Tài khoản thầy Tú">Tú</button>
   </div></div>
   <div class="wrap">
     <div id="class-ro" class="ro-banner hidden">Năm học đã lưu trữ — chế độ chỉ đọc.</div>
@@ -510,9 +602,11 @@ td .av{width:44px;height:44px;border-radius:50%;padding:2px;object-fit:cover;ver
     <div id="tab-thidua" class="hidden"></div>
     <div id="tab-doiqua" class="hidden"></div>
     <div id="tab-lichsu" class="hidden"></div>
+    <div class="author-card"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Tác giả: <b>Lê Bảo Tú</b></span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M3 13h18"/></svg><span>Chức vụ: <b>Giáo viên Tin học</b></span></div></div>
   </div>
 </section>
 
+<nav class="avatar-menu" id="nh-avatar-menu"><button id="nh-menu-settings">Cài đặt</button><button id="nh-menu-lock">Khóa và về màn chào</button></nav>
 <div id="modal-root"></div>
 <div id="shine-root"></div>
 <canvas id="confetti-canvas" class="hidden"></canvas>
@@ -5569,7 +5663,7 @@ function renderSettings(){
  +'<h3 style="margin-top:1rem">'+ic("i-clock")+' Khung giờ tiết học</h3><p class="muted small">Giờ bắt đầu – kết thúc của từng tiết, dùng cho thẻ “Lịch dạy hôm nay” ở Sảnh Ngân Hà.</p><div id="set-gio">'
  +[["S","Sáng"],["C","Chiều"]].map(b=>'<div class="set-row"><span style="min-width:64px;font-weight:700">'+b[1]+"</span>"+Object.keys(GIO_TIET_MD[b[0]]).map(t=>{const g=(((C.gioTiet||GIO_TIET_MD)[b[0]]||{})[t])||GIO_TIET_MD[b[0]][t];return '<label class="small" style="display:inline-flex;align-items:center;gap:.3rem">Tiết '+t+' <input type="time" data-gio="'+b[0]+t+'-tu" value="'+g[0]+'"/> – <input type="time" data-gio="'+b[0]+t+'-den" value="'+g[1]+'"/></label>';}).join("")+"</div>").join("")+"</div>"
  +(UI.view==="lobby"?'<h3 style="margin-top:1rem">'+ic("i-undo")+' Đặt lại tiến trình lớp</h3><p class="muted small">Xoá sạch sao, lịch sử tiết, số lượt gọi tên, các lượt đổi quà và huy hiệu của MỘT lớp để bắt đầu lại từ đầu (ví dụ sau thời gian thử nghiệm). Danh sách học sinh, nhân vật và chòm sao được giữ nguyên. Quy trình có 2 lớp xác nhận, lớp cuối phải nhập lại mã truy cập.</p><div class="rowflex"><select id="rst-lop">'+Object.values(namData(namHienTai()).lop).sort((a,b)=>a.khoi-b.khoi||a.ten.localeCompare(b.ten,"vi")).map(l=>'<option value="'+l.id+'">Lớp '+esc(l.ten)+"</option>").join("")+'</select><button class="btn small danger" id="rst-go">Đặt lại lớp đã chọn…</button></div>':"")
- +'<h3 style="margin-top:1rem">'+ic("i-book")+' Thông tin</h3><p class="small">Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ.<br/>Nguồn dữ liệu: danh sách học sinh do nhà trường cung cấp; ngân hàng câu hỏi Tin học bám SGK Kết nối tri thức.<br/>Sản phẩm: <b>Ngân Hà Lớp Em</b> · Phiên bản <b>v1.3.4</b></p><p class="small muted">'+GHI_CHU_V134+'</p>'
+ +'<h3 style="margin-top:1rem">'+ic("i-book")+' Thông tin</h3><p class="small">Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ.<br/>Nguồn dữ liệu: danh sách học sinh do nhà trường cung cấp; ngân hàng câu hỏi Tin học bám SGK Kết nối tri thức.<br/>Sản phẩm: <b>Ngân Hà Lớp Em</b> · Phiên bản <b>v1.4.0</b></p><p class="small muted">'+GHI_CHU_V134+'</p>'
  +'<div class="rowflex" style="justify-content:flex-end;margin-top:.6rem"><button class="btn primary" id="set-luu">Lưu cài đặt</button></div>',true);
  /* v1.3: đọc form theo MÃ (id/tên) của từng mục thay vì theo số thứ tự — thứ tự hiển thị
     có lệch với mảng dữ liệu cũng không ghi nhầm sang mục khác. Mọi lần đọc đều lưu ngay xuống bộ nhớ. */
@@ -5699,10 +5793,10 @@ function moDatLaiLop(){
  };
 }
 /* ================= THÔNG TIN SẢN PHẨM ================= */
-const GHI_CHU_V134="Logo trường được phóng đầy khung: viền xanh chạm sát mép hình tròn, không còn vành sáng quanh huy hiệu ở bất kỳ nền nào.";
+const GHI_CHU_V134="Chuẩn rút gọn Bộ Não–Link: màn chào 2 biểu tượng chủ đề/sáng-tối, vào trong chỉ avatar góc phải trên; 3 chủ đề Biển kính/Lá non/Ubuntu × 3 nền Giấy ô li/Thước kẻ/Viễn thông, tông dịu, thẻ câu khung cố định.";
 function openInfo(){
  openModal(modalHead("Thông tin sản phẩm","i-book")
-  +'<p class="small">Sản phẩm: <b>Ngân Hà Lớp Em</b> · Phiên bản <b>v1.3.4</b></p>'
+  +'<p class="small">Sản phẩm: <b>Ngân Hà Lớp Em</b> · Phiên bản <b>v1.4.0</b></p>'
   +'<p class="small">Tác giả: <b>Lê Bảo Tú</b> — Giáo viên Tin học, Trường Tiểu học Huỳnh Ngọc Huệ, P. Thanh Khê, TP. Đà Nẵng.</p>'
   +'<p class="small">Ứng dụng sinh hoạt lớp học: mỗi lớp là một ngân hà, mỗi học sinh là một ngôi sao — tặng sao theo quy tắc, gọi tên bằng các vỏ trò ngân hà, thi đua chòm sao và Trạm Đổi Sao.</p>'
   +'<p class="small muted">Nguồn dữ liệu: danh sách học sinh do nhà trường cung cấp; ngân hàng câu hỏi Tin học bám SGK Kết nối tri thức.</p>'
@@ -5787,7 +5881,7 @@ function bindGlobal(){
  $("#btn-lobby-import").onclick=()=>{if(UI.readonly){toast("Đang xem năm lưu trữ — hãy chọn năm hiện tại để nhập lớp");return;}openNhapDanhSach(null);};
  $("#btn-back-lobby").onclick=()=>{UI.namHocView=UI.namHocView;show("lobby");};
  $$("#class-tabs .tab-btn").forEach(b=>b.onclick=()=>{UI.tab=b.getAttribute("data-tab");renderClass();});
- $("#btn-settings").onclick=()=>{if(UI.readonly){toast("Đang xem năm lưu trữ — cài đặt chỉ mở ở năm hiện tại");return;}openSettings();};
+ const bSet=$("#btn-settings");if(bSet)bSet.onclick=()=>{if(UI.readonly){toast("Đang xem năm lưu trữ — cài đặt chỉ mở ở năm hiện tại");return;}openSettings();};
  $("#btn-sound").onclick=()=>{DB.cauHinh.amThanh=!DB.cauHinh.amThanh;save(true);renderClass();if(DB.cauHinh.amThanh)SFX.star();};
  $("#btn-sync-now").onclick=async()=>{if(!META.url){toast("Thầy cấu hình đồng bộ trong Cài đặt trước nhé");return;}const ok=await syncPush(false);if(ok)renderClass();};
  $("#btn-full").onclick=toggleFullscreen;
@@ -5802,6 +5896,110 @@ show("splash");
 
 
 
+
+<script>
+/* ===== v1.4.0: lớp giao diện chuẩn rút gọn, giữ nguyên dữ liệu/logic ===== */
+(function(){
+const H=document.documentElement;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let tone=store.get('nhle009_tone')||'bien'; if(!['bien','la','ubuntu'].includes(tone))tone='bien';
+let bg=store.get('nhle009_bg')||'giay'; if(!['giay','thuoc','vienthong'].includes(bg))bg='giay';
+let mode=store.get('nhle009_mode'); if(!['auto','light','dark'].includes(mode)){const old=store.get('nhle009_theme');mode=(old==='light'||old==='dark')?old:'auto';}
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+function applyAll(){
+ H.dataset.tone=tone;H.dataset.bg=bg;H.dataset.mode=mode;
+ const dark=mode==='dark'||(mode==='auto'&&mq.matches);
+ H.setAttribute('data-theme',dark?'dark':'light');
+ store.set('nhle009_tone',tone);store.set('nhle009_bg',bg);store.set('nhle009_mode',mode);store.set('nhle009_theme',dark?'dark':'light');
+ document.querySelectorAll('.nh-choice[data-tone]').forEach(b=>b.classList.toggle('sel',b.dataset.tone===tone));
+ document.querySelectorAll('.nh-choice[data-bg]').forEach(b=>b.classList.toggle('sel',b.dataset.bg===bg));
+ const tb=document.getElementById('btn-theme-splash');
+ if(tb){tb.title='Giao diện: '+(mode==='auto'?'Tự động':mode==='light'?'Sáng':'Tối')+' — bấm để đổi';
+  const u=tb.querySelector('use');if(u)u.setAttribute('href',dark?'#i-sun':'#i-moon');}
+}
+mq.addEventListener&&mq.addEventListener('change',()=>{if(mode==='auto')applyAll()});
+applyAll();
+const panel=document.getElementById('nh-panel');
+document.getElementById('btn-palette-splash').onclick=e=>{e.stopPropagation();panel.classList.toggle('open')};
+document.addEventListener('click',e=>{if(panel.classList.contains('open')&&!panel.contains(e.target))panel.classList.remove('open');
+ const m=document.getElementById('nh-avatar-menu');if(m.classList.contains('open')&&!m.contains(e.target)&&!e.target.closest('[data-nh-avatar]'))m.classList.remove('open');});
+document.querySelectorAll('.nh-choice[data-tone]').forEach(b=>b.onclick=()=>{tone=b.dataset.tone;applyAll()});
+document.querySelectorAll('.nh-choice[data-bg]').forEach(b=>b.onclick=()=>{bg=b.dataset.bg;applyAll()});
+document.getElementById('btn-theme-splash').onclick=()=>{mode=mode==='auto'?'light':mode==='light'?'dark':'auto';applyAll();if(typeof toast==='function')toast('Giao diện: '+(mode==='auto'?'Tự động':mode==='light'?'Sáng':'Tối'));};
+/* logo + thống kê thật */
+try{document.querySelectorAll('[data-nh-logo]').forEach(img=>img.src=(window.__ANH009||{}).LOGO||'');}catch(e){}
+try{
+ const nd=(typeof namData==='function'&&typeof namHienTai==='function')?namData(namHienTai()):null;
+ if(nd){document.getElementById('nh-stat-lop').textContent=Object.keys(nd.lop||{}).length;
+  document.getElementById('nh-stat-hs').textContent=Object.values(nd.lop||{}).reduce((a,l)=>a+(l.thanhVien||[]).filter(id=>DB.hocSinh[id]).length,0);}
+ document.getElementById('nh-stat-nv').textContent=Object.keys(window.__NV009||{}).length||52;
+}catch(e){}
+/* thẻ câu cố định, ngẫu nhiên không lặp */
+const QUOTES=[["Có công mài sắt, có ngày nên kim.","Tục ngữ"],["Muốn con hay chữ thì yêu lấy thầy.","Ca dao"],["Tiên học lễ, hậu học văn.","Châm ngôn"],["Học đi đôi với hành.","Thành ngữ"],["Không thầy đố mày làm nên.","Tục ngữ"],["Uống nước nhớ nguồn.","Tục ngữ"],["Dạy con từ thuở còn thơ.","Ca dao"],["Mỗi học sinh là một ngôi sao đang lớn lên.","Châm ngôn"],["Học thầy không tày học bạn.","Tục ngữ"],["Đi một ngày đàng, học một sàng khôn.","Tục ngữ"],["Thương người như thể thương thân.","Ca dao"],["Lá lành đùm lá rách.","Tục ngữ"],["Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.","Ca dao"],["Có chí thì nên.","Tục ngữ"],["Thất bại là mẹ thành công.","Tục ngữ"],["Học ăn, học nói, học gói, học mở.","Tục ngữ"],["Ăn quả nhớ kẻ trồng cây.","Tục ngữ"],["Tốt gỗ hơn tốt nước sơn.","Tục ngữ"],["Gần mực thì đen, gần đèn thì sáng.","Tục ngữ"],["Chim khôn kêu tiếng rảnh rang, người khôn nói tiếng dịu dàng dễ nghe.","Ca dao"],["Nhiễu điều phủ lấy giá gương, người trong một nước phải thương nhau cùng.","Ca dao"],["Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chung một giàn.","Ca dao"],["Công cha như núi Thái Sơn, nghĩa mẹ như nước trong nguồn chảy ra.","Ca dao"],["Ơn thầy soi lối mở đường, cho con vững bước dặm trường tương lai.","Ca dao"],["Mỗi ngày đến trường là một ngày vui.","Châm ngôn"],["Kiến thức là hành trang theo ta suốt đời.","Châm ngôn"],["Đọc sách là cách học ít tốn kém nhất.","Châm ngôn"],["Hỏi một câu chỉ dốt một lúc, không hỏi dốt cả đời.","Tục ngữ"],["Việc hôm nay chớ để ngày mai.","Tục ngữ"],["Siêng học thì hay, siêng làm thì giỏi.","Tục ngữ"],["Chữ nhẫn là chữ tương vàng.","Ca dao"],["Người có chí ắt làm nên.","Tục ngữ"],["Đường đi khó không khó vì ngăn sông cách núi, mà khó vì lòng người ngại núi e sông.","Châm ngôn"],["Hãy thắp lên một ngọn nến còn hơn ngồi nguyền rủa bóng tối.","Châm ngôn"],["Trẻ em hôm nay, thế giới ngày mai.","Châm ngôn"],["Mỗi lớp học là một ngân hà, mỗi em là một ngôi sao.","Châm ngôn"],["Ghi nhận đúng lúc giúp các em lớn lên tự tin.","Châm ngôn"],["Nụ cười của học trò là phần thưởng của thầy cô.","Châm ngôn"],["Học tập là hạt giống của kiến thức, kiến thức là hạt giống của hạnh phúc.","Châm ngôn"],["Thầy cô là người gieo mầm xanh cho tương lai.","Châm ngôn"]];
+let bag=[];function nextQ(){if(!bag.length){bag=QUOTES.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}}return QUOTES[bag.pop()];}
+const qEl=document.getElementById('nh-quote'),qSrc=document.getElementById('nh-quote-src'),qBox=qEl.closest('.nh-quote');
+function setQ(){const q=nextQ();qEl.textContent='“'+q[0]+'”';qSrc.textContent='— '+q[1];}
+setQ();setInterval(()=>{if(document.getElementById('screen-splash').classList.contains('hidden'))return;qBox.classList.add('fade');setTimeout(()=>{setQ();qBox.classList.remove('fade')},460);},7000);
+/* cổng mã inline, giữ mã 6 số + băm hiện tại */
+const enterBox=document.getElementById('nh-enter-box'),gate=document.getElementById('nh-gate'),code=document.getElementById('nh-code'),msg=document.getElementById('nh-msg');
+let tries=0,lockUntil=0;
+function resetGate(){gate.classList.remove('open');enterBox.style.display='';code.value='';msg.textContent='';}
+document.getElementById('btn-enter').onclick=()=>{try{ac()}catch(e){}panel.classList.remove('open');
+ if(typeof DA_MO_KHOA!=='undefined'&&DA_MO_KHOA){show('lobby');return;}
+ enterBox.style.display='none';gate.classList.add('open');setTimeout(()=>code.focus(),60);};
+async function tryCode(){
+ if(Date.now()<lockUntil){msg.textContent='Thầy chờ một chút rồi thử lại nhé.';return;}
+ const v=(code.value||'').trim();
+ if(!/^\d{6}$/.test(v)){msg.textContent='Thầy nhập đủ 6 chữ số nhé.';return;}
+ if(await sha256(v)===maHieuLuc()){DA_MO_KHOA=true;tries=0;resetGate();try{SFX.ok()}catch(e){}show('lobby');}
+ else{tries++;code.value='';try{SFX.sai()}catch(e){}
+  if(tries>=5){lockUntil=Date.now()+60000;tries=0;msg.textContent='Sai 5 lần — cổng khóa 60 giây.';}
+  else msg.textContent='Mã chưa đúng. Thầy còn '+(5-tries)+' lần thử.';code.focus();}
+}
+document.getElementById('nh-gate-ok').onclick=tryCode;
+code.addEventListener('keydown',e=>{if(e.key==='Enter')tryCode()});
+code.addEventListener('input',()=>{code.value=code.value.replace(/\D/g,'').slice(0,6)});
+/* avatar duy nhất trong app + ảnh chân dung hai tầng */
+const AV_KEY='nhle009_avatar_v1';
+function paintAvatar(){
+ const url=store.get(AV_KEY);
+ document.querySelectorAll('[data-nh-avatar]').forEach(b=>{b.innerHTML=url?'<img alt="Ảnh thầy Tú" src="'+url+'">':'Tú';});
+ const ring=document.getElementById('nh-photo-ring');
+ if(ring)ring.innerHTML=url?'<img alt="Ảnh thầy Tú" src="'+url+'">':'Tú';
+ const del=document.getElementById('nh-photo-del');if(del)del.style.display=url?'':'none';
+}
+paintAvatar();
+const menu=document.getElementById('nh-avatar-menu');
+document.querySelectorAll('[data-nh-avatar]').forEach(b=>b.onclick=e=>{e.stopPropagation();menu.classList.toggle('open')});
+document.getElementById('nh-menu-settings').onclick=()=>{menu.classList.remove('open');
+ if(typeof UI!=='undefined'&&UI.readonly){toast('Đang xem năm lưu trữ — cài đặt chỉ mở ở năm hiện tại');return;}openSettings();};
+document.getElementById('nh-menu-lock').onclick=()=>{menu.classList.remove('open');try{DA_MO_KHOA=false}catch(e){}resetGate();show('splash');};
+document.querySelectorAll('[data-nh-home]').forEach(b=>b.onclick=()=>{try{DA_MO_KHOA=false}catch(e){}resetGate();show('splash');});
+document.getElementById('splash-logo').onclick=()=>{resetGate();window.scrollTo(0,0);};
+/* chèn ảnh lớn vào Cài đặt khi hộp thoại mở */
+const mo=new MutationObserver(()=>{
+ const host=document.querySelector('#modal-root #set-tengv');
+ if(!host||document.getElementById('nh-photo-box'))return;
+ const box=document.createElement('div');box.id='nh-photo-box';box.className='nh-photo';
+ box.innerHTML='<div class="ph"><button type="button" class="ring" id="nh-photo-ring" title="Chạm để thêm hoặc thay ảnh">Tú</button><span class="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></div>'
+  +'<div><b>Ảnh chân dung</b><p class="muted small" style="margin:.25rem 0 .6rem">Chạm vào ảnh để thêm hoặc thay. Ảnh chỉ lưu trên thiết bị này, không hiện trước cổng mã.</p>'
+  +'<button type="button" class="btn small danger" id="nh-photo-del">Xóa ảnh</button>'
+  +'<input type="file" id="nh-photo-file" accept="image/*" hidden></div>';
+ host.closest('.field').before(box);
+ const file=document.getElementById('nh-photo-file');
+ document.getElementById('nh-photo-ring').onclick=()=>file.click();
+ document.getElementById('nh-photo-del').onclick=()=>{store.del(AV_KEY);paintAvatar();};
+ file.onchange=()=>{const f=file.files&&file.files[0];if(!f)return;
+  const img=new Image();img.onload=()=>{const side=Math.min(img.width,img.height),out=Math.min(512,side);
+   const cv=document.createElement('canvas');cv.width=cv.height=out;
+   cv.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,out,out);
+   store.set(AV_KEY,cv.toDataURL('image/jpeg',.88));paintAvatar();URL.revokeObjectURL(img.src);};
+  img.src=URL.createObjectURL(f);};
+ paintAvatar();
+});
+mo.observe(document.getElementById('modal-root'),{childList:true,subtree:true});
+})();
+</script>
 </script>
 </body>
 </html>
