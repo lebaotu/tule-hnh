@@ -272,6 +272,7 @@
       activeSchoolYear: "",
       students: [],
       topicMeta: null,
+      topics8ByYear: {},
       source002: { latest: null, byYear: {} },
       source003: { years: {} },
       studentLinks: [],
@@ -339,6 +340,18 @@
     };
   }
 
+  function normalizeTopicStudentList(rawList) {
+    if (!Array.isArray(rawList)) return [];
+    return rawList.map(s => ({
+      ma: String((s && s.ma) || ""),
+      ten: String((s && s.ten) || ""),
+      lop: String((s && s.lop) || ""),
+      khoi: Number(s && s.khoi) || Number(String((s && s.lop) || "").split("/")[0]) || null,
+      personId: s && s.personId ? String(s.personId).trim() : null,
+      diem: s && Array.isArray(s.diem) ? s.diem.slice(0, 8).map(v => (v === "MIEN" ? "MIEN" : isFiniteNum(v) ? v : null)) : null
+    })).filter(s => s.ma && CLASSES.includes(s.lop));
+  }
+
   function normalizeStore(raw) {
     const base = createEmptyStore();
     if (!isPlainObject(raw)) return createSampleStore();
@@ -346,21 +359,69 @@
     base.mode = ["mau", "that", "trong"].includes(raw.mode) ? raw.mode : "trong";
     base.activeSchoolYear = typeof raw.activeSchoolYear === "string" ? raw.activeSchoolYear : "";
     if (Array.isArray(raw.students)) {
-      base.students = raw.students.map(s => ({
-        ma: String((s && s.ma) || ""),
-        ten: String((s && s.ten) || ""),
-        lop: String((s && s.lop) || ""),
-        khoi: Number(s && s.khoi) || Number(String((s && s.lop) || "").split("/")[0]) || null,
-        personId: s && s.personId ? String(s.personId).trim() : null,
-        diem: s && Array.isArray(s.diem) ? s.diem.slice(0, 8).map(v => (v === "MIEN" ? "MIEN" : isFiniteNum(v) ? v : null)) : null
-      })).filter(s => s.ma && CLASSES.includes(s.lop));
+      base.students = normalizeTopicStudentList(raw.students);
     }
     base.topicMeta = isPlainObject(raw.topicMeta) ? deepClone(raw.topicMeta) : null;
-    if (isPlainObject(raw.source002)) {
-      base.source002 = {
-        latest: isPlainObject(raw.source002.latest) ? deepClone(raw.source002.latest) : null,
-        byYear: isPlainObject(raw.source002.byYear) ? deepClone(raw.source002.byYear) : {}
+    if (isPlainObject(raw.topics8ByYear)) {
+      const t8Map = {};
+      Object.entries(raw.topics8ByYear).forEach(([yrKey, entry]) => {
+        if (!isPlainObject(entry)) return;
+        const students = normalizeTopicStudentList(entry.students);
+        if (!students.length) return;
+        const hashes = Array.isArray(entry.importedPackageHashes)
+          ? Array.from(new Set(entry.importedPackageHashes.filter(Boolean).map(String)))
+          : (entry.packageHash ? [String(entry.packageHash)] : []);
+        t8Map[yrKey] = {
+          schoolYear: entry.schoolYear || (yrKey === "__unspecified__" ? null : yrKey),
+          source: isPlainObject(entry.source) ? deepClone(entry.source) : { productCode: "csv", productName: "Dữ liệu 8 chủ đề", productVersion: "" },
+          generatedAt: entry.generatedAt || null,
+          updatedAt: entry.updatedAt || null,
+          packageHash: entry.packageHash || fingerprint({ kind: "topics8", schoolYear: entry.schoolYear || null, students }),
+          importedPackageHashes: hashes.length ? hashes : [entry.packageHash || fingerprint({ kind: "topics8", schoolYear: entry.schoolYear || null, students })],
+          students
+        };
+      });
+      base.topics8ByYear = t8Map;
+    } else if (base.students.length > 0 && base.mode === "that" && !(base.topicMeta && base.topicMeta.sourceCode === "mau")) {
+      // Nâng cấp tương thích ngược từ store cũ chỉ có students + topicMeta sang topics8ByYear
+      const yr = (base.topicMeta && base.topicMeta.schoolYear) || null;
+      const yrKey = yr || "__unspecified__";
+      const pkgHash = (base.topicMeta && base.topicMeta.packageHash) || fingerprint({ kind: "topics8", schoolYear: yr, students: base.students });
+      base.topics8ByYear[yrKey] = {
+        schoolYear: yr,
+        source: {
+          productCode: (base.topicMeta && base.topicMeta.sourceCode) || "csv",
+          productName: (base.topicMeta && base.topicMeta.sourceName) || "Dữ liệu 8 chủ đề",
+          productVersion: ""
+        },
+        generatedAt: (base.topicMeta && base.topicMeta.generatedAt) || null,
+        updatedAt: (base.topicMeta && base.topicMeta.updatedAt) || null,
+        packageHash: pkgHash,
+        importedPackageHashes: [pkgHash],
+        students: deepClone(base.students)
       };
+    }
+
+    if (isPlainObject(raw.source002)) {
+      const byYear = {};
+      if (isPlainObject(raw.source002.byYear)) {
+        Object.entries(raw.source002.byYear).forEach(([yr, entry]) => {
+          if (!isPlainObject(entry)) return;
+          const copy = deepClone(entry);
+          copy.schoolYear = yr;
+          const hashes = Array.isArray(copy.importedPackageHashes)
+            ? Array.from(new Set(copy.importedPackageHashes.filter(Boolean).map(String)))
+            : [];
+          if (copy.packageHash && !hashes.includes(String(copy.packageHash))) hashes.push(String(copy.packageHash));
+          copy.importedPackageHashes = hashes;
+          byYear[yr] = copy;
+        });
+      }
+      let latest = isPlainObject(raw.source002.latest) ? deepClone(raw.source002.latest) : null;
+      if (latest && latest.schoolYear && byYear[latest.schoolYear]) {
+        latest = deepClone(byYear[latest.schoolYear]);
+      }
+      base.source002 = { latest, byYear };
     }
     if (isPlainObject(raw.source003) && isPlainObject(raw.source003.years)) {
       const years = {};
@@ -377,9 +438,11 @@
           else s.personId = null;
           if (!isPlainObject(s.ky)) s.ky = {};
         });
-        if (!Array.isArray(copy.importedPackageHashes)) {
-          copy.importedPackageHashes = copy.packageHash ? [copy.packageHash] : [];
-        }
+        const hashes = Array.isArray(copy.importedPackageHashes)
+          ? Array.from(new Set(copy.importedPackageHashes.filter(Boolean).map(String)))
+          : [];
+        if (copy.packageHash && !hashes.includes(String(copy.packageHash))) hashes.push(String(copy.packageHash));
+        copy.importedPackageHashes = hashes;
         years[yr] = copy;
       });
       base.source003 = { years };
@@ -409,6 +472,7 @@
       return `Trạng thái store.mode ("${st.mode}") không hợp lệ.`;
     }
     if (!Array.isArray(st.students)) return "Bản sao lưu thiếu mảng store.students hợp lệ.";
+    if (st.topics8ByYear !== undefined && !isPlainObject(st.topics8ByYear)) return "Bản sao lưu có trường store.topics8ByYear sai cấu trúc.";
     if (!isPlainObject(st.source002) || !isPlainObject(st.source002.byYear)) return "Bản sao lưu thiếu cấu trúc store.source002.byYear.";
     if (!isPlainObject(st.source003) || !isPlainObject(st.source003.years)) return "Bản sao lưu thiếu cấu trúc store.source003.years.";
     return null;
@@ -418,7 +482,9 @@
     const s = store || {};
     const has002 = isPlainObject(s.source002) && Object.keys(s.source002.byYear || {}).length > 0;
     const has003 = isPlainObject(s.source003) && Object.keys(s.source003.years || {}).length > 0;
-    const hasRealTopics8 = Array.isArray(s.students) && s.students.length > 0 && !(s.topicMeta && s.topicMeta.sourceCode === "mau") && s.mode === "that";
+    const hasRealTopics8ByYear = isPlainObject(s.topics8ByYear) && Object.values(s.topics8ByYear).some(e => e && Array.isArray(e.students) && e.students.length > 0);
+    const hasRealTopics8Legacy = Array.isArray(s.students) && s.students.length > 0 && !(s.topicMeta && s.topicMeta.sourceCode === "mau") && s.mode === "that";
+    const hasRealTopics8 = hasRealTopics8ByYear || hasRealTopics8Legacy;
     return { has002, has003, hasRealTopics8, any: has002 || has003 || hasRealTopics8 };
   }
 
@@ -430,14 +496,7 @@
       if (legacyData.nguon === "mau") {
         store.mode = "mau";
         store.activeSchoolYear = "2026-2027";
-        store.students = legacyData.students.map(s => ({
-          ma: String(s.ma || ""),
-          ten: String(s.ten || ""),
-          lop: String(s.lop || ""),
-          khoi: Number(String(s.lop || "").split("/")[0]) || null,
-          personId: null,
-          diem: Array.isArray(s.diem) ? s.diem.map(v => (v === "MIEN" ? "MIEN" : isFiniteNum(v) ? v : null)) : null
-        })).filter(s => s.ma && CLASSES.includes(s.lop));
+        store.students = normalizeTopicStudentList(legacyData.students);
         store.topicMeta = {
           sourceCode: "mau",
           sourceName: "Dữ liệu mẫu tự điền (8 chủ đề)",
@@ -448,21 +507,25 @@
       } else if (legacyData.nguon === "that" && legacyData.students.length) {
         store.mode = "that";
         const sy = normalizeSchoolYear(legacyData.schoolYear);
-        store.activeSchoolYear = sy.valid ? sy.value : "";
-        store.students = legacyData.students.map(s => ({
-          ma: String(s.ma || ""),
-          ten: String(s.ten || ""),
-          lop: String(s.lop || ""),
-          khoi: Number(String(s.lop || "").split("/")[0]) || null,
-          personId: s.personId ? String(s.personId).trim() : null,
-          diem: Array.isArray(s.diem) ? s.diem.map(v => (v === "MIEN" ? "MIEN" : isFiniteNum(v) ? v : null)) : null
-        })).filter(s => s.ma && CLASSES.includes(s.lop));
+        const yr = sy.valid ? sy.value : null;
+        store.activeSchoolYear = yr || "";
+        store.students = normalizeTopicStudentList(legacyData.students);
+        const pkgHash = fingerprint(store.students);
         store.topicMeta = {
           sourceCode: (legacyData.source && legacyData.source.productCode) || "legacy",
           sourceName: (legacyData.source && legacyData.source.productName) || "Dữ liệu 8 chủ đề đã nhập trước đó",
-          schoolYear: sy.valid ? sy.value : null,
+          schoolYear: yr,
           updatedAt: legacyData.updatedAt || null,
-          packageHash: fingerprint(store.students)
+          packageHash: pkgHash
+        };
+        store.topics8ByYear[yr || "__unspecified__"] = {
+          schoolYear: yr,
+          source: { productCode: store.topicMeta.sourceCode, productName: store.topicMeta.sourceName, productVersion: "" },
+          generatedAt: null,
+          updatedAt: store.topicMeta.updatedAt,
+          packageHash: pkgHash,
+          importedPackageHashes: [pkgHash],
+          students: deepClone(store.students)
         };
       } else {
         store.mode = "trong";
@@ -479,12 +542,14 @@
             const sy = normalizeSchoolYear(pack.schoolYear);
             if (!sy.valid) return;
             const yr = sy.value;
+            const pkgHash = fingerprint({ source: "002", schoolYear: yr, payload: pack.payload });
             const entry = {
               source: pack.source,
               schoolYear: yr,
               generatedAt: pack.generatedAt || null,
               importedAt: pack.importedAt || pack.generatedAt || null,
-              packageHash: fingerprint({ source: "002", schoolYear: yr, payload: pack.payload }),
+              packageHash: pkgHash,
+              importedPackageHashes: [pkgHash],
               totals: pack.payload.totals,
               levels: pack.payload.levels || {},
               topics: pack.payload.topics || {},
@@ -603,6 +668,7 @@
       generatedAt: null,
       packageHash: null,
       isReimport: false,
+      isOlderReimport: false,
       defaultImportMode: "merge",
       stats: {
         totalRows: 0,
@@ -617,6 +683,8 @@
         skippedErrorRows: 0,
         skippedDuplicateRows: 0,
         preservedExistingRecords: 0,
+        preservedExistingScores: 0,
+        wouldClearScores: 0,
         wouldDropRecords: 0,
         scoredCells: 0,
         emptyCells: 0,
@@ -728,10 +796,25 @@
     normalized.packageHash = out.packageHash;
 
     const existing = currentStore && currentStore.source002 && currentStore.source002.byYear && currentStore.source002.byYear[out.schoolYear];
-    if (existing && existing.packageHash === out.packageHash) {
+    const existingHashes = existing
+      ? Array.from(new Set([...(existing.importedPackageHashes || []), ...(existing.packageHash ? [existing.packageHash] : [])]))
+      : [];
+    if (existing && existingHashes.includes(out.packageHash)) {
       out.isReimport = true;
+      out.isOlderReimport = Boolean(existing.packageHash && existing.packageHash !== out.packageHash);
       out.stats.unchangedRecords = 1;
-      out.warnings.push("Gói 002 này trùng khớp với gói đã nhập — nhập lại không nhân đôi dữ liệu và không ghi đè nguồn khác.");
+      if (out.isOlderReimport) {
+        out.warnings.push(`CẢNH BÁO GÓI CŨ ĐÃ NHẬP: Gói 002 (${out.schoolYear} · ${questions} câu) đã từng được nhập trước đó và hiện đã có bản mới hơn (${existing.totals.questions} câu). Mặc định Bộ Não sẽ BỎ QUA không áp dụng lại để không ghi đè dữ liệu mới hơn; chỉ ghi đè khi thầy xác nhận riêng.`);
+        out.conflicts.push({
+          ma: "002-" + out.schoolYear,
+          field: "Gói cũ 002 (" + out.schoolYear + ")",
+          existing: `${existing.totals.questions} câu · ${existing.totals.exams} bộ đề (bản mới hơn)`,
+          incoming: `${questions} câu · ${exams} bộ đề (gói cũ đã nhập trước đây)`,
+          message: "Gói 002 cũ đã nhập trước đó — mặc định bỏ qua, không ghi đè bản mới hơn."
+        });
+      } else {
+        out.warnings.push("Gói 002 này trùng khớp với gói đã nhập gần nhất — nhập lại sẽ bỏ qua (không áp dụng lại, không nhân đôi và không ghi đè nguồn khác).");
+      }
     } else if (existing) {
       out.stats.updatedRecords = 1;
       out.conflicts.push({
@@ -762,17 +845,116 @@
     return out;
   }
 
-  function mergeStudentPeriods(existingKy, incomingKy) {
+  /* Gộp kỳ theo TỪNG TRƯỜNG:
+     - Giữ điểm thật đã chấm khi bản nhập bổ sung chỉ cập nhật mức đánh giá (vd: HTT) và để trống điểm.
+     - Ngoại lệ Miễn rõ ràng: nếu bản mới đánh dấu Miễn (mien=true hoặc muc=MIEN) -> chuyển trạng thái Miễn (không giữ điểm).
+     - Muốn xóa điểm thật đã chấm (chuyển về trống) bắt buộc xác nhận riêng (confirmClearScores: true). */
+  function mergeStudentPeriodsDetailed(existingKy, incomingKy, options) {
+    const opts = options || {};
+    const confirmClearScores = Boolean(opts.confirmClearScores);
     const merged = isPlainObject(existingKy) ? deepClone(existingKy) : {};
+    let preservedScores = 0;
+    let clearedScores = 0;
+    const wouldClearScores = [];
+
     Object.entries(incomingKy || {}).forEach(([pid, inc]) => {
+      if (!isPlainObject(inc)) return;
       const prev = merged[pid];
-      // Trong chế độ nhập bổ sung, không ghi đè điểm/mức kỳ đã lưu bằng kỳ rỗng hoàn toàn
-      if (prev && hasPeriodData(prev) && !hasPeriodData(inc)) {
+      if (!prev) {
+        merged[pid] = deepClone(inc);
         return;
       }
-      merged[pid] = deepClone(inc);
+
+      const prevHasScore = isFiniteNum(prev.diem10) || isFiniteNum(prev.diem100);
+      const incIsExempt = Boolean(inc.mien || inc.muc === "MIEN");
+      const incHasScore = !incIsExempt && (isFiniteNum(inc.diem10) || isFiniteNum(inc.diem100));
+      const incHasMuc = Boolean(inc.muc && String(inc.muc).trim() !== "");
+
+      // 1. Bản nhập kỳ hoàn toàn rỗng
+      if (!incIsExempt && !incHasScore && !incHasMuc) {
+        if (prevHasScore) {
+          if (confirmClearScores) {
+            merged[pid] = {
+              ten: inc.ten || prev.ten,
+              diem10: null,
+              diem100: null,
+              muc: prev.muc || null,
+              mucTen: prev.mucTen || null,
+              mien: false,
+              nguon: inc.nguon || prev.nguon || null
+            };
+            clearedScores++;
+          } else {
+            preservedScores++;
+            wouldClearScores.push({ pid, prevScore10: prev.diem10 });
+          }
+        }
+        return;
+      }
+
+      // 2. Ngoại lệ Miễn rõ ràng -> chuyển sang Miễn (điểm = null)
+      if (incIsExempt) {
+        merged[pid] = {
+          ten: inc.ten || prev.ten,
+          diem10: null,
+          diem100: null,
+          muc: "MIEN",
+          mucTen: SUMMARY_LEVELS.MIEN,
+          mien: true,
+          nguon: inc.nguon || prev.nguon || null
+        };
+        return;
+      }
+
+      // 3. Bản nhập không phải Miễn: gộp theo từng trường, KHÔNG thay cả object kỳ!
+      let nextDiem10 = null;
+      let nextDiem100 = null;
+      if (incHasScore) {
+        nextDiem10 = isFiniteNum(inc.diem10) ? inc.diem10 : round1(inc.diem100 / 10);
+        nextDiem100 = isFiniteNum(inc.diem100) ? inc.diem100 : round1(inc.diem10 * 10);
+      } else if (prevHasScore) {
+        if (confirmClearScores) {
+          nextDiem10 = null;
+          nextDiem100 = null;
+          clearedScores++;
+        } else {
+          // Bảo toàn điểm cũ đã chấm khi bản mới chỉ cập nhật mức (ví dụ HTT) và để trống điểm
+          nextDiem10 = isFiniteNum(prev.diem10) ? prev.diem10 : round1(prev.diem100 / 10);
+          nextDiem100 = isFiniteNum(prev.diem100) ? prev.diem100 : round1(prev.diem10 * 10);
+          preservedScores++;
+          wouldClearScores.push({ pid, prevScore10: nextDiem10 });
+        }
+      }
+
+      let nextMuc = prev.muc || null;
+      let nextMucTen = prev.mucTen || null;
+      if (incHasMuc) {
+        nextMuc = inc.muc;
+        nextMucTen = inc.mucTen || SUMMARY_LEVELS[inc.muc] || inc.muc;
+      } else if (prev.mien && incHasScore) {
+        // Nếu trước đó là Miễn mà nay nhập điểm thật (không kèm mức) -> bỏ mức MIEN cũ
+        nextMuc = null;
+        nextMucTen = null;
+      }
+
+      const nextMien = (incHasScore || incHasMuc) ? false : Boolean(prev.mien);
+
+      merged[pid] = {
+        ten: inc.ten || prev.ten,
+        diem10: nextDiem10,
+        diem100: nextDiem100,
+        muc: nextMuc,
+        mucTen: nextMucTen,
+        mien: nextMien,
+        nguon: inc.nguon || prev.nguon || null
+      };
     });
-    return merged;
+
+    return { ky: merged, preservedScores, clearedScores, wouldClearScores };
+  }
+
+  function mergeStudentPeriods(existingKy, incomingKy, options) {
+    return mergeStudentPeriodsDetailed(existingKy, incomingKy, options).ky;
   }
 
   function prepare003Pack(j, fileName, currentStore) {
@@ -978,6 +1160,11 @@
             message: `Học sinh ${ma} khác họ tên: hiện có "${prev.ten}", tệp nhập "${stuObj.ten}".`
           });
         }
+        const mergeDet = mergeStudentPeriodsDetailed(prev.ky, stuObj.ky, { confirmClearScores: false });
+        if (mergeDet.preservedScores > 0) {
+          out.stats.preservedExistingScores += mergeDet.preservedScores;
+          out.stats.wouldClearScores += mergeDet.wouldClearScores.length;
+        }
         const mergedPreview = {
           ma: stuObj.ma,
           ten: stuObj.ten || prev.ten,
@@ -985,7 +1172,7 @@
           khoi: stuObj.khoi,
           profileKey: makeProfileKey(out.schoolYear, stuObj.lop, stuObj.ma),
           personId: stuObj.personId || prev.personId || null,
-          ky: mergeStudentPeriods(prev.ky, stuObj.ky)
+          ky: mergeDet.ky
         };
         if (canonicalStringify(prev) === canonicalStringify(mergedPreview)) {
           out.stats.unchangedRecords++;
@@ -1042,7 +1229,15 @@
       : [];
     if (existingYear && existingHashes.includes(out.packageHash)) {
       out.isReimport = true;
-      out.warnings.push("Gói 003 năm " + out.schoolYear + " trùng khớp hoàn toàn với gói đã nhập — nhập lại không nhân đôi hồ sơ và không ghi đè nguồn khác.");
+      out.isOlderReimport = Boolean(existingYear.packageHash && existingYear.packageHash !== out.packageHash);
+      if (out.isOlderReimport) {
+        out.warnings.push(`CẢNH BÁO GÓI CŨ ĐÃ NHẬP: Gói 003 năm ${out.schoolYear} này đã từng được nhập trước đó và hiện đã có bản mới hơn. Mặc định Bộ Não sẽ BỎ QUA không áp dụng lại để không ghi đè điểm mới hơn; chỉ áp dụng lại nếu thầy xác nhận riêng.`);
+      } else {
+        out.warnings.push("Gói 003 năm " + out.schoolYear + " trùng khớp hoàn toàn với gói đã nhập gần nhất — nhập lại sẽ bỏ qua (không áp dụng lại, không nhân đôi và không ghi đè nguồn khác).");
+      }
+    }
+    if (out.stats.preservedExistingScores > 0) {
+      out.warnings.push(`Nhập bổ sung giữ nguyên ${out.stats.preservedExistingScores} điểm kỳ đã chấm trước đó (khi tệp mới chỉ bổ sung mức đánh giá hoặc để trống điểm). Nếu thật sự muốn xóa điểm đã chấm cần xác nhận riêng.`);
     }
     if (dropped.length > 0 && out.errors.length > 0) {
       out.warnings.push(`Chế độ nhập bổ sung mặc định sẽ giữ nguyên ${dropped.length} hồ sơ cũ (kể cả dòng bị lỗi hoặc vắng trong tệp này). Chỉ thay toàn bộ năm học nếu thầy xác nhận riêng.`);
@@ -1099,12 +1294,16 @@
     const classesSet = new Set();
     let scoredCells = 0, emptyCells = 0, exemptCells = 0;
 
+    const yrKey = out.schoolYear || "__unspecified__";
+    const normCur = currentStore ? normalizeStore(currentStore) : null;
+    const existingYearEntry = (normCur && normCur.topics8ByYear && normCur.topics8ByYear[yrKey]) || null;
+    const otherYears = normCur && normCur.topics8ByYear
+      ? Object.keys(normCur.topics8ByYear).filter(k => k !== yrKey && normCur.topics8ByYear[k].students.length > 0).sort()
+      : [];
+
     const existingMap = {};
-    const hasRealExistingSameYear = currentStore && Array.isArray(currentStore.students) && currentStore.mode === "that" &&
-      !(currentStore.topicMeta && currentStore.topicMeta.sourceCode === "mau") &&
-      ((currentStore.topicMeta && currentStore.topicMeta.schoolYear) === out.schoolYear);
-    if (hasRealExistingSameYear) {
-      currentStore.students.forEach(s => { existingMap[s.ma] = s; });
+    if (existingYearEntry && Array.isArray(existingYearEntry.students)) {
+      existingYearEntry.students.forEach(s => { existingMap[s.ma] = s; });
     }
 
     out.stats.totalRows = rawRows.length;
@@ -1184,7 +1383,9 @@
             message: `Học sinh ${ma} khác họ tên: hiện có "${prev.ten}", tệp nhập "${stu.ten}".`
           });
         }
-        if (canonicalStringify(prev) === canonicalStringify(stu)) out.stats.unchangedRecords++;
+        const mergedDiem = prev.diem.map((oldV, ti) => (stu.diem[ti] === null && oldV !== null) ? oldV : stu.diem[ti]);
+        const mergedPreview = Object.assign({}, prev, stu, { diem: mergedDiem });
+        if (canonicalStringify(prev) === canonicalStringify(mergedPreview)) out.stats.unchangedRecords++;
         else out.stats.updatedRecords++;
       } else {
         out.stats.newRecords++;
@@ -1201,9 +1402,21 @@
     out.stats.wouldDropRecords = dropped.length;
 
     out.packageHash = fingerprint({ kind: "topics8", schoolYear: out.schoolYear, students: validList });
-    if (currentStore && currentStore.topicMeta && currentStore.topicMeta.packageHash === out.packageHash && currentStore.mode === "that") {
+    const existingHashes = existingYearEntry
+      ? Array.from(new Set([...(existingYearEntry.importedPackageHashes || []), ...(existingYearEntry.packageHash ? [existingYearEntry.packageHash] : [])]))
+      : [];
+    if (existingYearEntry && existingHashes.includes(out.packageHash)) {
       out.isReimport = true;
-      out.warnings.push("Tệp điểm 8 chủ đề này trùng khớp với gói đã nhập — nhập lại không nhân đôi hồ sơ và không ghi đè nguồn 002/003.");
+      out.isOlderReimport = Boolean(existingYearEntry.packageHash && existingYearEntry.packageHash !== out.packageHash);
+      if (out.isOlderReimport) {
+        out.warnings.push(`CẢNH BÁO GÓI CŨ ĐÃ NHẬP: Tệp 8 chủ đề (${out.schoolYear || "chưa ghi năm"}) đã từng được nhập trước đó và hiện đã có bản mới hơn. Mặc định Bộ Não sẽ BỎ QUA không áp dụng lại để không ghi đè dữ liệu mới hơn.`);
+      } else {
+        out.warnings.push("Tệp điểm 8 chủ đề này trùng khớp với gói đã nhập gần nhất — nhập lại sẽ bỏ qua (không áp dụng lại, không nhân đôi và không ghi đè nguồn 002/003).");
+      }
+    }
+    if (otherYears.length > 0) {
+      const labelYears = otherYears.map(k => (k === "__unspecified__" ? "chưa ghi năm" : k)).join(", ");
+      out.warnings.push(`Lõi đang lưu bảng 8 chủ đề của năm khác (${labelYears}) — hệ thống lưu tách riêng theo từng năm học, giữ nguyên hoàn toàn các năm trước khi nhập năm ${out.schoolYear || "chưa ghi năm"}.`);
     }
 
     out.stats.validRows = validList.length;
@@ -1367,7 +1580,12 @@
           out.stats.newRecords++;
           out.stats.addedRecords++;
         } else {
-          const merged = Object.assign({}, prev, { ky: mergeStudentPeriods(prev.ky, st.ky) });
+          const mergeDet = mergeStudentPeriodsDetailed(prev.ky, st.ky, { confirmClearScores: false });
+          if (mergeDet.preservedScores > 0) {
+            out.stats.preservedExistingScores += mergeDet.preservedScores;
+            out.stats.wouldClearScores += mergeDet.wouldClearScores.length;
+          }
+          const merged = Object.assign({}, prev, { ky: mergeDet.ky });
           if (canonicalStringify(prev) === canonicalStringify(merged)) out.stats.unchangedRecords++;
           else out.stats.updatedRecords++;
         }
@@ -1406,7 +1624,16 @@
     });
     if (allSame) {
       out.isReimport = true;
-      out.warnings.push("Tệp CSV định kỳ trùng khớp với dữ liệu đã nhập — nhập lại không nhân đôi bản ghi.");
+      out.isOlderReimport = yearKeys.some(yr => {
+        const exY = currentStore && currentStore.source003 && currentStore.source003.years && currentStore.source003.years[yr];
+        return Boolean(exY && exY.packageHash && exY.packageHash !== multiYearPayloads[yr].packageHash);
+      });
+      out.warnings.push(out.isOlderReimport
+        ? "CẢNH BÁO GÓI CŨ ĐÃ NHẬP: Tệp CSV định kỳ này đã từng được nhập trước đó và hiện đã có bản mới hơn. Mặc định Bộ Não sẽ BỎ QUA không ghi đè bản mới hơn."
+        : "Tệp CSV định kỳ trùng khớp với dữ liệu đã nhập — nhập lại sẽ bỏ qua (không nhân đôi bản ghi).");
+    }
+    if (out.stats.preservedExistingScores > 0) {
+      out.warnings.push(`Nhập bổ sung giữ nguyên ${out.stats.preservedExistingScores} điểm kỳ đã chấm trước đó (khi tệp mới chỉ bổ sung mức đánh giá hoặc để trống điểm).`);
     }
 
     out.stats.validRows = totalUniqueStudents;
@@ -1639,14 +1866,15 @@
     };
   }
 
-  function apply003YearImport(existingYear, incomingYear, importMode, now) {
+  function apply003YearImport(existingYear, incomingYear, importMode, now, opts) {
+    const o = opts || {};
     const incomingPeriods = Array.isArray(incomingYear.periods) && incomingYear.periods.length ? incomingYear.periods : deepClone(DEFAULT_PERIODS);
     const prevHashes = existingYear
       ? Array.from(new Set([...(existingYear.importedPackageHashes || []), ...(existingYear.packageHash ? [existingYear.packageHash] : [])]))
       : [];
     const nextHashes = Array.from(new Set([...prevHashes, ...(incomingYear.packageHash ? [incomingYear.packageHash] : [])]));
 
-    let added = 0, updated = 0, unchanged = 0, preserved = 0, dropped = 0;
+    let added = 0, updated = 0, unchanged = 0, preserved = 0, dropped = 0, preservedScores = 0, clearedScores = 0;
     let mergedStudents;
 
     if (importMode === "replace" || !existingYear || !isPlainObject(existingYear.students)) {
@@ -1670,6 +1898,9 @@
           mergedStudents[ma] = deepClone(incStu);
           added++;
         } else {
+          const mergeDet = mergeStudentPeriodsDetailed(prev.ky, incStu.ky, { confirmClearScores: Boolean(o.confirmClearScores) });
+          preservedScores += mergeDet.preservedScores;
+          clearedScores += mergeDet.clearedScores;
           const mergedStu = {
             ma: incStu.ma,
             ten: incStu.ten || prev.ten,
@@ -1677,7 +1908,7 @@
             khoi: incStu.khoi || prev.khoi,
             profileKey: makeProfileKey(incomingYear.schoolYear, incStu.lop || prev.lop, incStu.ma),
             personId: incStu.personId || prev.personId || null,
-            ky: mergeStudentPeriods(prev.ky, incStu.ky)
+            ky: mergeDet.ky
           };
           if (canonicalStringify(prev) === canonicalStringify(mergedStu)) unchanged++;
           else updated++;
@@ -1708,7 +1939,7 @@
       students: mergedStudents
     };
     outYear.totals = recompute003YearTotals(outYear);
-    return { yearObj: outYear, added, updated, unchanged, preserved, dropped };
+    return { yearObj: outYear, added, updated, unchanged, preserved, dropped, preservedScores, clearedScores };
   }
 
   function commitImport(currentStore, prepared, options) {
@@ -1728,7 +1959,18 @@
     );
     const next = normalizeStore(deepClone(currentStore));
     let summaryMessage = "";
-    let commitStats = { added: 0, updated: 0, unchanged: 0, preserved: 0, dropped: 0, skippedErrors: prepared.stats.errorRows || 0, skippedDuplicates: prepared.stats.duplicateRows || 0 };
+    let commitStats = {
+      added: 0,
+      updated: 0,
+      unchanged: 0,
+      preserved: 0,
+      preservedScores: 0,
+      clearedScores: 0,
+      dropped: 0,
+      skippedReimport: 0,
+      skippedErrors: prepared.stats.errorRows || 0,
+      skippedDuplicates: prepared.stats.duplicateRows || 0
+    };
 
     if (prepared.kind === "backup") {
       const restored = normalizeStore(prepared.normalizedPayload);
@@ -1755,9 +1997,40 @@
       };
     }
 
+    // IDEMPOTENCE THỰC SỰ: gói đã nhập trước đó (đặc biệt là gói cũ hơn bản hiện tại) KHÔNG được tự áp dụng lại để ghi đè dữ liệu mới hơn!
+    // Ngoại lệ duy nhất: thầy xác nhận riêng confirmReapplyOldPackage, hoặc cố ý chọn thay toàn bộ có xác nhận riêng (importMode=replace & confirmReplace=true).
+    if (prepared.isReimport && !opts.confirmReapplyOldPackage && !(importMode === "replace" && opts.confirmReplace)) {
+      commitStats.skippedReimport = prepared.stats.validRows || 1;
+      summaryMessage = prepared.isOlderReimport
+        ? `Đã bỏ qua gói cũ đã từng nhập trước đó (${prepared.source.productCode} · ${prepared.schoolYear || "—"}): giữ nguyên dữ liệu mới hơn, không ghi đè. Chỉ áp dụng lại gói cũ khi thầy xác nhận riêng.`
+        : `Nhập lặp gói đã nhập (${prepared.source.productCode} · ${prepared.schoolYear || "—"}): bỏ qua áp dụng lại, giữ nguyên toàn bộ dữ liệu hiện có và không ảnh hưởng nguồn khác.`;
+      next.importLog = [
+        {
+          id: "log-" + Date.now().toString(36),
+          importedAt: now,
+          sourceCode: prepared.source.productCode,
+          sourceName: prepared.source.productName,
+          datasetType: prepared.datasetType,
+          schoolYear: prepared.schoolYear,
+          fileName: prepared.fileName,
+          packageHash: prepared.packageHash,
+          mode: importMode,
+          status: "reimport",
+          summary: summaryMessage
+        },
+        ...(next.importLog || [])
+      ].slice(0, 60);
+      return { store: next, backupSnapshot, commitStats, skippedReimport: true, summaryMessage };
+    }
+
     if (prepared.kind === "002") {
       const p = deepClone(prepared.normalizedPayload);
+      const prev002 = next.source002.byYear[p.schoolYear];
+      const prevHashes = prev002
+        ? Array.from(new Set([...(prev002.importedPackageHashes || []), ...(prev002.packageHash ? [prev002.packageHash] : [])]))
+        : [];
       p.importedAt = now;
+      p.importedPackageHashes = Array.from(new Set([...prevHashes, ...(p.packageHash ? [p.packageHash] : [])]));
       next.source002.byYear[p.schoolYear] = p;
       next.source002.latest = p;
       if (!next.activeSchoolYear) next.activeSchoolYear = p.schoolYear;
@@ -1766,26 +2039,28 @@
       commitStats.updated = prepared.stats.updatedRecords;
       commitStats.unchanged = prepared.stats.unchangedRecords;
       summaryMessage = prepared.isReimport
-        ? `Nhập lặp gói 002 (${p.schoolYear}): giữ nguyên ${t.questions} câu hỏi và ${t.exams} bộ đề, không nhân đôi và không ghi đè dữ liệu học sinh.`
+        ? `Đã xác nhận áp dụng lại gói 002 (${p.schoolYear}): ${t.questions} câu hỏi và ${t.exams} bộ đề (bản trước đó đã được sao lưu).`
         : `Đã nhập nguồn 002 · ${p.source.productName} (${p.schoolYear}): ${t.questions} câu (${t.approved} đã duyệt, ${t.pending} chờ duyệt, ${t.needFix} cần sửa) và ${t.exams} bộ đề. Dữ liệu học sinh và 003 được giữ nguyên.`;
     } else if (prepared.kind === "003") {
       if (prepared.normalizedPayload.multiYear) {
         const years = Object.keys(prepared.normalizedPayload.multiYear).sort();
         years.forEach(yr => {
-          const r = apply003YearImport(next.source003.years[yr], prepared.normalizedPayload.multiYear[yr], importMode, now);
+          const r = apply003YearImport(next.source003.years[yr], prepared.normalizedPayload.multiYear[yr], importMode, now, opts);
           next.source003.years[yr] = r.yearObj;
           commitStats.added += r.added;
           commitStats.updated += r.updated;
           commitStats.unchanged += r.unchanged;
           commitStats.preserved += r.preserved;
+          commitStats.preservedScores += r.preservedScores;
+          commitStats.clearedScores += r.clearedScores;
           commitStats.dropped += r.dropped;
         });
         next.activeSchoolYear = years[years.length - 1];
         if (next.mode === "trong") next.mode = "that";
-        summaryMessage = `Đã nhập dữ liệu định kỳ 003 (${years.join(", ")} · chế độ ${importMode === "replace" ? "thay toàn bộ" : "bổ sung an toàn"}): thêm ${commitStats.added}, cập nhật ${commitStats.updated}, giữ nguyên ${commitStats.unchanged + commitStats.preserved}, bỏ qua lỗi/trùng ${commitStats.skippedErrors + commitStats.skippedDuplicates}${commitStats.dropped ? `, loại ${commitStats.dropped} hồ sơ cũ` : ""}. Không tự tạo điểm 8 chủ đề.`;
+        summaryMessage = `Đã nhập dữ liệu định kỳ 003 (${years.join(", ")} · chế độ ${importMode === "replace" ? "thay toàn bộ" : "bổ sung an toàn"}): thêm ${commitStats.added}, cập nhật ${commitStats.updated}, giữ nguyên ${commitStats.unchanged + commitStats.preserved}${commitStats.preservedScores ? `, bảo toàn ${commitStats.preservedScores} điểm kỳ đã chấm` : ""}, bỏ qua lỗi/trùng ${commitStats.skippedErrors + commitStats.skippedDuplicates}${commitStats.dropped ? `, loại ${commitStats.dropped} hồ sơ cũ` : ""}. Không tự tạo điểm 8 chủ đề.`;
       } else {
         const yr = prepared.normalizedPayload.schoolYear;
-        const r = apply003YearImport(next.source003.years[yr], prepared.normalizedPayload, importMode, now);
+        const r = apply003YearImport(next.source003.years[yr], prepared.normalizedPayload, importMode, now, opts);
         next.source003.years[yr] = r.yearObj;
         next.activeSchoolYear = yr;
         if (next.mode === "trong") next.mode = "that";
@@ -1793,20 +2068,27 @@
         commitStats.updated = r.updated;
         commitStats.unchanged = r.unchanged;
         commitStats.preserved = r.preserved;
+        commitStats.preservedScores = r.preservedScores;
+        commitStats.clearedScores = r.clearedScores;
         commitStats.dropped = r.dropped;
         const t = r.yearObj.totals;
         summaryMessage = prepared.isReimport
-          ? `Nhập lặp gói 003 (${yr}): giữ nguyên ${t.students} học sinh, không nhân đôi dữ liệu và không ảnh hưởng nguồn khác.`
-          : `Đã nhập nguồn 003 · ${r.yearObj.source.productName} (${yr}): ${t.students} học sinh (${t.classes} lớp) · thêm ${r.added}, cập nhật ${r.updated}, giữ nguyên ${r.unchanged + r.preserved}, bỏ qua lỗi/trùng ${commitStats.skippedErrors + commitStats.skippedDuplicates}${r.dropped ? `, loại ${r.dropped} hồ sơ cũ` : ""} · ${t.scoredRecords} lượt có điểm · ${t.exemptRecords} lượt Miễn · ${t.emptyRecords} lượt trống. Điểm 8 chủ đề tách riêng, không tự tạo.`;
+          ? `Đã xác nhận áp dụng lại gói cũ 003 (${yr}): ${t.students} học sinh (bản trước đó đã được sao lưu để hoàn tác).`
+          : `Đã nhập nguồn 003 · ${r.yearObj.source.productName} (${yr}): ${t.students} học sinh (${t.classes} lớp) · thêm ${r.added}, cập nhật ${r.updated}, giữ nguyên ${r.unchanged + r.preserved}${r.preservedScores ? `, bảo toàn ${r.preservedScores} điểm kỳ đã chấm` : ""}, bỏ qua lỗi/trùng ${commitStats.skippedErrors + commitStats.skippedDuplicates}${r.dropped ? `, loại ${r.dropped} hồ sơ cũ` : ""} · ${t.scoredRecords} lượt có điểm · ${t.exemptRecords} lượt Miễn · ${t.emptyRecords} lượt trống. Điểm 8 chủ đề tách riêng, không tự tạo.`;
       }
     } else if (prepared.kind === "topics8") {
       const p = deepClone(prepared.normalizedPayload);
-      const existingRealSameYear = next.mode === "that" && !(next.topicMeta && next.topicMeta.sourceCode === "mau") &&
-        ((next.topicMeta && next.topicMeta.schoolYear) === p.schoolYear);
+      const yrKey = p.schoolYear || "__unspecified__";
+      const existingEntry = (next.topics8ByYear && next.topics8ByYear[yrKey]) || null;
+      const prevHashes = existingEntry
+        ? Array.from(new Set([...(existingEntry.importedPackageHashes || []), ...(existingEntry.packageHash ? [existingEntry.packageHash] : [])]))
+        : [];
+      const nextHashes = Array.from(new Set([...prevHashes, ...(p.packageHash ? [p.packageHash] : [])]));
 
-      if (importMode === "merge" && existingRealSameYear) {
+      let resultStudents;
+      if (importMode === "merge" && existingEntry && Array.isArray(existingEntry.students)) {
         const mergedMap = {};
-        next.students.forEach(s => { mergedMap[s.ma] = deepClone(s); });
+        existingEntry.students.forEach(s => { mergedMap[s.ma] = deepClone(s); });
         const touched = new Set();
         p.students.forEach(inc => {
           touched.add(inc.ma);
@@ -1825,19 +2107,32 @@
             mergedMap[inc.ma] = mergedStu;
           }
         });
-        next.students.forEach(s => { if (!touched.has(s.ma)) commitStats.preserved++; });
-        next.students = Object.values(mergedMap);
+        existingEntry.students.forEach(s => { if (!touched.has(s.ma)) commitStats.preserved++; });
+        resultStudents = Object.values(mergedMap);
       } else {
-        if (existingRealSameYear && importMode === "replace") {
+        if (existingEntry && importMode === "replace") {
           const incIds = new Set(p.students.map(s => s.ma));
-          commitStats.dropped = next.students.filter(s => !incIds.has(s.ma)).length;
+          commitStats.dropped = existingEntry.students.filter(s => !incIds.has(s.ma)).length;
         }
         commitStats.added = p.students.length;
-        next.students = p.students;
+        resultStudents = p.students;
       }
 
+      if (!isPlainObject(next.topics8ByYear)) next.topics8ByYear = {};
+      next.topics8ByYear[yrKey] = {
+        schoolYear: p.schoolYear,
+        source: deepClone(p.source),
+        generatedAt: p.generatedAt || null,
+        updatedAt: now,
+        packageHash: p.packageHash,
+        importedPackageHashes: nextHashes,
+        students: resultStudents
+      };
+
+      // Giữ đồng bộ gương students/topicMeta với năm vừa nhập (còn mọi năm cũ vẫn lưu nguyên trong topics8ByYear)
+      next.students = deepClone(resultStudents);
       next.mode = "that";
-      if (p.schoolYear && !next.activeSchoolYear) next.activeSchoolYear = p.schoolYear;
+      if (p.schoolYear) next.activeSchoolYear = p.schoolYear;
       next.topicMeta = {
         sourceCode: p.source.productCode || "csv",
         sourceName: p.source.productName || "Dữ liệu 8 chủ đề",
@@ -1846,9 +2141,8 @@
         generatedAt: p.generatedAt || null,
         packageHash: p.packageHash
       };
-      summaryMessage = prepared.isReimport
-        ? `Nhập lặp tệp 8 chủ đề: giữ nguyên ${next.students.length} hồ sơ, không nhân đôi và không ghi đè nguồn 002/003.`
-        : `Đã nhập ${next.students.length} hồ sơ 8 chủ đề (thêm ${commitStats.added}, cập nhật ${commitStats.updated}, giữ nguyên ${commitStats.unchanged + commitStats.preserved}, bỏ qua lỗi/trùng ${commitStats.skippedErrors + commitStats.skippedDuplicates}${commitStats.dropped ? `, loại ${commitStats.dropped} hồ sơ cũ` : ""}). Nguồn 002 và 003 được giữ nguyên.`;
+      const otherYearCount = Object.keys(next.topics8ByYear).filter(k => k !== yrKey && next.topics8ByYear[k].students.length > 0).length;
+      summaryMessage = `Đã nhập ${resultStudents.length} hồ sơ 8 chủ đề (${p.schoolYear || "chưa ghi năm"} · thêm ${commitStats.added}, cập nhật ${commitStats.updated}, giữ nguyên ${commitStats.unchanged + commitStats.preserved}, bỏ qua lỗi/trùng ${commitStats.skippedErrors + commitStats.skippedDuplicates}${commitStats.dropped ? `, loại ${commitStats.dropped} hồ sơ cũ` : ""})${otherYearCount ? ` · vẫn giữ nguyên ${otherYearCount} năm học 8 chủ đề khác` : ""}. Nguồn 002 và 003 được giữ nguyên.`;
     }
 
     next.importLog = [
@@ -2365,9 +2659,16 @@
 
     const years002 = Object.keys((stStore.source002 && stStore.source002.byYear) || {}).sort();
     const years003 = Object.keys((stStore.source003 && stStore.source003.years) || {}).sort();
-    const topics8SchoolYear = (stStore.topicMeta && stStore.topicMeta.schoolYear) || null;
-    const allYearsSet = new Set([...years002, ...years003]);
-    if (topics8SchoolYear && stStore.students.length) allYearsSet.add(topics8SchoolYear);
+    const topics8Map = isPlainObject(stStore.topics8ByYear) ? stStore.topics8ByYear : {};
+    const yearsTopics8 = Object.keys(topics8Map)
+      .filter(k => k !== "__unspecified__" && topics8Map[k] && Array.isArray(topics8Map[k].students) && topics8Map[k].students.length > 0)
+      .sort();
+    const hasUnspecifiedTopics8 = Boolean(topics8Map.__unspecified__ && Array.isArray(topics8Map.__unspecified__.students) && topics8Map.__unspecified__.students.length > 0);
+    const storeIsSampleTopics = Boolean(stStore.topicMeta && stStore.topicMeta.sourceCode === "mau" && stStore.students.some(s => Array.isArray(s.diem) && s.diem.length === 8));
+    const sampleTopicsYear = storeIsSampleTopics ? ((stStore.topicMeta && stStore.topicMeta.schoolYear) || "2026-2027") : null;
+
+    const allYearsSet = new Set([...years002, ...years003, ...yearsTopics8]);
+    if (sampleTopicsYear) allYearsSet.add(sampleTopicsYear);
     const availableYears = Array.from(allYearsSet).sort();
 
     // Lọc năm học NGHIÊM NGẶT: nếu người dùng chọn năm cụ thể thì KHÔNG fallback sang năm khác!
@@ -2386,18 +2687,39 @@
       : (effectiveYear && stStore.source003.years[effectiveYear] ? effectiveYear : null);
     const missing003ForYear = Boolean(explicitYear && !selectedYear003 && years003.length > 0);
 
-    // 3. Phân tích 8 chủ đề — hiển thị đúng năm nguồn, KHÔNG trộn mẫu vào năm khác
-    const storeHasTopics8 = stStore.students.some(s => Array.isArray(s.diem) && s.diem.length === 8);
-    const storeIsSampleTopics = Boolean(stStore.topicMeta && stStore.topicMeta.sourceCode === "mau");
-    const topicsYearMatches = !explicitYear || (topics8SchoolYear === explicitYear);
-    const rawTopicsStudents = (storeHasTopics8 && topicsYearMatches)
-      ? stStore.students.filter(s => Array.isArray(s.diem) && s.diem.length === 8)
-      : [];
+    // 3. Phân tích 8 chủ đề — đọc đúng theo năm học từ topics8ByYear (KHÔNG mất năm cũ, KHÔNG fallback năm khác)
+    let activeTopics8Entry = null;
+    let activeTopics8IsSample = false;
+    if (explicitYear) {
+      if (topics8Map[explicitYear] && topics8Map[explicitYear].students.length) {
+        activeTopics8Entry = topics8Map[explicitYear];
+      } else if (storeIsSampleTopics && sampleTopicsYear === explicitYear) {
+        activeTopics8IsSample = true;
+      }
+    } else {
+      if (effectiveYear && topics8Map[effectiveYear] && topics8Map[effectiveYear].students.length) {
+        activeTopics8Entry = topics8Map[effectiveYear];
+      } else if (!effectiveYear && hasUnspecifiedTopics8) {
+        activeTopics8Entry = topics8Map.__unspecified__;
+      } else if (!yearsTopics8.length && hasUnspecifiedTopics8) {
+        activeTopics8Entry = topics8Map.__unspecified__;
+      } else if (storeIsSampleTopics && (!effectiveYear || sampleTopicsYear === effectiveYear)) {
+        activeTopics8IsSample = true;
+      }
+    }
+
+    const storeHasTopics8 = yearsTopics8.length > 0 || hasUnspecifiedTopics8 || storeIsSampleTopics;
+    const topics8SchoolYear = activeTopics8Entry
+      ? activeTopics8Entry.schoolYear
+      : (activeTopics8IsSample ? sampleTopicsYear : ((stStore.topicMeta && stStore.topicMeta.schoolYear) || (yearsTopics8[yearsTopics8.length - 1] || null)));
+    const rawTopicsStudents = activeTopics8Entry
+      ? activeTopics8Entry.students.filter(s => Array.isArray(s.diem) && s.diem.length === 8)
+      : (activeTopics8IsSample ? stStore.students.filter(s => Array.isArray(s.diem) && s.diem.length === 8) : []);
     const topicsStudents = flt.lop ? rawTopicsStudents.filter(s => s.lop === flt.lop) : rawTopicsStudents;
     const hasAnyTopics8 = rawTopicsStudents.length > 0;
-    const isSampleTopics = hasAnyTopics8 && storeIsSampleTopics;
-    const hasRealTopics8 = hasAnyTopics8 && !storeIsSampleTopics;
-    const missingTopics8ForYear = Boolean(explicitYear && storeHasTopics8 && !topicsYearMatches);
+    const isSampleTopics = hasAnyTopics8 && activeTopics8IsSample;
+    const hasRealTopics8 = hasAnyTopics8 && !activeTopics8IsSample;
+    const missingTopics8ForYear = Boolean(explicitYear && storeHasTopics8 && !hasAnyTopics8);
 
     const topicAvg = TOPICS.map((t, i) => avgValid(topicsStudents.map(s => s.diem[i])));
     const topicCounts = TOPICS.map((t, i) => {
@@ -2643,12 +2965,13 @@
     }
     if (hasAnyTopics8) {
       const covPct = topicsEligibleCells ? round1((topicsScoredCells / topicsEligibleCells) * 100) : 0;
+      const tMetaSrc = activeTopics8Entry && activeTopics8Entry.source;
       provenance.push({
-        code: isSampleTopics ? "MAU" : ((stStore.topicMeta && stStore.topicMeta.sourceCode) || "8CD"),
-        name: isSampleTopics ? "Dữ liệu mẫu 8 chủ đề (tự điền)" : ((stStore.topicMeta && stStore.topicMeta.sourceName) || "Dữ liệu thật 8 chủ đề"),
+        code: isSampleTopics ? "MAU" : ((tMetaSrc && tMetaSrc.productCode) || (stStore.topicMeta && stStore.topicMeta.sourceCode) || "8CD"),
+        name: isSampleTopics ? "Dữ liệu mẫu 8 chủ đề (tự điền)" : ((tMetaSrc && tMetaSrc.productName) || (stStore.topicMeta && stStore.topicMeta.sourceName) || "Dữ liệu thật 8 chủ đề"),
         isSample: isSampleTopics,
         schoolYear: topics8SchoolYear || "Chưa ghi năm học",
-        updatedAt: (stStore.topicMeta && stStore.topicMeta.updatedAt) || null,
+        updatedAt: (activeTopics8Entry && activeTopics8Entry.updatedAt) || (stStore.topicMeta && stStore.topicMeta.updatedAt) || null,
         coverageText: `${topicsStudents.length} HS · ${topicsScoredCells} ô có điểm · ${topicsExemptCells} Miễn · ${topicsEmptyCells} trống · độ phủ ${covPct}%`
       });
     }
@@ -2664,6 +2987,7 @@
       st: topicsStudents,
       storeHasTopics8,
       topics8SchoolYear,
+      yearsTopics8,
       hasAnyTopics8,
       hasRealTopics8,
       isSampleTopics,

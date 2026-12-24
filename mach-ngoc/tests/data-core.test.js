@@ -750,5 +750,147 @@ test("T20", "[Review #5] Xử lý lỗi localStorage đầy (QuotaExceededError)
   assert.strictEqual(JSON.parse(stC.getItem(keys.storeKey)).source003.years["2026-2027"].totals.students, 708);
 });
 
+/* ================= BỘ TEST HỒI QUY 3 LỖI NGHIỆM THU VÒNG 2 (tại 1be3215) ================= */
+
+test("T21", "[Review2 #1] Idempotence thực sự cho 003 (A=8,B=9 -> A=7 -> nhập lại gói đầu giữ A=7) và 002 (320 -> 330 -> 320 giữ 330)", () => {
+  // 1. Nguồn 003: gói 1 (A=8, B=9) -> gói 2 (A=7) -> nhập lại gói 1 KHÔNG được ghi đè A thành 8!
+  let store = CORE.createEmptyStore();
+  const pack003_v1 = JSON.stringify(makeMini003Pack("2026-2027", [
+    { ma: "hs-3-1-1", ten: "HS A Giả lập", lop: "3/1", khoi: 3, ky: { CKHKI: { diem10: 8, muc: "HT", mien: false } } },
+    { ma: "hs-3-1-2", ten: "HS B Giả lập", lop: "3/1", khoi: 3, ky: { CKHKI: { diem10: 9, muc: "HTT", mien: false } } }
+  ]));
+  const pack003_v2 = JSON.stringify(makeMini003Pack("2026-2027", [
+    { ma: "hs-3-1-1", ten: "HS A Giả lập", lop: "3/1", khoi: 3, ky: { CKHKI: { diem10: 7, muc: "HT", mien: false } } }
+  ]));
+  store = CORE.commitImport(store, CORE.prepareImport(pack003_v1, "003-v1.json", store)).store;
+  store = CORE.commitImport(store, CORE.prepareImport(pack003_v2, "003-v2.json", store)).store;
+  assert.strictEqual(store.source003.years["2026-2027"].students["hs-3-1-1"].ky.CKHKI.diem10, 7);
+  assert.strictEqual(store.source003.years["2026-2027"].students["hs-3-1-2"].ky.CKHKI.diem10, 9);
+
+  // Nhập lại gói 1 (gói cũ đã từng nhập)
+  const prepOld003 = CORE.prepareImport(pack003_v1, "003-v1-again.json", store);
+  assert.strictEqual(prepOld003.isReimport, true);
+  assert.strictEqual(prepOld003.isOlderReimport, true);
+  const resSkip003 = CORE.commitImport(store, prepOld003);
+  assert.strictEqual(resSkip003.skippedReimport, true);
+  assert.strictEqual(resSkip003.store.source003.years["2026-2027"].students["hs-3-1-1"].ky.CKHKI.diem10, 7); // KHÔNG bị đổi lại 8!
+  assert.strictEqual(resSkip003.store.source003.years["2026-2027"].students["hs-3-1-2"].ky.CKHKI.diem10, 9);
+
+  // Chỉ khi thầy xác nhận riêng confirmReapplyOldPackage: true mới áp dụng lại gói cũ
+  const resForce003 = CORE.commitImport(store, prepOld003, { confirmReapplyOldPackage: true });
+  assert.strictEqual(resForce003.store.source003.years["2026-2027"].students["hs-3-1-1"].ky.CKHKI.diem10, 8);
+
+  // 2. Nguồn 002: 320 -> 330 -> nhập lại gói 320 KHÔNG được ghi đè 330 khi chưa xác nhận riêng!
+  const p002_320 = makeSynthetic002Pack("2026-2027");
+  p002_320.payload.totals.questions = 320;
+  const p002_330 = makeSynthetic002Pack("2026-2027");
+  p002_330.payload.totals.questions = 330;
+  p002_330.payload.totals.approved = 270;
+
+  store = CORE.commitImport(store, CORE.prepareImport(JSON.stringify(p002_320), "002-320.json", store)).store;
+  store = CORE.commitImport(store, CORE.prepareImport(JSON.stringify(p002_330), "002-330.json", store)).store;
+  assert.strictEqual(store.source002.byYear["2026-2027"].totals.questions, 330);
+  assert.strictEqual(store.source002.byYear["2026-2027"].importedPackageHashes.length, 2);
+
+  const prepOld002 = CORE.prepareImport(JSON.stringify(p002_320), "002-320-again.json", store);
+  assert.strictEqual(prepOld002.isReimport, true);
+  assert.strictEqual(prepOld002.isOlderReimport, true);
+  const resSkip002 = CORE.commitImport(store, prepOld002);
+  assert.strictEqual(resSkip002.skippedReimport, true);
+  assert.strictEqual(resSkip002.store.source002.byYear["2026-2027"].totals.questions, 330); // KHÔNG bị ghi đè thành 320!
+
+  const resForce002 = CORE.commitImport(store, prepOld002, { confirmReapplyOldPackage: true });
+  assert.strictEqual(resForce002.store.source002.byYear["2026-2027"].totals.questions, 320);
+});
+
+test("T22", "[Review2 #2] Nhập bổ sung kỳ chỉ có mức HTT (điểm trống) giữ điểm cũ đã chấm; ngoại lệ Miễn rõ ràng; xóa điểm cần xác nhận riêng", () => {
+  let store = CORE.createEmptyStore();
+  // Lần 1: A có CKHKI = 8, mức HT, nguồn 002
+  const p1 = makeMini003Pack("2026-2027", [
+    { ma: "hs-3-1-1", ten: "HS A Giả lập", lop: "3/1", khoi: 3, ky: { CKHKI: { diem10: 8, muc: "HT", mien: false, nguon: "002" } } }
+  ]);
+  store = CORE.commitImport(store, CORE.prepareImport(JSON.stringify(p1), "ckhki-diem.json", store)).store;
+
+  // Lần 2: Bổ sung cùng kỳ CKHKI chỉ gửi mức HTT, điểm để trống -> PHẢI giữ điểm 8 cũ và cập nhật mức thành HTT!
+  const p2 = makeMini003Pack("2026-2027", [
+    { ma: "hs-3-1-1", ten: "HS A Giả lập", lop: "3/1", khoi: 3, ky: { CKHKI: { diem10: null, diem100: null, muc: "HTT", mien: false } } }
+  ]);
+  const prep2 = CORE.prepareImport(JSON.stringify(p2), "ckhki-chi-muc.json", store);
+  assert.strictEqual(prep2.ok, true);
+  assert.strictEqual(prep2.stats.preservedExistingScores, 1);
+  assert.strictEqual(prep2.stats.wouldClearScores, 1);
+
+  const c2 = CORE.commitImport(store, prep2);
+  store = c2.store;
+  const kyAfter2 = store.source003.years["2026-2027"].students["hs-3-1-1"].ky.CKHKI;
+  assert.strictEqual(kyAfter2.diem10, 8);
+  assert.strictEqual(kyAfter2.diem100, 80);
+  assert.strictEqual(kyAfter2.muc, "HTT");
+  assert.strictEqual(kyAfter2.nguon, "002");
+  assert.strictEqual(c2.commitStats.preservedScores, 1);
+
+  // Lần 3: Muốn xóa điểm thật đã chấm -> bắt buộc truyền confirmClearScores: true
+  const p3 = makeMini003Pack("2026-2027", [
+    { ma: "hs-3-1-1", ten: "HS A Giả lập", lop: "3/1", khoi: 3, ky: { CKHKI: { diem10: null, diem100: null, muc: "HT", mien: false } } }
+  ]);
+  const cClear = CORE.commitImport(store, CORE.prepareImport(JSON.stringify(p3), "ckhki-xoa-diem.json", store), { confirmClearScores: true });
+  assert.strictEqual(cClear.store.source003.years["2026-2027"].students["hs-3-1-1"].ky.CKHKI.diem10, null);
+  assert.strictEqual(cClear.store.source003.years["2026-2027"].students["hs-3-1-1"].ky.CKHKI.muc, "HT");
+  assert.strictEqual(cClear.commitStats.clearedScores, 1);
+
+  // Lần 4: Quy tắc ngoại lệ Miễn rõ ràng -> chuyển từ có điểm (8) sang Miễn (mien=true, diem=null)
+  const pMien = makeMini003Pack("2026-2027", [
+    { ma: "hs-3-1-1", ten: "HS A Giả lập", lop: "3/1", khoi: 3, ky: { CKHKI: { diem10: null, muc: "MIEN", mien: true } } }
+  ]);
+  const cMien = CORE.commitImport(store, CORE.prepareImport(JSON.stringify(pMien), "ckhki-mien.json", store));
+  const kyMien = cMien.store.source003.years["2026-2027"].students["hs-3-1-1"].ky.CKHKI;
+  assert.strictEqual(kyMien.mien, true);
+  assert.strictEqual(kyMien.muc, "MIEN");
+  assert.strictEqual(kyMien.diem10, null);
+  assert.strictEqual(kyMien.diem100, null);
+});
+
+test("T23", "[Review2 #3] Nhập CSV 8 chủ đề năm 2025-2026 rồi nhập 2026-2027 ở chế độ bổ sung -> giữ nguyên cả hai năm học", () => {
+  let store = CORE.createEmptyStore();
+  const csv2025 = [
+    "ma,ten,lop,nam_hoc," + CORE.TOPICS.join(","),
+    "SIM-8-01,HS Giả lập 2025 A,3/1,2025-2026,70,72,74,76,78,80,82,84",
+    "SIM-8-02,HS Giả lập 2025 B,3/1,2025-2026,60,62,64,66,68,70,72,74"
+  ].join("\n");
+  const csv2026 = [
+    "ma,ten,lop,nam_hoc," + CORE.TOPICS.join(","),
+    "SIM-8-11,HS Giả lập 2026 A,4/1,2026-2027,88,90,92,94,96,90,88,92",
+    "SIM-8-12,HS Giả lập 2026 B,4/1,2026-2027,80,82,84,86,88,84,82,86"
+  ].join("\n");
+
+  store = CORE.commitImport(store, CORE.prepareImport(csv2025, "8cd-2025.csv", store)).store;
+  const prep2026 = CORE.prepareImport(csv2026, "8cd-2026.csv", store);
+  assert.strictEqual(prep2026.ok, true);
+  assert.ok(prep2026.warnings.some(w => w.includes("2025-2026")));
+  store = CORE.commitImport(store, prep2026).store;
+
+  // Cả hai năm học đều được lưu tách riêng trong topics8ByYear, tuyệt đối không âm thầm mất 2025-2026!
+  assert.deepStrictEqual(Object.keys(store.topics8ByYear).sort(), ["2025-2026", "2026-2027"]);
+  assert.strictEqual(store.topics8ByYear["2025-2026"].students.length, 2);
+  assert.strictEqual(store.topics8ByYear["2026-2027"].students.length, 2);
+
+  // Lọc nghiêm ngặt từng năm trả đúng tập HS và điểm của năm đó
+  const a2025 = CORE.analyzeStore(store, {}, { schoolYear: "2025-2026" });
+  const a2026 = CORE.analyzeStore(store, {}, { schoolYear: "2026-2027" });
+  assert.deepStrictEqual(a2025.availableYears, ["2025-2026", "2026-2027"]);
+  assert.strictEqual(a2025.st.length, 2);
+  assert.strictEqual(a2025.st[0].ma, "SIM-8-01");
+  assert.strictEqual(a2025.topics8SchoolYear, "2025-2026");
+
+  assert.strictEqual(a2026.st.length, 2);
+  assert.strictEqual(a2026.st[0].ma, "SIM-8-11");
+  assert.strictEqual(a2026.topics8SchoolYear, "2026-2027");
+
+  // Chọn năm 2024-2025 không có dữ liệu -> rỗng, không fallback
+  const a2024 = CORE.analyzeStore(store, {}, { schoolYear: "2024-2025" });
+  assert.strictEqual(a2024.st.length, 0);
+  assert.strictEqual(a2024.missingTopics8ForYear, true);
+});
+
 console.log(`\nSUMMARY: ${passed} PASS, ${failed} FAIL (Total ${passed + failed})`);
 if (failed > 0) process.exit(1);

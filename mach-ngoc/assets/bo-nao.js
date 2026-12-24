@@ -740,8 +740,12 @@ function pageHocSinh(){
   const yr=$("#fnam").value;
   const src=$("#fsrc").value;
   const yObj=yr&&STORE.source003.years[yr]?STORE.source003.years[yr]:null;
-  const topicsYear=(STORE.topicMeta&&STORE.topicMeta.schoolYear)||"";
-  const storeIsSample=Boolean(STORE.topicMeta&&STORE.topicMeta.sourceCode==="mau");
+  const t8Map=(STORE.topics8ByYear&&typeof STORE.topics8ByYear==="object")?STORE.topics8ByYear:{};
+  const realT8Entry=yr&&t8Map[yr]&&Array.isArray(t8Map[yr].students)&&t8Map[yr].students.length
+   ? t8Map[yr]
+   : (!yr&&t8Map.__unspecified__&&Array.isArray(t8Map.__unspecified__.students)&&t8Map.__unspecified__.students.length?t8Map.__unspecified__:null);
+  const storeIsSample=Boolean(STORE.topicMeta&&STORE.topicMeta.sourceCode==="mau"&&STORE.students.length);
+  const sampleYear=storeIsSample?((STORE.topicMeta&&STORE.topicMeta.schoolYear)||"2026-2027"):"";
   const map={};
 
   if((src==="003"||src==="all")&&yObj){
@@ -752,23 +756,25 @@ function pageHocSinh(){
     map[pk]={profileKey:pk,schoolYear:yr,ma:s.ma,ten:s.ten,lop:s.lop,s003:s,info003:info,s8:null,ts8:null,isSample8:false};
    });
   }
-  if((src==="topics8"||(src==="all"&&!storeIsSample))&&STORE.students.length){
-   const yearMatches=!yr||topicsYear===yr;
-   if(yearMatches){
-    STORE.students.forEach(s=>{
-     const ts8=CORE.studentTopicStats(s);
-     const pk=CORE.makeProfileKey(yr||topicsYear||"unknown",s.lop,s.ma);
-     if(src==="all"&&map[pk]){
-      // Chỉ gắn thêm 8 chủ đề thật nếu cùng năm, cùng lớp, cùng mã và không khác họ tên
-      if(!map[pk].ten||!s.ten||norm(map[pk].ten)===norm(s.ten)){
-       map[pk].s8=s;map[pk].ts8=ts8;map[pk].isSample8=storeIsSample;
-      }
-     }else if(src==="topics8"||!map[pk]){
-      const tKey=src==="topics8"?("t8|"+pk):pk;
-      map[tKey]={profileKey:tKey,schoolYear:topicsYear||yr||"Chưa ghi năm",ma:s.ma,ten:s.ten,lop:s.lop,s003:null,info003:null,s8:s,ts8,isSample8:storeIsSample};
+  const t8List=realT8Entry
+   ? realT8Entry.students
+   : (src==="topics8"&&storeIsSample&&(!yr||sampleYear===yr)?STORE.students:[]);
+  const t8IsSample=!realT8Entry&&t8List.length>0;
+  const t8Year=realT8Entry?(realT8Entry.schoolYear||yr||"Chưa ghi năm"):(sampleYear||yr||"Chưa ghi năm");
+  if((src==="topics8"||(src==="all"&&!t8IsSample))&&t8List.length){
+   t8List.forEach(s=>{
+    const ts8=CORE.studentTopicStats(s);
+    const pk=CORE.makeProfileKey(t8Year,s.lop,s.ma);
+    if(src==="all"&&map[pk]){
+     // Chỉ gắn thêm 8 chủ đề thật nếu cùng năm, cùng lớp, cùng mã và không khác họ tên
+     if(!map[pk].ten||!s.ten||norm(map[pk].ten)===norm(s.ten)){
+      map[pk].s8=s;map[pk].ts8=ts8;map[pk].isSample8=false;
      }
-    });
-   }
+    }else if(src==="topics8"||!map[pk]){
+     const tKey=src==="topics8"?("t8|"+pk):pk;
+     map[tKey]={profileKey:tKey,schoolYear:t8Year,ma:s.ma,ten:s.ten,lop:s.lop,s003:null,info003:null,s8:s,ts8,isSample8:t8IsSample};
+    }
+   });
   }
   return Object.values(map);
  };
@@ -1336,10 +1342,30 @@ function renderPreviewPanel(prep){
      ? `<div class="mn-notice ok" style="margin-top:10px"><b>Chế độ nhập bổ sung an toàn:</b> Thêm mới, cập nhật dòng hợp lệ và giữ nguyên các kỳ cũ / hồ sơ cũ nếu có dòng lỗi bị bỏ qua.</div>`
      : "");
 
+ const reapplyOldHTML=prep.isOlderReimport
+  ? `<div class="mn-notice err" id="reapplyOldBox" style="margin-top:12px">
+     <b>Gói cũ đã từng nhập trước đây:</b> Mặc định hệ thống sẽ <b>BỎ QUA</b> không áp dụng lại để tránh ghi đè dữ liệu mới hơn.
+     <label style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;cursor:pointer">
+      <input type="checkbox" id="optReapplyOldPackage" style="margin-top:3px">
+      <span>Tôi xác nhận cố ý áp dụng lại gói cũ này và ghi đè bản mới hơn (tự sao lưu trước).</span>
+     </label>
+    </div>`
+  : "";
+
+ const clearScoresHTML=s.wouldClearScores>0
+  ? `<div class="mn-notice" id="clearScoresBox" style="margin-top:10px">
+     <b>Bảo toàn điểm kỳ đã chấm:</b> Có <b>${fmt(s.preservedExistingScores)}</b> lượt kỳ đã có điểm trong khi tệp mới chỉ cập nhật mức hoặc để trống điểm — mặc định Bộ Não <b>giữ nguyên điểm cũ</b>.
+     <label style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;cursor:pointer">
+      <input type="checkbox" id="optConfirmClearScores" style="margin-top:3px">
+      <span>Tôi xác nhận muốn xóa ${fmt(s.wouldClearScores)} điểm đã chấm này (chuyển thành điểm trống).</span>
+     </label>
+    </div>`
+  : "";
+
  return `<section class="card" id="previewCard" style="margin-top:16px">
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">
    <h2>Xem trước trước khi nhập · ${esc(prep.fileName)}</h2>
-   <span class="pill ${prep.isReimport?"vang":"ngoc"}">${prep.isReimport?"Nhập lặp cùng gói (không nhân đôi)":"Sẵn sàng xác nhận"}</span>
+   <span class="pill ${prep.isReimport?"vang":"ngoc"}">${prep.isOlderReimport?"Gói cũ đã nhập (mặc định bỏ qua)":prep.isReimport?"Nhập lặp cùng gói (không nhân đôi)":"Sẵn sàng xác nhận"}</span>
   </div>
   <div class="mn-kpi-row">
    <span class="mn-kpi">Nguồn: ${esc(prep.source.productCode)} · ${esc(prep.source.productName)}</span>
@@ -1353,12 +1379,15 @@ function renderPreviewPanel(prep){
    <span class="mn-kpi">Bỏ qua trùng: ${fmt(s.duplicateRows)}</span>
    <span class="mn-kpi">Xung đột: ${fmt(s.conflictRows)}</span>
    ${s.preservedExistingRecords?`<span class="mn-kpi">Giữ hồ sơ cũ: ${fmt(s.preservedExistingRecords)}</span>`:""}
+   ${s.preservedExistingScores?`<span class="mn-kpi">Giữ điểm kỳ cũ: ${fmt(s.preservedExistingScores)}</span>`:""}
    ${prep.kind!=="002"&&prep.kind!=="backup"?`<span class="mn-kpi">Có điểm: ${fmt(s.scoredCells)} · Miễn: ${fmt(s.exemptCells)} · Trống: ${fmt(s.emptyCells)}</span>`:""}
   </div>
   ${issuesHTML("Cảnh báo",prep.warnings,"")}
   ${issuesHTML("Dòng lỗi đã bỏ qua (giữ nguyên bản ghi cũ nếu có)",prep.errors,"err")}
   ${issuesHTML("Mã học sinh trùng (giữ bản ghi đầu)",prep.duplicates,"err")}
   ${issuesHTML("Xung đột so với dữ liệu hiện có",prep.conflicts,"")}
+  ${reapplyOldHTML}
+  ${clearScoresHTML}
   ${replaceOptionHTML}
   ${sampleTable}
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
@@ -1384,12 +1413,18 @@ function sourceCardsHTML(){
    <small>${fmt(t.students||0)} học sinh · ${fmt(t.classes||0)} lớp · ${fmt(t.scoredRecords||0)} lượt có điểm · ${fmt(t.exemptRecords||0)} Miễn · ${fmt(t.emptyRecords||0)} trống${t.avg10!=null?" · TB "+r1(t.avg10)+"/10":""}</small>
    <small>Xuất: ${esc(CORE.formatDateTimeVN(y.generatedAt))} · Nhập: ${esc(CORE.formatDateTimeVN(y.importedAt))} · Tách riêng với 8 chủ đề</small></div>`);
  });
- if(A.storeHasTopics8){
-  const isSample=Boolean(STORE.topicMeta&&STORE.topicMeta.sourceCode==="mau");
-  const yr8=(STORE.topicMeta&&STORE.topicMeta.schoolYear)||"Chưa ghi năm";
-  blocks.push(`<div class="mn-meta-item"><b>${isSample?"MAU · Dữ liệu mẫu 8 chủ đề":"8CD · "+esc((STORE.topicMeta&&STORE.topicMeta.sourceName)||"Dữ liệu 8 chủ đề")} (${esc(yr8)})</b>
-   <small>${fmt(STORE.students.length)} HS · Cập nhật: ${esc(CORE.formatDateTimeVN(STORE.topicMeta&&STORE.topicMeta.updatedAt))}</small>
-   <small>${isSample?"Dữ liệu mẫu tách riêng, không trộn vào hồ sơ thật 003.":"Bảng điểm thật 8 chủ đề tách riêng với 003."}</small></div>`);
+ const t8Entries=Object.entries((STORE.topics8ByYear&&typeof STORE.topics8ByYear==="object")?STORE.topics8ByYear:{})
+  .filter(([,e])=>e&&Array.isArray(e.students)&&e.students.length)
+  .sort((a,b)=>b[0].localeCompare(a[0]));
+ t8Entries.forEach(([yrKey,e])=>{
+  const yrLabel=e.schoolYear||(yrKey==="__unspecified__"?"Chưa ghi năm":yrKey);
+  blocks.push(`<div class="mn-meta-item"><b>8CD · ${esc((e.source&&e.source.productName)||"Dữ liệu 8 chủ đề")} (${esc(yrLabel)})</b>
+   <small>${fmt(e.students.length)} HS · Cập nhật: ${esc(CORE.formatDateTimeVN(e.updatedAt))}</small>
+   <small>Lưu riêng theo năm học ${esc(yrLabel)}, tách biệt với nguồn 003.</small></div>`);
+ });
+ if(STORE.topicMeta&&STORE.topicMeta.sourceCode==="mau"&&STORE.students.length){
+  blocks.push(`<div class="mn-meta-item"><b>MAU · Dữ liệu mẫu 8 chủ đề (${esc(STORE.topicMeta.schoolYear||"2026-2027")})</b>
+   <small>${fmt(STORE.students.length)} HS · Dữ liệu mẫu tách riêng, không trộn vào hồ sơ thật 003.</small></div>`);
  }
  if(!blocks.length)return `<p style="color:var(--mut);line-height:1.6">Chưa có nguồn nào được nạp. Chọn tệp JSON chuẩn <b>tule-bo-nao</b> từ <b>002 Ngân hàng câu hỏi</b>, <b>003 Sổ đánh giá Tin học</b> hoặc CSV điểm ở khung phía trên.</p>`;
  return `<div class="mn-meta-strip">${blocks.join("")}</div>`;
@@ -1399,7 +1434,7 @@ function pageNhap(flashMsg=""){
  const hasReal=CORE.storeHasRealData(STORE);
  const restoreConfirmHTML=PENDING_RESTORE_SAMPLE
   ? `<div class="mn-notice err" id="restoreConfirmPanel" style="margin-top:12px">
-     <b>Xác nhận khôi phục dữ liệu mẫu 708 em:</b> ${hasReal.hasRealTopics8?"Bộ Não đang chứa dữ liệu thật 8 chủ đề — khôi phục mẫu sẽ thay bảng 8 chủ đề hiện có (sẽ tự tạo bản sao lưu trước).":"Bộ Não đang chứa dữ liệu thật (002/003) — thầy có chắc muốn nạp thêm bảng mẫu 708 em không? (Dữ liệu mẫu luôn tách riêng, không trộn vào hồ sơ thật)."}
+     <b>Xác nhận khôi phục dữ liệu mẫu 708 em:</b> ${hasReal.hasRealTopics8?"Bộ Não đang chứa dữ liệu thật 8 chủ đề — khôi phục mẫu sẽ nạp bảng mẫu tách riêng (sẽ tự tạo bản sao lưu trước).":"Bộ Não đang chứa dữ liệu thật (002/003) — thầy có chắc muốn nạp thêm bảng mẫu 708 em không? (Dữ liệu mẫu luôn tách riêng, không trộn vào hồ sơ thật)."}
      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <button class="btn danger" id="confirmRestoreSample" type="button">Xác nhận khôi phục mẫu (tự sao lưu trước)</button>
       <button class="btn ghost" id="cancelRestoreSample" type="button">Hủy</button>
@@ -1483,6 +1518,7 @@ function pageNhap(flashMsg=""){
  const bindPreviewButtons=()=>{
   const okBtn=$("#confirmImport"),cancelBtn=$("#cancelImport");
   const repChk=$("#optReplaceMode"),repBox=$("#replaceConfirmBox"),repConf=$("#optConfirmReplace");
+  const reapplyChk=$("#optReapplyOldPackage"),clearScChk=$("#optConfirmClearScores");
   const syncReplaceUI=()=>{
    if(!okBtn)return;
    if(repChk&&repChk.checked){
@@ -1492,12 +1528,15 @@ function pageNhap(flashMsg=""){
    }else{
     if(repBox)repBox.style.display="none";
     if(repConf)repConf.checked=false;
-    okBtn.textContent="Xác nhận nhập bổ sung (tự sao lưu trước)";
+    okBtn.textContent=PENDING_PREVIEW&&PENDING_PREVIEW.isOlderReimport&&!(reapplyChk&&reapplyChk.checked)
+     ? "Bỏ qua gói cũ (giữ dữ liệu mới hơn)"
+     : "Xác nhận nhập bổ sung (tự sao lưu trước)";
     okBtn.disabled=!(PENDING_PREVIEW&&PENDING_PREVIEW.ok);
    }
   };
   if(repChk)repChk.onchange=syncReplaceUI;
   if(repConf)repConf.onchange=syncReplaceUI;
+  if(reapplyChk)reapplyChk.onchange=syncReplaceUI;
   syncReplaceUI();
 
   if(cancelBtn)cancelBtn.onclick=()=>{PENDING_PREVIEW=null;pageNhap("Đã hủy xem trước — dữ liệu hiện có không thay đổi.");};
@@ -1505,13 +1544,20 @@ function pageNhap(flashMsg=""){
    if(!PENDING_PREVIEW||!PENDING_PREVIEW.ok)return;
    const isReplace=Boolean(repChk&&repChk.checked);
    const isConfirmed=Boolean(repConf&&repConf.checked);
+   const confirmReapplyOldPackage=Boolean(reapplyChk&&reapplyChk.checked);
+   const confirmClearScores=Boolean(clearScChk&&clearScChk.checked);
    if(isReplace&&!isConfirmed){
     $("#msg").textContent="Thầy cần đánh dấu xác nhận riêng trước khi thay toàn bộ năm học.";
     return;
    }
    let res;
    try{
-    res=CORE.commitImport(STORE,PENDING_PREVIEW,{importMode:isReplace?"replace":"merge",confirmReplace:isReplace&&isConfirmed});
+    res=CORE.commitImport(STORE,PENDING_PREVIEW,{
+     importMode:isReplace?"replace":"merge",
+     confirmReplace:isReplace&&isConfirmed,
+     confirmReapplyOldPackage,
+     confirmClearScores
+    });
    }catch(err){
     $("#msg").textContent="Lỗi khi nhập dữ liệu: "+err.message;
     return;
