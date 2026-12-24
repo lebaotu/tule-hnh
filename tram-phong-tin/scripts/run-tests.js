@@ -16,19 +16,28 @@ const ROOT = path.resolve(__dirname, "..");
 function parseNodeTestSummary(output) {
   const pick = (key) => {
     const m = new RegExp(`^#\\s+${key}\\s+(\\d+)`, "m").exec(output);
-    return m ? Number(m[1]) : 0;
+    return m ? Number(m[1]) : null;
   };
   return {
     tests: pick("tests"),
     pass: pick("pass"),
     fail: pick("fail"),
     skipped: pick("skipped"),
-    cancelled: pick("cancelled")
+    cancelled: pick("cancelled"),
+    todo: pick("todo")
   };
 }
 
+function isValidSummary(summary) {
+  const { tests, pass, fail, skipped, cancelled, todo } = summary;
+  return [tests, pass, fail, skipped, cancelled, todo].every(n => Number.isSafeInteger(n) && n >= 0) &&
+    tests > 0 && tests === pass + fail + skipped + cancelled + todo;
+}
+
 function runSuite(label, testFiles) {
-  const args = ["--test", ...testFiles];
+  // Node 24 may choose the spec reporter with ℹ counts instead of TAP. Force TAP
+  // across supported Node versions and reject incomplete/empty summaries.
+  const args = ["--test", "--test-reporter=tap", ...testFiles];
   const res = spawnSync(process.execPath, args, {
     cwd: ROOT,
     encoding: "utf8",
@@ -41,7 +50,8 @@ function runSuite(label, testFiles) {
   return {
     label,
     exitCode: res.status === null ? 1 : res.status,
-    ...summary
+    ...summary,
+    validSummary: isValidSummary(summary)
   };
 }
 
@@ -56,7 +66,7 @@ function main() {
   const veyon = runSuite("VEYON_OS", veyonFiles);
 
   const veyonGateStatus =
-    veyon.fail > 0
+    !veyon.validSummary || veyon.exitCode !== 0 || veyon.cancelled > 0 || veyon.todo > 0 || veyon.fail > 0
       ? "FAILED"
       : veyon.skipped > 0
         ? "SKIPPED_MISSING_VEYON_CLI_GATE_OPEN"
@@ -77,14 +87,15 @@ function main() {
   console.log(`VEYON OS GATE  : ${veyonGateStatus}`);
   console.log("==============================================================");
 
-  if (portable.exitCode !== 0 || portable.fail > 0 || portable.skipped > 0) {
+  if (!portable.validSummary || portable.exitCode !== 0 || portable.fail > 0 || portable.skipped > 0 || portable.cancelled > 0 || portable.todo > 0) {
     console.error("[FAIL] Portable suite có lỗi hoặc bị skip không hợp lệ.");
     process.exit(1);
   }
-  if (veyon.exitCode !== 0 || veyon.fail > 0) {
+  if (!veyon.validSummary || veyon.exitCode !== 0 || veyon.fail > 0 || veyon.cancelled > 0 || veyon.todo > 0) {
     console.error("[FAIL] Veyon OS integration suite thất bại.");
     process.exit(1);
   }
 }
 
-main();
+if (require.main === module) main();
+module.exports = { parseNodeTestSummary, isValidSummary };

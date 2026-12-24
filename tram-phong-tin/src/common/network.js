@@ -96,20 +96,27 @@ function defaultAllowedLanCidrForHost(bindHost) {
 
 /**
  * Validates a teacher-approved device endpoint_host against strict LAN scope:
- * - Only allows "127.0.0.1" (loopback testing) OR strict RFC1918 IPv4 host.
+ * - Only allows "127.0.0.1" for isolated synthetic loopback testing, OR a strict RFC1918 IPv4 host.
  * - Rejects WAN/public IPs, 0.0.0.0, hostnames, port suffixes, broadcast/network IDs.
  * - Rejects pointing a student device at the Teacher Hub's own non-loopback LAN IP.
  * - When allowedLanCidrs is non-empty (or Hub is bound to a LAN IP), enforces CIDR containment.
  */
 function validateApprovedDeviceEndpointHost(
   endpointHost,
-  { hubBindHost = "127.0.0.1", allowedLanCidrs = null, allowRfc1918WhenLoopback = true } = {}
+  { hubBindHost = "127.0.0.1", allowedLanCidrs = null, allowRfc1918WhenLoopback = true, allowLoopbackEndpoint = true } = {}
 ) {
   const host = String(endpointHost || "").trim();
   if (!host) {
     return { ok: false, error_code: "INVALID_ENDPOINT_HOST", error: "Thiếu địa chỉ endpoint_host cho thiết bị." };
   }
   if (host === "127.0.0.1") {
+    if (!isLoopbackHost(hubBindHost) || !allowLoopbackEndpoint) {
+      return {
+        ok: false,
+        error_code: "LOOPBACK_ENDPOINT_FORBIDDEN",
+        error: "Địa chỉ loopback chỉ dùng cho mô phỏng cô lập; không được gán máy Giáo viên thành máy Học sinh."
+      };
+    }
     return { ok: true, host: "127.0.0.1" };
   }
   if (!isStrictRfc1918Ipv4(host)) {

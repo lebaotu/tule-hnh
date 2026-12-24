@@ -1060,3 +1060,54 @@ describe("Trạm Điều Hành Phòng Tin — Bộ kiểm thử M2 Portable (Kh�
     }
   });
 });
+
+describe("D final M2 portable gate", () => {
+  it("M2-D5: test runner cannot accept empty or inconsistent TAP summaries", () => {
+    const { parseNodeTestSummary, isValidSummary } = require("../scripts/run-tests");
+    const tap = "# tests 3\n# suites 1\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 1\n# todo 0\n";
+    assert.equal(isValidSummary(parseNodeTestSummary(tap)), true);
+    assert.equal(isValidSummary(parseNodeTestSummary(tap.replace("# tests 3", "# tests 0"))), false);
+    assert.equal(isValidSummary(parseNodeTestSummary(tap.replace("# skipped 1", "# skipped 0"))), false);
+    assert.equal(isValidSummary(parseNodeTestSummary(tap.replace("# todo 0", ""))), false);
+    assert.equal(isValidSummary(parseNodeTestSummary("ℹ tests 31\nℹ pass 31\n")), false);
+  });
+
+  it("M2-D6: only isolated synthetic loopback may assign a loopback endpoint", () => {
+    const { AuthManager } = require("../src/server/auth");
+    const { validateApprovedDeviceEndpointHost } = require("../src/common/network");
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tram-d-m2-endpoint-"));
+    const storageDir = path.join(tmp, "hub-data");
+    try {
+      const roomId = "ROOM-DEMO-01", deviceId = "M01";
+      const isolated = new AuthManager({ storageDir, hubBindHost: "127.0.0.1" });
+      const issued = isolated.issueEnrollmentCode({ roomId, deviceId, endpointHost: "127.0.0.1" });
+      const paired = isolated.registerDevice({ roomId, deviceId, enrollmentCode: issued.enrollment_code });
+      assert.equal(paired.ok, true);
+      assert.equal(isolated.authenticateBearer("Bearer " + paired.token).ok, true);
+      const lanHost = "192.168.50.10";
+      const lan = new AuthManager({ storageDir, hubBindHost: lanHost, allowedLanCidrs: ["192.168.50.0/24"] });
+      assert.throws(() => lan.issueEnrollmentCode({ roomId, deviceId, endpointHost: "127.0.0.1" }),
+        e => e.error_code === "LOOPBACK_ENDPOINT_FORBIDDEN");
+      assert.throws(() => lan.issueEnrollmentCode({ roomId, deviceId, endpointHost: lanHost }),
+        e => e.error_code === "ENDPOINT_IS_HUB_HOST");
+      assert.equal(lan.authenticateBearer("Bearer " + paired.token).ok, false);
+      assert.equal(validateApprovedDeviceEndpointHost("127.0.0.1", { hubBindHost: "127.0.0.1", allowLoopbackEndpoint: false }).ok, false);
+      const tlsConfig = ensureInternalTlsMaterial({ tlsDir: path.join(tmp, "tls"), lanIps: [lanHost] });
+      // Construct the LAN policy without starting a listener or touching any physical LAN device.
+      const hub = new LanHubServer({ host: lanHost, port: 0, storageDir, tlsConfig,
+        realAuthEnabled: true, lanOptInConfirmed: true, datasetKind: "synthetic" });
+      assert.deepEqual(hub.resolveAdapterTargets(roomId, ["M01", "M02"]), []);
+      const denied = hub.guardControlTargets({ room: hub.store.getRoom(roomId),
+        targetScope: { mode: "single", device_ids: ["M01"] } });
+      assert.equal(denied.error_code, "DEVICE_ENDPOINT_NOT_APPROVED");
+      const valid = hub.auth.issueEnrollmentCode({ roomId, deviceId, endpointHost: "192.168.50.11" });
+      const registered = hub.auth.registerDevice({ roomId, deviceId, enrollmentCode: valid.enrollment_code,
+        remoteAddress: "192.168.50.11" });
+      assert.equal(registered.ok, true);
+      assert.deepEqual(hub.resolveAdapterTargets(roomId, ["M01", "M02"]), [{ device_id: "M01", host: "192.168.50.11" }]);
+      assert.equal(hub.auth.authenticateBearer("Bearer " + paired.token).ok, false);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
