@@ -76,15 +76,50 @@
   }
 
   function veHinh(id, buoc) {
-    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
     var h = window.HDDH_HINH && window.HDDH_HINH[id];
-    svg.setAttribute("viewBox", "0 0 320 220");
-    svg.setAttribute("class", "tranh");
+    var khung = (h && h.khung) || "";
+    svg.setAttribute("viewBox", khung === "doc" ? "0 0 320 500" : khung === "ngang" ? "0 0 520 220" : "0 0 320 220");
+    svg.setAttribute("class", khung ? "tranh tranh-" + khung : "tranh");
     svg.setAttribute("role", "img");
-    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    svg.setAttribute("preserveAspectRatio", khung ? "xMidYMid slice" : "xMidYMid meet");
     if (h && h.ve) {
       svg.setAttribute("aria-label", h.moTa || "");
-      h.ve(svg, buoc == null ? 99 : buoc);
+      if (!khung) h.ve(svg, buoc == null ? 99 : buoc);
+      else {
+        var g = document.createElementNS(NS, "g");
+        g.setAttribute("transform", khung === "doc" ? "translate(0 150)" : "translate(100 0)");
+        var cu = svg.appendChild.bind(svg);
+        svg.appendChild = function (n) { return g.appendChild(n); };
+        h.ve(svg, buoc == null ? 99 : buoc);
+        svg.appendChild = cu;
+        var rects = g.querySelectorAll("rect");
+        var sky = rects[0] ? rects[0].getAttribute("fill") : "#d7e4f7";
+        var dat = rects[1] ? rects[1].getAttribute("fill") : "#e4c99a";
+        var datY = 148;
+        if (rects[1]) {
+          var yy = parseFloat(rects[1].getAttribute("y"));
+          if (!isNaN(yy)) datY = yy;
+        }
+        function nenRect(x, y, w, cao, fill) {
+          var n = document.createElementNS(NS, "rect");
+          n.setAttribute("x", String(x));
+          n.setAttribute("y", String(y));
+          n.setAttribute("width", String(w));
+          n.setAttribute("height", String(cao));
+          n.setAttribute("fill", fill);
+          return n;
+        }
+        if (khung === "doc") {
+          cu(nenRect(0, 0, 320, 500, sky));
+          cu(nenRect(0, 330, 320, 170, dat));
+        } else {
+          cu(nenRect(0, 0, 520, 220, sky));
+          cu(nenRect(0, datY, 520, Math.max(0, 220 - datY), dat));
+        }
+        cu(g);
+      }
     }
     return svg;
   }

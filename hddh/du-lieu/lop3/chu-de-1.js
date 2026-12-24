@@ -41,9 +41,9 @@
         de: "Cả lớp sắp ra về. Ngoài cửa sổ mây đen kéo đến. Tin nào giúp các em quyết định có mang áo mưa?",
         luaChon: [
           { id: "a", text: "Mây đen thường báo trời sắp mưa." },
-          { id: "b", text: "Áo mưa của em màu vàng." },
-          { id: "c", text: "Cặp sách để dưới bàn." },
-          { id: "d", text: "Quyển Tiếng Việt khá dày." }
+          { id: "b", text: "Mây đen chỉ để nhìn cho vui." },
+          { id: "c", text: "Em thích áo mưa nên cứ mang theo." },
+          { id: "d", text: "Mây đen nghĩa là trời đang nắng to." }
         ],
         dung: "a"
       },
@@ -52,7 +52,7 @@
         cau: [
           {
             hoi: "Em sắp ra về. Tin nào giúp em quyết định có đội mũ?",
-            y: ["Mũ của em màu đỏ.", "Nắng gắt bên ngoài.", "Mũ đang để trên móc."],
+            y: ["Mũ đỏ là màu em thích.", "Nắng gắt bên ngoài.", "Trời râm thì đội mũ cho có."],
             dung: 1
           },
           { hoi: "Viết một tin giúp em quyết định mang sách Toán.", mo: true, cham: "Chấp nhận câu cho biết em cần sách Toán, ví dụ ngày mai có tiết Toán." }
@@ -114,7 +114,7 @@
         cau: [
           {
             hoi: "Câu nào là quyết định?",
-            y: ["Trời đang nắng.", "Em đội mũ khi ra sân."],
+            y: ["Trời đang nắng.", "Em đội mũ khi ra sân.", "Sân vừa được tưới."],
             dung: 1
           }
         ]

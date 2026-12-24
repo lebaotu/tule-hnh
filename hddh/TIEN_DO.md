@@ -1,6 +1,7 @@
 # Tiến độ kho hoạt động dạy học
 
-- Chặng: 1, mẫu đã sửa thêm và đang chờ thầy xem. Chưa làm Chặng 2. Chưa làm Lô 1.
-- Đã có: L3-T01-01, L3-T01-02, L3-T02-01, L3-T05-01, L4-T01-01, L4-T03-01, L4-T05-01, L5-T01-01, L5-T07-01, L5-T09-01.
-- Lô kế tiếp: chưa chạy. Chỉ làm khi thầy nhắn "mẫu đạt, chạy hết".
-- Lỗi còn lại: bộ kiểm tra đạt. Đã chơi 10 mẫu trên Chrome 1366×768 và 390px, gồm ca sai, ca đúng, làm lại, hiện/ẩn và hoán vị chỗ điền. Đã xuất 20 PDF trên Chrome và 20 PDF trên WebKit, mỗi phiếu một trang A4, chữ 12pt và tiêu đề 16pt. Ảnh nằm trong `anh-chup/`. Phiếu nằm trong `bang-chung/`. Chưa thử trên máy phòng Tin và máy chiếu của trường.
+- Chặng: Lô 1 lớp 3, tuần 1 đến 5. Đủ 50/50 hoạt động. Chưa gộp.
+- Mỗi tuần đủ 10 hoạt động: 2 khởi động, 3 khám phá, 3 luyện tập, 2 vận dụng. Mã L3-T01-01 đến L3-T05-10. Mẫu lớp 4 và lớp 5 giữ nguyên.
+- Đã sửa đáp án nhiễu của L3-T01-01. Tuần 2 đi tiếp tuần 1. Tuần 4 kết luận từ số đã đếm, không lặp câu hỏi của tuần 3.
+- Bộ kiểm tra đạt với 56 hoạt động (50 lớp 3 và 6 mẫu lớp 4–5). Đã chơi từng hoạt động trên Chrome 1366×768 và 390px, gồm ca sai, ca đúng, làm lại và hiện/ẩn đáp án. Đã xuất 112 PDF trên Chrome và 112 PDF trên WebKit. Mỗi phiếu một trang A4, nền trắng, chữ thường 12pt, tiêu đề 16pt. Ảnh nằm trong `anh-chup/`. Phiếu nằm trong `bang-chung/`.
+- Chưa thử trên máy phòng Tin và máy chiếu của trường.
