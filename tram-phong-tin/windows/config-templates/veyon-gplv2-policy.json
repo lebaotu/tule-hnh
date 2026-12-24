@@ -1,0 +1,22 @@
+{
+  "policy_name": "Veyon Core GPLv2 — Chính sách minh bạch & tối thiểu quyền (M2)",
+  "license_requirement": "Chỉ dùng Veyon Core GPLv2 miễn phí (>= 4.5.0, khuyến nghị 4.11.x); KHÔNG cài hoặc mua 6 add-on thương mại.",
+  "authentication": {
+    "method": "KeyFileAuthentication",
+    "teacher_pc": "Giữ private key (teacher/private), đặt quyền truy cập chỉ cho nhóm Teachers bằng: veyon-wcli.exe authkeys setaccessgroup teacher/private Teachers",
+    "student_pc": "Chỉ nạp public key (teacher/public), KHÔNG cài Veyon Master trên máy học sinh."
+  },
+  "transparency_and_privacy": {
+    "AccessControl/ConfirmAccessFromForeignHosts": true,
+    "Service/HideTrayIcon": false,
+    "RemoteAccess/ShowNotificationOnAccess": true,
+    "ScreenRecording": "CAM_MAC_DINH (không bật ghi hình)",
+    "Keylogging_Webcam_PasswordCapture": "CAM_TUYET_DOI"
+  },
+  "network_ports_lan_only": {
+    "VeyonServerPort": 11100,
+    "DemoServerPort": 11400,
+    "WebApiPort_OptionalLocalhostOnly": 11080,
+    "FirewallProfile": "Private / LocalSubnet ONLY (chặn Public & WAN)"
+  }
+}

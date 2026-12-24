@@ -3,42 +3,47 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
+const https = require("node:https");
 const { sha256Hex, randomId } = require("../common/crypto");
 const { writeFileDurableSync } = require("../server/store");
 
 /**
- * Isolated StudentAgent — represents an independent OS-side student endpoint process
- * (never relies on a student browser tab staying open).
- *
- * Hardened M1 guarantees:
- * - Enrolls with one-time enrollment code -> stores scoped device token.
- * - Verifies SHA-256 checksum on every received material package before saving locally.
- * - Saves student work to local disk + atomic offline-queue.json BEFORE upload.
- * - NEVER deletes a queue item until Hub confirms durable receipt with matching SHA-256.
- * - Serializes concurrent flushOfflineQueue() calls cleanly on reconnect (no lost/duplicate items).
- * - Sends explicit Command ACK with monotonic state_version & heartbeat_seq.
- * - Treats heartbeat 401/403/timeout, SSE revoked, session end, or session switch as immediate
- *   or timeout fail-safe: unlocks, clears focus mode, and stops screen sharing safely.
+ * Isolated StudentAgent (M2 hardened):
+ * - Works over BOTH plain HTTP (loopback M1 tests) and HTTPS TLS 1.2/1.3 with strict
+ *   Internal Room CA certificate verification (`caCertPem`, rejectUnauthorized: true).
+ * - Downloads large packages via raw binary stream (`download_url`) and verifies SHA-256.
+ * - Uploads student submissions via raw binary stream (`/submissions/binary`) with zero
+ *   base64 overhead, keeping `offline-queue.json` intact until durable receipt is confirmed.
+ * - Enforces deterministic local fail-safe (unlock + clear focus + stop share) on 401/403,
+ *   timeout, SSE revocation, session end, or session transition.
  */
 class StudentAgent {
   constructor({
     hubUrl,
     roomId = "ROOM-DEMO-01",
     deviceId = "M01",
+    endpointHost = "127.0.0.1",
     vaultDir,
+    caCertPem = null,
+    caCertPath = null,
     runtimeMode = "isolated_agent_process",
     heartbeatIntervalMs = 2000,
     heartbeatRequestTimeoutMs = 2000,
-    failsafeTimeoutMs = 5000
+    failsafeTimeoutMs = 5000,
+    useBinaryUpload = true
   }) {
     this.hubUrl = hubUrl.replace(/\/+$/, "");
+    this.isHttps = this.hubUrl.startsWith("https://");
+    this.caCertPem = caCertPem || (caCertPath && fs.existsSync(caCertPath) ? fs.readFileSync(caCertPath, "utf8") : null);
     this.roomId = roomId;
     this.deviceId = deviceId;
+    this.endpointHost = endpointHost;
     this.vaultDir = vaultDir;
     this.runtimeMode = runtimeMode;
     this.heartbeatIntervalMs = heartbeatIntervalMs;
     this.heartbeatRequestTimeoutMs = heartbeatRequestTimeoutMs;
     this.failsafeTimeoutMs = failsafeTimeoutMs;
+    this.useBinaryUpload = Boolean(useBinaryUpload);
 
     this.token = null;
     this.deviceSecret = null;
@@ -123,27 +128,73 @@ class StudentAgent {
     writeFileDurableSync(this.queueFile, JSON.stringify(items, null, 2));
   }
 
-  async apiCall(method, apiPath, body = null, { timeoutMs = 4000 } = {}) {
+  requestRaw(method, apiPath, { headers = {}, bodyBuffer = null, timeoutMs = 8000 } = {}) {
     if (this.simulatedNetworkDown) {
-      throw new Error("LAN_OFFLINE_SIMULATED");
+      return Promise.reject(new Error("LAN_OFFLINE_SIMULATED"));
     }
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    timer.unref();
-    try {
-      const headers = { "Content-Type": "application/json" };
-      if (this.token) headers.Authorization = `Bearer ${this.token}`;
-      const res = await fetch(`${this.hubUrl}${apiPath}`, {
+    return new Promise((resolve, reject) => {
+      const u = new URL(`${this.hubUrl}${apiPath}`);
+      const transport = u.protocol === "https:" ? https : http;
+      const reqHeaders = { ...headers };
+      if (this.token && !reqHeaders.Authorization) {
+        reqHeaders.Authorization = `Bearer ${this.token}`;
+      }
+      if (bodyBuffer) {
+        reqHeaders["Content-Length"] = bodyBuffer.length;
+      }
+
+      const options = {
+        protocol: u.protocol,
+        hostname: u.hostname,
+        port: u.port,
+        path: u.pathname + u.search,
         method,
-        headers,
-        body: body ? JSON.stringify(body) : undefined,
-        signal: controller.signal
+        headers: reqHeaders,
+        timeout: timeoutMs
+      };
+      if (u.protocol === "https:") {
+        options.rejectUnauthorized = true;
+        if (this.caCertPem) options.ca = this.caCertPem;
+      }
+
+      const req = transport.request(options, (res) => {
+        const chunks = [];
+        res.on("data", (c) => chunks.push(c));
+        res.on("end", () => {
+          const buf = Buffer.concat(chunks);
+          resolve({
+            status: res.statusCode,
+            ok: res.statusCode >= 200 && res.statusCode < 300,
+            headers: res.headers,
+            buffer: buf
+          });
+        });
       });
-      const data = await res.json().catch(() => ({}));
-      return { status: res.status, ok: res.ok, data };
-    } finally {
-      clearTimeout(timer);
+
+      req.on("timeout", () => {
+        req.destroy(new Error("REQUEST_TIMEOUT"));
+      });
+      req.on("error", reject);
+
+      if (bodyBuffer) req.write(bodyBuffer);
+      req.end();
+    });
+  }
+
+  async apiCall(method, apiPath, body = null, { timeoutMs = 4000 } = {}) {
+    const bodyBuffer = body !== null ? Buffer.from(JSON.stringify(body), "utf8") : null;
+    const raw = await this.requestRaw(method, apiPath, {
+      headers: { "Content-Type": "application/json" },
+      bodyBuffer,
+      timeoutMs
+    });
+    let data = {};
+    try {
+      data = raw.buffer.length ? JSON.parse(raw.buffer.toString("utf8")) : {};
+    } catch {
+      data = {};
     }
+    return { status: raw.status, ok: raw.ok, data };
   }
 
   async enroll(enrollmentCode) {
@@ -151,7 +202,8 @@ class StudentAgent {
       room_id: this.roomId,
       device_id: this.deviceId,
       enrollment_code: enrollmentCode,
-      agent_version: "0.1.1-m1",
+      endpoint_host: this.endpointHost,
+      agent_version: "0.2.0-m2",
       runtime_mode: this.runtimeMode
     });
     if (!res.ok) {
@@ -179,46 +231,51 @@ class StudentAgent {
   connectSse() {
     if (this.sseReq || !this.token || this.simulatedNetworkDown || this.authRevoked) return;
     const u = new URL(`${this.hubUrl}/api/v1/rooms/${encodeURIComponent(this.roomId)}/events`);
-    const req = http.get(
-      {
-        hostname: u.hostname,
-        port: u.port,
-        path: u.pathname + u.search,
-        headers: { Authorization: `Bearer ${this.token}` }
-      },
-      (res) => {
-        if (res.statusCode === 401 || res.statusCode === 403) {
-          this.authRevoked = true;
-          this.sseConnected = false;
-          this.sseClosedCount += 1;
-          this.sseReq = null;
-          this.triggerLocalFailsafe(`sse_auth_denied_${res.statusCode}`);
-          res.resume();
-          return;
-        }
-        this.sseConnected = true;
-        let buffer = "";
-        res.setEncoding("utf8");
-        res.on("data", (chunk) => {
-          if (this.simulatedNetworkDown) return;
-          this.lastHubContactMs = Date.now();
-          buffer += chunk;
-          let idx;
-          while ((idx = buffer.indexOf("\n\n")) !== -1) {
-            const rawEvent = buffer.slice(0, idx);
-            buffer = buffer.slice(idx + 2);
-            this.handleRawSseEvent(rawEvent);
-          }
-        });
-        const onClosed = () => {
-          this.sseConnected = false;
-          this.sseClosedCount += 1;
-          this.sseReq = null;
-        };
-        res.on("end", onClosed);
-        res.on("close", onClosed);
+    const transport = u.protocol === "https:" ? https : http;
+    const options = {
+      protocol: u.protocol,
+      hostname: u.hostname,
+      port: u.port,
+      path: u.pathname + u.search,
+      headers: { Authorization: `Bearer ${this.token}` }
+    };
+    if (u.protocol === "https:") {
+      options.rejectUnauthorized = true;
+      if (this.caCertPem) options.ca = this.caCertPem;
+    }
+
+    const req = transport.get(options, (res) => {
+      if (res.statusCode === 401 || res.statusCode === 403) {
+        this.authRevoked = true;
+        this.sseConnected = false;
+        this.sseClosedCount += 1;
+        this.sseReq = null;
+        this.triggerLocalFailsafe(`sse_auth_denied_${res.statusCode}`);
+        res.resume();
+        return;
       }
-    );
+      this.sseConnected = true;
+      let buffer = "";
+      res.setEncoding("utf8");
+      res.on("data", (chunk) => {
+        if (this.simulatedNetworkDown) return;
+        this.lastHubContactMs = Date.now();
+        buffer += chunk;
+        let idx;
+        while ((idx = buffer.indexOf("\n\n")) !== -1) {
+          const rawEvent = buffer.slice(0, idx);
+          buffer = buffer.slice(idx + 2);
+          this.handleRawSseEvent(rawEvent);
+        }
+      });
+      const onClosed = () => {
+        this.sseConnected = false;
+        this.sseClosedCount += 1;
+        this.sseReq = null;
+      };
+      res.on("end", onClosed);
+      res.on("close", onClosed);
+    });
     req.on("error", () => {
       this.sseConnected = false;
       this.sseReq = null;
@@ -270,7 +327,7 @@ class StudentAgent {
   async applyCommand(cmd) {
     const incomingVer = typeof cmd.state_version === "number" ? cmd.state_version : null;
     if (incomingVer !== null && incomingVer < this.appliedStateVersion) {
-      return; // Ignore stale out-of-order command
+      return;
     }
 
     const action = cmd.action;
@@ -306,7 +363,6 @@ class StudentAgent {
       at: new Date().toISOString()
     });
 
-    // Send explicit Command ACK back to Hub so desired vs reported state stays synchronized
     if (cmd.command_id && !this.simulatedNetworkDown && !this.authRevoked) {
       try {
         await this.apiCall(
@@ -319,13 +375,23 @@ class StudentAgent {
           }
         );
       } catch {
-        // Reconciled via next heartbeat if transient drop
+        // Reconciled via next heartbeat
       }
     }
   }
 
   async handleIncomingPackage(pkg) {
-    const buf = Buffer.from(String(pkg.content_base64 || ""), "base64");
+    let buf;
+    if (pkg.content_base64) {
+      buf = Buffer.from(String(pkg.content_base64), "base64");
+    } else if (pkg.download_url) {
+      const dl = await this.requestRaw("GET", pkg.download_url, { timeoutMs: 15_000 });
+      if (!dl.ok) return;
+      buf = dl.buffer;
+    } else {
+      return;
+    }
+
     const actualChecksum = sha256Hex(buf);
     const verified = actualChecksum === pkg.checksum_sha256;
     if (verified) {
@@ -336,6 +402,7 @@ class StudentAgent {
         session_id: pkg.session_id || this.currentSessionId,
         filename: pkg.filename,
         path: targetPath,
+        size_bytes: buf.length,
         checksum_sha256: actualChecksum,
         verified: true
       });
@@ -347,10 +414,6 @@ class StudentAgent {
     });
   }
 
-  /**
-   * Saves student work to local disk FIRST (offline-safe, atomic), enqueues for
-   * idempotent submission, and tries immediate delivery if online.
-   */
   async saveAndSubmitWork({ packageId, sessionId = null, filename, contentBuffer, clientSubmissionId = null }) {
     const buf = Buffer.isBuffer(contentBuffer) ? contentBuffer : Buffer.from(String(contentBuffer), "utf8");
     const checksum = sha256Hex(buf);
@@ -384,11 +447,6 @@ class StudentAgent {
     };
   }
 
-  /**
-   * Serialized, durable-receipt-gated queue flush:
-   * - Concurrent calls share the active flush cycle safely (no race on offline-queue.json).
-   * - ONLY removes an entry after Hub returns durable: true + receipt_id + matching SHA-256.
-   */
   async flushOfflineQueue() {
     if (this._flushPromise) {
       return this._flushPromise;
@@ -397,6 +455,44 @@ class StudentAgent {
       this._flushPromise = null;
     });
     return this._flushPromise;
+  }
+
+  async _uploadQueueItem(item, buf) {
+    if (this.useBinaryUpload) {
+      const raw = await this.requestRaw("POST", `/api/v1/rooms/${encodeURIComponent(this.roomId)}/submissions/binary`, {
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "X-Client-Submission-Id": item.client_submission_id,
+          "X-Package-Id": item.package_id,
+          "X-Session-Id": item.session_id || this.currentSessionId || "",
+          "X-Device-Id": this.deviceId,
+          "X-Filename": encodeURIComponent(item.filename),
+          "X-Checksum-SHA256": item.checksum_sha256,
+          "X-Saved-Locally-At": item.saved_locally_at,
+          "X-Offline-Retry-Count": String(item.retry_count)
+        },
+        bodyBuffer: buf,
+        timeoutMs: 15_000
+      });
+      let data = {};
+      try {
+        data = raw.buffer.length ? JSON.parse(raw.buffer.toString("utf8")) : {};
+      } catch {
+        data = {};
+      }
+      return { status: raw.status, ok: raw.ok, data };
+    }
+    return this.apiCall("POST", `/api/v1/rooms/${encodeURIComponent(this.roomId)}/submissions`, {
+      client_submission_id: item.client_submission_id,
+      package_id: item.package_id,
+      session_id: item.session_id || this.currentSessionId,
+      device_id: this.deviceId,
+      filename: item.filename,
+      checksum_sha256: item.checksum_sha256,
+      content_base64: buf.toString("base64"),
+      saved_locally_at: item.saved_locally_at,
+      offline_retry_count: item.retry_count
+    });
   }
 
   async _doFlushOfflineQueue() {
@@ -410,17 +506,7 @@ class StudentAgent {
     for (const item of initialQueue) {
       try {
         const buf = fs.readFileSync(item.local_path);
-        const res = await this.apiCall("POST", `/api/v1/rooms/${encodeURIComponent(this.roomId)}/submissions`, {
-          client_submission_id: item.client_submission_id,
-          package_id: item.package_id,
-          session_id: item.session_id || this.currentSessionId,
-          device_id: this.deviceId,
-          filename: item.filename,
-          checksum_sha256: item.checksum_sha256,
-          content_base64: buf.toString("base64"),
-          saved_locally_at: item.saved_locally_at,
-          offline_retry_count: item.retry_count
-        });
+        const res = await this._uploadQueueItem(item, buf);
         const durableOk =
           res.ok &&
           res.data &&
@@ -439,7 +525,6 @@ class StudentAgent {
       }
     }
 
-    // Re-read current queue before writing so items added concurrently during flush are preserved!
     const latestQueue = this.readQueue();
     const nextQueue = [];
     for (const entry of latestQueue) {
@@ -505,7 +590,6 @@ class StudentAgent {
           this.screenShareBanner = null;
           this.screenShareState = "idle";
         }
-        // Reconcile if Hub has a newer desired_state_version than agent applied
         if (
           typeof res.data.desired_state_version === "number" &&
           res.data.desired_state_version > this.appliedStateVersion &&

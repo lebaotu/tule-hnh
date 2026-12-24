@@ -1,0 +1,78 @@
+{
+  "schema": "tram-phong-tin-loadtest-large-v2",
+  "generated_at": "2026-12-24T15:34:15.631Z",
+  "environment": {
+    "os": "Linux 6.18.65 (x64)",
+    "node": "v22.23.5",
+    "cpu_cores": 4,
+    "transport": "HTTPS TLS 1.2/1.3 (Internal Room CA verified) trên loopback 127.0.0.1",
+    "client_mode": "40 simulated_load_client (MÔ PHỎNG tải, không chạy trên switch vật lý)"
+  },
+  "workload": {
+    "clients": 40,
+    "package_sb3_size_mb": 2,
+    "total_egress_download_mb": 80,
+    "submission_sb3_size_mb": 1,
+    "total_ingress_durable_mb": 40
+  },
+  "verification": {
+    "downloads_sha256_verified": 40,
+    "durable_submissions_verified": 40,
+    "duplicate_retries_deduplicated": 40,
+    "all_passed": true
+  },
+  "latency": {
+    "package_2mb_download_40_tls": {
+      "count": 40,
+      "avg_ms": 1802.42,
+      "p50_ms": 1536.25,
+      "p95_ms": 3637.86,
+      "p99_ms": 3742.97,
+      "max_ms": 3742.97
+    },
+    "submission_1mb_durable_40_tls": {
+      "count": 40,
+      "avg_ms": 2524.31,
+      "p50_ms": 2524.49,
+      "p95_ms": 2525.67,
+      "p99_ms": 2527.25,
+      "max_ms": 2527.25
+    },
+    "idempotent_retry_1mb_40_tls": {
+      "count": 40,
+      "avg_ms": 318.66,
+      "p50_ms": 320.48,
+      "p95_ms": 320.92,
+      "p99_ms": 321.09,
+      "max_ms": 321.09
+    }
+  },
+  "throughput_loopback": {
+    "download_80mb_wall_ms": 3774.84,
+    "download_mb_per_sec": 21.19,
+    "upload_durable_40mb_wall_ms": 2533.77,
+    "upload_durable_mb_per_sec": 15.79
+  },
+  "school_lan_bandwidth_projection": {
+    "note": "Ước tính lý thuyết cho phòng Tin 40 máy (hiệu suất thực tế ~75% băng thông dây); cần xác nhận lại khi đo trên switch thật của trường.",
+    "fast_ethernet_100mbps_teacher_uplink": {
+      "effective_mb_per_sec": 9.4,
+      "distribute_2mb_to_40_pcs_est_sec": 8.5,
+      "collect_1mb_from_40_pcs_est_sec": 4.3,
+      "distribute_10mb_to_40_pcs_est_sec": 42.6,
+      "recommendation": "Nếu uplink máy GV là 100 Mbps, nên giữ tệp SB3 <= 5 MB hoặc phát theo từng tổ để tránh nghẽn khi đồng thời chiếu Veyon."
+    },
+    "gigabit_1000mbps_teacher_uplink": {
+      "effective_mb_per_sec": 94,
+      "distribute_2mb_to_40_pcs_est_sec": 0.85,
+      "collect_1mb_from_40_pcs_est_sec": 0.43,
+      "distribute_10mb_to_40_pcs_est_sec": 4.3,
+      "recommendation": "Với uplink máy GV 1 Gbps, phân phối/thu 40 máy gói 2–10 MB hoàn tất trong vài giây và dư băng thông cho chiếu màn hình Veyon."
+    }
+  },
+  "resources": {
+    "total_wall_ms": 7812.55,
+    "process_cpu_ms": 7198.36,
+    "peak_rss_mb": 461.23
+  }
+}

@@ -191,15 +191,16 @@
       `).join("");
     }
 
-    // Submissions receipt list
+    // Submissions receipt list (with direct verified download button)
     const subList = $("submissionsList");
     if (snap.submissions.length === 0) {
       subList.innerHTML = `<p class="muted">Chưa có bài nộp nào.</p>`;
     } else {
       subList.innerHTML = snap.submissions.slice(0, 12).map((s) => `
         <div class="item-row">
-          <strong>${escapeHtml(s.device_id)}</strong> · ${escapeHtml(s.filename)} · Biên nhận <code>${escapeHtml(s.receipt_id)}</code><br>
-          <code>sha256: ${s.checksum_sha256.slice(0, 16)}…</code> · Thử lại offline: ${s.offline_retry_count}
+          <strong>${escapeHtml(s.device_id)}</strong> · ${escapeHtml(s.filename)} (${s.size_bytes} B) · Biên nhận <code>${escapeHtml(s.receipt_id)}</code>
+          <a href="/api/v1/rooms/${encodeURIComponent(snap.room_id)}/submissions/${encodeURIComponent(s.receipt_id)}/download?token=${encodeURIComponent(state.token || "")}" download="${escapeHtml(s.filename)}" style="margin-left:6px;font-weight:700;color:var(--accent)">Tải tệp</a><br>
+          <code>sha256: ${s.checksum_sha256.slice(0, 16)}…</code> · Bền vững: ${s.durable ? "Đĩa" : "RAM"} · Thử lại offline: ${s.offline_retry_count}
         </div>
       `).join("");
     }
@@ -293,51 +294,109 @@
     }
   }
 
-  async function sha256HexBrowser(str) {
-    const data = new TextEncoder().encode(str);
-    const hashBuf = await crypto.subtle.digest("SHA-256", data);
+  async function sha256HexBytes(arrayBuffer) {
+    const hashBuf = await crypto.subtle.digest("SHA-256", arrayBuffer);
     return [...new Uint8Array(hashBuf)].map((b) => b.toString(16).padStart(2, "0")).join("");
   }
 
-  async function distributeSamplePackage() {
-    const sampleJson = JSON.stringify({
-      project: "scratch-bai-tap-mau-m1",
-      dataset_kind: "synthetic",
-      lesson: "Chuyển động nhân vật Mèo",
-      created_at: new Date().toISOString()
-    }, null, 2);
-    const checksum = await sha256HexBrowser(sampleJson);
-    const b64 = btoa(unescape(encodeURIComponent(sampleJson)));
-    const res = await api("POST", `/api/v1/rooms/${encodeURIComponent(state.roomId)}/packages`, {
-      title: "Gói thực hành Scratch mẫu (JSON)",
-      format: "json",
-      filename: "bai-thuc-hanh-mau.json",
-      content_base64: b64,
-      checksum_sha256: checksum,
-      target_scope: currentTargetScope()
+  async function distributePackageBinaryOrSample() {
+    const fileInput = $("pkgFileInput");
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    let rawBytes;
+    let filename;
+    let format;
+    if (file) {
+      rawBytes = await file.arrayBuffer();
+      filename = file.name;
+      format = filename.toLowerCase().endsWith(".sb3") ? "sb3" : "json";
+    } else {
+      const sampleJson = JSON.stringify({
+        project: "scratch-bai-tap-mau-m2",
+        dataset_kind: "synthetic",
+        lesson: "Chuyển động nhân vật Mèo",
+        created_at: new Date().toISOString()
+      }, null, 2);
+      rawBytes = new TextEncoder().encode(sampleJson).buffer;
+      filename = "bai-thuc-hanh-mau.json";
+      format = "json";
+    }
+
+    const checksum = await sha256HexBytes(rawBytes);
+    const res = await fetch(`/api/v1/rooms/${encodeURIComponent(state.roomId)}/packages/binary`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${state.token}`,
+        "Content-Type": "application/octet-stream",
+        "X-Filename": encodeURIComponent(filename),
+        "X-Title": encodeURIComponent(filename),
+        "X-Format": format,
+        "X-Checksum-SHA256": checksum,
+        "X-Target-Scope-Json": JSON.stringify(currentTargetScope())
+      },
+      body: rawBytes
     });
+    const data = await res.json().catch(() => ({}));
     if (res.ok) {
-      showToast(`Đã phát gói học liệu (SHA-256) tới ${res.data.target_device_ids.length} máy.`);
+      showToast(`Đã phát gói nguyên bytes '${data.filename}' (${data.size_bytes} B, SHA-256) tới ${data.target_device_ids.length} máy.`);
+      if (fileInput) fileInput.value = "";
       await refreshState();
     } else {
-      showToast(res.data.error || "Không phát được gói.");
+      showToast(data.error || "Không phát được gói.");
     }
   }
 
   async function bootstrap() {
+    const health = await api("GET", "/api/v1/health");
+    if (health.ok && health.data.real_auth_enabled) {
+      $("loginModal").classList.remove("hidden");
+      return;
+    }
     const login = await api("POST", "/api/v1/auth/teacher-session", {
       room_id: state.roomId,
       role: "teacher",
       actor_id: "gv-demo-01"
     });
     if (!login.ok) {
-      showToast("Không khởi tạo được phiên LAN Hub.");
+      $("loginModal").classList.remove("hidden");
       return;
     }
     state.token = login.data.token;
     await refreshState();
     connectSse();
   }
+
+  $("btnLoginSubmit").onclick = async () => {
+    const username = $("loginUser").value.trim();
+    const password = $("loginPass").value;
+    const res = await api("POST", "/api/v1/auth/login", { username, password, room_id: state.roomId });
+    if (!res.ok) {
+      $("loginErr").textContent = res.data.error || "Đăng nhập thất bại.";
+      return;
+    }
+    $("loginErr").textContent = "";
+    $("loginPass").value = "";
+    $("loginModal").classList.add("hidden");
+    state.token = res.data.token;
+    await refreshState();
+    connectSse();
+  };
+
+  $("btnGenPairing").onclick = async () => {
+    const devId = $("pairDeviceId").value.trim().toUpperCase();
+    const epHost = $("pairEndpointHost").value.trim() || "127.0.0.1";
+    const res = await api("POST", "/api/v1/auth/enrollment-code", {
+      room_id: state.roomId,
+      device_id: devId,
+      endpoint_host: epHost
+    });
+    if (res.ok) {
+      $("pairingResult").textContent = `Mã ghép 1 lần cho ${res.data.device_id} (${res.data.endpoint_host}): ${res.data.enrollment_code}`;
+      showToast(`Đã cấp mã ghép 1 lần cho ${res.data.device_id}.`);
+      await refreshState();
+    } else {
+      showToast(res.data.error || "Không cấp được mã ghép.");
+    }
+  };
 
   // Bind UI controls
   $("roomSelect").onchange = async (e) => {
@@ -394,6 +453,8 @@
     if (res.ok) {
       showToast("Đã bật chiếu GV minh bạch (có cờ hiển thị trên máy HS).");
       await refreshState();
+    } else {
+      showToast(res.data.error || "Không bật được chia sẻ.");
     }
   };
   $("btnStopShareNow").onclick = async () => {
@@ -416,7 +477,7 @@
     $("confirmBox").classList.add("hidden");
   };
 
-  $("btnDistributePkg").onclick = distributeSamplePackage;
+  $("btnDistributePkg").onclick = distributePackageBinaryOrSample;
   $("btnExportBridge").onclick = async () => {
     const res = await api("POST", `/api/v1/rooms/${encodeURIComponent(state.roomId)}/bridges/export`, {
       target: "mach-ngoc"

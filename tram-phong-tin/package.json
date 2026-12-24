@@ -1,16 +1,19 @@
 {
   "name": "tram-phong-tin",
-  "version": "0.1.0-m1",
+  "version": "0.2.0-m2",
   "private": true,
-  "description": "Trạm Điều Hành Phòng Tin — M0/M1 POC lõi LAN-first, không phụ thuộc thư viện runtime ngoài (Node.js 22+).",
+  "description": "Trạm Điều Hành Phòng Tin — M2 bản kỹ thuật LAN có xác thực GV thật, TLS nội bộ, Veyon GPLv2 adapter, bộ cài thử Windows 10/11 và truyền tệp SB3/JSON nguyên bytes (Node.js 20/22+, 0 thư viện runtime ngoài).",
   "engines": {
     "node": ">=20.0.0"
   },
   "scripts": {
     "start": "node src/server/index.js",
     "demo": "node scripts/demo-poc.js",
-    "test": "node --test tests/core.test.js tests/hardening.test.js",
+    "test": "node --test tests/core.test.js tests/hardening.test.js tests/m2.test.js",
+    "test:m1": "node --test tests/core.test.js tests/hardening.test.js",
+    "test:m2": "node --test tests/m2.test.js",
     "loadtest": "node scripts/loadtest-40.js",
+    "loadtest:large": "node scripts/loadtest-40-large.js",
     "probe:veyon": "node scripts/probe-veyon.js"
   }
 }

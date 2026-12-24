@@ -96,6 +96,32 @@ function redactSecrets(value, depth = 0) {
   return out;
 }
 
+function hashPassword(password) {
+  const pw = String(password || "");
+  if (pw.length < 8) {
+    throw new Error("Mật khẩu giáo viên/quản trị phải dài tối thiểu 8 ký tự.");
+  }
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(pw, salt, 64, { N: 16384, r: 8, p: 1 }).toString("hex");
+  return `scrypt$16384$8$1$${salt}$${derived}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (typeof password !== "string" || typeof storedHash !== "string") return false;
+  const parts = storedHash.split("$");
+  if (parts.length !== 6 || parts[0] !== "scrypt") return false;
+  const N = Number(parts[1]);
+  const r = Number(parts[2]);
+  const p = Number(parts[3]);
+  const salt = parts[4];
+  const expectedHex = parts[5];
+  if (!Number.isFinite(N) || !Number.isFinite(r) || !Number.isFinite(p) || !salt || !expectedHex) return false;
+  const actual = crypto.scryptSync(password, salt, 64, { N, r, p });
+  const expected = Buffer.from(expectedHex, "hex");
+  if (actual.length !== expected.length) return false;
+  return crypto.timingSafeEqual(actual, expected);
+}
+
 module.exports = {
   sha256Hex,
   randomId,
@@ -103,5 +129,7 @@ module.exports = {
   signToken,
   verifyToken,
   redactSecrets,
-  scrubString
+  scrubString,
+  hashPassword,
+  verifyPassword
 };
