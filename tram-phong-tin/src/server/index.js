@@ -13,12 +13,14 @@ async function main() {
     ? new VeyonCliAdapter({ dryRun: true })
     : new MockControlAdapter();
 
-  const auditFilePath = path.resolve(__dirname, "../../.runtime/audit.jsonl");
-  const hub = new LanHubServer({ host, port, adapter, auditFilePath });
+  const runtimeRoot = path.resolve(__dirname, "../../.runtime");
+  const auditFilePath = path.join(runtimeRoot, "audit.jsonl");
+  const storageDir = path.join(runtimeRoot, "hub-data");
+  const hub = new LanHubServer({ host, port, adapter, auditFilePath, storageDir, datasetKind: "synthetic" });
   const info = await hub.start();
   console.log(`[LAN-HUB] Đang chạy tại ${info.url}`);
   console.log(`[LAN-HUB] Adapter: ${adapter.describe().badge}`);
-  console.log(`[LAN-HUB] Dữ liệu: synthetic (MẪU) · Nhật ký đã lọc bí mật: ${auditFilePath}`);
+  console.log(`[LAN-HUB] Kho bền vững: ${storageDir} · Nhật ký đã lọc bí mật: ${auditFilePath}`);
 
   process.on("SIGINT", async () => {
     await hub.stop();

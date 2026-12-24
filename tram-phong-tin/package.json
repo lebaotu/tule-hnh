@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node src/server/index.js",
     "demo": "node scripts/demo-poc.js",
-    "test": "node --test tests/core.test.js",
+    "test": "node --test tests/core.test.js tests/hardening.test.js",
     "loadtest": "node scripts/loadtest-40.js",
     "probe:veyon": "node scripts/probe-veyon.js"
   }

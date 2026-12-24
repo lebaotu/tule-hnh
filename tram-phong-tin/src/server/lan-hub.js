@@ -20,10 +20,27 @@ const MIME_TYPES = {
   ".svg": "image/svg+xml"
 };
 
-function isSafeLanBindHost(host) {
-  if (host === "127.0.0.1" || host === "::1" || host === "localhost") return true;
-  if (process.env.ALLOW_LAN_BIND === "1") {
-    return /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
+function isLoopbackHost(host) {
+  return host === "127.0.0.1" || host === "::1" || host === "localhost";
+}
+
+function isLoopbackRemoteAddress(addr) {
+  if (!addr) return false;
+  return addr === "127.0.0.1" || addr === "::1" || addr === "::ffff:127.0.0.1";
+}
+
+/**
+ * M1 security boundary:
+ * - Loopback (127.0.0.1 / ::1 / localhost) is allowed for isolated POC testing.
+ * - Real LAN RFC1918 binding is BLOCKED until BOTH TLS (tlsConfig) AND real authentication
+ *   (realAuthEnabled) are configured (M2 gate).
+ * - Public / WAN / 0.0.0.0 binding is ALWAYS rejected.
+ */
+function isSafeLanBindHost(host, { tlsConfig = null, realAuthEnabled = false } = {}) {
+  if (isLoopbackHost(host)) return true;
+  const isRfc1918 = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(String(host || ""));
+  if (isRfc1918 && tlsConfig && realAuthEnabled) {
+    return true;
   }
   return false;
 }
@@ -79,25 +96,31 @@ class LanHubServer {
     port = 0,
     adapter = null,
     auditFilePath = null,
+    storageDir = null,
+    signingSecret = null,
     heartbeatTimeoutMs = 8000,
     watchdogIntervalMs = 1000,
-    datasetKind = "synthetic"
+    datasetKind = "synthetic",
+    tlsConfig = null,
+    realAuthEnabled = false
   } = {}) {
-    if (!isSafeLanBindHost(host)) {
+    if (!isSafeLanBindHost(host, { tlsConfig, realAuthEnabled })) {
       throw new Error(
-        `Chặn bind địa chỉ không an toàn '${host}'. Chỉ cho phép 127.0.0.1 (hoặc LAN RFC1918 khi đặt ALLOW_LAN_BIND=1). Không mở cổng điều khiển ra Internet.`
+        `Chặn bind địa chỉ '${host}'. Mốc M1 chỉ cho phép loopback (127.0.0.1); chưa cho mở LAN thực trước khi có xác thực thật và TLS/mTLS.`
       );
     }
     this.host = host;
     this.port = port;
+    this.tlsConfig = tlsConfig;
+    this.realAuthEnabled = Boolean(realAuthEnabled);
     this.adapter = adapter || new MockControlAdapter();
-    this.auth = new AuthManager();
-    this.store = new ClassroomStore({ datasetKind });
+    this.auth = new AuthManager({ signingSecret });
+    this.store = new ClassroomStore({ datasetKind, storageDir });
     this.audit = new AuditLogger({ filePath: auditFilePath });
     this.heartbeatTimeoutMs = heartbeatTimeoutMs;
     this.watchdogIntervalMs = watchdogIntervalMs;
 
-    this.sseClients = new Set(); // { res, roomId, role, deviceId }
+    this.sseClients = new Set(); // { req, res, roomId, role, deviceId, jti, sessionId }
     this.server = http.createServer((req, res) => this.handleRequest(req, res));
     this.watchdogTimer = null;
   }
@@ -118,46 +141,83 @@ class LanHubServer {
     }
   }
 
-  runWatchdogTick() {
+  /**
+   * Immediately closes and tears down active SSE connections matching a revoked jti,
+   * revoked (roomId, deviceId), or superseded sessionId.
+   */
+  closeMatchingSseClients({ jti = null, roomId = null, deviceId = null, oldSessionId = null, reason = "revoked" }) {
+    let closedCount = 0;
+    for (const client of [...this.sseClients]) {
+      const matchJti = jti && client.jti === jti;
+      const matchDevice = roomId && deviceId && client.roomId === roomId && client.deviceId === deviceId;
+      const matchOldSession =
+        roomId && oldSessionId && client.roomId === roomId && client.role !== "student" && client.sessionId === oldSessionId;
+
+      if (matchJti || matchDevice || matchOldSession) {
+        try {
+          client.res.write(`event: revoked\ndata: ${JSON.stringify({ reason })}\n\n`);
+          client.res.end();
+        } catch {
+          // ignore
+        }
+        try {
+          if (client.res.socket && !client.res.socket.destroyed) {
+            client.res.socket.destroy();
+          }
+        } catch {
+          // ignore
+        }
+        this.sseClients.delete(client);
+        closedCount += 1;
+      }
+    }
+    return closedCount;
+  }
+
+  async runWatchdogTick() {
     const now = Date.now();
     for (const room of this.store.rooms.values()) {
       let changed = false;
+      const timedOutDevices = [];
       for (const dev of room.devices.values()) {
         if (dev.status === "online" && dev.last_seen_ms > 0 && now - dev.last_seen_ms > this.heartbeatTimeoutMs) {
           dev.status = "offline";
           changed = true;
-          if (dev.lock_state !== "unlocked" || dev.focus_mode) {
-            dev.lock_state = "unlocked";
-            dev.focus_mode = false;
-            this.audit.record({
-              roomId: room.room_id,
-              sessionId: room.session.session_id,
-              actorRole: "system",
-              actorId: "watchdog",
-              action: "failsafe_unlock_disconnect",
-              targets: [dev.device_id],
-              outcome: "failsafe_triggered",
-              adapterMode: this.adapter.describe().mode,
-              detail: `Tự động mở khóa fail-safe cho ${dev.device_id} do quá hạn heartbeat (${this.heartbeatTimeoutMs}ms).`
-            });
-          }
+          timedOutDevices.push(dev.device_id);
         }
       }
-      // Auto-expire transparent screenshare sessions
-      if (room.screenshare.active && room.screenshare.expires_at && now > Date.parse(room.screenshare.expires_at)) {
-        room.screenshare = {
-          active: false,
-          mode: null,
-          source_device_id: null,
-          targets: [],
-          banner_text: null,
-          started_at: null,
-          expires_at: null
-        };
-        for (const dev of room.devices.values()) {
-          dev.screen_share_state = "idle";
-          dev.screen_share_banner = null;
+
+      if (timedOutDevices.length > 0) {
+        const rel = this.store.releaseSafetyState(room, timedOutDevices);
+        if (rel.affected.length > 0) {
+          await this.adapter.executeAction({
+            action: "unlock",
+            targets: rel.affected,
+            params: { reason: "heartbeat_timeout_failsafe" }
+          });
+          await this.adapter.executeAction({
+            action: "stop_share",
+            targets: rel.affected,
+            params: { reason: "heartbeat_timeout_failsafe" }
+          });
+          this.audit.record({
+            roomId: room.room_id,
+            sessionId: room.session.session_id,
+            actorRole: "system",
+            actorId: "watchdog",
+            action: "failsafe_release_disconnect",
+            targets: rel.affected,
+            outcome: "failsafe_triggered",
+            adapterMode: this.adapter.describe().mode,
+            detail: `Tự động mở khóa, bỏ focus & dừng chia sẻ cho ${rel.affected.join(", ")} do quá hạn heartbeat (${this.heartbeatTimeoutMs}ms).`
+          });
         }
+      }
+
+      if (room.screenshare.active && room.screenshare.expires_at && now > Date.parse(room.screenshare.expires_at)) {
+        const prevTargets = [...room.screenshare.targets];
+        this.store.releaseSafetyState(room, prevTargets);
+        await this.adapter.executeAction({ action: "stop_share", targets: prevTargets });
         changed = true;
         this.broadcastEvent(room.room_id, "screenshare_stopped", { reason: "ttl_expired" });
       }
@@ -173,7 +233,9 @@ class LanHubServer {
       this.server.listen(this.port, this.host, () => {
         const addr = this.server.address();
         this.port = addr.port;
-        this.watchdogTimer = setInterval(() => this.runWatchdogTick(), this.watchdogIntervalMs);
+        this.watchdogTimer = setInterval(() => {
+          this.runWatchdogTick().catch(() => {});
+        }, this.watchdogIntervalMs);
         this.watchdogTimer.unref();
         resolve({ host: this.host, port: this.port, url: `http://${this.host}:${this.port}` });
       });
@@ -185,9 +247,10 @@ class LanHubServer {
       clearInterval(this.watchdogTimer);
       this.watchdogTimer = null;
     }
-    for (const client of this.sseClients) {
+    for (const client of [...this.sseClients]) {
       try {
         client.res.end();
+        if (client.res.socket && !client.res.socket.destroyed) client.res.socket.destroy();
       } catch {
         // ignore
       }
@@ -198,7 +261,11 @@ class LanHubServer {
     });
   }
 
-  requireAuth(req, res, { roles = ["teacher", "admin", "student"], roomId = null, deviceId = null } = {}) {
+  requireAuth(
+    req,
+    res,
+    { roles = ["teacher", "admin", "student"], roomId = null, deviceId = null, requireSessionMatch = false } = {}
+  ) {
     let authHeader = req.headers.authorization;
     if (!authHeader) {
       const parsed = new URL(req.url, `http://${this.host}:${this.port}`);
@@ -248,6 +315,23 @@ class LanHubServer {
       sendJson(res, 403, { error: "Truy cập ngoài phạm vi phòng được cấp quyền (cross-room denied)." });
       return null;
     }
+    if (requireSessionMatch && roomId && p.role === "teacher") {
+      const room = this.store.getRoom(roomId);
+      if (room && p.session_id !== room.session.session_id) {
+        this.audit.record({
+          roomId,
+          sessionId: p.session_id || null,
+          actorRole: p.role,
+          actorId: p.actor_id,
+          action: `${req.method} ${req.url.split("?")[0]}`,
+          outcome: "denied",
+          adapterMode: "CORE_LAN",
+          detail: `Chặn token phiên cũ: token thuộc '${p.session_id}', phiên hiện tại '${room.session.session_id}'.`
+        });
+        sendJson(res, 403, { error: "Token thuộc phiên học khác/đã kết thúc (session scope mismatch)." });
+        return null;
+      }
+    }
     if (deviceId && p.role === "student" && p.device_id !== deviceId) {
       this.audit.record({
         roomId: roomId || p.room_id,
@@ -286,7 +370,6 @@ class LanHubServer {
     const pathname = parsed.pathname;
 
     try {
-      // Static Teacher Console UI
       if (req.method === "GET" && !pathname.startsWith("/api/")) {
         return this.serveConsoleStatic(req, res, pathname);
       }
@@ -296,15 +379,34 @@ class LanHubServer {
         return sendJson(res, 200, {
           ok: true,
           service: "tram-phong-tin-lan-hub",
-          version: "0.1.0-m1",
+          version: "0.1.1-m1",
           dataset_kind: this.store.datasetKind,
           bind_host: this.host,
+          durable_storage: Boolean(this.store.storageDir),
           adapter: this.adapter.describe()
         });
       }
 
-      // 2. Local M1 POC teacher/admin bootstrap session (synthetic loopback only)
+      // 2. Sample bootstrap session — STRICTLY restricted to loopback + synthetic ONLY!
       if (req.method === "POST" && pathname === "/api/v1/auth/teacher-session") {
+        const remoteOk = isLoopbackRemoteAddress(req.socket && req.socket.remoteAddress);
+        const hostOk = isLoopbackHost(this.host);
+        const syntheticOk = this.store.datasetKind === "synthetic";
+        if (!remoteOk || !hostOk || !syntheticOk) {
+          this.audit.record({
+            roomId: "ROOM-DEMO-01",
+            actorRole: "system",
+            actorId: "bootstrap-guard",
+            action: "teacher_session_bootstrap",
+            outcome: "denied",
+            adapterMode: "CORE_LAN",
+            detail: `Chặn bootstrap mẫu: yêu cầu bắt buộc loopback + synthetic (hostOk=${hostOk}, remoteOk=${remoteOk}, syntheticOk=${syntheticOk}).`
+          });
+          return sendJson(res, 403, {
+            error: "Bootstrap mẫu chỉ được phép trên loopback (127.0.0.1) với dữ liệu synthetic."
+          });
+        }
+
         const body = await readJsonBody(req);
         const roomId = body.room_id || "ROOM-DEMO-01";
         const room = this.store.getRoom(roomId);
@@ -325,7 +427,7 @@ class LanHubServer {
           action: "teacher_session_login",
           outcome: "allowed",
           adapterMode: "CORE_LAN",
-          detail: "Khởi tạo phiên điều hành cục bộ M1 (dữ liệu mẫu).",
+          detail: "Khởi tạo phiên điều hành cục bộ M1 (loopback + synthetic).",
           meta: { token: signed.token, password: body.password || null }
         });
         return sendJson(res, 200, {
@@ -343,7 +445,7 @@ class LanHubServer {
       if (req.method === "POST" && pathname === "/api/v1/auth/enrollment-code") {
         const body = await readJsonBody(req);
         const roomId = body.room_id || "ROOM-DEMO-01";
-        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
         const room = this.store.getRoom(roomId);
         if (!room || !room.devices.has(body.device_id)) {
@@ -372,7 +474,7 @@ class LanHubServer {
           roomId: body.room_id,
           deviceId: body.device_id,
           enrollmentCode: body.enrollment_code,
-          agentVersion: body.agent_version || "0.1.0-m1",
+          agentVersion: body.agent_version || "0.1.1-m1",
           runtimeMode: body.runtime_mode || "isolated_agent_process"
         });
         if (!result.ok) {
@@ -389,7 +491,7 @@ class LanHubServer {
           return sendJson(res, result.status, { error: result.error });
         }
         this.store.markRegistered(result.room_id, result.device_id, {
-          agentVersion: body.agent_version || "0.1.0-m1",
+          agentVersion: body.agent_version || "0.1.1-m1",
           runtimeMode: body.runtime_mode || "isolated_agent_process"
         });
         this.audit.record({
@@ -407,19 +509,37 @@ class LanHubServer {
         return sendJson(res, 201, result);
       }
 
-      // 5. Revoke token or device immediately
+      // 5. Revoke token or device immediately + close active SSE streams + safe release
       if (req.method === "POST" && pathname === "/api/v1/auth/revoke") {
         const body = await readJsonBody(req);
         const roomId = body.room_id || "ROOM-DEMO-01";
-        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
         if (body.jti) this.auth.revokeToken(body.jti);
+
+        let safetyReleased = [];
         if (body.device_id) {
           this.auth.revokeDevice(roomId, body.device_id);
           const room = this.store.getRoom(roomId);
-          const dev = room && room.devices.get(body.device_id);
-          if (dev) dev.status = "offline";
+          if (room) {
+            const rel = this.store.releaseSafetyState(room, [body.device_id]);
+            safetyReleased = rel.affected;
+            if (safetyReleased.length > 0) {
+              await this.adapter.executeAction({ action: "unlock", targets: safetyReleased });
+              await this.adapter.executeAction({ action: "stop_share", targets: safetyReleased });
+            }
+            const dev = room.devices.get(body.device_id);
+            if (dev) dev.status = "offline";
+          }
         }
+
+        const closedStreams = this.closeMatchingSseClients({
+          jti: body.jti || null,
+          roomId,
+          deviceId: body.device_id || null,
+          reason: "auth_revoked"
+        });
+
         this.audit.record({
           roomId,
           sessionId: principal.session_id,
@@ -428,10 +548,11 @@ class LanHubServer {
           action: "auth_revoke",
           targets: body.device_id ? [body.device_id] : [],
           outcome: "allowed",
-          adapterMode: "CORE_LAN",
-          detail: `Thu hồi quyền ${body.device_id || body.jti || "phiên"}.`
+          adapterMode: this.adapter.describe().mode,
+          detail: `Thu hồi quyền ${body.device_id || body.jti || "phiên"} (đóng ${closedStreams} luồng SSE, mở khóa/dừng chia sẻ ${safetyReleased.length} máy).`
         });
-        return sendJson(res, 200, { ok: true, revoked: true });
+        this.broadcastEvent(roomId, "state_changed", { reason: "auth_revoke" }, { onlyStaff: true });
+        return sendJson(res, 200, { ok: true, revoked: true, closed_sse_streams: closedStreams, safety_released: safetyReleased });
       }
 
       // Room-scoped routes: /api/v1/rooms/:roomId/...
@@ -446,7 +567,7 @@ class LanHubServer {
 
       // 6. Live room state snapshot
       if (req.method === "GET" && subPath === "/state") {
-        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
         const snapshot = this.store.getRoomSnapshot(roomId, this.adapter.describe(), this.audit.recent(30, roomId));
         return sendJson(res, 200, snapshot);
@@ -454,19 +575,22 @@ class LanHubServer {
 
       // 7. SSE realtime stream (Teacher Console & Student Agents)
       if (req.method === "GET" && subPath === "/events") {
-        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin", "student"], roomId });
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin", "student"], roomId, requireSessionMatch: true });
         if (!principal) return;
         res.writeHead(200, {
           "Content-Type": "text/event-stream; charset=utf-8",
           "Cache-Control": "no-cache, no-transform",
           Connection: "keep-alive"
         });
-        res.write(`event: connected\ndata: ${JSON.stringify({ room_id: roomId, role: principal.role, actor_id: principal.actor_id })}\n\n`);
+        res.write(`event: connected\ndata: ${JSON.stringify({ room_id: roomId, role: principal.role, actor_id: principal.actor_id, session_id: room.session.session_id })}\n\n`);
         const client = {
+          req,
           res,
           roomId,
           role: principal.role,
-          deviceId: principal.device_id || null
+          deviceId: principal.device_id || null,
+          jti: principal.jti,
+          sessionId: principal.session_id || null
         };
         this.sseClients.add(client);
         req.on("close", () => {
@@ -475,46 +599,57 @@ class LanHubServer {
         return;
       }
 
-      // 8. Advance/set Dòng tiết học stage (ket_thuc triggers fail-safe unlock + stop-share)
+      // 8. Advance/set Dòng tiết học stage (ket_thuc triggers full fail-safe unlock + focus off + stop share)
       if (req.method === "POST" && subPath === "/session/stage") {
-        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
         const body = await readJsonBody(req);
         const result = this.store.setLessonStage(roomId, body.stage);
         if (!result.ok) return sendJson(res, 400, { error: result.error });
 
-        if (result.failsafeUnlocked.length > 0) {
+        if (result.failsafeUnlocked.length > 0 || result.stoppedShare) {
+          const releaseTargets = result.failsafeUnlocked.length > 0
+            ? result.failsafeUnlocked
+            : [...room.devices.values()].filter((d) => d.status === "online").map((d) => d.device_id);
           await this.adapter.executeAction({
             action: "unlock",
-            targets: result.failsafeUnlocked,
+            targets: releaseTargets,
             params: { reason: "session_ended_failsafe" }
           });
-          this.broadcastEvent(
-            roomId,
-            "command",
-            {
-              command_id: randomId("cmd"),
-              action: "unlock",
-              reason: "session_ended_failsafe",
-              adapter_mode: this.adapter.describe().mode,
-              simulated: this.adapter.describe().simulated
-            },
-            { onlyDeviceIds: result.failsafeUnlocked }
-          );
+          await this.adapter.executeAction({
+            action: "stop_share",
+            targets: releaseTargets,
+            params: { reason: "session_ended_failsafe" }
+          });
+          for (const devId of releaseTargets) {
+            const dev = room.devices.get(devId);
+            this.broadcastEvent(
+              roomId,
+              "command",
+              {
+                command_id: randomId("cmd"),
+                action: "unlock",
+                state_version: dev ? dev.desired_state_version : 0,
+                reason: "session_ended_failsafe",
+                adapter_mode: this.adapter.describe().mode,
+                simulated: this.adapter.describe().simulated
+              },
+              { onlyDeviceIds: [devId] }
+            );
+          }
+          this.broadcastEvent(roomId, "screenshare_stopped", { reason: "session_ended" });
+          this.broadcastEvent(roomId, "session_ended", { session_id: room.session.session_id });
           this.audit.record({
             roomId,
             sessionId: room.session.session_id,
             actorRole: "system",
             actorId: "session_failsafe",
-            action: "failsafe_unlock_session_end",
-            targets: result.failsafeUnlocked,
+            action: "failsafe_release_session_end",
+            targets: releaseTargets,
             outcome: "failsafe_triggered",
             adapterMode: this.adapter.describe().mode,
-            detail: `Tự động mở khóa fail-safe ${result.failsafeUnlocked.length} máy khi kết thúc tiết học.`
+            detail: `Tự động mở khóa, bỏ focus & dừng chia sẻ cho ${releaseTargets.length} máy khi kết thúc tiết học.`
           });
-        }
-        if (result.stoppedShare) {
-          this.broadcastEvent(roomId, "screenshare_stopped", { reason: "session_ended" });
         }
         this.audit.record({
           roomId,
@@ -530,30 +665,130 @@ class LanHubServer {
         return sendJson(res, 200, result);
       }
 
-      // 9. Student device heartbeat
+      // 8b. Switch / start a brand-new lesson session (full fail-safe release + rotate session scope!)
+      if (req.method === "POST" && subPath === "/session/new") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const switched = this.store.startNewSession(roomId, {
+          className: body.class_name,
+          lessonTitle: body.lesson_title,
+          teacherId: principal.actor_id
+        });
+        if (!switched.ok) return sendJson(res, 400, { error: switched.error });
+
+        const releaseTargets = switched.failsafeUnlocked.length > 0
+          ? switched.failsafeUnlocked
+          : [...room.devices.values()].filter((d) => d.status === "online").map((d) => d.device_id);
+
+        if (releaseTargets.length > 0) {
+          await this.adapter.executeAction({ action: "unlock", targets: releaseTargets, params: { reason: "session_switched" } });
+          await this.adapter.executeAction({ action: "stop_share", targets: releaseTargets, params: { reason: "session_switched" } });
+          for (const devId of releaseTargets) {
+            const dev = room.devices.get(devId);
+            this.broadcastEvent(
+              roomId,
+              "command",
+              {
+                command_id: randomId("cmd"),
+                action: "unlock",
+                state_version: dev ? dev.desired_state_version : 0,
+                reason: "session_switched",
+                adapter_mode: this.adapter.describe().mode,
+                simulated: this.adapter.describe().simulated
+              },
+              { onlyDeviceIds: [devId] }
+            );
+          }
+        }
+        this.broadcastEvent(roomId, "screenshare_stopped", { reason: "session_switched" });
+        this.broadcastEvent(roomId, "session_switched", {
+          previous_session_id: switched.previous_session_id,
+          new_session_id: switched.session.session_id
+        });
+
+        // Close old-session staff SSE connections so stale session viewers cannot keep listening
+        this.closeMatchingSseClients({
+          roomId,
+          oldSessionId: switched.previous_session_id,
+          reason: "session_switched"
+        });
+
+        // Issue a fresh staff token bound to the new session_id
+        const newSigned = this.auth.issueStaffToken({
+          role: principal.role,
+          actorId: principal.actor_id,
+          roomId,
+          sessionId: switched.session.session_id
+        });
+
+        this.audit.record({
+          roomId,
+          sessionId: switched.session.session_id,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "session_switched",
+          targets: releaseTargets,
+          outcome: "allowed",
+          adapterMode: this.adapter.describe().mode,
+          detail: `Chuyển phiên ${switched.previous_session_id} -> ${switched.session.session_id}, tự động mở khóa/bỏ focus/dừng chia sẻ ${releaseTargets.length} máy.`,
+          meta: { token: newSigned.token }
+        });
+
+        return sendJson(res, 200, {
+          ...switched,
+          token: newSigned.token,
+          jti: newSigned.payload.jti
+        });
+      }
+
+      // 9. Student device heartbeat (protected against stale heartbeat overwriting newer state)
       const hbMatch = /^\/devices\/([^/]+)\/heartbeat$/.exec(subPath);
       if (req.method === "POST" && hbMatch) {
         const deviceId = decodeURIComponent(hbMatch[1]);
         const principal = this.requireAuth(req, res, { roles: ["student"], roomId, deviceId });
         if (!principal) return;
         const body = await readJsonBody(req);
-        const dev = this.store.recordHeartbeat(roomId, deviceId, body);
-        if (!dev) return sendJson(res, 404, { error: "Thiết bị không tồn tại." });
+        const rec = this.store.recordHeartbeat(roomId, deviceId, body);
+        if (!rec) return sendJson(res, 404, { error: "Thiết bị không tồn tại." });
+        const { dev, staleStateIgnored } = rec;
         return sendJson(res, 200, {
           ok: true,
           server_time: new Date().toISOString(),
+          session_id: room.session.session_id,
           session_active: room.session.active,
           session_stage: room.session.stage,
-          desired_lock_state: dev.lock_state,
+          desired_state: { ...dev.desired_state },
+          desired_state_version: dev.desired_state_version,
+          applied_state_version: dev.applied_state_version,
+          sync_status: dev.sync_status,
+          stale_state_ignored: staleStateIgnored,
           screenshare: room.screenshare.active && room.screenshare.targets.includes(deviceId)
             ? { active: true, banner_text: room.screenshare.banner_text, mode: room.screenshare.mode }
             : { active: false }
         });
       }
 
+      // 9b. Explicit Command ACK from StudentAgent
+      const cmdAckMatch = /^\/commands\/([^/]+)\/ack$/.exec(subPath);
+      if (req.method === "POST" && cmdAckMatch) {
+        const commandId = decodeURIComponent(cmdAckMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const ackRes = this.store.recordCommandAck(roomId, commandId, principal.device_id, {
+          stateVersion: body.state_version,
+          applied: body.applied !== false,
+          reportedState: body.reported_state || {}
+        });
+        if (!ackRes.ok) return sendJson(res, ackRes.status, { error: ackRes.error });
+        this.broadcastEvent(roomId, "state_changed", { reason: "command_ack", command_id: commandId, device_id: principal.device_id }, { onlyStaff: true });
+        return sendJson(res, 200, ackRes.ack);
+      }
+
       // 10. Step-1 confirmation for bulk lock / power_shutdown / overwrite
       if (req.method === "POST" && subPath === "/commands/confirm") {
-        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
         const body = await readJsonBody(req);
         const targets = this.store.resolveTargets(room, body.target_scope);
@@ -573,7 +808,7 @@ class LanHubServer {
 
       // 11. Dispatch targeted classroom command (single / group / all)
       if (req.method === "POST" && subPath === "/commands") {
-        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
         const body = await readJsonBody(req);
         const action = body.action;
@@ -621,40 +856,47 @@ class LanHubServer {
           params: body.params || {}
         });
 
+        const commandId = randomId("cmd");
         const targetIds = targets.map((d) => d.device_id);
+        const stateVersions = {};
+
         for (const dev of targets) {
-          if (action === "lock") dev.lock_state = "locked_screen";
-          if (action === "unlock") {
-            dev.lock_state = "unlocked";
-            dev.focus_mode = false;
-          }
-          if (action === "focus_on") {
-            dev.focus_mode = true;
-            dev.lock_state = "focus_mode";
-          }
-          if (action === "focus_off") {
-            dev.focus_mode = false;
-            if (dev.lock_state === "focus_mode") dev.lock_state = "unlocked";
-          }
-          if (action === "notice") dev.last_notice = String((body.params && body.params.message) || "").slice(0, 240);
-          if (action === "open_allowed_app") dev.active_app = String((body.params && body.params.app_id) || "scratch-offline");
+          const ver = this.store.applyDesiredMutation(dev, (desired) => {
+            if (action === "lock") desired.lock_state = "locked_screen";
+            if (action === "unlock") {
+              desired.lock_state = "unlocked";
+              desired.focus_mode = false;
+            }
+            if (action === "focus_on") {
+              desired.focus_mode = true;
+              desired.lock_state = "focus_mode";
+            }
+            if (action === "focus_off") {
+              desired.focus_mode = false;
+              if (desired.lock_state === "focus_mode") desired.lock_state = "unlocked";
+            }
+            if (action === "notice") desired.last_notice = String((body.params && body.params.message) || "").slice(0, 240);
+            if (action === "open_allowed_app") desired.active_app = String((body.params && body.params.app_id) || "scratch-offline");
+          });
+          stateVersions[dev.device_id] = ver;
+
+          this.broadcastEvent(
+            roomId,
+            "command",
+            {
+              command_id: commandId,
+              action,
+              state_version: ver,
+              params: body.params || {},
+              targets: [dev.device_id],
+              adapter_mode: adapterRes.mode,
+              simulated: adapterRes.simulated,
+              issued_at: new Date().toISOString()
+            },
+            { onlyDeviceIds: [dev.device_id] }
+          );
         }
 
-        const commandId = randomId("cmd");
-        this.broadcastEvent(
-          roomId,
-          "command",
-          {
-            command_id: commandId,
-            action,
-            params: body.params || {},
-            targets: targetIds,
-            adapter_mode: adapterRes.mode,
-            simulated: adapterRes.simulated,
-            issued_at: new Date().toISOString()
-          },
-          { onlyDeviceIds: targetIds }
-        );
         this.broadcastEvent(roomId, "state_changed", { reason: "command", action, targets: targetIds }, { onlyStaff: true });
 
         this.audit.record({
@@ -674,6 +916,7 @@ class LanHubServer {
           command_id: commandId,
           action,
           targets: targetIds,
+          state_versions: stateVersions,
           adapter_mode: adapterRes.mode,
           simulated: adapterRes.simulated,
           adapter_results: adapterRes.results
@@ -682,10 +925,10 @@ class LanHubServer {
 
       // 12. Transparent screen-share start & immediate stop
       if (req.method === "POST" && subPath === "/screenshare/start") {
-        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
         const body = await readJsonBody(req);
-        const mode = body.mode || "broadcast_teacher"; // broadcast_teacher | broadcast_student | support_view_timed
+        const mode = body.mode || "broadcast_teacher";
         const targets = this.store.resolveTargets(room, body.target_scope || { mode: "all" });
         if (targets.length === 0) return sendJson(res, 400, { error: "Không có máy nhận chia sẻ." });
 
@@ -706,8 +949,10 @@ class LanHubServer {
           expires_at: new Date(now + ttlSec * 1000).toISOString()
         };
         for (const dev of targets) {
-          dev.screen_share_state = mode === "support_view_timed" ? "viewing_by_teacher" : "receiving_broadcast";
-          dev.screen_share_banner = bannerText;
+          this.store.applyDesiredMutation(dev, (d) => {
+            d.screen_share_state = mode === "support_view_timed" ? "viewing_by_teacher" : "receiving_broadcast";
+            d.screen_share_banner = bannerText;
+          });
         }
         const adapterRes = await this.adapter.executeAction({
           action: mode === "support_view_timed" ? "request_support_view" : "start_broadcast",
@@ -736,7 +981,7 @@ class LanHubServer {
       }
 
       if (req.method === "POST" && subPath === "/screenshare/stop") {
-        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
         const prevTargets = [...room.screenshare.targets];
         room.screenshare = {
@@ -749,8 +994,12 @@ class LanHubServer {
           expires_at: null
         };
         for (const dev of room.devices.values()) {
-          dev.screen_share_state = "idle";
-          dev.screen_share_banner = null;
+          if (dev.desired_state.screen_share_state !== "idle" || dev.desired_state.screen_share_banner) {
+            this.store.applyDesiredMutation(dev, (d) => {
+              d.screen_share_state = "idle";
+              d.screen_share_banner = null;
+            });
+          }
         }
         const adapterRes = await this.adapter.executeAction({ action: "stop_share", targets: prevTargets });
         this.broadcastEvent(roomId, "screenshare_stopped", { stopped_by: principal.actor_id });
@@ -771,7 +1020,7 @@ class LanHubServer {
 
       // 13. Distribute material package (SB3 / JSON) with SHA-256
       if (req.method === "POST" && subPath === "/packages") {
-        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
         const body = await readJsonBody(req);
         const created = this.store.createPackage(roomId, {
@@ -790,6 +1039,7 @@ class LanHubServer {
           "package_distributed",
           {
             package_id: pkg.package_id,
+            session_id: pkg.session_id,
             title: pkg.title,
             format: pkg.format,
             filename: pkg.filename,
@@ -814,6 +1064,7 @@ class LanHubServer {
         });
         return sendJson(res, 201, {
           package_id: pkg.package_id,
+          session_id: pkg.session_id,
           title: pkg.title,
           format: pkg.format,
           filename: pkg.filename,
@@ -824,7 +1075,7 @@ class LanHubServer {
         });
       }
 
-      // 14. Student ACK of received package checksum
+      // 14. Student ACK of received package checksum (STRICT target-list + session check)
       const ackMatch = /^\/packages\/([^/]+)\/ack$/.exec(subPath);
       if (req.method === "POST" && ackMatch) {
         const packageId = decodeURIComponent(ackMatch[1]);
@@ -833,14 +1084,28 @@ class LanHubServer {
         const body = await readJsonBody(req);
         const ack = this.store.ackPackage(roomId, packageId, principal.device_id, {
           verified: body.verified,
-          actualChecksum: body.checksum_sha256
+          actualChecksum: body.checksum_sha256,
+          sessionId: body.session_id || null
         });
-        if (!ack.ok) return sendJson(res, ack.status, { error: ack.error });
+        if (!ack.ok) {
+          this.audit.record({
+            roomId,
+            sessionId: room.session.session_id,
+            actorRole: "student",
+            actorId: principal.device_id,
+            action: "package:ack",
+            targets: [principal.device_id],
+            outcome: "denied",
+            adapterMode: "CORE_LAN",
+            detail: ack.error
+          });
+          return sendJson(res, ack.status, { error: ack.error });
+        }
         this.broadcastEvent(roomId, "state_changed", { reason: "package_ack", package_id: packageId, device_id: principal.device_id }, { onlyStaff: true });
         return sendJson(res, 200, ack.delivery);
       }
 
-      // 15. Student submission upload with idempotent receipt & SHA-256 verification
+      // 15. Student submission upload with durable storage, strict package/session/device check & conflict rejection
       if (req.method === "POST" && subPath === "/submissions") {
         const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
         if (!principal) return;
@@ -848,7 +1113,9 @@ class LanHubServer {
         const resSub = this.store.recordSubmission(roomId, {
           clientSubmissionId: body.client_submission_id,
           packageId: body.package_id,
+          sessionId: body.session_id || null,
           deviceId: principal.device_id,
+          bodyDeviceId: body.device_id || null,
           filename: body.filename,
           contentBase64: body.content_base64,
           checksumSha256: body.checksum_sha256,
@@ -866,7 +1133,10 @@ class LanHubServer {
             adapterMode: "CORE_LAN",
             detail: resSub.error
           });
-          return sendJson(res, resSub.status, { error: resSub.error });
+          return sendJson(res, resSub.status, {
+            error: resSub.error,
+            ...(resSub.error_code ? { error_code: resSub.error_code } : {})
+          });
         }
         this.audit.record({
           roomId,
@@ -877,15 +1147,45 @@ class LanHubServer {
           targets: [principal.device_id],
           outcome: "allowed",
           adapterMode: "CORE_LAN",
-          detail: `Biên nhận ${resSub.receipt.receipt_id} (${resSub.receipt.filename}, sha256=${resSub.receipt.checksum_sha256.slice(0, 12)}…, retry=${resSub.receipt.offline_retry_count}, dedup=${resSub.receipt.deduplicated}).`
+          detail: `Biên nhận ${resSub.receipt.receipt_id} (${resSub.receipt.filename}, sha256=${resSub.receipt.checksum_sha256.slice(0, 12)}…, durable=${resSub.receipt.durable}, retry=${resSub.receipt.offline_retry_count}, dedup=${resSub.receipt.deduplicated}).`
         });
         this.broadcastEvent(roomId, "state_changed", { reason: "submission", receipt: resSub.receipt }, { onlyStaff: true });
         return sendJson(res, resSub.status, resSub.receipt);
       }
 
+      // 15b. Inspect durable receipt metadata or download raw submission bytes from disk
+      const dlMatch = /^\/submissions\/([^/]+)\/download$/.exec(subPath);
+      if (req.method === "GET" && dlMatch) {
+        const receiptId = decodeURIComponent(dlMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const readRes = this.store.readSubmissionContent(roomId, receiptId);
+        if (!readRes.ok) return sendJson(res, readRes.status, { error: readRes.error });
+        res.writeHead(200, {
+          "Content-Type": "application/octet-stream",
+          "Content-Length": readRes.bytes.length,
+          "Content-Disposition": `attachment; filename="${readRes.receipt.filename}"`,
+          "X-Receipt-Id": readRes.receipt.receipt_id,
+          "X-Checksum-SHA256": readRes.receipt.checksum_sha256,
+          "Cache-Control": "no-store"
+        });
+        res.end(readRes.bytes);
+        return;
+      }
+
+      const rcpMatch = /^\/submissions\/([^/]+)$/.exec(subPath);
+      if (req.method === "GET" && rcpMatch) {
+        const receiptId = decodeURIComponent(rcpMatch[1]);
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const readRes = this.store.readSubmissionContent(roomId, receiptId);
+        if (!readRes.ok) return sendJson(res, readRes.status, { error: readRes.error });
+        return sendJson(res, 200, { receipt: readRes.receipt, verified_on_disk: true });
+      }
+
       // 16. Bridge export & anti-stale-overwrite verification for Mạch Ngọc / 001
       if (req.method === "POST" && subPath === "/bridges/export") {
-        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
         const body = await readJsonBody(req);
         const packet = this.store.exportBridgePacket(roomId, body.target || "mach-ngoc");
@@ -903,10 +1203,10 @@ class LanHubServer {
       }
 
       if (req.method === "POST" && subPath === "/bridges/ingest-test") {
-        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
         const body = await readJsonBody(req);
-        const decision = this.store.bridgeGuard.accept(body.stream_key || "default", body.packet);
+        const decision = this.store.ingestBridgePacket(roomId, body.stream_key || "default", body.packet);
         if (!decision.ok) {
           this.audit.record({
             roomId,
@@ -918,7 +1218,7 @@ class LanHubServer {
             adapterMode: "CORE_LAN",
             detail: `${decision.code}: ${decision.message || (decision.errors || []).join("; ")}`
           });
-          return sendJson(res, 409, decision);
+          return sendJson(res, decision.status || 409, decision);
         }
         return sendJson(res, 200, decision);
       }
@@ -938,4 +1238,4 @@ class LanHubServer {
   }
 }
 
-module.exports = { LanHubServer, isSafeLanBindHost };
+module.exports = { LanHubServer, isSafeLanBindHost, isLoopbackHost };

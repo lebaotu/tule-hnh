@@ -37,6 +37,7 @@ async function main() {
     port,
     adapter: new MockControlAdapter(),
     auditFilePath: auditFile,
+    storageDir: path.join(runtimeDir, "hub-data"),
     heartbeatTimeoutMs: 60_000,
     datasetKind: "synthetic"
   });
@@ -113,13 +114,16 @@ async function main() {
   for (const [devId, tok] of simTokens.entries()) {
     await httpJson(`${hubUrl}/api/v1/rooms/ROOM-DEMO-01/packages/${pkgRes.data.package_id}/ack`, "POST", tok, {
       verified: true,
-      checksum_sha256: pkgRes.data.checksum_sha256
+      checksum_sha256: pkgRes.data.checksum_sha256,
+      session_id: pkgRes.data.session_id
     });
     if (devId === "M04" || devId === "M10") {
       const subBuf = Buffer.from(JSON.stringify({ device: devId, status: "done", synthetic: true }), "utf8");
       await httpJson(`${hubUrl}/api/v1/rooms/ROOM-DEMO-01/submissions`, "POST", tok, {
         client_submission_id: randomId(`demo-${devId}`),
         package_id: pkgRes.data.package_id,
+        session_id: pkgRes.data.session_id,
+        device_id: devId,
         filename: `${devId}-san-pham-mau.sb3`,
         checksum_sha256: sha256Hex(subBuf),
         content_base64: subBuf.toString("base64"),

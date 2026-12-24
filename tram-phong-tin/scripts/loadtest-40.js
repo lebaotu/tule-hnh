@@ -52,6 +52,7 @@ async function runLoadTest() {
     port: 0,
     adapter: new MockControlAdapter(),
     auditFilePath: auditFile,
+    storageDir: path.join(tmpDir, "hub-data"),
     heartbeatTimeoutMs: 15_000,
     datasetKind: "synthetic"
   });
@@ -89,7 +90,7 @@ async function runLoadTest() {
       runtime_mode: "simulated_load_client"
     });
     enrollLatencies.push(rRes.latencyMs);
-    clients.push({ deviceId, token: rRes.data.token });
+    clients.push({ deviceId, token: rRes.data.token, hbSeq: 0 });
   }
   sampleMem();
 
@@ -98,13 +99,15 @@ async function runLoadTest() {
   let hbErrors = 0;
   for (let round = 0; round < HEARTBEAT_ROUNDS; round++) {
     const results = await Promise.all(
-      clients.map((c) =>
-        httpJson(`${hubUrl}/api/v1/rooms/ROOM-DEMO-01/devices/${c.deviceId}/heartbeat`, "POST", c.token, {
+      clients.map((c) => {
+        c.hbSeq += 1;
+        return httpJson(`${hubUrl}/api/v1/rooms/ROOM-DEMO-01/devices/${c.deviceId}/heartbeat`, "POST", c.token, {
+          heartbeat_seq: c.hbSeq,
           status: "online",
           lock_state: "unlocked",
           runtime_mode: "simulated_load_client"
-        })
-      )
+        });
+      })
     );
     for (const r of results) {
       hbLatencies.push(r.latencyMs);
@@ -156,17 +159,19 @@ async function runLoadTest() {
     clients.map((c) =>
       httpJson(`${hubUrl}/api/v1/rooms/ROOM-DEMO-01/packages/${pkgRes.data.package_id}/ack`, "POST", c.token, {
         verified: true,
-        checksum_sha256: pkgSha
+        checksum_sha256: pkgSha,
+        session_id: pkgRes.data.session_id
       })
     )
   );
   for (const r of ackResults) ackLatencies.push(r.latencyMs);
   sampleMem();
 
-  // 5. 40 concurrent student submissions (32 KB each) + 40 concurrent duplicate retries (idempotency under load)
+  // 5. 40 concurrent durable student submissions (32 KB each, fsync to disk) + 40 concurrent duplicate retries
   const subLatencies = [];
   const dedupLatencies = [];
   let subErrors = 0;
+  let durableVerified = 0;
   let dedupVerified = 0;
 
   const submissionPayloads = clients.map((c) => {
@@ -176,6 +181,8 @@ async function runLoadTest() {
       body: {
         client_submission_id: randomId(`load-${c.deviceId}`),
         package_id: pkgRes.data.package_id,
+        session_id: pkgRes.data.session_id,
+        device_id: c.deviceId,
         filename: `${c.deviceId}-bai-nop.sb3`,
         checksum_sha256: sha256Hex(buf),
         content_base64: buf.toString("base64"),
@@ -193,6 +200,7 @@ async function runLoadTest() {
   for (const r of subResults) {
     subLatencies.push(r.latencyMs);
     if (!r.ok || r.status !== 201) subErrors++;
+    if (r.ok && r.data && r.data.durable === true) durableVerified++;
   }
 
   // Concurrent duplicate retry storm
@@ -238,12 +246,14 @@ async function runLoadTest() {
     verification: {
       online_clients: finalState.data.summary.online,
       unique_submissions_stored: finalState.data.summary.submissions,
+      durable_submissions_verified: durableVerified,
       heartbeat_errors: hbErrors,
       submission_errors: subErrors,
       duplicate_retries_deduplicated: dedupVerified,
       all_passed:
         finalState.data.summary.online === CLIENT_COUNT &&
         finalState.data.summary.submissions === CLIENT_COUNT &&
+        durableVerified === CLIENT_COUNT &&
         hbErrors === 0 &&
         subErrors === 0 &&
         dedupVerified === CLIENT_COUNT
