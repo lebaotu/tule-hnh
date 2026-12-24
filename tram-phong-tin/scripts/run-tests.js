@@ -56,7 +56,13 @@ function runSuite(label, testFiles) {
 }
 
 function main() {
-  const portableFiles = ["tests/core.test.js", "tests/hardening.test.js", "tests/m2.test.js"];
+  const portableFiles = [
+    "tests/core.test.js",
+    "tests/hardening.test.js",
+    "tests/m2.test.js",
+    "tests/m3-exam.test.js",
+    "tests/m3-games.test.js"
+  ];
   const veyonFiles = ["tests/veyon-os.test.js"];
 
   console.log("=== [1/2] PORTABLE SUITE (Không phụ thuộc Veyon CLI / OpenSSL) ===");

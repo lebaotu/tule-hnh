@@ -57,16 +57,36 @@
 | **M2-R3** | **Hồi quy D3:** `init-teacher.js` đọc thành công cấu hình JSON có **UTF-8 BOM PowerShell 5.1** và sinh TLS nội bộ thuần Node.js (không cần OpenSSL) | Installer portability regression | **PASS (5/5)** |
 | **M2-R4** | **Hồi quy D4:** `StudentAgent` báo trung thực `failsafe_scope: "in_memory_state_only"`, `real_os_failsafe_applied: false`; Hub & `VeyonCliAdapter` mặc định chặn `lock`/`focus_on`/`power_shutdown`/`screenshare/start` trên `veyon-real` bằng **`503 REAL_OS_CONTROL_GATED`** khi `real_os_failsafe_verified=false` trong khi vẫn cho phép `unlock`/`stop_share` an toàn | Real-OS fail-safe gate regression | **PASS (5/5)** |
 
-### 1.4. Bộ kiểm thử tích hợp Veyon OS riêng biệt (`tests/veyon-os.test.js` — Tách khỏi Portable)
+### 1.4. Bộ kiểm thử M3 Portable — Module 05 Thi LAN (`tests/m3-exam.test.js` — 6/6 PASS × 3) & Module 06 Trò chơi LAN (`tests/m3-games.test.js` — 3/3 PASS × 3)
+
+| Mã TC | Hạng mục M3 được kiểm chứng | Kết quả (3/3 lượt) |
+|---|---|---|
+| **M3E-01** | Kiểm chứng schema thực `002-ngan-hang-cau-hoi/ngan-hang-cau-hoi.json` (read-only, 0 sao chép), chuẩn hóa gói `A/M1/D1`, chặn trộn `production` vào phiên `synthetic` (`403`) | **PASS (3/3)** |
+| **M3E-02** | Tạo phiên thi qua HTTPS TLS + Auth thật, chặn máy `revoked` ở `single` (`403`), tự loại máy `revoked` ở `group`, chặn máy ngoài tổ & sai mã `exam_code` (`403`), **0 lộ `answer_key`/`dapAn`/`explanation`**, đồng hồ Hub đồng bộ | **PASS (3/3)** |
+| **M3E-03** | Lưu nháp cục bộ offline → restart `StudentAgent` giữ nguyên nháp → reconnect đồng bộ → nộp bài offline qua `exam-queue.json` → nhận `receipt_id` bền vững → retry trùng (`deduplicated: true`) + xung đột nội dung (`409 EXAM_SUBMISSION_CONFLICT`) + nộp lần 2 (`409`) + bền vững qua restart Hub | **PASS (3/3)** |
+| **M3E-04** | Chấm quy tắc xác định đủ 4 dạng (`mcq_single`, `mcq_multi`, `true_false`, `short_exact`; `ai_auto_graded: false`), GV duyệt & điều chỉnh điểm, xuất JSON Envelope v1 hợp lệ & CSV | **PASS (3/3)** |
+| **M3E-05** | Tín hiệu rời trang chỉ tham khảo (`advisory_only: true`, `auto_penalized: false`), không trừ điểm; chặn tuyệt đối `keystroke`/`webcam`/`screenshot`/`audio` (`400 PRIVACY_VIOLATION_BLOCKED`) | **PASS (3/3)** |
+| **M3E-06** | Hết giờ (`timeout`) chặn vào thi mới & nộp quá hạn sau ân hạn (`409`); đóng phiên thi tự chốt bản nháp gần nhất (`auto_finalized_on_timeout`) có biên nhận bền vững | **PASS (3/3)** |
+| **M3G-01** | Cơ chế 1 (`individual_race` — Đấu cá nhân): vòng chơi, điểm chuẩn + tốc độ + chuỗi đúng, hòa tuyệt đối (`is_tied: true`), chống đổi đáp án (`409`), mất mạng & nối lại vòng sau, xuất Envelope v1 | **PASS (3/3)** |
+| **M3G-02** | Cơ chế 2 (`team_coop` — Đội hợp tác): thưởng đồng thuận đội (`synergy_unlocked`), tự loại máy mất mạng thật khỏi mẫu số (`offline_excluded`) & bền vững qua khởi động lại Hub | **PASS (3/3)** |
+| **M3G-03** | Cơ chế 3 (`class_quest` — Cả lớp vượt trạm): ngưỡng vượt trạm, kích hoạt Vòng Cứu Trợ hợp tác (tốn 1 khiên) khi hụt ngưỡng, chinh phục thành công sau cứu trợ (`victory`) | **PASS (3/3)** |
+
+### 1.5. Bộ kiểm thử tích hợp Veyon OS riêng biệt (`tests/veyon-os.test.js` — Tách khỏi Portable)
 
 | Mã TC | Mục tiêu | Trên máy có `veyon-cli 4.7.5` | Trên môi trường thiếu `veyon-cli` (`PATH="/nonexistent"`) |
 |---|---|---|---|
-| **VO-01** | Xác minh nhị phân `veyon-cli` GPLv2 (>= 4.5.0), đủ tính năng lõi & 0 add-on thương mại | **PASS (5/5)** | **SKIP** (không giả PASS · `VEYON OS GATE: SKIPPED_MISSING_VEYON_CLI_GATE_OPEN`) |
-| **VO-02** | Gọi `veyon-cli` thật tới cổng đóng `127.0.0.1:19999` báo lỗi trung thực (`ok=false, real_os_control=false`) | **PASS (5/5)** | **SKIP** (không giả PASS · `VEYON OS GATE: SKIPPED_MISSING_VEYON_CLI_GATE_OPEN`) |
+| **VO-01** | Xác minh nhị phân `veyon-cli` GPLv2 (>= 4.5.0), đủ tính năng lõi & 0 add-on thương mại | **PASS (3/3)** | **SKIP** (`VEYON OS GATE: SKIPPED_MISSING_VEYON_CLI_GATE_OPEN`) |
+| **VO-02** | Gọi `veyon-cli` thật tới cổng đóng `127.0.0.1:19999` báo lỗi trung thực (`ok=false, real_os_control=false`) | **PASS (3/3)** | **SKIP** (`VEYON OS GATE: SKIPPED_MISSING_VEYON_CLI_GATE_OPEN`) |
 
 ---
 
-## 2. Kết quả thử tải 40 Client mô phỏng (Cơ bản & Tệp lớn HTTPS TLS thuần Node.js)
+## 2. Kết quả thử tải 40 Client mô phỏng (M1/M2 Cơ bản, M2 Tệp lớn HTTPS TLS & M3 Thi + 3 Trò chơi LAN HTTPS TLS)
+
+### 2.0. Thử tải M3 — 40 học sinh Thi LAN & Chơi 3 Cơ chế Trò chơi LAN (`scripts/loadtest-40-m3.js`)
+Chi tiết tại [`evidence/loadtest-40-m3-report.json`](./evidence/loadtest-40-m3-report.json) và [`evidence/loadtest-40-m3-report.md`](./evidence/loadtest-40-m3-report.md):
+- **Thi LAN 40 HS (HTTPS TLS):** `40/40` vào thi (p95 **270.92 ms**), `40/40` tự lưu nháp (p95 **290.37 ms**), `40/40` nộp bền vững `fsync` (p95 **387.03 ms**), `40/40` retry trùng khóa chống trùng (p95 **26.07 ms**).
+- **3 Cơ chế Trò chơi LAN 40 HS × 2 vòng (HTTPS TLS):** `individual_race` **80/80 OK** (p95 **394.77 ms**), `team_coop` **80/80 OK** (p95 **407.26 ms**), `class_quest` **80/80 OK** (p95 **403.57 ms**, `victory` 2/2 trạm).
+- **Tài nguyên:** Tổng wall **3487.02 ms**, CPU **1280.84 ms**, Peak RSS RAM **77.98 MB**.
 
 ### 2.1. Thử tải 40 client cơ bản (`scripts/loadtest-40.js`)
 Chi tiết tại [`evidence/loadtest-40-report.json`](./evidence/loadtest-40-report.json) và [`evidence/loadtest-40-report.md`](./evidence/loadtest-40-report.md):

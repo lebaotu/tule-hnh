@@ -157,6 +157,39 @@
 
       <section class="card">
         <div class="panel-head">
+          <h2>Kiểm tra / Thi LAN (Module 05 · M3 tạm)</h2>
+          <button type="button" class="btn-primary btn-sm" id="btnCreateExam">Tạo phiên thi mẫu</button>
+        </div>
+        <div class="notice-input" style="margin-bottom:6px">
+          <div style="display:flex;gap:6px">
+            <input id="examTitleInput" type="text" value="Kiểm tra Tin học Mẫu (M3)" placeholder="Tên bài thi">
+            <input id="examDurInput" type="number" value="300" min="30" max="7200" style="max-width:84px" title="Thời gian (giây)">
+          </div>
+        </div>
+        <div class="list-box" id="examsList">
+          <p class="muted">Chưa có phiên thi LAN nào trong phòng. (Cảnh báo rời trang chỉ tham khảo, không tự chấm gian lận.)</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="panel-head">
+          <h2>Trò chơi LAN 3 cơ chế (Module 06 · M3 tạm)</h2>
+          <button type="button" class="btn-primary btn-sm" id="btnCreateGame">Tạo trò chơi</button>
+        </div>
+        <div class="notice-input" style="margin-bottom:6px">
+          <select id="gameModeSelect">
+            <option value="individual_race">1. Đấu cá nhân — Đường Đua Tốc Độ</option>
+            <option value="team_coop">2. Đội hợp tác — Tiếp Sức Đồng Đội</option>
+            <option value="class_quest">3. Cả lớp cùng chinh phục — Vượt Trạm</option>
+          </select>
+        </div>
+        <div class="list-box" id="gamesList">
+          <p class="muted">Chưa có trò chơi LAN nào. Tái sử dụng ngân hàng câu hỏi (read-only), không chép game ngoài.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="panel-head">
           <h2>Nhật ký kiểm toán (Đã lọc bí mật)</h2>
           <button type="button" class="btn-chip" id="btnExportBridge">Xuất gói Mạch Ngọc v1</button>
         </div>
