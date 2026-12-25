@@ -306,7 +306,7 @@ function validateAM1D1Schema(raw, expectedKind = null) {
  * Inspects a real A/M1/D1 JSON file on disk strictly READ-ONLY (no copy, no write).
  * Optionally constrains filePath inside `allowedRoot` to block path traversal.
  */
-function inspectAM1D1SourceFile(filePath, { expectedKind = null, allowedRoot = null } = {}) {
+function inspectAM1D1SourceFile(filePath, { expectedKind = null, allowedRoot = null, includeParsed = false } = {}) {
   if (!filePath || typeof filePath !== "string") {
     return {
       ok: false,
@@ -315,11 +315,11 @@ function inspectAM1D1SourceFile(filePath, { expectedKind = null, allowedRoot = n
       error: "Cần cung cấp đường dẫn tệp nguồn A/M1/D1 thực tế."
     };
   }
-  const absPath = path.resolve(filePath);
+  let absPath = path.resolve(filePath);
   if (allowedRoot) {
     const rootAbs = path.resolve(allowedRoot);
     const rel = path.relative(rootAbs, absPath);
-    if (rel.startsWith("..") || path.isAbsolute(rel)) {
+    if (rel === ".." || rel.startsWith(".." + path.sep) || path.isAbsolute(rel)) {
       return {
         ok: false,
         status: 403,
@@ -336,28 +336,33 @@ function inspectAM1D1SourceFile(filePath, { expectedKind = null, allowedRoot = n
       error: `Không tìm thấy tệp nguồn A/M1/D1 tại '${path.basename(absPath)}'.`
     };
   }
-  let stat;
-  try {
-    stat = fs.statSync(absPath);
-  } catch (err) {
-    return { ok: false, status: 500, error_code: "SOURCE_STAT_ERROR", error: err.message };
-  }
-  if (!stat.isFile()) {
-    return { ok: false, status: 400, error_code: "NOT_A_FILE", error: "Đường dẫn nguồn phải là tệp JSON." };
-  }
-
   let rawText;
   let parsed;
+  let fd;
   try {
-    rawText = stripUtf8Bom(fs.readFileSync(absPath, "utf8"));
+    absPath = fs.realpathSync(absPath);
+    if (allowedRoot) {
+      const rootReal = fs.realpathSync(allowedRoot);
+      const relReal = path.relative(rootReal, absPath);
+      if (relReal === ".." || relReal.startsWith(".." + path.sep) || path.isAbsolute(relReal)) {
+        return { ok: false, status: 403, error_code: "PATH_OUTSIDE_ALLOWED_ROOT", error: "Đường dẫn thực nằm ngoài thư mục nguồn được phép." };
+      }
+    }
+    fd = fs.openSync(absPath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0) | (fs.constants.O_NONBLOCK || 0));
+    const stat = fs.fstatSync(fd);
+    if (!stat.isFile() || stat.size > 32 * 1024 * 1024) return { ok: false, status: 400, error_code: "NOT_A_FILE", error: "Nguồn phải là tệp JSON thông thường, tối đa 32 MB." };
+    if (fs.realpathSync(absPath) !== absPath) return { ok: false, status: 403, error_code: "PATH_OUTSIDE_ALLOWED_ROOT" };
+    rawText = stripUtf8Bom(fs.readFileSync(fd, "utf8"));
     parsed = JSON.parse(rawText);
   } catch (err) {
     return {
       ok: false,
       status: 422,
       error_code: "AM1D1_INVALID_JSON",
-      error: `Tệp nguồn A/M1/D1 không phải JSON hợp lệ: ${err.message}`
+      error: "Không đọc được tệp JSON nguồn hợp lệ."
     };
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
   }
 
   const check = validateAM1D1Schema(parsed, expectedKind);
@@ -371,6 +376,7 @@ function inspectAM1D1SourceFile(filePath, { expectedKind = null, allowedRoot = n
         : [];
 
   return {
+    ...(includeParsed ? { parsed } : {}),
     ok: check.valid,
     status: check.valid ? 200 : 422,
     error_code: check.valid ? null : "INVALID_AM1D1_SCHEMA",
@@ -397,7 +403,7 @@ function inspectAM1D1SourceFile(filePath, { expectedKind = null, allowedRoot = n
  * Inspects available read-only question bank references WITHOUT duplicating original banks.
  * Honestly reports real on-disk verification status for 002 and A/M1/D1 sources.
  */
-function inspectAvailableQuestionBanks({ repoRoot = REPO_ROOT, am1d1Sources = null } = {}) {
+function inspectAvailableQuestionBanks({ repoRoot = REPO_ROOT, am1d1Sources = null, allowedRoot = null } = {}) {
   const catalogs = [
     {
       source_ref: "synthetic:demo-v1",
@@ -459,7 +465,7 @@ function inspectAvailableQuestionBanks({ repoRoot = REPO_ROOT, am1d1Sources = nu
     for (const src of configuredSources) {
       const filePath = typeof src === "string" ? src : src && src.filePath;
       const expectedKind = typeof src === "object" && src ? src.kind || null : null;
-      const inspected = inspectAM1D1SourceFile(filePath, { expectedKind });
+      const inspected = inspectAM1D1SourceFile(filePath, { expectedKind, allowedRoot });
       catalogs.push({
         source_ref: inspected.source_ref || `ref:a-m1-d1:${String(expectedKind || "file").toLowerCase()}`,
         label: `Tham chiếu read-only nguồn thực ${inspected.detected_kind || expectedKind || "A/M1/D1"} (${inspected.file_name || "file"})`,
@@ -551,7 +557,7 @@ function loadQuestionsFromReference({
     sourceDatasetKind = "production";
     sourceSha = sha256Hex(rawText);
   } else if (sourceRef.startsWith("ref:a-m1-d1") && sourceFilePath) {
-    const inspected = inspectAM1D1SourceFile(sourceFilePath, { expectedKind, allowedRoot });
+    const inspected = inspectAM1D1SourceFile(sourceFilePath, { expectedKind, allowedRoot, includeParsed: true });
     if (!inspected.ok) {
       throw Object.assign(new Error(inspected.error || "Schema tệp A/M1/D1 không hợp lệ."), {
         status: inspected.status || 422,
@@ -564,7 +570,7 @@ function loadQuestionsFromReference({
         { status: 403, error_code: "DATASET_KIND_ISOLATION" }
       );
     }
-    const parsed = JSON.parse(stripUtf8Bom(fs.readFileSync(path.resolve(sourceFilePath), "utf8")));
+    const parsed = inspected.parsed;
     rawItems = Array.isArray(parsed.cauHoi)
       ? parsed.cauHoi
       : Array.isArray(parsed.questions)

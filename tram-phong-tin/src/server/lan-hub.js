@@ -189,7 +189,7 @@ class LanHubServer {
     this.store = new ClassroomStore({ datasetKind, storageDir });
     this.exams = new ExamEngine({ storageDir, datasetKind });
     this.games = new LanGameEngine({ storageDir, datasetKind });
-    this.maintenance = new MaintenanceOpsEngine({ storageDir, datasetKind, schoolYear: this.store.schoolYear });
+    this.maintenance = new MaintenanceOpsEngine({ storageDir, datasetKind, schoolYear: this.store.schoolYear, isDeviceRevoked: (roomId,deviceId)=>this.auth.isDeviceRevoked(roomId,deviceId) });
     this.backups = new BackupRestoreManager({ storageDir, datasetKind, schoolYear: this.store.schoolYear });
     this.internetPolicy = new InternetPolicyEngine({ storageDir, datasetKind });
     this.machNgocSync = new MachNgocSyncEngine({ storageDir, datasetKind, schoolYear: this.store.schoolYear });
@@ -669,7 +669,7 @@ class LanHubServer {
         return sendJson(res, 200, {
           read_only: true,
           dataset_kind: this.store.datasetKind,
-          banks: inspectAvailableQuestionBanks({ am1d1Sources: this.am1d1Sources })
+          banks: inspectAvailableQuestionBanks({ am1d1Sources: this.am1d1AllowedRoot ? this.am1d1Sources : null, allowedRoot: this.am1d1AllowedRoot })
         });
       }
 
@@ -1138,6 +1138,8 @@ class LanHubServer {
         const prev = this.backups.previewRestore({
           backupId: body.backup_id || null,
           backupData: body.backup_data || null,
+          actorId: principal.actor_id,
+          simulateApplyFailure: body.simulate_apply_failure === true,
           components: {
             store: this.store,
             auth: this.auth,
@@ -1156,8 +1158,11 @@ class LanHubServer {
         const principal = this.requireAuth(req, res, { roles: ["admin"] });
         if (!principal) return;
         const backupId = decodeURIComponent(bkpPreviewMatch[1]);
+        const body = await readJsonBody(req);
         const prev = this.backups.previewRestore({
           backupId,
+          actorId: principal.actor_id,
+          simulateApplyFailure: body.simulate_apply_failure === true,
           components: {
             store: this.store,
             auth: this.auth,
@@ -1178,10 +1183,11 @@ class LanHubServer {
         const resRestore = this.backups.restoreBackup({
           backupId: body.backup_id || null,
           backupData: body.backup_data || null,
-          confirm: Boolean(body.confirm),
+          confirm: body.confirm === true,
           expectedChecksum: body.expected_checksum || null,
+          previewToken: body.preview_token || null,
           actorId: principal.actor_id,
-          simulateApplyFailure: Boolean(body.simulate_apply_failure),
+          simulateApplyFailure: body.simulate_apply_failure === true,
           components: {
             store: this.store,
             auth: this.auth,
@@ -1214,10 +1220,11 @@ class LanHubServer {
         const body = await readJsonBody(req);
         const resRestore = this.backups.restoreBackup({
           backupId,
-          confirm: Boolean(body.confirm),
+          confirm: body.confirm === true,
           expectedChecksum: body.expected_checksum || null,
+          previewToken: body.preview_token || null,
           actorId: principal.actor_id,
-          simulateApplyFailure: Boolean(body.simulate_apply_failure),
+          simulateApplyFailure: body.simulate_apply_failure === true,
           components: {
             store: this.store,
             auth: this.auth,
@@ -1248,7 +1255,9 @@ class LanHubServer {
         const body = await readJsonBody(req);
         const rb = this.backups.rollbackToSnapshot({
           rollbackBackupId: body.rollback_backup_id || null,
-          confirm: Boolean(body.confirm),
+          confirm: body.confirm === true,
+          expectedChecksum: body.expected_checksum || null,
+          previewToken: body.preview_token || null,
           actorId: principal.actor_id,
           components: {
             store: this.store,
@@ -3001,15 +3010,15 @@ class LanHubServer {
             deviceId: body.device_id,
             reportedSha256: body.reported_sha256,
             reportedVersion: body.reported_version,
-            healthOk: body.health_ok !== false,
+            healthOk: body.health_ok === undefined || body.health_ok === true,
             actorId: principal.actor_id
           });
         } else if (op === "promote") {
           out = this.maintenance.promoteCanaryRollout({
             room,
             rolloutId,
-            waveDeviceIds: body.wave_device_ids || [],
-            confirm: Boolean(body.confirm),
+            waveDeviceIds: body.wave_device_ids === undefined ? [] : body.wave_device_ids,
+            confirm: body.confirm === true,
             actorId: principal.actor_id
           });
         } else {
@@ -3027,17 +3036,18 @@ class LanHubServer {
       if (req.method === "GET" && subPath === "/internet/policy") {
         const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
         if (!principal) return;
-        return sendJson(res, 200, this.internetPolicy.getRoomPolicy(roomId, room.session ? room.session.session_id : null));
+        return sendJson(res, 200, this.internetPolicy.getRoomPolicy(roomId, room.session?.active && room.session.stage !== "ket_thuc" ? room.session.session_id : null));
       }
 
       if (req.method === "PUT" && subPath === "/internet/policy") {
         const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
         const body = await readJsonBody(req);
+        if (!room.session?.active || room.session.stage === "ket_thuc") return sendJson(res, 409, { error_code: "SESSION_INACTIVE" });
         const upd = this.internetPolicy.updateRoomPolicy({
           roomId,
           sessionId: room.session ? room.session.session_id : null,
-          internetAvailable: Boolean(body.internet_available),
+          internetAvailable: body.internet_available === true,
           focusProfile: body.focus_profile || "lan_only",
           allowedResources: body.allowed_resources || [],
           updatedBy: principal.actor_id
@@ -3060,14 +3070,15 @@ class LanHubServer {
         const principal = this.requireAuth(req, res, { roles: ["teacher", "admin", "student"], roomId });
         if (!principal) return;
         const body = await readJsonBody(req);
-        const verdict = this.internetPolicy.evaluateResourceAccess({ roomId, url: body.url });
+        const sessionId = room.session?.active && room.session.stage !== "ket_thuc" && (principal.role !== "teacher" || principal.session_id === room.session.session_id) ? room.session.session_id : null;
+        const verdict = this.internetPolicy.evaluateResourceAccess({ roomId, sessionId, url: body.url });
         return sendJson(res, 200, verdict);
       }
 
       if (req.method === "GET" && subPath === "/internet/connectors") {
         const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
         if (!principal) return;
-        return sendJson(res, 200, { connectors: this.internetPolicy.listConnectors(), simulated: true, network_call_made: false });
+        return sendJson(res, 200, { connectors: this.internetPolicy.listConnectors(roomId), simulated: true, network_call_made: false });
       }
 
       const connPatchMatch = /^\/internet\/connectors\/([^/]+)$/.exec(subPath);
@@ -3076,7 +3087,7 @@ class LanHubServer {
         if (!principal) return;
         const connectorId = decodeURIComponent(connPatchMatch[1]);
         const body = await readJsonBody(req);
-        const upd = this.internetPolicy.setConnectorMode({ connectorId, mode: body.mode });
+        const upd = this.internetPolicy.setConnectorMode({ roomId, connectorId, mode: body.mode });
         if (!upd.ok) return sendJson(res, upd.status, upd);
         return sendJson(res, 200, upd.connector);
       }
@@ -3130,14 +3141,16 @@ class LanHubServer {
             ? this.machNgocSync.previewOutboxItem({
                 roomId,
                 itemId,
-                confirmClearScores: Boolean(body.confirm_clear_scores)
+                confirmClearScores: body.confirm_clear_scores === true,
+                actorId: principal.actor_id
               })
             : this.machNgocSync.confirmOutboxItem({
                 roomId,
                 itemId,
-                confirm: Boolean(body.confirm),
+                confirm: body.confirm === true,
                 expectedChecksum: body.expected_checksum || null,
-                confirmClearScores: Boolean(body.confirm_clear_scores),
+                previewToken: body.preview_token || null,
+                confirmClearScores: body.confirm_clear_scores === true,
                 actorId: principal.actor_id
               });
         return sendJson(res, out.status, out);
@@ -3151,7 +3164,8 @@ class LanHubServer {
           roomId,
           target: body.target || null,
           internetPolicy: this.internetPolicy,
-          actorId: principal.actor_id
+          actorId: principal.actor_id,
+          forceRetry: body.force_retry === true
         });
         this.audit.record({
           roomId,

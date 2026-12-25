@@ -1,0 +1,33 @@
+{
+  "schema": "tram-phong-tin-loadtest-m4-v1",
+  "generated_at": "2026-12-25T01:28:05.391Z",
+  "environment": {
+    "os": "linux 6.18.64",
+    "node": "v24.24.0",
+    "protocol": "HTTPS TLSv1.2+ (Room CA)",
+    "network_scope": "127.0.0.1 loopback (SYNTHETIC)",
+    "real_os_control_enabled": false,
+    "real_os_firewall_executed": false,
+    "simulated_cloud_only": true
+  },
+  "rooms": {
+    "ROOM-DEMO-01": 24,
+    "ROOM-DEMO-02": 16,
+    "total_clients": 40
+  },
+  "metrics": {
+    "enroll_40_p95_ms": 6.04,
+    "heartbeat_40_p95_ms": 160.44,
+    "internet_policy_eval_40_ok": 40,
+    "internet_policy_eval_40_p95_ms": 36.25,
+    "maintenance_canary_overview_ms": 40.43,
+    "mach_ngoc_sync_40_inserted": 40,
+    "mach_ngoc_reexport_stale_skipped": 40,
+    "mach_ngoc_sync_roundtrip_ms": 68.62,
+    "backup_and_preview_ms": 178.76,
+    "total_wall_ms": 907.78,
+    "total_cpu_ms": 1100.41,
+    "peak_rss_mb": 76.35
+  },
+  "passed": true
+}

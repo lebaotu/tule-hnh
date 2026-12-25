@@ -64,7 +64,8 @@ function main() {
     "tests/m3-games.test.js",
     "tests/m3-boundary.test.js",
     "tests/m4-ops.test.js",
-    "tests/m4-sync.test.js"
+    "tests/m4-sync.test.js",
+    "tests/m4-boundary.test.js"
   ];
   const veyonFiles = ["tests/veyon-os.test.js"];
 

@@ -258,12 +258,13 @@ async function main() {
       { target: "mach_ngoc_sim", idempotency_key: "LT40-MN-V2", school_year: "2026-2027", observations: obs40 },
       adminToken
     );
+    const prev_enq1 = await reqTls(baseUrl,ca,"POST",`/api/v1/rooms/ROOM-DEMO-01/sync/outbox/${enq1.data.item.item_id}/preview`,{},adminToken);
     await reqTls(
       baseUrl,
       ca,
       "POST",
       `/api/v1/rooms/ROOM-DEMO-01/sync/outbox/${enq1.data.item.item_id}/confirm`,
-      { confirm: true, expected_checksum: enq1.data.item.checksum_sha256 },
+      { confirm: true, expected_checksum: enq1.data.item.checksum_sha256, preview_token: prev_enq1.data.preview_token },
       adminToken
     );
     const fl1 = await reqTls(baseUrl, ca, "POST", "/api/v1/rooms/ROOM-DEMO-01/sync/flush", { target: "mach_ngoc_sim" }, adminToken);
@@ -284,12 +285,13 @@ async function main() {
       },
       adminToken
     );
+    const prev_enqStale = await reqTls(baseUrl,ca,"POST",`/api/v1/rooms/ROOM-DEMO-01/sync/outbox/${enqStale.data.item.item_id}/preview`,{},adminToken);
     await reqTls(
       baseUrl,
       ca,
       "POST",
       `/api/v1/rooms/ROOM-DEMO-01/sync/outbox/${enqStale.data.item.item_id}/confirm`,
-      { confirm: true, expected_checksum: enqStale.data.item.checksum_sha256 },
+      { confirm: true, expected_checksum: enqStale.data.item.checksum_sha256, preview_token: prev_enqStale.data.preview_token },
       adminToken
     );
     const flStale = await reqTls(baseUrl, ca, "POST", "/api/v1/rooms/ROOM-DEMO-01/sync/flush", { target: "mach_ngoc_sim" }, adminToken);
