@@ -20,6 +20,20 @@ html[data-perf=light] *{animation:none!important;transition:none!important;backd
 @media(max-width:860px){.shell{display:flex;flex-direction:column}.shell main{order:-1}.side{order:2}.side{position:static}.modules{display:grid;grid-template-columns:repeat(2,1fr)}.top{flex-wrap:wrap}.brand{font-size:21px}.hero{display:block}.tabs{margin-top:14px}.timeline{grid-template-columns:repeat(3,1fr)}.map{gap:10px}.device{min-height:60px;padding:7px 2px}.device:before{width:23px}.front{grid-template-columns:1fr}.stations{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:520px){body{font-size:15px}.school{display:none}.pill.hide{display:none}.modules{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.timeline{grid-template-columns:repeat(2,1fr)}.map{grid-template-columns:repeat(5,minmax(58px,1fr));overflow-x:auto;padding-bottom:6px}.device small{font-size:10px}.hero h1{font-size:36px}.card{padding:14px}.clock{font-size:38px}}
 @media print{body{background:#fff;color:#111}.top,.side,.tabs,.actions,select,.btn{display:none!important}.shell{display:block;padding:0}.screen{display:none!important}.screen.active{display:block!important}.card{box-shadow:none;border-color:#bbb;background:#fff}.device,.stage,.team,.choice{background:#fff!important;color:#111!important}}
+
+/* Đồng bộ điểm nhấn chặng/máy: mặt bóng, gradient góc dưới phải, vệt sáng 2,8 giây lệch pha */
+.stage.done,.device.pending,.device.error{overflow:hidden;isolation:isolate;box-shadow:inset 0 1px 0 #ffffffb8,inset 0 -10px 18px #ffffff2e,0 8px 18px #0b2a4a14}
+.stage.done{background:radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--ok) 34%,transparent),transparent 58%),linear-gradient(145deg,#ffffff8c,transparent 46%),var(--okbg)}
+.device.pending{background:radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--amber) 38%,transparent),transparent 60%),linear-gradient(145deg,#ffffff90,transparent 46%),var(--amberbg)}
+.device.error{background:radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--bad) 30%,transparent),transparent 60%),linear-gradient(145deg,#ffffff88,transparent 46%),var(--badbg)}
+.stage.done:after,.device.pending:after,.device.error:after{content:"";position:absolute;z-index:0;inset:-45% auto -45% -38%;width:30%;pointer-events:none;background:linear-gradient(90deg,transparent,#ffffffa8,transparent);transform:skewX(-22deg);animation:highlightSweep 2.8s ease-in-out infinite}
+.stage.done:nth-child(2):after,.device.pending:nth-of-type(2n):after{animation-delay:.45s}.device.error:after{animation-delay:.9s}
+.stage.done>* ,.device.pending>* ,.device.error>*{position:relative;z-index:1}
+.device.pending.selected{outline-color:color-mix(in srgb,var(--amber) 58%,transparent);box-shadow:inset 0 1px 0 #ffffffc9,0 10px 22px color-mix(in srgb,var(--amber) 24%,transparent)}
+@keyframes highlightSweep{0%,52%{left:-38%}86%,100%{left:118%}}
+html[data-perf="light"] .stage.done:after,html[data-perf="light"] .device.pending:after,html[data-perf="light"] .device.error:after{animation:none;opacity:0}
+@media(prefers-reduced-motion:reduce){.stage.done:after,.device.pending:after,.device.error:after{animation:none;opacity:0}}
+@media print{.stage.done:after,.device.pending:after,.device.error:after{display:none}.stage.done,.device.pending,.device.error{box-shadow:none}}
 </style><style>
 body{font-family:"Baloo 2","Segoe UI",sans-serif;background:radial-gradient(60rem 28rem at 88% -12%,#2dd4bf2b,transparent 65%),radial-gradient(42rem 24rem at -8% 18%,#f59e0b1f,transparent 65%),var(--bg)}
 .logo-img{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 5px 10px #0f766e33)}

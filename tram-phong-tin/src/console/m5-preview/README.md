@@ -41,3 +41,6 @@ Mở trực tiếp `index.html` bằng trình duyệt, hoặc phục vụ thư m
 - Bản đồ vẽ rõ 2 lối đi sau dãy 1 và dãy 3, nhãn sơ đồ phòng thực; bố trí tham chiếu 5×8, cấu hình lại sau khảo sát phòng thật.
 - Trạng thái máy luôn chữ + ký hiệu + màu; nút nổi chữ trắng tương phản rõ ở sáng/tối; in luôn chữ tối trên nền trắng kể cả chữ phụ.
 - Đã chụp kiểm 390/820/1280/1366/1920 sáng/tối, Nhẹ/Cân bằng/Cao. Chưa nối API, chưa merge main, chưa nhân rộng 10 module — chờ D duyệt một lượt cuối.
+
+## Cập nhật điểm nhấn chặng/máy
+Chặng đã xong, máy chờ ACK/hỗ trợ và máy lỗi dùng cùng mặt bóng, gradient phủ góc dưới phải và vệt sáng lướt 2,8 giây lệch pha; màu trạng thái vẫn phân biệt rõ. Hiệu ứng tắt ở mức Nhẹ, giảm chuyển động và bản in.
