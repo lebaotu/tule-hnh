@@ -1,8 +1,8 @@
 {
   "name": "tram-phong-tin",
-  "version": "0.3.0-m3",
+  "version": "0.4.0-m4",
   "private": true,
-  "description": "Trạm Điều Hành Phòng Tin — M3 bản LAN bổ sung Kiểm tra/Thi LAN (Module 05) và Trò chơi LAN 3 cơ chế (Module 06) trên nền TLS nội bộ, Auth GV thật và hợp đồng tham chiếu kho 002/A/M1/D1 (Node.js 20/22+, 0 thư viện runtime ngoài).",
+  "description": "Trạm Điều Hành Phòng Tin — M4 hoàn thiện bản kỹ thuật 10 module trên nền LAN lõi (Bảo trì 001 read-only, Đa phòng/RBAC/Backup-Rollback, Canary, Internet/Cloud mô phỏng, Đồng bộ Mạch Ngọc offline chống ghi đè bản cũ & kiểm schema A/M1/D1 read-only; Node.js 20/22+, 0 thư viện runtime ngoài).",
   "engines": {
     "node": ">=20.0.0"
   },
@@ -10,16 +10,19 @@
     "start": "node src/server/index.js",
     "demo": "node scripts/demo-poc.js",
     "test": "node scripts/run-tests.js",
-    "test:portable": "node --test --test-reporter=tap tests/core.test.js tests/hardening.test.js tests/m2.test.js tests/m3-exam.test.js tests/m3-games.test.js tests/m3-boundary.test.js",
+    "test:portable": "node --test --test-reporter=tap tests/core.test.js tests/hardening.test.js tests/m2.test.js tests/m3-exam.test.js tests/m3-games.test.js tests/m3-boundary.test.js tests/m4-ops.test.js tests/m4-sync.test.js",
     "test:veyon": "node --test --test-reporter=tap tests/veyon-os.test.js",
     "test:m1": "node --test --test-reporter=tap tests/core.test.js tests/hardening.test.js",
     "test:m2": "node --test --test-reporter=tap tests/m2.test.js",
     "test:m3:exam": "node --test --test-reporter=tap tests/m3-exam.test.js",
     "test:m3:games": "node --test --test-reporter=tap tests/m3-games.test.js",
     "test:m3:boundary": "node --test --test-reporter=tap tests/m3-boundary.test.js",
+    "test:m4:ops": "node --test --test-reporter=tap tests/m4-ops.test.js",
+    "test:m4:sync": "node --test --test-reporter=tap tests/m4-sync.test.js",
     "loadtest": "node scripts/loadtest-40.js",
     "loadtest:large": "node scripts/loadtest-40-large.js",
     "loadtest:m3": "node scripts/loadtest-40-m3.js",
+    "loadtest:m4": "node scripts/loadtest-40-m4.js",
     "probe:veyon": "node scripts/probe-veyon.js"
   }
 }

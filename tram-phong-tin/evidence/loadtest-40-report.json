@@ -1,6 +1,6 @@
 {
   "schema": "tram-phong-tin-loadtest-v1",
-  "generated_at": "2026-12-24T23:51:59.067Z",
+  "generated_at": "2026-12-25T00:38:40.229Z",
   "environment": {
     "os": "Linux 6.18.65 (x64)",
     "node": "v22.23.5",
@@ -28,57 +28,57 @@
   "latency": {
     "enrollment": {
       "count": 40,
-      "avg_ms": 6.36,
-      "p50_ms": 5.76,
-      "p95_ms": 9.25,
-      "p99_ms": 12.65,
-      "max_ms": 12.65
+      "avg_ms": 8.04,
+      "p50_ms": 7.5,
+      "p95_ms": 10.92,
+      "p99_ms": 13.33,
+      "max_ms": 13.33
     },
     "heartbeat_40x10": {
       "count": 400,
-      "avg_ms": 31.82,
-      "p50_ms": 28.04,
-      "p95_ms": 58.35,
-      "p99_ms": 63.55,
-      "max_ms": 65.12
+      "avg_ms": 34.68,
+      "p50_ms": 31.88,
+      "p95_ms": 58.27,
+      "p99_ms": 65.94,
+      "max_ms": 68.62
     },
     "commands_all40": {
       "count": 12,
-      "avg_ms": 2.38,
-      "p50_ms": 1.97,
-      "p95_ms": 5.25,
-      "p99_ms": 5.25,
-      "max_ms": 5.25
+      "avg_ms": 2.97,
+      "p50_ms": 1.95,
+      "p95_ms": 11.12,
+      "p99_ms": 11.12,
+      "max_ms": 11.12
     },
     "package_ack_40": {
       "count": 40,
-      "avg_ms": 193.43,
-      "p50_ms": 193.46,
-      "p95_ms": 196.56,
-      "p99_ms": 197.07,
-      "max_ms": 197.07
+      "avg_ms": 245.74,
+      "p50_ms": 245.82,
+      "p95_ms": 248.68,
+      "p99_ms": 248.94,
+      "max_ms": 248.94
     },
     "submission_32kb_40": {
       "count": 40,
-      "avg_ms": 865.8,
-      "p50_ms": 865.74,
-      "p95_ms": 867.5,
-      "p99_ms": 867.77,
-      "max_ms": 867.77
+      "avg_ms": 648.29,
+      "p50_ms": 648.28,
+      "p95_ms": 649.77,
+      "p99_ms": 650.2,
+      "max_ms": 650.2
     },
     "idempotent_retry_40": {
       "count": 40,
-      "avg_ms": 61.86,
-      "p50_ms": 62.24,
-      "p95_ms": 63.72,
-      "p99_ms": 63.98,
-      "max_ms": 63.98
+      "avg_ms": 55.93,
+      "p50_ms": 56.72,
+      "p95_ms": 57.75,
+      "p99_ms": 58.08,
+      "max_ms": 58.08
     }
   },
   "resources": {
-    "total_wall_ms": 2026.63,
-    "process_cpu_ms": 1276.48,
-    "process_cpu_pct_of_single_core": 62.99,
-    "peak_rss_mb": 110.53
+    "total_wall_ms": 2000.18,
+    "process_cpu_ms": 1411.98,
+    "process_cpu_pct_of_single_core": 70.59,
+    "peak_rss_mb": 113.98
   }
 }

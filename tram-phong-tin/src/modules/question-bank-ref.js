@@ -215,17 +215,198 @@ function stripAnswerKeyForStudent(question) {
 }
 
 /**
- * Inspects available read-only question bank references WITHOUT duplicating original banks.
+ * Validates real A / M1 / D1 pack schemas read-only (ZERO copying, ZERO writes).
+ * Supported source kinds:
+ * - "A"  (Tin học trẻ Bảng A / tht-a): metadata (pack_kind/ungDung/version) + cauHoi/questions/problems
+ * - "M1" (Ma trận Mức 1 / Nhận biết): metadata + cauHoi/questions with valid level/mucDo & answers
+ * - "D1" (Bộ đề D1 / nhch002 / soan-de-tin): metadata (maDe/exam_code + lop/grade) + cauHoi/questions
  */
-function inspectAvailableQuestionBanks({ repoRoot = REPO_ROOT } = {}) {
+function validateAM1D1Schema(raw, expectedKind = null) {
+  const errors = [];
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { valid: false, errors: ["Gốc tệp A/M1/D1 phải là đối tượng JSON."], detected_kind: null, total_count: 0 };
+  }
+
+  const rawKind = String(raw.pack_kind || raw.source_kind || raw.kind || "").trim().toUpperCase();
+  const appTag = String(raw.ungDung || raw.app || "").trim().toLowerCase();
+  let detectedKind = rawKind;
+  if (!detectedKind) {
+    if (appTag === "nhch002" || raw.maDe || raw.exam_code) detectedKind = "D1";
+    else if (appTag === "tht-a" || raw.bang === "A" || raw.bang === "A1") detectedKind = "A";
+    else if (raw.maTran || raw.matrix_level === "M1") detectedKind = "M1";
+  }
+
+  if (!["A", "M1", "D1"].includes(detectedKind)) {
+    errors.push("Không nhận diện được loại nguồn hợp lệ (phải là A, M1 hoặc D1).");
+  }
+  if (expectedKind && detectedKind && String(expectedKind).toUpperCase() !== detectedKind) {
+    errors.push(`Loại nguồn thực tế '${detectedKind}' không khớp loại yêu cầu '${String(expectedKind).toUpperCase()}'.`);
+  }
+
+  const version = String(raw.phienBan || raw.version || "").trim();
+  if (!version) errors.push("Thiếu trường phiên bản (phienBan hoặc version).");
+
+  if (detectedKind === "D1") {
+    const examCode = String(raw.maDe || raw.exam_code || "").trim();
+    if (!examCode) errors.push("Nguồn D1 (bộ đề) bắt buộc có maDe hoặc exam_code.");
+  }
+
+  const items = Array.isArray(raw.cauHoi)
+    ? raw.cauHoi
+    : Array.isArray(raw.questions)
+      ? raw.questions
+      : Array.isArray(raw.problems)
+        ? raw.problems
+        : null;
+
+  if (!items || items.length === 0) {
+    errors.push("Thiếu danh sách câu hỏi (cauHoi / questions / problems) hoặc danh sách rỗng.");
+  } else {
+    const seenIds = new Set();
+    const checkCount = Math.min(items.length, 200);
+    for (let i = 0; i < checkCount; i++) {
+      const q = items[i];
+      if (!q || typeof q !== "object") {
+        errors.push(`Phần tử câu hỏi #${i} không phải đối tượng.`);
+        break;
+      }
+      const qid = String(q.id || "").trim();
+      if (!qid) {
+        errors.push(`Phần tử câu hỏi #${i} thiếu mã id.`);
+        break;
+      }
+      if (seenIds.has(qid)) {
+        errors.push(`Trùng mã câu hỏi '${qid}' trong nguồn ${detectedKind || "A/M1/D1"}.`);
+        break;
+      }
+      seenIds.add(qid);
+      try {
+        normalizeQuestionItem(q, `file:${detectedKind || "AM1D1"}`);
+      } catch (err) {
+        errors.push(`Câu hỏi '${qid}' sai hợp đồng: ${err.message}`);
+        break;
+      }
+    }
+  }
+
+  const dsKind = raw.dataset_kind === "synthetic" ? "synthetic" : "production";
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    detected_kind: detectedKind || null,
+    version: version || null,
+    exam_code: raw.maDe || raw.exam_code || null,
+    dataset_kind: dsKind,
+    total_count: items ? items.length : 0
+  };
+}
+
+/**
+ * Inspects a real A/M1/D1 JSON file on disk strictly READ-ONLY (no copy, no write).
+ * Optionally constrains filePath inside `allowedRoot` to block path traversal.
+ */
+function inspectAM1D1SourceFile(filePath, { expectedKind = null, allowedRoot = null } = {}) {
+  if (!filePath || typeof filePath !== "string") {
+    return {
+      ok: false,
+      status: 400,
+      error_code: "SOURCE_PATH_REQUIRED",
+      error: "Cần cung cấp đường dẫn tệp nguồn A/M1/D1 thực tế."
+    };
+  }
+  const absPath = path.resolve(filePath);
+  if (allowedRoot) {
+    const rootAbs = path.resolve(allowedRoot);
+    const rel = path.relative(rootAbs, absPath);
+    if (rel.startsWith("..") || path.isAbsolute(rel)) {
+      return {
+        ok: false,
+        status: 403,
+        error_code: "PATH_OUTSIDE_ALLOWED_ROOT",
+        error: "Chặn truy cập đường dẫn ngoài thư mục nguồn read-only được phép."
+      };
+    }
+  }
+  if (!fs.existsSync(absPath)) {
+    return {
+      ok: false,
+      status: 404,
+      error_code: "AM1D1_SOURCE_NOT_FOUND",
+      error: `Không tìm thấy tệp nguồn A/M1/D1 tại '${path.basename(absPath)}'.`
+    };
+  }
+  let stat;
+  try {
+    stat = fs.statSync(absPath);
+  } catch (err) {
+    return { ok: false, status: 500, error_code: "SOURCE_STAT_ERROR", error: err.message };
+  }
+  if (!stat.isFile()) {
+    return { ok: false, status: 400, error_code: "NOT_A_FILE", error: "Đường dẫn nguồn phải là tệp JSON." };
+  }
+
+  let rawText;
+  let parsed;
+  try {
+    rawText = stripUtf8Bom(fs.readFileSync(absPath, "utf8"));
+    parsed = JSON.parse(rawText);
+  } catch (err) {
+    return {
+      ok: false,
+      status: 422,
+      error_code: "AM1D1_INVALID_JSON",
+      error: `Tệp nguồn A/M1/D1 không phải JSON hợp lệ: ${err.message}`
+    };
+  }
+
+  const check = validateAM1D1Schema(parsed, expectedKind);
+  const sha = sha256Hex(rawText);
+  const rawItems = Array.isArray(parsed.cauHoi)
+    ? parsed.cauHoi
+    : Array.isArray(parsed.questions)
+      ? parsed.questions
+      : Array.isArray(parsed.problems)
+        ? parsed.problems
+        : [];
+
+  return {
+    ok: check.valid,
+    status: check.valid ? 200 : 422,
+    error_code: check.valid ? null : "INVALID_AM1D1_SCHEMA",
+    error: check.valid ? null : check.errors.join("; "),
+    source_ref: `ref:a-m1-d1:${(check.detected_kind || expectedKind || "unknown").toLowerCase()}`,
+    file_name: path.basename(absPath),
+    read_only: true,
+    copied: false,
+    file_verified: check.valid,
+    schema_valid: check.valid,
+    schema_errors: check.errors,
+    detected_kind: check.detected_kind,
+    version: check.version,
+    exam_code: check.exam_code,
+    dataset_kind: check.dataset_kind,
+    source_sha256: sha,
+    total_questions: check.total_count,
+    grades: [...new Set(rawItems.map((q) => Number(q && (q.lop || q.grade))).filter(Number.isInteger))].sort(),
+    levels: [...new Set(rawItems.map((q) => normalizeLevel((q && (q.mucDo || q.level || q.tier)) || "Nhận biết")))]
+  };
+}
+
+/**
+ * Inspects available read-only question bank references WITHOUT duplicating original banks.
+ * Honestly reports real on-disk verification status for 002 and A/M1/D1 sources.
+ */
+function inspectAvailableQuestionBanks({ repoRoot = REPO_ROOT, am1d1Sources = null } = {}) {
   const catalogs = [
     {
       source_ref: "synthetic:demo-v1",
-      label: "Bộ câu hỏi mẫu tổng hợp (Synthetic M3 — dùng cho test & demo công khai)",
+      label: "Bộ câu hỏi mẫu tổng hợp (Synthetic M3/M4 — dùng cho test & demo công khai)",
       dataset_kind: "synthetic",
       read_only: true,
       copied: false,
       available: true,
+      file_verified: true,
       schema_valid: true,
       version: SYNTHETIC_BANK_V1.phienBan,
       total_questions: SYNTHETIC_BANK_V1.cauHoi.length,
@@ -247,6 +428,7 @@ function inspectAvailableQuestionBanks({ repoRoot = REPO_ROOT } = {}) {
         read_only: true,
         copied: false,
         available: true,
+        file_verified: true,
         schema_valid: check.valid,
         schema_errors: check.errors,
         version: check.version,
@@ -264,22 +446,55 @@ function inspectAvailableQuestionBanks({ repoRoot = REPO_ROOT } = {}) {
         read_only: true,
         copied: false,
         available: false,
+        file_verified: false,
         schema_valid: false,
         schema_errors: [err.message]
       });
     }
   }
 
-  catalogs.push({
-    source_ref: "ref:a-m1-d1",
-    label: "Hợp đồng tham chiếu đề A / M1 / D1 (nạp gói JSON chuẩn read-only khi tổ chức thi/trò chơi)",
-    dataset_kind: "configurable",
-    read_only: true,
-    copied: false,
-    available: true,
-    schema_valid: true,
-    supported_types: ["mcq_single", "mcq_multi", "true_false", "short_exact"]
-  });
+  // Real read-only A/M1/D1 file sources (if explicitly mounted/configured; NEVER faked when absent)
+  const configuredSources = Array.isArray(am1d1Sources) ? am1d1Sources : [];
+  if (configuredSources.length > 0) {
+    for (const src of configuredSources) {
+      const filePath = typeof src === "string" ? src : src && src.filePath;
+      const expectedKind = typeof src === "object" && src ? src.kind || null : null;
+      const inspected = inspectAM1D1SourceFile(filePath, { expectedKind });
+      catalogs.push({
+        source_ref: inspected.source_ref || `ref:a-m1-d1:${String(expectedKind || "file").toLowerCase()}`,
+        label: `Tham chiếu read-only nguồn thực ${inspected.detected_kind || expectedKind || "A/M1/D1"} (${inspected.file_name || "file"})`,
+        dataset_kind: inspected.dataset_kind || "production",
+        read_only: true,
+        copied: false,
+        available: Boolean(inspected.ok),
+        file_verified: Boolean(inspected.file_verified),
+        status: inspected.ok ? "verified_readonly_file" : "schema_invalid_or_missing",
+        schema_valid: Boolean(inspected.schema_valid),
+        schema_errors: inspected.schema_errors || (inspected.error ? [inspected.error] : []),
+        detected_kind: inspected.detected_kind || expectedKind,
+        version: inspected.version || null,
+        source_sha256: inspected.source_sha256 || null,
+        total_questions: inspected.total_questions || 0,
+        grades: inspected.grades || [],
+        levels: inspected.levels || []
+      });
+    }
+  } else {
+    catalogs.push({
+      source_ref: "ref:a-m1-d1",
+      label: "Nguồn ngoài A / M1 / D1 (tule68/tht-a, baotu-ai/soan-de-tin — chưa gắn tệp thực trong repo tule-hnh)",
+      dataset_kind: "production",
+      read_only: true,
+      copied: false,
+      available: false,
+      file_verified: false,
+      status: "external_source_not_mounted",
+      schema_valid: false,
+      schema_errors: ["Chưa gắn đường dẫn tệp nguồn A/M1/D1 thực tế (chỉ kích hoạt sau khi kiểm schema read-only trên đĩa)."],
+      supported_kinds: ["A", "M1", "D1"],
+      supported_types: ["mcq_single", "mcq_multi", "true_false", "short_exact"]
+    });
+  }
 
   return catalogs;
 }
@@ -291,6 +506,9 @@ function inspectAvailableQuestionBanks({ repoRoot = REPO_ROOT } = {}) {
 function loadQuestionsFromReference({
   sourceRef = "synthetic:demo-v1",
   externalQuestions = null,
+  sourceFilePath = null,
+  expectedKind = null,
+  allowedRoot = null,
   filters = {},
   questionIds = null,
   count = null,
@@ -332,9 +550,32 @@ function loadQuestionsFromReference({
     resolvedVersion = check.version;
     sourceDatasetKind = "production";
     sourceSha = sha256Hex(rawText);
+  } else if (sourceRef.startsWith("ref:a-m1-d1") && sourceFilePath) {
+    const inspected = inspectAM1D1SourceFile(sourceFilePath, { expectedKind, allowedRoot });
+    if (!inspected.ok) {
+      throw Object.assign(new Error(inspected.error || "Schema tệp A/M1/D1 không hợp lệ."), {
+        status: inspected.status || 422,
+        error_code: inspected.error_code || "INVALID_AM1D1_SCHEMA"
+      });
+    }
+    if (inspected.dataset_kind === "production" && datasetKind === "synthetic" && !filters.allow_readonly_prod_ref_in_test) {
+      throw Object.assign(
+        new Error("Không trộn dữ liệu thật từ tệp A/M1/D1 vào phiên synthetic."),
+        { status: 403, error_code: "DATASET_KIND_ISOLATION" }
+      );
+    }
+    const parsed = JSON.parse(stripUtf8Bom(fs.readFileSync(path.resolve(sourceFilePath), "utf8")));
+    rawItems = Array.isArray(parsed.cauHoi)
+      ? parsed.cauHoi
+      : Array.isArray(parsed.questions)
+        ? parsed.questions
+        : parsed.problems;
+    resolvedVersion = inspected.version;
+    sourceDatasetKind = inspected.dataset_kind;
+    sourceSha = inspected.source_sha256;
   } else if (sourceRef.startsWith("ref:a-m1-d1") || sourceRef.startsWith("synthetic:inline")) {
     if (!Array.isArray(externalQuestions) || externalQuestions.length === 0) {
-      throw Object.assign(new Error(`Nguồn '${sourceRef}' yêu cầu danh sách câu hỏi tham chiếu hợp lệ.`), {
+      throw Object.assign(new Error(`Nguồn '${sourceRef}' yêu cầu tệp nguồn thực (sourceFilePath) hoặc danh sách câu hỏi hợp lệ.`), {
         status: 400,
         error_code: "EMPTY_EXTERNAL_BANK"
       });
@@ -458,6 +699,8 @@ module.exports = {
   createSeededRng,
   shuffleWithRng,
   validateBank002Schema,
+  validateAM1D1Schema,
+  inspectAM1D1SourceFile,
   normalizeQuestionItem,
   stripAnswerKeyForStudent,
   inspectAvailableQuestionBanks,

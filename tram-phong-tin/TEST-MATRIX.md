@@ -139,3 +139,27 @@ Giữ kết quả checkpoint An ở trên làm bằng chứng lịch sử. Bộ 
 - D-M3-05: HTTPS kết thúc/đổi tiết, đóng thi/game, giữ bài và không nhận tác vụ tiết cũ; cổng OS vẫn tắt.
 
 Xem kết quả và giới hạn tại [evidence/d-m3-final/README.md](evidence/d-m3-final/README.md).
+
+---
+
+## 5. Bộ kiểm thử & Thử tải M4 (Module 07, 08, 09, 10 — Portable + HTTPS TLS 40 Client Đa phòng)
+
+### 5.1. Ma trận kiểm thử M4 (`tests/m4-ops.test.js` — 5/5 PASS & `tests/m4-sync.test.js` — 5/5 PASS; Tổng Portable = 57/57 × 3 = 171/171 PASS)
+
+| Mã TC | Hạng mục M4 được kiểm chứng | Kết quả (3/3 lượt) |
+|---|---|---|
+| **M4O-01** | Đa phòng bền vững qua restart Hub (`rooms-registry.json`, `light/balanced/high`) & phân quyền từng phòng nghiêm ngặt (chặn đăng nhập phòng ngoài quyền `403`, chặn truy cập chéo phòng `403`, thu hồi phòng có hiệu lực tức thì) | **PASS (3/3)** |
+| **M4O-02** | Kiểm hợp đồng `001-quan-li-phong-tin/index.html` read-only (`modified_001: false`), vòng đời báo hỏng `cho -> dang -> xong` + lịch sử bất biến, xuất gói hợp đồng `001`, bền vững qua restart Hub | **PASS (3/3)** |
+| **M4O-03** | Tắt/khởi động chỉ mô phỏng (`shutdown_sim`/`reboot_sim`, `real_os_power_executed: false`) có chặn cảnh báo giữ bài (`409 UNSAVED_WORK_WARNING`) khi đang thi & giữ tắt cổng OS thật | **PASS (3/3)** |
+| **M4O-04** | Cập nhật Canary giả lập: kiểm SHA-256 gói (`422`), chặn hạ cấp (`409`), chặn mở rộng khi canary lỗi/chưa xác minh (`422`/`409`), xác minh thí điểm → mở rộng có xác nhận → rollback về đúng bản cũ | **PASS (3/3)** |
+| **M4O-05** | Sao lưu bền vững SHA-256 (loại bỏ bí mật `secrets_excluded: true`), xem trước diff không chạm dữ liệu sống, chặn bản sao lưu hỏng/sửa lén (`422`), tự động rollback khi lỗi giữa chừng & hoàn nguyên thủ công | **PASS (3/3)** |
+| **M4S-01** | Kiểm schema nguồn `A/M1/D1` thực tế read-only từ tệp trên đĩa (`A`/`tht-a`, `M1`, `D1`/`nhch002`), báo trung thực `external_source_not_mounted` khi chưa gắn, chặn schema lỗi (`422`), chặn path traversal (`403`), chặn trộn `production` vào `synthetic` (`403`), 0 sao chép | **PASS (3/3)** |
+| **M4S-02** | Chính sách Internet tùy chọn theo tiết mô phỏng (`lan_only`/`allowlist_only`, `real_os_firewall_executed: false`, LAN lõi độc lập) & adapter Google Classroom/Drive/Cloud giả lập (`network_call_made: false`, `real_oauth_used: false`) | **PASS (3/3)** |
+| **M4S-03** | Kiểm hợp đồng chính thức `mach-ngoc/assets/data-core.js` read-only (`depends_on_pr10: false`, `modified_mach_ngoc: false`), bảo toàn tuyệt đối điểm `0` / thiếu (`null`) / `Miễn` (`exempt`), idempotency dedup (`200`) & xung đột (`409`) | **PASS (3/3)** |
+| **M4S-04** | Chống ghi đè quan sát mới bằng bản cũ **DÙ XUẤT LẠI gói mới** (`exported_at` mới + `idempotency_key` mới vẫn `skipped_stale`), giữ điểm đã chấm khi ô trống trừ khi bật `confirm_clear_scores`, chuyển đúng sang `Miễn` khi có quan sát mới | **PASS (3/3)** |
+| **M4S-05** | Hàng đợi đồng bộ offline chịu rớt mạng (`SIMULATED_OFFLINE` → `retry_scheduled`) & khởi động lại Hub, kết nối lại tự đẩy thành công 100% và chạy lại không nhân bản | **PASS (3/3)** |
+
+### 5.2. Tổng hợp cổng `PASS / SKIP / FAIL` tại M4 (HEAD)
+- **Linux VM có `veyon-cli 4.7.5` (3 lượt liên tiếp):** `PORTABLE: 57 PASS | 0 SKIP | 0 FAIL` × 3 = **171/171 PASS** · `VEYON OS: 2 PASS | 0 SKIP | 0 FAIL` × 3 = **6/6 PASS** · Gate: `VERIFIED_ON_HOST_CLI_ONLY_WINDOWS_2PC_STILL_OPEN`.
+- **Môi trường thiếu Veyon CLI & OpenSSL (`PATH="/nonexistent"`):** `PORTABLE: 57 PASS | 0 SKIP | 0 FAIL` · `VEYON OS: 0 PASS | 2 SKIP | 0 FAIL` · Gate: `SKIPPED_MISSING_VEYON_CLI_GATE_OPEN`.
+- **Thử tải 40 client đa phòng M4 HTTPS TLS (`npm run loadtest:m4`):** `ROOM-DEMO-01` (24 máy) + `ROOM-DEMO-02` (16 máy) = **40/40 PASS**; ghép máy p95 **16.75 ms**, heartbeat p95 **123.26 ms**, đánh giá chính sách Internet mô phỏng 40/40 p95 **29.80 ms**, bảo trì+canary+overview **45.79 ms**, đồng bộ Mạch Ngọc 40/40 insert + 40/40 chặn bản cũ xuất lại **62.02 ms**, backup+preview **24.83 ms**; tổng wall **1563.38 ms**, CPU **738.01 ms**, Peak RSS **67.96 MB**.
