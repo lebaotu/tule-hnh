@@ -66,11 +66,11 @@ function bindStorageErrorBanner(onDismiss){
  };
  if(dm)dm.onclick=()=>{LAST_STORAGE_ERROR=null;if(onDismiss)onDismiss();else{const b=$("#storageErrBox");if(b)b.remove();}};
 }
-const SETTINGS=Object.assign({theme:"auto",glass:"daydu",motion:"on",palette:"bien",bg:"oli",sound:"on",nguongYeu:60,nguongKha:75},(()=>{try{return JSON.parse(localStorage.getItem("bn008-settings"))||{}}catch(e){return{}}})());
-SETTINGS.palette={ngoc:"la",nang:"ubuntu",tim:"bien",sanho:"ubuntu"}[SETTINGS.palette]||SETTINGS.palette;
+const SETTINGS=Object.assign({theme:"auto",glass:"daydu",motion:"on",palette:"bang",bg:"oli",sound:"on",nguongYeu:60,nguongKha:75},(()=>{try{return JSON.parse(localStorage.getItem("bn008-settings"))||{}}catch(e){return{}}})());
+SETTINGS.palette={bien:"bang",la:"bang",nang:"bang",tim:"bang",sanho:"bang",kho:"bang","kho-de":"bang",ngoc:"bang"}[SETTINGS.palette]||SETTINGS.palette;
 SETTINGS.bg={mach:"oli",guong:"oli",sao:"oli",suong:"oli",cham:"oli",hoanghon:"oli",vuon:"oli"}[SETTINGS.bg]||SETTINGS.bg;
-const ALLOWED={theme:["auto","light","dark"],glass:["daydu","canbang","nhe"],motion:["on","off"],palette:["bien","la","ubuntu"],bg:["oli","thuoc","vienthong"],sound:["on","off"]};
-Object.keys(ALLOWED).forEach(k=>{if(!ALLOWED[k].includes(SETTINGS[k]))SETTINGS[k]={theme:"auto",glass:"daydu",motion:"on",palette:"bien",bg:"oli",sound:"on"}[k]});
+const ALLOWED={theme:["auto","light","dark"],glass:["daydu","canbang","nhe"],motion:["on","off"],palette:["bang","phuong","ubuntu"],bg:["oli","thuoc","vienthong"],sound:["on","off"]};
+Object.keys(ALLOWED).forEach(k=>{if(!ALLOWED[k].includes(SETTINGS[k]))SETTINGS[k]={theme:"auto",glass:"daydu",motion:"on",palette:"bang",bg:"oli",sound:"on"}[k]});
 SETTINGS.nguongYeu=Math.min(75,Math.max(40,+SETTINGS.nguongYeu||60));
 SETTINGS.nguongKha=Math.min(90,Math.max(65,+SETTINGS.nguongKha||75));
 const FILE=location.protocol==="file:";
@@ -83,7 +83,7 @@ function applySettings(){
  document.documentElement.dataset.theme=dark?"dark":"light";
  document.documentElement.dataset.glass=SETTINGS.glass==="daydu"?"daydu":SETTINGS.glass;
  document.documentElement.dataset.motion=SETTINGS.motion||"on";
- document.documentElement.dataset.palette=SETTINGS.palette||"bien";
+ document.documentElement.dataset.palette=SETTINGS.palette||"bang";
  document.documentElement.dataset.bg=SETTINGS.bg||"oli";
 }
 applySettings();
@@ -138,7 +138,7 @@ function guideStrip(){
  <p>${GUIDE[PAGE]||GUIDE.home}</p></div></section>`;
 }
 const THEME_LABEL={auto:"Tự động",light:"Sáng",dark:"Tối"};
-const PALETTES=[["bien","Biển kính","linear-gradient(135deg,#7fd1c8,#2a9d8f 55%,#e9c46a)"],["la","Lá non","linear-gradient(135deg,#a7d7a0,#4c9a5f)"],["ubuntu","Ubuntu","linear-gradient(135deg,#e95420,#77216f)"]];
+const PALETTES=[["bang","Lá bàng","linear-gradient(135deg,#3fae6a,#14532d)"],["phuong","Lá phượng","linear-gradient(135deg,#e03131,#8f1d3f)"],["ubuntu","Lá Ubuntu","linear-gradient(135deg,#e95420,#77216f)"]];
 const BGS=[["oli","Giấy ô li","repeating-linear-gradient(0deg,#fdf6e0 0 6px,#bcd6f2 6px 7px)"],["thuoc","Thước kẻ","repeating-linear-gradient(0deg,#fdfbf4 0 8px,#c9d6cf 8px 9px)"],["vienthong","Viễn thông","radial-gradient(circle at 30% 35%,#2a9d8f 0 3px,transparent 4px),radial-gradient(circle at 68% 62%,#2a9d8f 0 3px,transparent 4px),linear-gradient(35deg,transparent 46%,#bcd6cf 47%,#bcd6cf 49%,transparent 50%),#f4f8f9"]];
 function paletteIcon(){return `<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.7-.4-1.1-.4-1.8 0-.8.7-1.5 1.6-1.5H17a4.5 4.5 0 0 0 4.5-4.5C21.5 7.2 17.2 3 12 3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="10" r="1.5" fill="currentColor"/><circle cx="11" cy="6.8" r="1.5" fill="currentColor"/><circle cx="15.8" cy="8.6" r="1.5" fill="currentColor"/></svg>`}
 function swatchButtons(items,key){return items.map(([v,n,g])=>`<button type="button" data-v="${v}" class="sw${SETTINGS[key]===v?" sel":""}" aria-pressed="${SETTINGS[key]===v}"><i style="background:${g}"></i><span>${n}</span></button>`).join("")}
