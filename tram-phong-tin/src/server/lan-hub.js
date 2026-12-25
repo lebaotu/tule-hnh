@@ -14,6 +14,8 @@ const { randomId } = require("../common/crypto");
 const { inspectCert } = require("../common/tls");
 const { ExamEngine } = require("../modules/exam-engine");
 const { LanGameEngine, GAME_MODES } = require("../modules/game-engine");
+const { MaintenanceOpsEngine } = require("../modules/maintenance-ops");
+const { BackupRestoreManager } = require("../modules/backup-restore");
 const { inspectAvailableQuestionBanks } = require("../modules/question-bank-ref");
 const {
   stripUtf8Bom,
@@ -181,6 +183,10 @@ class LanHubServer {
     this.store = new ClassroomStore({ datasetKind, storageDir });
     this.exams = new ExamEngine({ storageDir, datasetKind });
     this.games = new LanGameEngine({ storageDir, datasetKind });
+    this.maintenance = new MaintenanceOpsEngine({ storageDir, datasetKind, schoolYear: this.store.schoolYear });
+    this.backups = new BackupRestoreManager({ storageDir, datasetKind, schoolYear: this.store.schoolYear });
+    this.internetPolicy = null;
+    this.machNgocSync = null;
     this.audit = new AuditLogger({ filePath: auditFilePath });
     this.heartbeatTimeoutMs = heartbeatTimeoutMs;
     this.watchdogIntervalMs = watchdogIntervalMs;
@@ -505,7 +511,7 @@ class LanHubServer {
       sendJson(res, 403, { error: "Không đủ quyền thực hiện tác vụ này (RBAC denied)." });
       return null;
     }
-    if (roomId && p.role !== "admin" && p.room_id !== roomId) {
+    if (roomId && p.role !== "admin" && !this.auth.isUserAllowedInRoom(p, roomId)) {
       this.audit.record({
         roomId,
         sessionId: p.session_id || null,
@@ -514,9 +520,9 @@ class LanHubServer {
         action: `${req.method} ${req.url.split("?")[0]}`,
         outcome: "denied",
         adapterMode: "CORE_LAN",
-        detail: `Chặn truy cập chéo phòng: token thuộc '${p.room_id}', yêu cầu phòng '${roomId}'.`
+        detail: `Chặn truy cập chéo/ngoài phạm vi phòng: tài khoản '${p.actor_id}' (token '${p.room_id}'), yêu cầu phòng '${roomId}'.`
       });
-      sendJson(res, 403, { error: "Truy cập ngoài phạm vi phòng được cấp quyền (cross-room denied)." });
+      sendJson(res, 403, { error_code: "ROOM_ACCESS_DENIED", error: "Truy cập ngoài phạm vi phòng được cấp quyền (cross-room denied)." });
       return null;
     }
     if (requireSessionMatch && roomId && p.role === "teacher") {
@@ -616,7 +622,7 @@ class LanHubServer {
         return sendJson(res, 200, {
           ok: true,
           service: "tram-phong-tin-lan-hub",
-          version: "0.3.0-m3",
+          version: "0.4.0-m4",
           dataset_kind: this.store.datasetKind,
           bind_host: this.host,
           allowed_lan_cidrs: this.allowedLanCidrs,
@@ -626,7 +632,7 @@ class LanHubServer {
           real_os_failsafe_verified: this.realOsFailsafeVerified,
           real_os_control_enabled: Boolean(!adapterDesc.simulated && this.realOsFailsafeVerified && adapterDesc.real_os_failsafe_verified),
           durable_storage: Boolean(this.store.storageDir),
-          modules_active: ["M01", "M02", "M03", "M04", "M05_EXAM_LAN", "M06_LAN_GAMES"],
+          modules_active: ["M01", "M02", "M03", "M04", "M05_EXAM_LAN", "M06_LAN_GAMES", "M08_MAINTENANCE", "M10_MULTIROOM_GOVERNANCE"],
           game_modes: Object.keys(GAME_MODES),
           limits: {
             max_package_bytes: this.maxPackageBytes,
@@ -646,6 +652,13 @@ class LanHubServer {
           dataset_kind: this.store.datasetKind,
           banks: inspectAvailableQuestionBanks()
         });
+      }
+
+      // 1d. Read-only 001 Quản lý phòng Tin contract inspection (NEVER modifies 001)
+      if (req.method === "GET" && pathname === "/api/v1/contracts/001") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"] });
+        if (!principal) return;
+        return sendJson(res, 200, this.maintenance.inspect001Contract());
       }
 
       // 1b. Public TLS info & CA cert (never exposes private keys!)
@@ -933,6 +946,279 @@ class LanHubServer {
         });
         this.broadcastEvent(roomId, "state_changed", { reason: "auth_revoke" }, { onlyStaff: true });
         return sendJson(res, 200, { ok: true, revoked: true, closed_sse_streams: closedStreams, safety_released: safetyReleased });
+      }
+
+      // 5a. Multi-room list (scoped strictly to principal's allowed rooms)
+      if (req.method === "GET" && pathname === "/api/v1/rooms") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"] });
+        if (!principal) return;
+        const allowed = this.auth.getAllowedRoomsForPrincipal(principal);
+        return sendJson(res, 200, { rooms: this.store.listRooms(allowed) });
+      }
+
+      // 5b. Admin Multi-Room Governance, Per-Room RBAC & Durable Backup/Restore/Rollback (Module 10)
+      if (req.method === "GET" && pathname === "/api/v1/admin/overview") {
+        const principal = this.requireAuth(req, res, { roles: ["admin"] });
+        if (!principal) return;
+        const rooms = [...this.store.rooms.values()].map((r) =>
+          this.maintenance.buildRoomHealthSummary(r, { exams: this.exams, games: this.games })
+        );
+        return sendJson(res, 200, {
+          actor_id: principal.actor_id,
+          total_rooms: rooms.length,
+          rooms
+        });
+      }
+
+      if (req.method === "POST" && pathname === "/api/v1/admin/rooms") {
+        const principal = this.requireAuth(req, res, { roles: ["admin"] });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const created = this.store.registerRoom({
+          roomId: body.room_id,
+          name: body.name,
+          capacity: body.capacity || 40,
+          performanceMode: body.performance_mode || "balanced"
+        });
+        this.audit.record({
+          roomId: created.room_id,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "admin:create_room",
+          outcome: "allowed",
+          adapterMode: "CORE_LAN",
+          detail: `Tạo phòng mới '${created.room_id}' (${created.layout.capacity} máy, mode=${created.performance_mode}).`
+        });
+        return sendJson(res, 201, {
+          room_id: created.room_id,
+          name: created.name,
+          capacity: created.layout.capacity,
+          performance_mode: created.performance_mode,
+          session_id: created.session.session_id
+        });
+      }
+
+      const adminRoomMatch = /^\/api\/v1\/admin\/rooms\/([^/]+)$/.exec(pathname);
+      if (req.method === "PATCH" && adminRoomMatch) {
+        const principal = this.requireAuth(req, res, { roles: ["admin"] });
+        if (!principal) return;
+        const targetRoomId = decodeURIComponent(adminRoomMatch[1]);
+        const body = await readJsonBody(req);
+        const updated = this.store.updateRoomConfig(targetRoomId, {
+          name: body.name,
+          performanceMode: body.performance_mode
+        });
+        this.audit.record({
+          roomId: updated.room_id,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "admin:update_room",
+          outcome: "allowed",
+          adapterMode: "CORE_LAN",
+          detail: `Cập nhật phòng '${updated.room_id}' (name='${updated.name}', mode=${updated.performance_mode}).`
+        });
+        return sendJson(res, 200, {
+          room_id: updated.room_id,
+          name: updated.name,
+          capacity: updated.layout.capacity,
+          performance_mode: updated.performance_mode
+        });
+      }
+
+      if (req.method === "GET" && pathname === "/api/v1/admin/users") {
+        const principal = this.requireAuth(req, res, { roles: ["admin"] });
+        if (!principal) return;
+        return sendJson(res, 200, { users: this.auth.listUsers() });
+      }
+
+      const adminUserRoomsMatch = /^\/api\/v1\/admin\/users\/([^/]+)\/rooms$/.exec(pathname);
+      if (req.method === "PATCH" && adminUserRoomsMatch) {
+        const principal = this.requireAuth(req, res, { roles: ["admin"] });
+        if (!principal) return;
+        const uname = decodeURIComponent(adminUserRoomsMatch[1]);
+        const body = await readJsonBody(req);
+        const resUpd = this.auth.updateUserRooms(uname, body.allowed_rooms);
+        if (!resUpd.ok) return sendJson(res, resUpd.status, { error: resUpd.error, error_code: resUpd.error_code });
+        this.audit.record({
+          roomId: "ROOM-DEMO-01",
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "admin:update_user_rooms",
+          outcome: "allowed",
+          adapterMode: "CORE_LAN",
+          detail: `Cập nhật phân quyền phòng cho '${uname}': [${resUpd.user.allowed_rooms.join(", ")}].`
+        });
+        return sendJson(res, 200, resUpd.user);
+      }
+
+      if (req.method === "GET" && pathname === "/api/v1/admin/backups") {
+        const principal = this.requireAuth(req, res, { roles: ["admin"] });
+        if (!principal) return;
+        return sendJson(res, 200, {
+          backups: this.backups.listBackups(),
+          last_rollback_id: this.backups.lastRollbackId
+        });
+      }
+
+      if (req.method === "POST" && pathname === "/api/v1/admin/backups") {
+        const principal = this.requireAuth(req, res, { roles: ["admin"] });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const bkp = this.backups.createBackup({
+          label: body.label || "Sao lưu quản trị M4",
+          createdBy: principal.actor_id,
+          components: {
+            store: this.store,
+            auth: this.auth,
+            maintenance: this.maintenance,
+            exams: this.exams,
+            games: this.games,
+            internetPolicy: this.internetPolicy,
+            machNgocSync: this.machNgocSync
+          }
+        });
+        this.audit.record({
+          roomId: "ROOM-DEMO-01",
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "admin:backup_create",
+          outcome: "allowed",
+          adapterMode: "CORE_LAN",
+          detail: `Tạo bản sao lưu '${bkp.backup_id}' SHA=${bkp.checksum_sha256.slice(0, 12)} (secrets_excluded=true).`
+        });
+        return sendJson(res, 201, bkp);
+      }
+
+      if (req.method === "POST" && pathname === "/api/v1/admin/backups/preview") {
+        const principal = this.requireAuth(req, res, { roles: ["admin"] });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const prev = this.backups.previewRestore({
+          backupId: body.backup_id || null,
+          backupData: body.backup_data || null,
+          components: {
+            store: this.store,
+            auth: this.auth,
+            maintenance: this.maintenance,
+            exams: this.exams,
+            games: this.games,
+            internetPolicy: this.internetPolicy,
+            machNgocSync: this.machNgocSync
+          }
+        });
+        return sendJson(res, prev.status, prev);
+      }
+
+      const bkpPreviewMatch = /^\/api\/v1\/admin\/backups\/([^/]+)\/preview$/.exec(pathname);
+      if (req.method === "POST" && bkpPreviewMatch) {
+        const principal = this.requireAuth(req, res, { roles: ["admin"] });
+        if (!principal) return;
+        const backupId = decodeURIComponent(bkpPreviewMatch[1]);
+        const prev = this.backups.previewRestore({
+          backupId,
+          components: {
+            store: this.store,
+            auth: this.auth,
+            maintenance: this.maintenance,
+            exams: this.exams,
+            games: this.games,
+            internetPolicy: this.internetPolicy,
+            machNgocSync: this.machNgocSync
+          }
+        });
+        return sendJson(res, prev.status, prev);
+      }
+
+      if (req.method === "POST" && pathname === "/api/v1/admin/backups/restore") {
+        const principal = this.requireAuth(req, res, { roles: ["admin"] });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const resRestore = this.backups.restoreBackup({
+          backupId: body.backup_id || null,
+          backupData: body.backup_data || null,
+          confirm: Boolean(body.confirm),
+          expectedChecksum: body.expected_checksum || null,
+          actorId: principal.actor_id,
+          simulateApplyFailure: Boolean(body.simulate_apply_failure),
+          components: {
+            store: this.store,
+            auth: this.auth,
+            maintenance: this.maintenance,
+            exams: this.exams,
+            games: this.games,
+            internetPolicy: this.internetPolicy,
+            machNgocSync: this.machNgocSync
+          }
+        });
+        this.audit.record({
+          roomId: "ROOM-DEMO-01",
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "admin:backup_restore",
+          outcome: resRestore.ok ? "allowed" : "denied",
+          adapterMode: "CORE_LAN",
+          detail: resRestore.ok
+            ? `Khôi phục '${resRestore.restored_backup_id}' thành công (điểm rollback '${resRestore.rollback_backup_id}').`
+            : `Khôi phục thất bại/từ chối (${resRestore.error_code}): ${resRestore.error}`
+        });
+        return sendJson(res, resRestore.status, resRestore);
+      }
+
+      const bkpRestoreMatch = /^\/api\/v1\/admin\/backups\/([^/]+)\/restore$/.exec(pathname);
+      if (req.method === "POST" && bkpRestoreMatch) {
+        const principal = this.requireAuth(req, res, { roles: ["admin"] });
+        if (!principal) return;
+        const backupId = decodeURIComponent(bkpRestoreMatch[1]);
+        const body = await readJsonBody(req);
+        const resRestore = this.backups.restoreBackup({
+          backupId,
+          confirm: Boolean(body.confirm),
+          expectedChecksum: body.expected_checksum || null,
+          actorId: principal.actor_id,
+          simulateApplyFailure: Boolean(body.simulate_apply_failure),
+          components: {
+            store: this.store,
+            auth: this.auth,
+            maintenance: this.maintenance,
+            exams: this.exams,
+            games: this.games,
+            internetPolicy: this.internetPolicy,
+            machNgocSync: this.machNgocSync
+          }
+        });
+        this.audit.record({
+          roomId: "ROOM-DEMO-01",
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "admin:backup_restore",
+          outcome: resRestore.ok ? "allowed" : "denied",
+          adapterMode: "CORE_LAN",
+          detail: resRestore.ok
+            ? `Khôi phục '${backupId}' thành công (rollback='${resRestore.rollback_backup_id}').`
+            : `Khôi phục '${backupId}' thất bại/từ chối (${resRestore.error_code}).`
+        });
+        return sendJson(res, resRestore.status, resRestore);
+      }
+
+      if (req.method === "POST" && pathname === "/api/v1/admin/backups/rollback") {
+        const principal = this.requireAuth(req, res, { roles: ["admin"] });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const rb = this.backups.rollbackToSnapshot({
+          rollbackBackupId: body.rollback_backup_id || null,
+          confirm: Boolean(body.confirm),
+          actorId: principal.actor_id,
+          components: {
+            store: this.store,
+            auth: this.auth,
+            maintenance: this.maintenance,
+            exams: this.exams,
+            games: this.games,
+            internetPolicy: this.internetPolicy,
+            machNgocSync: this.machNgocSync
+          }
+        });
+        return sendJson(res, rb.status, rb);
       }
 
       // Room-scoped routes: /api/v1/rooms/:roomId/...
@@ -2480,6 +2766,219 @@ class LanHubServer {
         const exp = this.games.exportGameResults({ roomId, gameId, exportedBy: principal.actor_id });
         if (!exp.ok) return sendJson(res, exp.status, { error: exp.error, error_code: exp.error_code });
         return sendJson(res, 200, exp.envelope);
+      }
+
+      // 15c. Module 08 — Maintenance, Read-Only 001 Incidents, Simulated Power Guard & Canary Updates
+      if (req.method === "GET" && subPath === "/maintenance/health") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        return sendJson(res, 200, this.maintenance.buildRoomHealthSummary(room, { exams: this.exams, games: this.games }));
+      }
+
+      if (req.method === "GET" && subPath === "/maintenance/incidents") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const deviceId = parsed.searchParams.get("device_id") || null;
+        const status = parsed.searchParams.get("status") || null;
+        return sendJson(res, 200, {
+          room_id: roomId,
+          incidents: this.maintenance.listIncidents(roomId, { deviceId, status })
+        });
+      }
+
+      if (req.method === "POST" && subPath === "/maintenance/incidents") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        if (!body.device_id || !room.devices.has(body.device_id)) {
+          return sendJson(res, 404, { error_code: "DEVICE_NOT_FOUND", error: `Không tìm thấy máy '${body.device_id || ""}' trong phòng '${roomId}'.` });
+        }
+        const created = this.maintenance.createIncident({
+          roomId,
+          deviceId: body.device_id,
+          sessionId: room.session ? room.session.session_id : null,
+          type: body.type,
+          description: body.description,
+          level: body.level,
+          reportedBy: principal.actor_id
+        });
+        if (!created.ok) return sendJson(res, created.status, created);
+        this.audit.record({
+          roomId,
+          sessionId: room.session ? room.session.session_id : null,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "maintenance:incident_create",
+          targets: [body.device_id],
+          outcome: "allowed",
+          adapterMode: "CORE_LAN",
+          detail: `Ghi nhận sự cố '${created.incident.incident_id}' (${created.incident.type} — ${created.incident.level}) trên ${body.device_id}.`
+        });
+        return sendJson(res, 201, created.incident);
+      }
+
+      const incPatchMatch = /^\/maintenance\/incidents\/([^/]+)$/.exec(subPath);
+      if (req.method === "PATCH" && incPatchMatch) {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const incidentId = decodeURIComponent(incPatchMatch[1]);
+        const body = await readJsonBody(req);
+        const updated = this.maintenance.updateIncident({
+          roomId,
+          incidentId,
+          status: body.status !== undefined ? body.status : null,
+          cost: body.cost !== undefined ? body.cost : null,
+          note: body.note || "",
+          actorId: principal.actor_id
+        });
+        if (!updated.ok) return sendJson(res, updated.status, updated);
+        this.audit.record({
+          roomId,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "maintenance:incident_update",
+          targets: [updated.incident.device_id],
+          outcome: "allowed",
+          adapterMode: "CORE_LAN",
+          detail: `Cập nhật sự cố '${incidentId}' -> trạng thái '${updated.incident.status}', chi phí=${updated.incident.cost}.`
+        });
+        return sendJson(res, 200, updated.incident);
+      }
+
+      if (req.method === "GET" && subPath === "/maintenance/export-001") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const seqKey = `${roomId}::001-maintenance`;
+        const nextSeq = (this.store.bridgeExportSeq.get(seqKey) || 0) + 1;
+        this.store.bridgeExportSeq.set(seqKey, nextSeq);
+        this.store.persistWatermarks();
+        const exported = this.maintenance.export001ContractPayload({
+          roomId,
+          sessionId: room.session ? room.session.session_id : null,
+          seq: nextSeq
+        });
+        return sendJson(res, 200, exported);
+      }
+
+      if (req.method === "POST" && subPath === "/maintenance/power-sim") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const targetScope = body.target_scope || { mode: "single", device_ids: body.device_ids || [] };
+        const targetDevices = this.store.resolveTargets(room, targetScope).filter((d) => !d.revoked);
+        if (targetDevices.length === 0) {
+          return sendJson(res, 400, { error: "Không có thiết bị hợp lệ nào khớp phạm vi thao tác nguồn mô phỏng." });
+        }
+        const targetDeviceIds = targetDevices.map((d) => d.device_id);
+        const confToken = body.confirmation_token || body.confirm_token;
+        const confCheck = this.auth.consumeConfirmation({
+          confirmationToken: confToken,
+          actorId: principal.actor_id,
+          roomId,
+          action: body.action,
+          targetKey: makeTargetKey(targetScope)
+        });
+        if (!confCheck.ok) {
+          return sendJson(res, 400, { error_code: "CONFIRMATION_REQUIRED", error: confCheck.error });
+        }
+        const powerRes = this.maintenance.executeSimulatedPowerAction({
+          room,
+          action: body.action,
+          targetDeviceIds,
+          acknowledgeUnsavedWorkWarning: Boolean(body.acknowledge_unsaved_work_warning),
+          actorId: principal.actor_id,
+          exams: this.exams,
+          games: this.games
+        });
+        this.audit.record({
+          roomId,
+          sessionId: room.session ? room.session.session_id : null,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: `maintenance:${body.action}`,
+          targets: targetDeviceIds,
+          outcome: powerRes.ok ? "allowed" : "denied",
+          adapterMode: "SIMULATED_ONLY",
+          detail: powerRes.ok
+            ? `Thao tác nguồn MÔ PHỎNG '${body.action}' cho ${targetDeviceIds.length} máy (KHÔNG tắt/khởi động OS thật).`
+            : `${powerRes.error_code}: ${powerRes.error}`
+        });
+        return sendJson(res, powerRes.status, powerRes);
+      }
+
+      if (req.method === "GET" && subPath === "/maintenance/updates/packages") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        return sendJson(res, 200, {
+          packages: [...this.maintenance.updatePackages.values()],
+          rollouts: [...this.maintenance.rollouts.values()].filter((r) => r.room_id === roomId)
+        });
+      }
+
+      if (req.method === "POST" && subPath === "/maintenance/updates/packages") {
+        const principal = this.requireAuth(req, res, { roles: ["admin"], roomId });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const reg = this.maintenance.registerSimulatedUpdatePackage({
+          version: body.version,
+          minCompatibleVersion: body.min_compatible_version || "0.2.0",
+          channel: body.channel || "canary",
+          simulatedContent: body.simulated_content,
+          expectedSha256: body.expected_sha256 || null,
+          releaseNotes: body.release_notes || "",
+          registeredBy: principal.actor_id
+        });
+        return sendJson(res, reg.status, reg);
+      }
+
+      if (req.method === "POST" && subPath === "/maintenance/updates/canary") {
+        const principal = this.requireAuth(req, res, { roles: ["admin"], roomId });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const startRes = this.maintenance.startCanaryRollout({
+          room,
+          packageId: body.package_id,
+          pilotDeviceIds: body.pilot_device_ids,
+          startedBy: principal.actor_id
+        });
+        return sendJson(res, startRes.status, startRes);
+      }
+
+      const canaryActionMatch = /^\/maintenance\/updates\/canary\/([^/]+)\/(verify|promote|rollback)$/.exec(subPath);
+      if (req.method === "POST" && canaryActionMatch) {
+        const principal = this.requireAuth(req, res, { roles: ["admin"], roomId });
+        if (!principal) return;
+        const rolloutId = decodeURIComponent(canaryActionMatch[1]);
+        const op = canaryActionMatch[2];
+        const body = await readJsonBody(req);
+        let out;
+        if (op === "verify") {
+          out = this.maintenance.verifyCanaryDevice({
+            room,
+            rolloutId,
+            deviceId: body.device_id,
+            reportedSha256: body.reported_sha256,
+            reportedVersion: body.reported_version,
+            healthOk: body.health_ok !== false,
+            actorId: principal.actor_id
+          });
+        } else if (op === "promote") {
+          out = this.maintenance.promoteCanaryRollout({
+            room,
+            rolloutId,
+            waveDeviceIds: body.wave_device_ids || [],
+            confirm: Boolean(body.confirm),
+            actorId: principal.actor_id
+          });
+        } else {
+          out = this.maintenance.rollbackCanaryRollout({
+            room,
+            rolloutId,
+            actorId: principal.actor_id,
+            reason: body.reason || "Hoàn nguyên canary theo yêu cầu quản trị"
+          });
+        }
+        return sendJson(res, out.status, out);
       }
 
       // 16. Bridge export & anti-stale-overwrite verification for Mạch Ngọc / 001

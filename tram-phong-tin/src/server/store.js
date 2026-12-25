@@ -149,6 +149,7 @@ class ClassroomStore {
     const room = {
       room_id: roomId,
       name,
+      performance_mode: "balanced",
       layout,
       devices,
       sessionSeq: 1,
@@ -184,9 +185,109 @@ class ClassroomStore {
     return room;
   }
 
+  registerRoom({ roomId, name, capacity = 40, performanceMode = "balanced" }) {
+    const cleanId = String(roomId || "").trim().toUpperCase();
+    if (!/^ROOM-[A-Z0-9_-]{2,32}$/.test(cleanId)) {
+      throw Object.assign(new Error("Mã phòng phải theo dạng ROOM-XXX (chữ in hoa, số, _, -)."), {
+        status: 400,
+        error_code: "INVALID_ROOM_ID"
+      });
+    }
+    if (this.rooms.has(cleanId)) {
+      throw Object.assign(new Error(`Phòng '${cleanId}' đã tồn tại.`), { status: 409, error_code: "ROOM_ALREADY_EXISTS" });
+    }
+    const cap = Number(capacity);
+    if (!Number.isInteger(cap) || cap < 1 || cap > 60) {
+      throw Object.assign(new Error("Sức chứa phòng phải là số nguyên từ 1 đến 60 máy."), {
+        status: 400,
+        error_code: "INVALID_ROOM_CAPACITY"
+      });
+    }
+    const mode = String(performanceMode || "balanced").trim();
+    if (!["light", "balanced", "high"].includes(mode)) {
+      throw Object.assign(new Error("Chế độ hiệu năng chỉ nhận light, balanced hoặc high."), {
+        status: 400,
+        error_code: "INVALID_PERFORMANCE_MODE"
+      });
+    }
+    const room = this.createRoom(cleanId, String(name || cleanId).trim().slice(0, 100), cap);
+    room.performance_mode = mode;
+    this.persistRoomsRegistry();
+    this.persistRoomIndex(room);
+    return room;
+  }
+
+  updateRoomConfig(roomId, { name = null, performanceMode = null } = {}) {
+    const room = this.rooms.get(roomId);
+    if (!room) {
+      throw Object.assign(new Error(`Không tìm thấy phòng '${roomId}'.`), { status: 404, error_code: "ROOM_NOT_FOUND" });
+    }
+    if (name !== null && name !== undefined) {
+      const cleanName = String(name).trim().slice(0, 100);
+      if (!cleanName) throw Object.assign(new Error("Tên phòng không được để trống."), { status: 400 });
+      room.name = cleanName;
+      room.layout.name = cleanName;
+    }
+    if (performanceMode !== null && performanceMode !== undefined) {
+      const mode = String(performanceMode).trim();
+      if (!["light", "balanced", "high"].includes(mode)) {
+        throw Object.assign(new Error("Chế độ hiệu năng chỉ nhận light, balanced hoặc high."), {
+          status: 400,
+          error_code: "INVALID_PERFORMANCE_MODE"
+        });
+      }
+      room.performance_mode = mode;
+    }
+    this.persistRoomsRegistry();
+    this.persistRoomIndex(room);
+    return room;
+  }
+
+  listRooms(allowedRoomIds = null) {
+    const allowAll = !allowedRoomIds || allowedRoomIds.includes("*");
+    const allowSet = allowAll ? null : new Set(allowedRoomIds);
+    const out = [];
+    for (const room of this.rooms.values()) {
+      if (allowSet && !allowSet.has(room.room_id)) continue;
+      let online = 0;
+      for (const d of room.devices.values()) {
+        if (d.status === "online") online++;
+      }
+      out.push({
+        room_id: room.room_id,
+        name: room.name,
+        capacity: room.layout.capacity,
+        performance_mode: room.performance_mode || "balanced",
+        online_devices: online,
+        session: {
+          session_id: room.session.session_id,
+          class_name: room.session.class_name,
+          stage: room.session.stage,
+          active: room.session.active
+        }
+      });
+    }
+    return out;
+  }
+
   // --- Durable persistence helpers ---
   roomDiskDir(roomId) {
     return path.join(this.storageDir, "rooms", roomId);
+  }
+
+  roomsRegistryFilePath() {
+    return path.join(this.storageDir, "rooms-registry.json");
+  }
+
+  persistRoomsRegistry() {
+    if (!this.storageDir) return;
+    const entries = [...this.rooms.values()].map((r) => ({
+      room_id: r.room_id,
+      name: r.name,
+      capacity: r.layout.capacity,
+      performance_mode: r.performance_mode || "balanced"
+    }));
+    writeFileDurableSync(this.roomsRegistryFilePath(), JSON.stringify({ schema: "tram-phong-tin-rooms-v1", rooms: entries }, null, 2));
   }
 
   watermarksFilePath() {
@@ -214,6 +315,8 @@ class ClassroomStore {
     const idx = {
       schema: "tram-phong-tin-room-store-v1",
       room_id: room.room_id,
+      name: room.name,
+      performance_mode: room.performance_mode || "balanced",
       sessionSeq: room.sessionSeq,
       session: room.session,
       packages: packagesMeta,
@@ -225,6 +328,29 @@ class ClassroomStore {
 
   loadFromDisk() {
     if (!this.storageDir) return;
+
+    // 0. Load persisted custom rooms & performance modes
+    const regPath = this.roomsRegistryFilePath();
+    if (fs.existsSync(regPath)) {
+      try {
+        const reg = JSON.parse(fs.readFileSync(regPath, "utf8"));
+        if (reg && Array.isArray(reg.rooms)) {
+          for (const meta of reg.rooms) {
+            if (!meta || !meta.room_id) continue;
+            let room = this.rooms.get(meta.room_id);
+            if (!room) {
+              room = this.createRoom(meta.room_id, meta.name || meta.room_id, meta.capacity || 40);
+            } else if (meta.name) {
+              room.name = meta.name;
+              room.layout.name = meta.name;
+            }
+            if (meta.performance_mode) room.performance_mode = meta.performance_mode;
+          }
+        }
+      } catch {
+        // ignore corrupted registry bootstrap
+      }
+    }
 
     // 1. Load bridge watermarks
     const wmPath = this.watermarksFilePath();
@@ -253,6 +379,11 @@ class ClassroomStore {
       if (fs.existsSync(idxPath)) {
         try {
           const idx = JSON.parse(fs.readFileSync(idxPath, "utf8"));
+          if (idx.name) {
+            room.name = idx.name;
+            room.layout.name = idx.name;
+          }
+          if (idx.performance_mode) room.performance_mode = idx.performance_mode;
           if (idx.session && idx.session.session_id) {
             room.session = idx.session;
             room.sessionSeq = Number(idx.sessionSeq) || room.sessionSeq;

@@ -165,6 +165,65 @@ class AuthManager {
     };
   }
 
+  listUsers() {
+    return [...this.users.values()].map((u) => ({
+      username: u.username,
+      role: u.role,
+      display_name: u.display_name,
+      allowed_rooms: [...(u.allowed_rooms || [])],
+      created_at: u.created_at
+    }));
+  }
+
+  updateUserRooms(username, allowedRooms) {
+    const uname = String(username || "").trim().toLowerCase();
+    const user = this.users.get(uname);
+    if (!user) {
+      return { ok: false, status: 404, error_code: "USER_NOT_FOUND", error: `Không tìm thấy tài khoản '${uname}'.` };
+    }
+    if (user.role === "admin") {
+      user.allowed_rooms = ["*"];
+    } else {
+      const rooms = Array.isArray(allowedRooms)
+        ? [...new Set(allowedRooms.map((r) => String(r || "").trim().toUpperCase()).filter(Boolean))]
+        : [];
+      user.allowed_rooms = rooms;
+    }
+    this._persistUsers();
+    return {
+      ok: true,
+      status: 200,
+      user: {
+        username: user.username,
+        role: user.role,
+        display_name: user.display_name,
+        allowed_rooms: [...user.allowed_rooms]
+      }
+    };
+  }
+
+  isUserAllowedInRoom(principal, roomId) {
+    if (!principal) return false;
+    if (principal.role === "admin") return true;
+    const uname = String(principal.actor_id || "").trim().toLowerCase();
+    const user = this.users.get(uname);
+    if (user && user.role !== "admin") {
+      if (!user.allowed_rooms.includes("*") && !user.allowed_rooms.includes(roomId)) {
+        return false;
+      }
+    }
+    return principal.room_id === roomId;
+  }
+
+  getAllowedRoomsForPrincipal(principal) {
+    if (!principal) return [];
+    if (principal.role === "admin") return ["*"];
+    const uname = String(principal.actor_id || "").trim().toLowerCase();
+    const user = this.users.get(uname);
+    if (user) return [...(user.allowed_rooms || [])];
+    return principal.room_id ? [principal.room_id] : [];
+  }
+
   authenticateUserLogin({ username, password, roomId, sessionId }) {
     const uname = String(username || "").trim().toLowerCase();
     const failState = this.loginFailures.get(uname);
