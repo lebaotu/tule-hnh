@@ -5922,125 +5922,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
        html[data-palette="..."] ở phần style; cls là lớp mẫu xem trước
        (demo-1..demo-5). Thêm mẫu mới = thêm 1 mục ở đây + 1 khối CSS. */
     var THEME_DEFS = [
-      { id:"mac-dinh", cls:"", name:"Đất Nặn Mềm · Mặc định",
-        desc:"Chủ đề gốc của sổ: nền kem be, nút chính xanh dương đậm — ấm và quen thuộc như từ đầu.",
+      { id:"bang", cls:"", name:"Lá bàng · Mặc định",
+        desc:"Lá bàng sân trường: xanh ngọc dịu, nút lá gân sáng — mặc định nhà mình.",
         cls2:"Lớp 4/3", month:"Tháng 10 · Tiết học" },
-      { id:"hong-phan", cls:"demo-2", name:"Hồng Phấn · Oải Hương",
-        desc:"Dấu ấn: hàng lỗ đục như tờ giấy xé từ sổ lò xo, góc thẻ bo lệch mềm — dịu và nữ tính, hợp lớp nhỏ.",
-        cls2:"Lớp 3/5", month:"Tháng 11 · Tiết học",
-        afterTop:'<div class="demo-perfo" aria-hidden="true"></div>' },
-      { id:"xi-mang", cls:"demo-3", name:"Xi Măng · Cam Đất",
-        desc:"Dấu ấn: thước kẻ chia vạch trên đầu thẻ, góc bo nhỏ dứt khoát — phong cách xưởng kỹ thuật, gọn và chắc.",
-        cls2:"Lớp 5/2", month:"Tháng 12 · Tiết học",
-        beforeTop:'<div class="demo-ruler" aria-hidden="true"></div>' },
-      { id:"bac-ha", cls:"demo-4", name:"Bạc Hà · Ngọc Lục",
-        desc:"Dấu ấn: dải sóng nước chạy dưới hàng tiêu chí, mọi nút bo tròn hẳn — mát mắt, nhẹ như giờ ra chơi.",
-        cls2:"Lớp 4/6", month:"Tháng 1 · Tiết học",
-        beforeCmt:'<svg class="demo-wave" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7 Q 18 0 37 7 T 75 7 T 112 7 T 150 7 T 187 7 T 225 7 T 262 7 T 300 7 V14 H0 Z"/></svg>' },
-      { id:"ca-phe", cls:"demo-5", name:"Cà Phê · Mật Ong",
-        desc:"Dấu ấn: chấm giấy kraft phủ nền và vòng tròn vệt cà phê trên góc thẻ — mộc, ấm, như bàn làm việc của thầy.",
-        cls2:"Lớp 3/1", month:"Tháng 2 · Tiết học",
-        beforeTop:'<span class="demo-ring" aria-hidden="true"></span>' },
-      { id:"kinh-long", cls:"demo-6", name:"Kính Lỏng Ánh Sao",
-        desc:"Lấy cảm hứng iOS 26 Liquid Glass của Apple: nền trắng sữa trong veo, thẻ kính mờ phủ sáng, điểm nhấn xanh dương iOS — nhẹ và hiện đại.",
-        cls2:"Lớp 4/3", month:"Tháng 10 · Tiết học",
-        beforeTop:'<span class="demo-glass-shine" aria-hidden="true"></span>' },
-      { id:"tim-mong", cls:"demo-7", name:"Tím Mộng Material",
-        desc:"Lấy cảm hứng Android Material You của Google: nền tím lavender nhạt, điểm nhấn tím đậm, góc bo tròn lớn — tươi trẻ và mềm mại.",
-        cls2:"Lớp 3/5", month:"Tháng 11 · Tiết học",
-        beforeTop:'<div class="demo-m3bar" aria-hidden="true"><span></span><span></span><span></span></div>' },
-      { id:"xanh-fluent", cls:"demo-8", name:"Xanh Fluent Windows",
-        desc:"Lấy cảm hứng Windows 11 Fluent của Microsoft: nền trắng xám phẳng, điểm nhấn xanh Windows #0067C0, góc vuông vức — chuyên nghiệp, dứt khoát.",
-        cls2:"Lớp 5/2", month:"Tháng 12 · Tiết học",
-        beforeTop:'<div class="demo-fluent-bar" aria-hidden="true"></div>' },
-      { id:"navy-oneui", cls:"demo-9", name:"Navy One UI",
-        desc:"Lấy cảm hứng Samsung One UI: nền trắng sạch, điểm nhấn xanh navy sâu, thẻ bo tròn lớn dễ chạm — rõ ràng và gọn gàng.",
-        cls2:"Lớp 4/6", month:"Tháng 1 · Tiết học",
-        beforeTop:'<div class="demo-oui-pill" aria-hidden="true"></div>' },
-      { id:"bac-sang", cls:"demo-10", name:"Bạc Sáng macOS",
-        desc:"Lấy cảm hứng macOS của Apple: nền xám bạc sáng, điểm nhấn xanh ngọc, ba chấm cửa sổ ở góc thẻ — tối giản và tinh tế.",
-        cls2:"Lớp 3/1", month:"Tháng 2 · Tiết học",
-        beforeTop:'<span class="demo-traffic" aria-hidden="true"><i></i><i></i><i></i></span>' },
-      { id:"hoang-hon", cls:"demo-11", name:"Hoàng Hôn Cam Đào",
-        desc:"Cam đào ấm áp như nắng chiều: nền đào nhạt, điểm nhấn cam cháy và dải nắng hoàng hôn chạy ngang đầu thẻ — ấm và rực rỡ.",
-        cls2:"Lớp 4/3", month:"Tháng 10 · Tiết học",
-        beforeTop:'<div class="demo-sunset" aria-hidden="true"></div>' },
-      { id:"bien-ngoc", cls:"demo-12", name:"Biển Ngọc San Hô",
-        desc:"Xanh biển ngọc mát mắt điểm san hô: nền ngọc lam trong, sóng nước nhuộm màu san hô — tươi mát như gió biển giờ ra chơi.",
-        cls2:"Lớp 3/5", month:"Tháng 11 · Tiết học",
-        beforeCmt:'<svg class="demo-wave" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7 Q 18 0 37 7 T 75 7 T 112 7 T 150 7 T 187 7 T 225 7 T 262 7 T 300 7 V14 H0 Z"/></svg>' },
-      { id:"keo-cau-vong", cls:"demo-13", name:"Kẹo Cầu Vồng",
-        desc:"Pastel ngọt ngào nhiều màu kẹo: nền hồng phấn, hàng kẹo cầu vồng sáu màu trên đầu thẻ — vui tươi, hợp các lớp nhỏ.",
-        cls2:"Lớp 5/2", month:"Tháng 12 · Tiết học",
-        beforeTop:'<div class="demo-candy" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>' },
-      { id:"sao-dem", cls:"demo-14", name:"Bầu Trời Sao Đêm",
-        desc:"Chàm đêm sâu thẳm: sao vàng nhấp nháy dọc viền trên hộp thoại và một vệt sao băng lướt chậm qua — yên tĩnh như bầu trời đêm hè.",
-        cls2:"Lớp 4/6", month:"Tháng 1 · Tiết học",
-        beforeTop:'<div class="demo-stars" aria-hidden="true"></div>' },
-      { id:"rung-mua", cls:"demo-15", name:"Rừng Mưa Nhiệt Đới",
-        desc:"Xanh lá rừng sâu: hạt mưa rơi xiên nhẹ dọc viền hộp thoại, chiếc lá xanh trôi ngang rơi xoay theo gió — mát lành như cơn mưa đầu mùa.",
-        cls2:"Lớp 3/1", month:"Tháng 2 · Tiết học",
-        beforeTop:'<div class="demo-rain" aria-hidden="true"></div>' },
-      { id:"lua-vang", cls:"demo-16", name:"Cánh Đồng Lúa Vàng",
-        desc:"Vàng lúa chín ấm áp: bông lúa đung đưa theo gió dọc viền hộp thoại, hạt phấn vàng bay lơ lửng — thơm mùi đồng quê mùa gặt.",
-        cls2:"Lớp 4/3", month:"Tháng 10 · Tiết học",
-        beforeTop:'<div class="demo-rice" aria-hidden="true"></div>' },
-      { id:"bong-bong", cls:"demo-17", name:"Bong Bóng Xà Phòng",
-        desc:"Pastel óng ánh cầu vồng: bong bóng tròn bay lên chậm dọc viền hộp thoại, viền mờ bảy sắc — mơ màng như buổi chiều thổi bong bóng.",
-        cls2:"Lớp 3/5", month:"Tháng 11 · Tiết học",
-        beforeTop:'<div class="demo-bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' },
-      { id:"dom-dom", cls:"demo-18", name:"Đom Đóm Đêm Hè",
-        desc:"Đêm xanh thẫm ven sông: đom đóm vàng xanh chớp sáng rồi tắt, bay lững lờ dọc viền hộp thoại — lung linh như đêm hè quê ngoại.",
-        cls2:"Lớp 5/2", month:"Tháng 12 · Tiết học",
-        beforeTop:'<div class="demo-fireflies" aria-hidden="true"></div>' },
-      { id:"ca-koi", cls:"demo-19", name:"Cá Koi Bơi Lội",
-        desc:"Xanh ngọc nước hồ sâu: cá koi cam trắng bơi lững lờ dọc viền hộp thoại, gợn sóng lan tròn trên mặt nước — thư thái như ngắm hồ cá giờ ra chơi.",
-        cls2:"Lớp 4/3", month:"Tháng 10 · Tiết học",
-        beforeTop:'<div class="demo-koi" aria-hidden="true"></div>' },
-      { id:"vuon-buom", cls:"demo-20", name:"Vườn Bướm Bay",
-        desc:"Hồng hoa rực rỡ: đàn bướm đủ màu vỗ cánh bay lượn theo đường cong dọc viền hộp thoại — rộn ràng như khu vườn mùa xuân.",
-        cls2:"Lớp 3/5", month:"Tháng 11 · Tiết học",
-        beforeTop:'<div class="demo-butterflies" aria-hidden="true"></div>' },
-      { id:"dieu-bay", cls:"demo-21", name:"Diều Bay Trời Xanh",
-        desc:"Xanh trời trong trẻo: cánh diều đủ màu chao lượn dọc viền hộp thoại, mây trắng trôi chậm qua — phóng khoáng như buổi chiều thả diều trên bãi cỏ.",
-        cls2:"Lớp 5/2", month:"Tháng 12 · Tiết học",
-        beforeTop:'<div class="demo-kites" aria-hidden="true"></div>' },
-      { id:"lua-trai", cls:"demo-22", name:"Lửa Trại Ấm Áp",
-        desc:"Nâu ấm lửa trại: than hồng cháy lập lòe dọc viền hộp thoại, tàn lửa bay lên lấp lánh — ấm cúng như đêm cắm trại bên bạn bè.",
-        cls2:"Lớp 4/6", month:"Tháng 1 · Tiết học",
-        beforeTop:'<div class="demo-embers" aria-hidden="true"></div>' },
-      { id:"trang-ram", cls:"demo-23", name:"Trăng Rằm Đèn Lồng",
-        desc:"Đêm rằm tím thẫm: vầng trăng vàng ấm treo cao, đèn lồng đỏ bay lên chậm dọc viền hộp thoại — lung linh như đêm hội trăng rằm.",
-        cls2:"Lớp 3/1", month:"Tháng 2 · Tiết học",
-        beforeTop:'<div class="demo-lanterns" aria-hidden="true"></div>' },
-      { id:"bang-phan", cls:"demo-24", name:"Bảng Đen Phấn Trắng",
-        desc:"Xanh bảng đen lớp học: bụi phấn trắng bay lơ lửng, viền hộp thoại vẽ nét phấn nguệch ngoạc như thầy vừa viết bài — mộc mạc và thân quen.",
-        cls2:"Lớp 4/3", month:"Tháng 10 · Tiết học",
-        beforeTop:'<div class="demo-chalk" aria-hidden="true"></div>' },
-      { id:"mach-dien", cls:"demo-25", name:"Mạch Điện Tử",
-        desc:"Xanh mạch in phòng Tin: đường mạch phát sáng chạy dọc viền hộp thoại, chấm hàn lấp lánh như linh kiện đang lên điện — đúng chất quản lí phòng máy.",
-        cls2:"Lớp 3/5", month:"Tháng 11 · Tiết học",
-        beforeTop:'<div class="demo-circuit" aria-hidden="true"></div>' },
-      { id:"origami", cls:"demo-26", name:"Giấy Origami",
-        desc:"Giấy trắng gấp nếp Nhật Bản: chiếc máy bay giấy lướt chậm qua viền hộp thoại để lại vệt gấp mờ — tinh khôi, khéo tay như giờ thủ công.",
-        cls2:"Lớp 5/2", month:"Tháng 12 · Tiết học",
-        beforeTop:'<div class="demo-origami" aria-hidden="true"></div>' },
-      { id:"cuc-quang", cls:"demo-27", name:"Cực Quang Phương Bắc",
-        desc:"Đêm cực bắc sâu thẳm: dải cực quang xanh – tím uốn lượn chậm và đổi sắc dọc viền hộp thoại, không một ngôi sao — huyền ảo như bầu trời Na Uy.",
-        cls2:"Lớp 4/6", month:"Tháng 1 · Tiết học",
-        beforeTop:'<div class="demo-aurora" aria-hidden="true"></div>' },
-      { id:"song-am", cls:"demo-28", name:"Sóng Âm Nhịp Điệu",
-        desc:"Tím nhạc điện tử: hàng cột sóng âm nhảy lên xuống theo nhịp dọc viền hộp thoại như đang nghe nhạc — sôi động cho những tiết học vui.",
-        cls2:"Lớp 3/1", month:"Tháng 2 · Tiết học",
-        beforeTop:'<div class="demo-eqbars" aria-hidden="true"></div>' },
-      { id:"day-dai-duong", cls:"demo-33", name:"Đáy Đại Dương",
-        desc:"Dưới đáy biển sâu xanh thẫm: bong bóng nối nhau nổi lên, tia nắng xuyên mặt nước và sinh vật phát quang lấp lánh dọc viền hộp thoại — huyền bí như chuyến lặn ngắm đại dương.",
-        cls2:"Lớp 3/1", month:"Tháng 2 · Tiết học",
-        beforeTop:'<div class="demo-abyss" aria-hidden="true"></div>' },
-      { id:"sao-bang", cls:"demo-37", name:"Sao Băng Đêm Hè",
-        desc:"Đêm hè trong veo: mưa sao băng vạch những vệt sáng dài lướt ngang trời dọc viền hộp thoại, sao nhấp nháy khắp nền trời — kỳ diệu như đêm ngắm sao tháng tám.",
-        cls2:"Lớp 4/6", month:"Tháng 1 · Tiết học",
-        beforeTop:'<div class="demo-meteors" aria-hidden="true"></div>' },
+      { id:"phuong", cls:"", name:"Lá phượng",
+        desc:"Lá phượng tuổi học trò: đỏ phượng chuyển đỏ mận khi nền tối, gân vàng nắng.",
+        cls2:"Lớp 3/5", month:"Tháng 11 · Tiết học" },
+      { id:"ubuntu", cls:"", name:"Lá Ubuntu",
+        desc:"Lá Ubuntu cam chuyển tím cà; nền tối tím cà, cam chỉ ở gân lá.",
+        cls2:"Lớp 5/2", month:"Tháng 12 · Tiết học" }
     ];
     /* Bản tiếng Anh cho tên / mô tả / nhãn xem trước của các chủ đề —
        hiển thị khi giao diện đang ở English (tên gốc tiếng Việt giữ ở
@@ -6108,19 +5998,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         desc:"A crystal-clear summer night: meteors streak long trails of light across the sky along the top edge of dialogs while stars twinkle everywhere — magical as an August stargazing night." },
     };
     THEME_DEFS.forEach(function(th){ var e = THEME_EN[th.id]; if (e){ th.nameEn = e.name; th.descEn = e.desc; th.cls2En = e.cls2; th.monthEn = e.month; } });
-    var uiTheme = "mac-dinh";
+    var uiTheme = "bang";
     function applyUiTheme(id){
       var ok = false;
       THEME_DEFS.forEach(function(t){ if (t.id===id) ok = true; });
-      uiTheme = ok ? id : "mac-dinh";
-      if (uiTheme==="mac-dinh") document.documentElement.removeAttribute("data-palette");
+      uiTheme = ok ? id : "bang";
+      if (uiTheme==="bang") document.documentElement.removeAttribute("data-palette");
       else document.documentElement.setAttribute("data-palette", uiTheme);
       renderThemePicker();
       syncThemeColor();
     }
 
     /* ================= NỀN TRANG (hoạ tiết nền, KHÔNG phải chủ đề) =================
-       20 mẫu nền trang chọn trong Cài đặt → Nền trang, áp qua thuộc tính
+       3 nền trang chọn trong Cài đặt → Nền trang, áp qua thuộc tính
        data-pagebg trên <html> (khối CSS "NỀN TRANG" ở phần style ghi đè
        background của body). "oli" là nền Ô li kẻ vở gốc — không đặt thuộc
        tính để giữ nguyên 100% như trước. Lựa chọn nhớ trong tệp sao lưu
@@ -6129,26 +6019,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
        nền trang): applyPageBg() không tìm thấy id thì tự về "oli", nên
        máy nào đang dùng nền đó sẽ tự về Ô li kẻ vở. */
     var PAGEBG_DEFS = [
-      { id:"oli",       name:"Ô li kẻ vở",       nameEn:"Squared Grid" },
-      { id:"dots",      name:"Chấm Lưới",        nameEn:"Dot Grid" },
-      { id:"ruled",     name:"Dòng Kẻ Ngang",    nameEn:"Ruled Lines" },
-      { id:"blueprint", name:"Bản Vẽ Kỹ Thuật",  nameEn:"Blueprint" },
-      { id:"iso",       name:"Lưới Đẳng Giác",   nameEn:"Isometric Grid" },
-      { id:"coderain",  name:"Mưa Mã Số",        nameEn:"Code Rain" },
-      { id:"clouds",    name:"Mây Trôi",         nameEn:"Drifting Clouds" },
-      { id:"snow",      name:"Tuyết Rơi Nhẹ",    nameEn:"Gentle Snowfall" },
-      { id:"petals",    name:"Cánh Hoa Rơi",     nameEn:"Falling Petals" },
-      { id:"bokeh",     name:"Hạt Sáng Bokeh",   nameEn:"Bokeh Lights" },
-      { id:"music",     name:"Nốt Nhạc Bay",     nameEn:"Floating Notes" },
-      { id:"mist",      name:"Sương Sớm",        nameEn:"Morning Mist" },
-      { id:"hourglass", name:"Đồng Hồ Cát",      nameEn:"Hourglass Sands" },
-      { id:"honeycomb", name:"Lưới Tổ Ong",      nameEn:"Honeycomb Glow" },
-      { id:"lightriver", name:"Dòng Sông Ánh Sáng", nameEn:"River of Light" },
-      { id:"aurora",    name:"Cực Quang",        nameEn:"Aurora" },
-      { id:"fireflies", name:"Đom Đóm Bay",      nameEn:"Fireflies" },
-      { id:"leaves",    name:"Lá Vàng Rơi",      nameEn:"Falling Leaves" },
-      { id:"bubbles",   name:"Bong Bóng Nổi",    nameEn:"Rising Bubbles" },
-      { id:"meteors",   name:"Sao Băng",         nameEn:"Shooting Stars" }
+      { id:"oli",       name:"Giấy ô li",  nameEn:"Squared Grid" },
+      { id:"thuoc",     name:"Thước kẻ",   nameEn:"Ruler" },
+      { id:"vienthong", name:"Viễn thông", nameEn:"Telecom" }
     ];
     var pageBg = "oli";
     function pageBgName(d){ return LANG === "en" ? d.nameEn : d.name; }
@@ -6161,7 +6034,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       renderPageBgPicker();
     }
     /* ================= v1.21: CHẤM TRƯỢT + KHỬ TRỄ =================
-       Dùng chung cho băng chuyền Chủ đề (30) và Nền trang (20):
+       Dùng chung cho băng chuyền Chủ đề (3) và Nền trang (3):
        - bindFastPress: phản hồi ngay khi chạm/bấm xuống
          (pointerdown) thay vì chờ nhả tay mới có click; click
          theo sau bị nuốt để không nhảy hai bước, bàn phím
@@ -8801,5 +8674,119 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     })();
     </script>
 
-  </body>
+  
+<style id="la-bang-style">
+/* Chuẩn lá bàng 25/12/2026: nút/ô chữ dáng lá bo 3 góc, nhọn góc dưới trái (cuống lá),
+   hoạ tiết gân lá nhẹ đổi theo chủ đề, vệt sáng 2,8s, chữ trắng rõ trên nút chính. */
+.la-leaf{border-radius:20px 20px 20px 7px!important}
+.la-leaf-sm{border-radius:14px 14px 14px 5px!important}
+input[type="text"],input[type="search"],input[type="password"],input[type="number"],input[type="email"],input[type="tel"],select,textarea{border-radius:17px 17px 17px 6px!important}
+.la-primary{background-image:var(--la-vein),linear-gradient(105deg,transparent 42%,rgba(255,255,255,.45) 50%,transparent 58%),var(--la-grad)!important;
+ background-repeat:no-repeat!important;background-position:right -14px center,180% 0,0 0!important;
+ background-size:auto 165%,250% 100%,100% 100%!important;color:#fff!important;
+ animation:la-shine 2.8s ease-in-out infinite}
+@keyframes la-shine{0%{background-position:right -14px center,180% 0,0 0}55%,100%{background-position:right -14px center,-80% 0,0 0}}
+@media (prefers-reduced-motion:reduce){.la-primary{animation:none}}
+/* ô chọn chủ đề/nền: dáng lá + màu lá */
+.tt-pick,.khl-choice,.xgt-choice,.sw{border-radius:18px 18px 18px 6px!important}.sw{width:78px!important;font-size:12px!important;white-space:nowrap}.swrow{flex-wrap:nowrap!important}
+.tt-sw-bang{background:linear-gradient(140deg,#3fae6a,#14532d)!important}
+.tt-sw-phuong{background:linear-gradient(140deg,#e03131,#8f1d3f)!important}
+.tt-sw-ubuntu{background:linear-gradient(135deg,#e95420 8%,#c13a5e 55%,#77216f)!important}
+.khl-choice[data-khl-theme-choice="bang"] .khl-dot{background:linear-gradient(135deg,#3fae6a,#14532d)!important}
+.khl-choice[data-khl-theme-choice="phuong"] .khl-dot{background:linear-gradient(135deg,#e03131,#8f1d3f)!important}
+.khl-choice[data-khl-theme-choice="ubuntu"] .khl-dot{background:linear-gradient(135deg,#e95420,#77216f)!important}
+.xgt-choice[data-xgt-theme-choice="bang"]{--dot:#1e7a46}.xgt-choice[data-xgt-theme-choice="phuong"]{--dot:#c2255c}
+.xgt-choice[data-xgt-theme-choice="ubuntu"]{--dot:#77216f}
+.khl-choice.sel,.xgt-choice.sel{background-image:var(--la-vein),var(--la-grad)!important;background-repeat:no-repeat!important;background-position:right -12px center,0 0!important;background-size:auto 160%,100% 100%!important;color:#fff!important}
+/* Icon nền trang mẫu cũ: ô li / thước kẻ / viễn thông */
+.khl-choice[data-khl-bg-choice],.xgt-choice[data-xgt-bg-choice]{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:64px}
+.khl-choice[data-khl-bg-choice]::before,.xgt-choice[data-xgt-bg-choice]::before{content:"";width:28px;height:28px;flex:none;border-radius:50%;border:1px solid rgba(0,0,0,.12);box-shadow:inset 0 -5px 10px rgba(0,0,0,.10),0 2px 5px rgba(0,0,0,.18)}
+.khl-choice[data-khl-bg-choice="giay"]::before,.xgt-choice[data-xgt-bg-choice="oli"]::before{background:repeating-linear-gradient(0deg,#fff 0 6px,#93bfd4 6px 7px),repeating-linear-gradient(90deg,#fff 0 6px,#93bfd4 6px 7px);background-blend-mode:multiply}
+.khl-choice[data-khl-bg-choice="thuoc"]::before,.xgt-choice[data-xgt-bg-choice="thuoc"]::before{background:repeating-linear-gradient(0deg,#fdfbf4 0 7px,#93b3a2 7px 8px)}
+.khl-choice[data-khl-bg-choice="vt"]::before,.xgt-choice[data-xgt-bg-choice="vt"]::before{background:radial-gradient(circle at 30% 35%,var(--la-accent) 0 3px,transparent 4px),radial-gradient(circle at 68% 62%,var(--la-accent) 0 3px,transparent 4px),radial-gradient(circle at 50% 82%,#fb923c 0 2.5px,transparent 3.5px),linear-gradient(35deg,transparent 46%,rgba(100,116,139,.45) 47%,rgba(100,116,139,.45) 49%,transparent 50%),#f4f8f9}
+.khl-dot{border-radius:3px 14px 3px 14px!important}
+.tt-pick[aria-checked="true"]{background-image:var(--la-vein),var(--la-grad)!important;background-repeat:no-repeat!important;background-position:right -12px center,0 0!important;background-size:auto 160%,100% 100%!important;color:#fff!important;border-color:transparent!important}
+.tt-pick[aria-checked="true"] .tt-swatch{border:2px solid rgba(255,255,255,.85)}
+.pick{background:color-mix(in srgb,var(--surface,#fff) 88%,transparent)!important}
+html[data-theme="dark"] .pick{background:rgba(20,28,38,.88)!important}
+.tt-sw-thuoc{background:repeating-linear-gradient(0deg,#fdfbf4 0 7px,#93b3a2 7px 8px)!important}
+.tt-sw-vienthong{background:radial-gradient(circle at 30% 35%,#0f766e 0 3.5px,transparent 4.5px),radial-gradient(circle at 68% 62%,#0f766e 0 3.5px,transparent 4.5px),radial-gradient(circle at 50% 82%,#ea580c 0 3px,transparent 4px),linear-gradient(35deg,transparent 46%,rgba(100,116,139,.5) 47%,rgba(100,116,139,.5) 49%,transparent 50%),#f4f8f9!important}
+.khl-choice[data-khl-bg-choice="vt"]::before{background:radial-gradient(circle at 30% 35%,#0f766e 0 3.5px,transparent 4.5px),radial-gradient(circle at 68% 62%,#0f766e 0 3.5px,transparent 4.5px),radial-gradient(circle at 50% 82%,#ea580c 0 3px,transparent 4px),linear-gradient(35deg,transparent 46%,rgba(100,116,139,.5) 47%,rgba(100,116,139,.5) 49%,transparent 50%),#f4f8f9}
+html[data-tt-theme] #scr-splash{background:linear-gradient(160deg,color-mix(in srgb,var(--la-accent,#1e7a46) 32%,#0d1526),#0d1526 64%)}
+/* Link: nền Thước kẻ / Viễn thông (icon nền giữ hệ cũ) */
+html[data-bg=thuoc]{--bg:repeating-linear-gradient(90deg,rgba(180,130,40,.16) 0 1px,transparent 1px 14px),linear-gradient(180deg,#fdf3d8,#f7e8c8)}
+html[data-bg=vienthong]{--bg:radial-gradient(circle at 18% 22%,rgba(45,212,191,.35) 0 3px,transparent 4px),radial-gradient(circle at 72% 68%,rgba(251,146,60,.35) 0 3px,transparent 4px),linear-gradient(115deg,transparent 49.7%,rgba(100,116,139,.25) 50%,transparent 52%),linear-gradient(160deg,#eef6f7,#e2eef2)}
+html[data-theme=dark][data-bg=thuoc]{--bg:repeating-linear-gradient(90deg,rgba(251,191,36,.14) 0 1px,transparent 1px 14px),linear-gradient(180deg,#241a08,#191104)}
+html[data-theme=dark][data-bg=vienthong]{--bg:radial-gradient(circle at 18% 22%,rgba(45,212,191,.4) 0 3px,transparent 4px),radial-gradient(circle at 72% 68%,rgba(251,146,60,.4) 0 3px,transparent 4px),linear-gradient(160deg,#0a1c26,#0d1420)}
+/* Sổ theo dõi: nền Thước kẻ / Viễn thông theo cơ chế --pbg-img sẵn có */
+html[data-pagebg="thuoc"]{--pbg-img:repeating-linear-gradient(90deg,color-mix(in srgb,var(--accent) 20%,transparent) 0 1px,transparent 1px 14px),linear-gradient(color-mix(in srgb,var(--accent) 10%,transparent) 1px,transparent 1px);--pbg-size:70px 12px,100% 34px}
+html[data-pagebg="vienthong"]{--pbg-img:radial-gradient(circle at 18% 22%,color-mix(in srgb,var(--accent) 30%,transparent) 0 2.5px,transparent 3.5px),radial-gradient(circle at 72% 68%,color-mix(in srgb,var(--accent-2) 30%,transparent) 0 2.5px,transparent 3.5px),linear-gradient(115deg,transparent 49.7%,color-mix(in srgb,var(--accent) 22%,transparent) 50%,transparent 52%);--pbg-size:180px 180px,220px 220px,100% 100%}
+</style>
+<script id="la-bang-script">
+/* Phủ lá bàng: palette 3 lá sáng/tối + gắn dáng lá cho nút chữ. Không đụng logic/dữ liệu/cổng mã/avatar. */
+(function(){
+var P={
+ bang:{l:{a:"#1e7a46",a2:"#3fae6a",deep:"#14532d",bg:"#eef6ec",bg2:"#dcefe0",surf:"#fbfefb",surf2:"#e4f3e6",ink:"#17301f",muted:"#55705d",soft:"#e4f3e6",line:"#b9d8c2",grad:"linear-gradient(140deg,#3fae6a,#14532d)",vein:"rgba(255,255,255,.38)"},
+       d:{a:"#4ade80",a2:"#22c55e",deep:"#14532d",bg:"#0a1f14",bg2:"#07170e",surf:"#10281a",surf2:"#173522",ink:"#eef7f0",muted:"#a9c4b2",soft:"rgba(74,222,128,.12)",line:"#24503a",grad:"linear-gradient(140deg,#1d7a4a,#0f3d24)",vein:"rgba(167,243,208,.5)"}},
+ phuong:{l:{a:"#c2255c",a2:"#e03131",deep:"#8f1d3f",bg:"#fdf1f2",bg2:"#f9dde3",surf:"#fffafb",surf2:"#fdeef2",ink:"#3a1720",muted:"#7d5560",soft:"#fdeef2",line:"#f0c3cf",grad:"linear-gradient(140deg,#e03131,#8f1d3f)",vein:"rgba(255,224,178,.45)"},
+       d:{a:"#fb7185",a2:"#e11d63",deep:"#701a36",bg:"#240d16",bg2:"#190811",surf:"#33141f",surf2:"#421a29",ink:"#f9e6ec",muted:"#c9a3ad",soft:"rgba(251,113,133,.12)",line:"#5c2438",grad:"linear-gradient(140deg,#9d174d,#5c1030)",vein:"rgba(253,224,171,.5)"}},
+ ubuntu:{l:{a:"#d35400",a2:"#e95420",deep:"#77216f",bg:"#faf1ea",bg2:"#f3e0d2",surf:"#fffaf5",surf2:"#fdeee4",ink:"#33202e",muted:"#75606e",soft:"#fdeee4",line:"#e8c9b8",grad:"linear-gradient(135deg,#e95420 8%,#c13a5e 55%,#77216f)",vein:"rgba(255,255,255,.4)"},
+       d:{a:"#fb923c",a2:"#c084fc",deep:"#77216f",bg:"#1d1025",bg2:"#140a1c",surf:"#2b1838",surf2:"#38204a",ink:"#f1e6f5",muted:"#c3a9c9",soft:"rgba(192,132,252,.14)",line:"#4a2c5c",grad:"linear-gradient(135deg,#77216f 10%,#5e2750 60%,#3d1738)",vein:"rgba(251,146,60,.55)"}}};
+function vein(kind,c){
+ var s;
+ if(kind==="phuong"){var l="";for(var i=0;i<7;i++){var y=14+i*11,x=34+i*2.2,len=30-i*2.6;
+   l+="<path d='M"+x+" "+y+" L"+(x+len)+" "+(y-7)+"' stroke='"+c+"' stroke-width='2.4' stroke-linecap='round'/><path d='M"+x+" "+y+" L"+(x-len*.82)+" "+(y-6)+"' stroke='"+c+"' stroke-width='2.4' stroke-linecap='round'/>";}
+  s="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none'><path d='M30 96 C38 62 44 34 52 6' stroke='"+c+"' stroke-width='3' stroke-linecap='round'/>"+l+"</svg>";}
+ else if(kind==="ubuntu"){s="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none'><path d='M86 12 C48 12 20 38 16 84 C62 80 84 52 86 12Z' fill='rgba(255,255,255,.16)'/><path d='M18 82 C36 56 56 36 83 15' stroke='"+c+"' stroke-width='3' stroke-linecap='round'/><circle cx='62' cy='30' r='7' fill='none' stroke='"+c+"' stroke-width='2.6'/><circle cx='40' cy='52' r='5.5' fill='"+c+"'/><circle cx='72' cy='52' r='5.5' fill='"+c+"'/></svg>";}
+ else{var side="";[[30,66,52,58],[40,52,64,44],[52,38,74,31],[30,66,24,46],[40,52,36,34],[52,38,50,22]].forEach(function(p){
+   side+="<path d='M"+p[0]+" "+p[1]+" L"+p[2]+" "+p[3]+"' stroke='"+c+"' stroke-width='2' stroke-linecap='round'/>";});
+  s="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none'><path d='M88 10 C50 8 20 34 15 85 C64 82 86 54 88 10Z' fill='rgba(255,255,255,.15)'/><path d='M17 83 C36 56 58 34 85 13' stroke='"+c+"' stroke-width='3.2' stroke-linecap='round'/>"+side+"<circle cx='17' cy='84' r='3.4' fill='"+c+"'/></svg>";}
+ return 'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';}
+var root=document.documentElement;
+function themeOf(){var t=root.getAttribute("data-tt-theme")||root.getAttribute("data-khl-theme")||root.getAttribute("data-xgt-theme")||root.getAttribute("data-ctheme")||root.getAttribute("data-palette")||"bang";
+ return (t==="phuong"||t==="ubuntu")?t:"bang";}
+function darkOf(){return [root.getAttribute("data-tt-mode"),root.getAttribute("data-khl-effective"),root.getAttribute("data-xgt-effective"),root.getAttribute("data-theme")].indexOf("dark")>=0;}
+function apply(){var t=themeOf(),dk=darkOf(),p=P[t][dk?"d":"l"],st=root.style;
+ if(root.getAttribute("data-la-theme")!==t)root.setAttribute("data-la-theme",t);if(root.getAttribute("data-la-dark")!==(dk?"1":"0"))root.setAttribute("data-la-dark",dk?"1":"0");
+ var v={"--la-accent":p.a,"--la-grad":p.grad,"--la-vein":vein(t,p.vein),
+  "--tt-accent":p.a,"--tt-accent2":p.a2,"--tt-btn1":p.deep,"--tt-btn2":p.a,
+  "--khl-accent":p.a,"--khl-accent2":p.a2,"--khl-soft":p.soft,
+  "--khl-page":"linear-gradient(145deg,"+p.bg+","+p.surf+" 58%,"+p.bg2+")",
+  "--khl-page-dark":"linear-gradient(145deg,"+p.bg+","+p.surf+" 55%,"+p.bg2+")",
+  "--xgt-accent":p.a,"--xgt-accent2":p.a2,"--xgt-soft":p.soft,
+  "--xgt-page":"linear-gradient(135deg,"+p.bg+","+p.surf+")",
+  "--xgt-page-dark":"linear-gradient(135deg,"+p.bg+","+p.surf+")",
+  "--acc":p.a,"--acc2":p.a2,"--acc-hover":p.deep,"--accsoft":p.soft,"--on-acc":"#fff",
+  "--btn1":p.a2,"--btn2":p.a,"--btn3":p.deep,"--pname":dk?p.a:p.deep,
+  "--accent":p.a,"--accent-2":p.a2,"--accent-soft":p.soft,"--accent-soft-2":p.soft,"--btn-bg":p.a,
+  "--gold":p.a,"--gold-bright":p.a2,"--gold-soft":p.soft,"--navy":p.a};
+ if(root.hasAttribute("data-khl-theme")||root.hasAttribute("data-xgt-theme")){
+   ["--bg","--bg2","--surface","--surface2","--paper","--card","--card-solid","--ink","--text","--muted","--ink-2","--ink-3","--line","--line-2","--stage-border"].forEach(function(k){st.removeProperty(k);});}
+ else{
+   v["--bg"]=p.bg;v["--bg2"]=p.bg2;v["--surface"]=p.surf;v["--surface2"]=p.surf2;
+   v["--paper"]=p.surf;v["--card"]=dk?"rgba(255,255,255,.06)":"rgba(255,255,255,.72)";v["--card-solid"]=p.surf;
+   v["--ink"]=p.ink;v["--text"]=p.ink;v["--muted"]=p.muted;v["--ink-2"]=p.muted;v["--ink-3"]=p.muted;
+   v["--line"]=p.line;v["--line-2"]=p.line;v["--stage-border"]=p.line;}
+ for(var k in v)st.setProperty(k,v[k]);}
+var PRIM=/(^|[-_ ])(main|primary|cta|popen|btn-ink|enter|start|play|submit|save|login|unlock|confirm|sel|active|on)([-_ ]|$)/i;
+function mark(){var els=document.querySelectorAll("button,a.popen,[role='button']");
+ for(var i=0;i<els.length;i++){var e=els[i],r=e.getBoundingClientRect();
+  if(r.width<58||r.height<24)continue;
+  var txt=(e.textContent||"").trim();if(txt.length<2)continue;
+  if(e.querySelector("img")&&txt.length<4)continue;
+  e.classList.add(r.height<40?"la-leaf-sm":"la-leaf");
+  var cs=getComputedStyle(e),bg=cs.backgroundImage||"",bc=cs.backgroundColor||"";
+  var sat=false,m=bc.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+  if(m&&(m[4]===undefined||+m[4]>.5)){var mx=Math.max(+m[1],+m[2],+m[3]),mn=Math.min(+m[1],+m[2],+m[3]);sat=(mx-mn)>55&&mx<235;}
+  if(PRIM.test(e.className||"")||bg.indexOf("gradient")>=0&&cs.color==="rgb(255, 255, 255)"||sat&&cs.color==="rgb(255, 255, 255)")
+    e.classList.add("la-primary");}}
+var t1=null;function soon(){clearTimeout(t1);t1=setTimeout(function(){apply();mark();},60);}
+apply();mark();
+new MutationObserver(soon).observe(root,{attributes:true});
+new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});
+window.addEventListener("load",soon);setTimeout(soon,600);setTimeout(soon,1800);
+})();
+</script>
+
+</body>
 </html>
