@@ -1,0 +1,84 @@
+{
+  "schema": "tram-phong-tin-loadtest-v1",
+  "generated_at": "2026-12-25T00:04:09.003Z",
+  "environment": {
+    "os": "Linux 6.18.64 (x64)",
+    "node": "v24.24.0",
+    "cpu_cores": 9,
+    "network_mode": "loopback 127.0.0.1 (isolated single-host VM)",
+    "client_mode": "40 simulated_load_client (MÔ PHỎNG tải, không chạy trên switch/máy thật)"
+  },
+  "workload": {
+    "clients": 40,
+    "heartbeat_requests": 400,
+    "commands_dispatched": 12,
+    "package_size_bytes": 65536,
+    "submissions_sent": 40,
+    "duplicate_retries_sent": 40
+  },
+  "verification": {
+    "online_clients": 40,
+    "unique_submissions_stored": 40,
+    "durable_submissions_verified": 40,
+    "heartbeat_errors": 0,
+    "submission_errors": 0,
+    "duplicate_retries_deduplicated": 40,
+    "all_passed": true
+  },
+  "latency": {
+    "enrollment": {
+      "count": 40,
+      "avg_ms": 2.45,
+      "p50_ms": 1.77,
+      "p95_ms": 4.41,
+      "p99_ms": 7.82,
+      "max_ms": 7.82
+    },
+    "heartbeat_40x10": {
+      "count": 400,
+      "avg_ms": 23.28,
+      "p50_ms": 19.84,
+      "p95_ms": 41.13,
+      "p99_ms": 50.86,
+      "max_ms": 52.09
+    },
+    "commands_all40": {
+      "count": 12,
+      "avg_ms": 2.46,
+      "p50_ms": 1.83,
+      "p95_ms": 5.1,
+      "p99_ms": 5.1,
+      "max_ms": 5.1
+    },
+    "package_ack_40": {
+      "count": 40,
+      "avg_ms": 30.29,
+      "p50_ms": 30.15,
+      "p95_ms": 31.29,
+      "p99_ms": 31.56,
+      "max_ms": 31.56
+    },
+    "submission_32kb_40": {
+      "count": 40,
+      "avg_ms": 54.44,
+      "p50_ms": 54.52,
+      "p95_ms": 55.59,
+      "p99_ms": 56.17,
+      "max_ms": 56.17
+    },
+    "idempotent_retry_40": {
+      "count": 40,
+      "avg_ms": 114.5,
+      "p50_ms": 114.14,
+      "p95_ms": 116.97,
+      "p99_ms": 117.13,
+      "max_ms": 117.13
+    }
+  },
+  "resources": {
+    "total_wall_ms": 841.6,
+    "process_cpu_ms": 1268.54,
+    "process_cpu_pct_of_single_core": 150.73,
+    "peak_rss_mb": 124.39
+  }
+}

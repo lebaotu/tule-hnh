@@ -345,60 +345,51 @@ class LanGameEngine {
     return { ok: true, status: 200, game: this.getTeacherSnapshot(game) };
   }
 
-  submitAnswer({ roomId, gameId, deviceId, answer, clientAnswerId = null, responseMs = null }) {
+  submitAnswer({ roomId, gameId, deviceId, answer, clientAnswerId = null, roundIndex, phase }) {
     const game = this.getGame(roomId, gameId);
     if (!game) return { ok: false, status: 404, error_code: "GAME_NOT_FOUND", error: "Không tìm thấy phiên trò chơi." };
     if (!game.target_device_ids.includes(deviceId)) {
       return { ok: false, status: 403, error_code: "GAME_DEVICE_OUT_OF_SCOPE", error: "Máy không thuộc phạm vi trò chơi." };
     }
+    if (!Number.isSafeInteger(roundIndex) || roundIndex < 0 || !["active", "rescue_active"].includes(phase)
+        || typeof clientAnswerId !== "string" || !clientAnswerId.trim() || clientAnswerId.length > 200) {
+      return { ok: false, status: 400, error_code: "GAME_ANSWER_IDENTITY_REQUIRED", error: "Cần mã lượt gửi, số vòng và chặng chơi đang hiển thị." };
+    }
+    const ansSha = sha256Hex(canonicalJson(answer));
+    // An idempotency key belongs to ONE round and phase, including after round advance/restart.
+    for (const previousRound of game.rounds) {
+      for (const previous of Object.values(previousRound.answers)) {
+        if (previous.device_id !== deviceId || previous.client_answer_id !== clientAnswerId) continue;
+        if (previousRound.round_index !== roundIndex || previous.phase !== phase || previous.answer_sha !== ansSha) {
+          return { ok: false, status: 409, error_code: "GAME_ANSWER_REPLAY_CONFLICT", error: "Mã lượt gửi đã dùng cho vòng/chặng hoặc đáp án khác." };
+        }
+        return { ok: true, status: 200, result: { deduplicated: true, round_index: roundIndex,
+          phase, device_id: deviceId, accepted: true, correct: previous.correct,
+          points_awarded: previous.points_awarded, player_score: previous.player_score_after ?? null,
+          streak: previous.streak_after ?? null, response_ms: previous.response_ms } };
+      }
+    }
     if (game.status !== "running" || game.current_round_index < 0) {
       return { ok: false, status: 409, error_code: "GAME_NOT_RUNNING", error: "Trò chơi chưa bắt đầu hoặc đã kết thúc." };
     }
-
-    // Auto-join if in-scope device submits directly after reconnect
-    if (!game.players.has(deviceId)) {
-      this.joinGame({ roomId, gameId, deviceId });
-    }
-    const player = game.players.get(deviceId);
     const round = game.rounds[game.current_round_index];
-    if (!round || (round.phase !== "active" && round.phase !== "rescue_active")) {
-      return { ok: false, status: 409, error_code: "ROUND_NOT_ACTIVE", error: "Vòng hiện tại không còn nhận câu trả lời." };
+    if (!round || round.round_index !== roundIndex || round.phase !== phase) {
+      return { ok: false, status: 409, error_code: "GAME_ROUND_STALE", error: "Vòng/chặng đã đổi; cập nhật lại màn hình trước khi trả lời." };
     }
-
-    const ansKey = `${round.phase}:${deviceId}`;
-    const ansSha = sha256Hex(canonicalJson(answer));
-    const existing = round.answers[ansKey];
-
-    if (existing) {
-      if (clientAnswerId && existing.client_answer_id === clientAnswerId && existing.answer_sha === ansSha) {
-        return {
-          ok: true,
-          status: 200,
-          result: {
-            deduplicated: true,
-            round_index: round.round_index,
-            phase: round.phase,
-            device_id: deviceId,
-            accepted: true,
-            correct: existing.correct,
-            points_awarded: existing.points_awarded,
-            player_score: player.score,
-            streak: player.streak
-          }
-        };
-      }
-      return {
-        ok: false,
-        status: 409,
-        error_code: "GAME_ANSWER_ALREADY_LOCKED",
-        error: "Máy đã gửi đáp án cho vòng này; không thể sửa lại."
-      };
-    }
-
     const nowMs = Date.now();
     const startedMs = Date.parse(round.started_at);
     const durationMs = game.round_duration_sec * 1000;
-    const computedElapsed = Math.max(1, Math.min(durationMs, Number.isFinite(Number(responseMs)) && Number(responseMs) > 0 ? Number(responseMs) : nowMs - startedMs));
+    if (this._roundClock(round, nowMs).expired || !Number.isFinite(startedMs) || nowMs < startedMs) {
+      return { ok: false, status: 409, error_code: "GAME_ROUND_EXPIRED", error: "Vòng chơi đã hết giờ trên Hub." };
+    }
+    if (!game.players.has(deviceId)) this.joinGame({ roomId, gameId, deviceId });
+    const player = game.players.get(deviceId);
+    const ansKey = `${round.phase}:${deviceId}`;
+    if (round.answers[ansKey]) {
+      return { ok: false, status: 409, error_code: "GAME_ANSWER_ALREADY_LOCKED", error: "Máy đã gửi đáp án cho vòng này; không thể sửa lại." };
+    }
+    // Score and tie-break are determined exclusively by server receive time.
+    const computedElapsed = Math.max(1, Math.min(durationMs, nowMs - startedMs));
 
     const activeQ = this._activeQuestionForRound(round);
     const graded = gradeSingleAnswer(activeQ, answer);
@@ -451,6 +442,8 @@ class LanGameEngine {
       correct: graded.correct,
       points_awarded: pointsAwarded,
       response_ms: computedElapsed,
+      player_score_after: player.score,
+      streak_after: player.streak,
       answered_at: new Date(nowMs).toISOString()
     };
 
@@ -467,7 +460,8 @@ class LanGameEngine {
         correct: graded.correct,
         points_awarded: pointsAwarded,
         player_score: player.score,
-        streak: player.streak
+        streak: player.streak,
+        response_ms: computedElapsed
       }
     };
   }
@@ -659,6 +653,8 @@ class LanGameEngine {
   finishGame({ roomId, gameId, onlineDeviceIds = null, alreadyScoredCurrent = false }) {
     const game = this.getGame(roomId, gameId);
     if (!game) return { ok: false, status: 404, error_code: "GAME_NOT_FOUND", error: "Không tìm thấy phiên trò chơi." };
+
+    if (game.status === "finished") return { ok: true, status: 200, transition: "finished", game: this.getTeacherSnapshot(game) };
 
     if (!alreadyScoredCurrent && game.status === "running" && game.current_round_index >= 0) {
       const cur = game.rounds[game.current_round_index];

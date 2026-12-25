@@ -1,0 +1,131 @@
+{
+  "schema": "tram-phong-tin-loadtest-m3-v1",
+  "generated_at": "2026-12-25T00:04:07.647Z",
+  "environment": {
+    "os": "Linux 6.18.64 (x64)",
+    "node": "v24.24.0",
+    "cpu_cores": 9,
+    "transport": "HTTPS TLS 1.2/1.3 (Room CA thuần Node.js) trên loopback 127.0.0.1",
+    "client_mode": "40 simulated_load_client (MÔ PHỎNG dữ liệu giả, không chạy trên máy trường)"
+  },
+  "exam_verification": {
+    "joined_ok": 40,
+    "autosaved_ok": 40,
+    "submitted_durable_ok": 40,
+    "retries_deduplicated_ok": 40,
+    "hub_submitted_count": 40
+  },
+  "game_verification": {
+    "individual_race": {
+      "answers_ok": 80,
+      "expected_answers": 80,
+      "status": "finished",
+      "top_summary": [
+        {
+          "device_id": "M01",
+          "score": 315,
+          "rank": 1
+        },
+        {
+          "device_id": "M02",
+          "score": 315,
+          "rank": 2
+        }
+      ]
+    },
+    "team_coop": {
+      "answers_ok": 80,
+      "expected_answers": 80,
+      "status": "finished",
+      "top_summary": [
+        {
+          "team_id": "TO-1",
+          "score": 300
+        },
+        {
+          "team_id": "TO-2",
+          "score": 300
+        }
+      ]
+    },
+    "class_quest": {
+      "answers_ok": 80,
+      "expected_answers": 80,
+      "status": "finished",
+      "top_summary": {
+        "target_accuracy_pct": 70,
+        "initial_shields": 2,
+        "shields_remaining": 2,
+        "conquered_stations": 2,
+        "failed_stations": 0,
+        "total_stations": 2,
+        "class_xp": 400,
+        "class_outcome": "victory"
+      }
+    }
+  },
+  "all_passed": true,
+  "latency": {
+    "exam_join_40_tls": {
+      "count": 40,
+      "avg_ms": 55.24,
+      "p50_ms": 55.29,
+      "p95_ms": 57.89,
+      "p99_ms": 58.09,
+      "max_ms": 58.09
+    },
+    "exam_autosave_40_tls": {
+      "count": 40,
+      "avg_ms": 92.71,
+      "p50_ms": 92.67,
+      "p95_ms": 93.75,
+      "p99_ms": 93.89,
+      "max_ms": 93.89
+    },
+    "exam_submit_durable_40_tls": {
+      "count": 40,
+      "avg_ms": 109.46,
+      "p50_ms": 109.46,
+      "p95_ms": 109.6,
+      "p99_ms": 109.67,
+      "max_ms": 109.67
+    },
+    "exam_retry_idempotent_40_tls": {
+      "count": 40,
+      "avg_ms": 20.72,
+      "p50_ms": 20.98,
+      "p95_ms": 21.28,
+      "p99_ms": 21.32,
+      "max_ms": 21.32
+    },
+    "game_individual_race_80_answers_tls": {
+      "count": 80,
+      "avg_ms": 34.64,
+      "p50_ms": 31.87,
+      "p95_ms": 38.39,
+      "p99_ms": 38.98,
+      "max_ms": 38.98
+    },
+    "game_team_coop_80_answers_tls": {
+      "count": 80,
+      "avg_ms": 34.31,
+      "p50_ms": 31.24,
+      "p95_ms": 38.89,
+      "p99_ms": 39.18,
+      "max_ms": 39.18
+    },
+    "game_class_quest_80_answers_tls": {
+      "count": 80,
+      "avg_ms": 43.05,
+      "p50_ms": 38.78,
+      "p95_ms": 48.23,
+      "p99_ms": 48.71,
+      "max_ms": 48.71
+    }
+  },
+  "resources": {
+    "total_wall_ms": 987.32,
+    "process_cpu_ms": 1165.75,
+    "peak_rss_mb": 86.95
+  }
+}

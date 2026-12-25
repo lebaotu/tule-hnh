@@ -742,6 +742,14 @@ class StudentAgent {
     });
     if (res.ok && res.data && res.data.clock && typeof res.data.clock.server_now_ms === "number") {
       this.examClockOffsetMs = res.data.clock.server_now_ms - Date.now();
+      const local = this.loadLocalExamDraft(examId);
+      if (Number.isSafeInteger(res.data.draft_seq) && res.data.draft_seq > (local?.draft_seq ?? 0)) {
+        // Restore the Hub's newer durable draft so a fresh client cannot restart the sequence at 1.
+        writeFileDurableSync(this._examDraftFile(examId), JSON.stringify({
+          exam_id: examId, device_id: this.deviceId, draft_seq: res.data.draft_seq,
+          answers: res.data.draft_answers || {}, saved_locally_at: res.data.clock.server_now
+        }, null, 2));
+      }
     }
     return res;
   }
@@ -842,19 +850,32 @@ class StudentAgent {
 
   // --- Module 06: LAN Game client methods ---
 
+  rememberGameRound(gameId, res) {
+    this.gameRoundViews ||= new Map();
+    if (res.ok && res.data?.current_round) {
+      const r = res.data.current_round;
+      this.gameRoundViews.set(gameId, { roundIndex: r.round_index, phase: r.phase });
+    } else if (res.ok) this.gameRoundViews.delete(gameId);
+    return res;
+  }
+
   async joinGame(gameId) {
-    return this.apiCall("POST", `/api/v1/rooms/${encodeURIComponent(this.roomId)}/games/${encodeURIComponent(gameId)}/join`, {});
+    return this.rememberGameRound(gameId, await this.apiCall("POST", `/api/v1/rooms/${encodeURIComponent(this.roomId)}/games/${encodeURIComponent(gameId)}/join`, {}));
   }
 
   async getGameState(gameId) {
-    return this.apiCall("GET", `/api/v1/rooms/${encodeURIComponent(this.roomId)}/games/${encodeURIComponent(gameId)}/me`);
+    return this.rememberGameRound(gameId, await this.apiCall("GET", `/api/v1/rooms/${encodeURIComponent(this.roomId)}/games/${encodeURIComponent(gameId)}/me`));
   }
 
-  async submitGameAnswer(gameId, answer, { clientAnswerId = null, responseMs = null } = {}) {
+  async submitGameAnswer(gameId, answer, { clientAnswerId = null, roundIndex, phase } = {}) {
+    // Submit the identity the student actually saw; do NOT silently fetch a newer question.
+    const visible = this.gameRoundViews?.get(gameId);
+    const rid = roundIndex ?? visible?.roundIndex, rphase = phase ?? visible?.phase;
+    if (!Number.isSafeInteger(rid) || !rphase) return { ok: false, status: 400, data: { error_code: "GAME_ANSWER_IDENTITY_REQUIRED", error: "Mở vòng chơi hiện tại trước khi trả lời." } };
     return this.apiCall("POST", `/api/v1/rooms/${encodeURIComponent(this.roomId)}/games/${encodeURIComponent(gameId)}/answer`, {
       answer,
       client_answer_id: clientAnswerId || randomId(`ga-${this.deviceId.toLowerCase()}`),
-      response_ms: responseMs
+      round_index: rid, phase: rphase
     });
   }
 

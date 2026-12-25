@@ -552,6 +552,38 @@ class LanHubServer {
     return p;
   }
 
+  m3SessionActive(room, activity) {
+    return Boolean(room && activity && room.session.active && room.session.stage !== "ket_thuc"
+      && room.session.session_id === activity.session_id);
+  }
+
+  requireM3Session(res, room, activity) {
+    if (!activity) {
+      sendJson(res, 404, { error: "Không tìm thấy hoạt động LAN." });
+      return false;
+    }
+    if (!this.m3SessionActive(room, activity)) {
+      sendJson(res, 409, { error_code: "M3_SESSION_INACTIVE", error: "Hoạt động không thuộc tiết học đang diễn ra." });
+      return false;
+    }
+    return true;
+  }
+
+  closeM3Session(room, sessionId, actorId, reason) {
+    const rid = room.room_id;
+    for (const exam of this.exams.exams.values()) {
+      if (exam.room_id === rid && exam.session_id === sessionId && exam.status === "active") {
+        this.exams.closeExam({ roomId: rid, examId: exam.exam_id, closedBy: actorId, reason });
+      }
+    }
+    const onlineIds = [...room.devices.values()].filter(d => d.status === "online" && !this.auth.isDeviceRevoked(rid, d.device_id)).map(d => d.device_id);
+    for (const game of this.games.games.values()) {
+      if (game.room_id === rid && game.session_id === sessionId && game.status !== "finished") {
+        this.games.finishGame({ roomId: rid, gameId: game.game_id, onlineDeviceIds: onlineIds });
+      }
+    }
+  }
+
   serveConsoleStatic(req, res, pathname) {
     const rel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
     const safePath = path.normalize(rel).replace(/^(\.\.(\/|\\|$))+/, "");
@@ -1041,6 +1073,7 @@ class LanHubServer {
         if (!result.ok) return sendJson(res, 400, { error: result.error });
 
         if (body.stage === "ket_thuc") {
+          this.closeM3Session(room, room.session.session_id, principal.actor_id, "session_ended");
           this.auth.invalidateEnrollmentCodesForRoom(roomId, {
             sessionId: room.session.session_id,
             reason: "session_ended"
@@ -1118,6 +1151,7 @@ class LanHubServer {
         });
         if (!switched.ok) return sendJson(res, 400, { error: switched.error });
 
+        this.closeM3Session(room, switched.previous_session_id, principal.actor_id, "session_switched");
         // Immediately invalidate all unused enrollment codes from the previous session!
         this.auth.invalidateEnrollmentCodesForRoom(roomId, {
           sessionId: switched.previous_session_id,
@@ -2006,6 +2040,7 @@ class LanHubServer {
         if (!principal) return;
         const ex = this.exams.getExam(roomId, examId);
         if (!ex) return sendJson(res, 404, { error: "Không tìm thấy phiên kiểm tra." });
+        if (principal.role === "student" && !this.requireM3Session(res, room, ex)) return;
         if (principal.role === "student" && !ex.target_device_ids.includes(principal.device_id)) {
           return sendJson(res, 403, { error: "Máy không thuộc phạm vi phiên kiểm tra này." });
         }
@@ -2018,6 +2053,7 @@ class LanHubServer {
         const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
         if (!principal) return;
         const body = await readJsonBody(req);
+        if (!this.requireM3Session(res, room, this.exams.getExam(roomId, examId))) return;
         const dev = room.devices.get(principal.device_id);
         const resJoin = this.exams.joinExam({
           roomId,
@@ -2049,6 +2085,7 @@ class LanHubServer {
         const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
         if (!principal) return;
         const body = await readJsonBody(req);
+        if (!this.requireM3Session(res, room, this.exams.getExam(roomId, examId))) return;
         const resDraft = this.exams.saveDraft({
           roomId,
           examId,
@@ -2067,6 +2104,7 @@ class LanHubServer {
         const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
         if (!principal) return;
         const body = await readJsonBody(req);
+        if (!this.requireM3Session(res, room, this.exams.getExam(roomId, examId))) return;
         const resSig = this.exams.recordAdvisorySignal({
           roomId,
           examId,
@@ -2090,6 +2128,9 @@ class LanHubServer {
         const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
         if (!principal) return;
         const body = await readJsonBody(req);
+        const exam = this.exams.getExam(roomId, examId);
+        if (!exam) return sendJson(res, 404, { error: "Không tìm thấy phiên kiểm tra." });
+        if (exam.session_id !== room.session.session_id) return sendJson(res, 409, { error_code: "M3_SESSION_INACTIVE", error: "Phiên thi thuộc tiết học khác." });
         const resSub = this.exams.submitExam({
           roomId,
           examId,
@@ -2097,7 +2138,8 @@ class LanHubServer {
           clientSubmissionId: body.client_submission_id,
           answers: body.answers,
           savedLocallyAt: body.saved_locally_at,
-          offlineRetryCount: body.offline_retry_count
+          offlineRetryCount: body.offline_retry_count,
+          allowNewSubmission: this.m3SessionActive(room, exam)
         });
         if (!resSub.ok) {
           this.audit.record({
@@ -2314,6 +2356,7 @@ class LanHubServer {
         const gameId = decodeURIComponent(gameStartMatch[1]);
         const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
+        if (!this.requireM3Session(res, room, this.games.getGame(roomId, gameId))) return;
         const started = this.games.startGame({ roomId, gameId });
         if (!started.ok) return sendJson(res, started.status, { error: started.error, error_code: started.error_code });
         this.broadcastEvent(roomId, "game_started", { game_id: gameId, round_index: 0 });
@@ -2336,6 +2379,7 @@ class LanHubServer {
         const gameId = decodeURIComponent(gameNextMatch[1]);
         const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
+        if (!this.requireM3Session(res, room, this.games.getGame(roomId, gameId))) return;
         const onlineIds = [...room.devices.values()]
           .filter((d) => d.status === "online" && !d.revoked)
           .map((d) => d.device_id);
@@ -2355,6 +2399,7 @@ class LanHubServer {
         const gameId = decodeURIComponent(gameFinishMatch[1]);
         const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
         if (!principal) return;
+        if (!this.requireM3Session(res, room, this.games.getGame(roomId, gameId))) return;
         const onlineIds = [...room.devices.values()]
           .filter((d) => d.status === "online" && !d.revoked)
           .map((d) => d.device_id);
@@ -2380,6 +2425,7 @@ class LanHubServer {
         const gameId = decodeURIComponent(gameJoinMatch[1]);
         const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
         if (!principal) return;
+        if (!this.requireM3Session(res, room, this.games.getGame(roomId, gameId))) return;
         const joined = this.games.joinGame({ roomId, gameId, deviceId: principal.device_id });
         if (!joined.ok) return sendJson(res, joined.status, { error: joined.error, error_code: joined.error_code });
         this.broadcastEvent(roomId, "state_changed", { reason: "game_joined", game_id: gameId, device_id: principal.device_id }, { onlyStaff: true });
@@ -2391,6 +2437,7 @@ class LanHubServer {
         const gameId = decodeURIComponent(gameMeMatch[1]);
         const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
         if (!principal) return;
+        if (!this.requireM3Session(res, room, this.games.getGame(roomId, gameId))) return;
         const g = this.games.getGame(roomId, gameId);
         if (!g) return sendJson(res, 404, { error: "Không tìm thấy phiên trò chơi." });
         if (!g.target_device_ids.includes(principal.device_id)) {
@@ -2405,13 +2452,15 @@ class LanHubServer {
         const principal = this.requireAuth(req, res, { roles: ["student"], roomId });
         if (!principal) return;
         const body = await readJsonBody(req);
+        if (!this.requireM3Session(res, room, this.games.getGame(roomId, gameId))) return;
         const ansRes = this.games.submitAnswer({
           roomId,
           gameId,
           deviceId: principal.device_id,
           answer: body.answer,
           clientAnswerId: body.client_answer_id || null,
-          responseMs: body.response_ms ?? null
+          roundIndex: body.round_index,
+          phase: body.phase
         });
         if (!ansRes.ok) return sendJson(res, ansRes.status, { error: ansRes.error, error_code: ansRes.error_code });
         this.broadcastEvent(
