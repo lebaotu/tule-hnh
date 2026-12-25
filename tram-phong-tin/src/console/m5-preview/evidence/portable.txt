@@ -1,0 +1,483 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> tram-phong-tin@0.4.0-m4 test:portable
+> node --test --test-reporter=tap tests/core.test.js tests/hardening.test.js tests/m2.test.js tests/m3-exam.test.js tests/m3-games.test.js tests/m3-boundary.test.js tests/m4-ops.test.js tests/m4-sync.test.js tests/m4-boundary.test.js
+
+TAP version 13
+# Subtest: Trạm Điều Hành Phòng Tin — Bộ kiểm thử tự động lõi M1
+    # Subtest: TC01: Đăng ký máy dùng mã 1 lần thành công và từ chối tái sử dụng / sai phòng
+    ok 1 - TC01: Đăng ký máy dùng mã 1 lần thành công và từ chối tái sử dụng / sai phòng
+      ---
+      duration_ms: 36.365111
+      type: 'test'
+      ...
+    # Subtest: TC02: Chọn chính xác 1 máy, nhóm (Tổ 1) và toàn phòng — có Command ACK, không ảnh hưởng máy ngoài phạm vi
+    ok 2 - TC02: Chọn chính xác 1 máy, nhóm (Tổ 1) và toàn phòng — có Command ACK, không ảnh hưởng máy ngoài phạm vi
+      ---
+      duration_ms: 83.875981
+      type: 'test'
+      ...
+    # Subtest: TC03: Phân phối gói học liệu SB3/JSON có SHA-256 checksum & từ chối gói sai checksum
+    ok 3 - TC03: Phân phối gói học liệu SB3/JSON có SHA-256 checksum & từ chối gói sai checksum
+      ---
+      duration_ms: 51.878695
+      type: 'test'
+      ...
+    # Subtest: TC04 & TC05: Lưu bài cục bộ khi mất mạng LAN, reconnect tự nộp bền vững có receipt & nộp lại không nhân bản
+    ok 4 - TC04 & TC05: Lưu bài cục bộ khi mất mạng LAN, reconnect tự nộp bền vững có receipt & nộp lại không nhân bản
+      ---
+      duration_ms: 15.341266
+      type: 'test'
+      ...
+    # Subtest: TC06: Từ chối ngoài quyền (RBAC), chéo phòng, giả mạo máy, token thu hồi & chặn bind ngoài loopback
+    ok 5 - TC06: Từ chối ngoài quyền (RBAC), chéo phòng, giả mạo máy, token thu hồi & chặn bind ngoài loopback
+      ---
+      duration_ms: 15.965513
+      type: 'test'
+      ...
+    # Subtest: TC07: Khóa hàng loạt và tắt máy yêu cầu xác nhận 2 bước (428 -> confirm token dùng 1 lần)
+    ok 6 - TC07: Khóa hàng loạt và tắt máy yêu cầu xác nhận 2 bước (428 -> confirm token dùng 1 lần)
+      ---
+      duration_ms: 50.960111
+      type: 'test'
+      ...
+    # Subtest: TC08: Fail-safe mở khóa + bỏ focus + dừng chia sẻ tự động (kết thúc tiết VÀ mất mạng — không race)
+    ok 7 - TC08: Fail-safe mở khóa + bỏ focus + dừng chia sẻ tự động (kết thúc tiết VÀ mất mạng — không race)
+      ---
+      duration_ms: 948.600965
+      type: 'test'
+      ...
+    # Subtest: TC09: Chia sẻ màn hình hiển thị thông báo minh bạch và dừng chia sẻ tức thì
+    ok 8 - TC09: Chia sẻ màn hình hiển thị thông báo minh bạch và dừng chia sẻ tức thì
+      ---
+      duration_ms: 65.510936
+      type: 'test'
+      ...
+    # Subtest: TC10: Nhật ký kiểm toán (audit.jsonl) KHÔNG chứa bất kỳ bí mật/token/mật khẩu nào
+    ok 9 - TC10: Nhật ký kiểm toán (audit.jsonl) KHÔNG chứa bất kỳ bí mật/token/mật khẩu nào
+      ---
+      duration_ms: 0.960101
+      type: 'test'
+      ...
+    # Subtest: TC11: Adapter mô phỏng gắn nhãn rõ MÔ PHỎNG; VeyonCliAdapter dựng lệnh GPLv2 sạch không shell
+    ok 10 - TC11: Adapter mô phỏng gắn nhãn rõ MÔ PHỎNG; VeyonCliAdapter dựng lệnh GPLv2 sạch không shell
+      ---
+      duration_ms: 3.211751
+      type: 'test'
+      ...
+    # Subtest: TC12: Liên thông Mạch Ngọc / 001 có schema v1, chặn ghi đè gói cũ và tách dữ liệu mẫu/thật
+    ok 11 - TC12: Liên thông Mạch Ngọc / 001 có schema v1, chặn ghi đè gói cũ và tách dữ liệu mẫu/thật
+      ---
+      duration_ms: 8.539757
+      type: 'test'
+      ...
+    # Subtest: TC13: Tiến trình hệ điều hành độc lập (run-agent.js) kết nối qua loopback TCP thật
+    ok 12 - TC13: Tiến trình hệ điều hành độc lập (run-agent.js) kết nối qua loopback TCP thật
+      ---
+      duration_ms: 181.105899
+      type: 'test'
+      ...
+    1..12
+ok 1 - Trạm Điều Hành Phòng Tin — Bộ kiểm thử tự động lõi M1
+  ---
+  duration_ms: 1600.1489
+  type: 'suite'
+  ...
+# Subtest: Kiểm thử khắc phục 5 hạng mục nghiệm thu độc lập của D (M1 Hardening)
+    # Subtest: D1: Lưu bền vững nguyên tệp + SHA-256 + biên nhận trên đĩa, tải lại đúng byte sau khởi động lại Hub, không xóa hàng đợi trước biên nhận bền vững & nộp song song khi reconnect
+    ok 1 - D1: Lưu bền vững nguyên tệp + SHA-256 + biên nhận trên đĩa, tải lại đúng byte sau khởi động lại Hub, không xóa hàng đợi trước biên nhận bền vững & nộp song song khi reconnect
+      ---
+      duration_ms: 170.690802
+      type: 'test'
+      ...
+    # Subtest: D2: ACK chỉ chấp nhận máy trong danh sách phát; bài nộp kiểm đúng gói/phiên/máy; cùng client_submission_id khác nội dung trả 409 CONFLICT
+    ok 2 - D2: ACK chỉ chấp nhận máy trong danh sách phát; bài nộp kiểm đúng gói/phiên/máy; cùng client_submission_id khác nội dung trả 409 CONFLICT
+      ---
+      duration_ms: 61.993697
+      type: 'test'
+      ...
+    # Subtest: D3: Thu hồi quyền đóng SSE đang mở + chặn lệnh kế tiếp; heartbeat 401/timeout mở khóa+bỏ focus+dừng chia sẻ; chuyển phiên giải phóng thực & vô hiệu token phiên cũ
+    ok 3 - D3: Thu hồi quyền đóng SSE đang mở + chặn lệnh kế tiếp; heartbeat 401/timeout mở khóa+bỏ focus+dừng chia sẻ; chuyển phiên giải phóng thực & vô hiệu token phiên cũ
+      ---
+      duration_ms: 578.061994
+      type: 'test'
+      ...
+    # Subtest: D4: Tách trạng thái mong muốn (desired) vs đã nhận (reported), có Command ACK và heartbeat cũ KHÔNG ghi đè trạng thái mới
+    ok 4 - D4: Tách trạng thái mong muốn (desired) vs đã nhận (reported), có Command ACK và heartbeat cũ KHÔNG ghi đè trạng thái mới
+      ---
+      duration_ms: 65.831372
+      type: 'test'
+      ...
+    # Subtest: D5: Bootstrap mẫu bắt buộc loopback + synthetic; chặn LAN thực trước TLS/Auth; kiểm watermark bền vững & phạm vi phòng qua HTTP
+    ok 5 - D5: Bootstrap mẫu bắt buộc loopback + synthetic; chặn LAN thực trước TLS/Auth; kiểm watermark bền vững & phạm vi phòng qua HTTP
+      ---
+      duration_ms: 33.855273
+      type: 'test'
+      ...
+    # Subtest: D6: Thiết bị đã revoke bị chặn lock/focus/notice/chia sẻ TRƯỚC khi gọi adapter; nhóm/phòng bỏ qua máy revoked và giữ đúng phạm vi còn lại; thao tác giải phóng an toàn vẫn cho phép
+    ok 6 - D6: Thiết bị đã revoke bị chặn lock/focus/notice/chia sẻ TRƯỚC khi gọi adapter; nhóm/phòng bỏ qua máy revoked và giữ đúng phạm vi còn lại; thao tác giải phóng an toàn vẫn cho phép
+      ---
+      duration_ms: 105.646932
+      type: 'test'
+      ...
+    # Subtest: D7: Sau stage ket_thuc (phiên không active), chặn lock/focus/notice/chia sẻ/confirm TRƯỚC khi gọi adapter; vẫn cho phép unlock/focus_off/stop_share an toàn
+    ok 7 - D7: Sau stage ket_thuc (phiên không active), chặn lock/focus/notice/chia sẻ/confirm TRƯỚC khi gọi adapter; vẫn cho phép unlock/focus_off/stop_share an toàn
+      ---
+      duration_ms: 67.214323
+      type: 'test'
+      ...
+    1..7
+ok 2 - Kiểm thử khắc phục 5 hạng mục nghiệm thu độc lập của D (M1 Hardening)
+  ---
+  duration_ms: 1085.891721
+  type: 'suite'
+  ...
+# Subtest: Trạm Điều Hành Phòng Tin — Bộ kiểm thử M2 Portable (Không phụ thuộc Veyon CLI / OpenSSL)
+    # Subtest: M2-01: Xác thực GV thật (scrypt), phân quyền theo phòng, khóa tạm brute-force, tắt bootstrap mẫu và 0 lộ mật khẩu trong đĩa/audit
+    ok 1 - M2-01: Xác thực GV thật (scrypt), phân quyền theo phòng, khóa tạm brute-force, tắt bootstrap mẫu và 0 lộ mật khẩu trong đĩa/audit
+      ---
+      duration_ms: 587.782559
+      type: 'test'
+      ...
+    # Subtest: M2-02: TLS nội bộ thuần Node.js (không cần OpenSSL) hoạt động thật; chặn kết nối thiếu CA; ghép máy 1 lần & SSE qua HTTPS
+    ok 2 - M2-02: TLS nội bộ thuần Node.js (không cần OpenSSL) hoạt động thật; chặn kết nối thiếu CA; ghép máy 1 lần & SSE qua HTTPS
+      ---
+      duration_ms: 178.658025
+      type: 'test'
+      ...
+    # Subtest: M2-03: Ranh giới mạng LAN opt-in 4 điều kiện (mặc định loopback, chặn LAN thiếu TLS/Auth/Confirm, tuyệt đối chặn WAN/0.0.0.0/broadcast)
+    ok 3 - M2-03: Ranh giới mạng LAN opt-in 4 điều kiện (mặc định loopback, chặn LAN thiếu TLS/Auth/Confirm, tuyệt đối chặn WAN/0.0.0.0/broadcast)
+      ---
+      duration_ms: 121.698078
+      type: 'test'
+      ...
+    # Subtest: M2-04 (Portable): VeyonCliAdapter dựng lệnh GPLv2 sạch theo đúng endpoint_host đã duyệt, minh bạch hỗ trợ và tách bạch DRY-RUN vs REAL
+    ok 4 - M2-04 (Portable): VeyonCliAdapter dựng lệnh GPLv2 sạch theo đúng endpoint_host đã duyệt, minh bạch hỗ trợ và tách bạch DRY-RUN vs REAL
+      ---
+      duration_ms: 12.276276
+      type: 'test'
+      ...
+    # Subtest: M2-05: Phát & thu tệp SB3 nhị phân nguyên bytes (512 KB) qua HTTPS TLS, chặn máy ngoài danh sách tải, lưu offline -> reconnect -> khởi động lại Hub vẫn khớp từng byte
+    ok 5 - M2-05: Phát & thu tệp SB3 nhị phân nguyên bytes (512 KB) qua HTTPS TLS, chặn máy ngoài danh sách tải, lưu offline -> reconnect -> khởi động lại Hub vẫn khớp từng byte
+      ---
+      duration_ms: 242.226114
+      type: 'test'
+      ...
+    # Subtest: M2-06: Giới hạn kích thước tệp (413 PAYLOAD_TOO_LARGE) cho cả phát gói và thu bài
+    ok 6 - M2-06: Giới hạn kích thước tệp (413 PAYLOAD_TOO_LARGE) cho cả phát gói và thu bài
+      ---
+      duration_ms: 11.17645
+      type: 'test'
+      ...
+    # Subtest: M2-07: Tiến trình OS độc lập (run-agent.js) ghép 1 lần (--enroll-only) qua HTTPS TLS và khởi động lại KHÔNG cần dùng lại mã ghép cũ
+    ok 7 - M2-07: Tiến trình OS độc lập (run-agent.js) ghép 1 lần (--enroll-only) qua HTTPS TLS và khởi động lại KHÔNG cần dùng lại mã ghép cũ
+      ---
+      duration_ms: 235.332463
+      type: 'test'
+      ...
+    # Subtest: M2-08: Bộ cài thử Windows 10/11 64-bit không dùng --cwd, ghi UTF-8 không BOM, không lưu mã ghép thô và giữ cổng an toàn OS
+    ok 8 - M2-08: Bộ cài thử Windows 10/11 64-bit không dùng --cwd, ghi UTF-8 không BOM, không lưu mã ghép thô và giữ cổng an toàn OS
+      ---
+      duration_ms: 1.241453
+      type: 'test'
+      ...
+    # Subtest: M2-R1 (Lỗi D1): Ràng buộc địa chỉ thiết bị do GV phê duyệt; chặn thiết bị tự đổi IP, trùng IP máy khác, IP WAN/Hub và ngoài dải CIDR LAN
+    ok 9 - M2-R1 (Lỗi D1): Ràng buộc địa chỉ thiết bị do GV phê duyệt; chặn thiết bị tự đổi IP, trùng IP máy khác, IP WAN/Hub và ngoài dải CIDR LAN
+      ---
+      duration_ms: 26.242146
+      type: 'test'
+      ...
+    # Subtest: M2-R2 (Lỗi D2): Thu hồi token bền vững sau khi Hub khởi động lại; ghép lại thiết bị vô hiệu mọi token cũ; mã ghép hết hiệu lực đúng phiên
+    ok 10 - M2-R2 (Lỗi D2): Thu hồi token bền vững sau khi Hub khởi động lại; ghép lại thiết bị vô hiệu mọi token cũ; mã ghép hết hiệu lực đúng phiên
+      ---
+      duration_ms: 114.861137
+      type: 'test'
+      ...
+    # Subtest: M2-R3 (Lỗi D3): Khởi tạo GV (init-teacher.js) đọc được JSON có UTF-8 BOM PowerShell 5.1 và sinh TLS nội bộ không cần OpenSSL
+    ok 11 - M2-R3 (Lỗi D3): Khởi tạo GV (init-teacher.js) đọc được JSON có UTF-8 BOM PowerShell 5.1 và sinh TLS nội bộ không cần OpenSSL
+      ---
+      duration_ms: 46.49798
+      type: 'test'
+      ...
+    # Subtest: M2-R4 (Lỗi D4): StudentAgent báo trung thực fail-safe chỉ nội bộ; Hub & VeyonCliAdapter giữ TẮT điều khiển OS thật (503 REAL_OS_CONTROL_GATED) khi chưa xác minh fail-safe OS Windows
+    ok 12 - M2-R4 (Lỗi D4): StudentAgent báo trung thực fail-safe chỉ nội bộ; Hub & VeyonCliAdapter giữ TẮT điều khiển OS thật (503 REAL_OS_CONTROL_GATED) khi chưa xác minh fail-safe OS Windows
+      ---
+      duration_ms: 11.462615
+      type: 'test'
+      ...
+    1..12
+ok 3 - Trạm Điều Hành Phòng Tin — Bộ kiểm thử M2 Portable (Không phụ thuộc Veyon CLI / OpenSSL)
+  ---
+  duration_ms: 1593.123741
+  type: 'suite'
+  ...
+# Subtest: D final M2 portable gate
+    # Subtest: M2-D5: test runner cannot accept empty or inconsistent TAP summaries
+    ok 1 - M2-D5: test runner cannot accept empty or inconsistent TAP summaries
+      ---
+      duration_ms: 1.390537
+      type: 'test'
+      ...
+    # Subtest: M2-D6: only isolated synthetic loopback may assign a loopback endpoint
+    ok 2 - M2-D6: only isolated synthetic loopback may assign a loopback endpoint
+      ---
+      duration_ms: 16.665934
+      type: 'test'
+      ...
+    1..2
+ok 4 - D final M2 portable gate
+  ---
+  duration_ms: 18.298995
+  type: 'suite'
+  ...
+# Subtest: D-M3-01: strictly ordered drafts, exact duplicate is safe; late and malformed data do not replace known draft
+ok 5 - D-M3-01: strictly ordered drafts, exact duplicate is safe; late and malformed data do not replace known draft
+  ---
+  duration_ms: 8.665346
+  type: 'test'
+  ...
+# Subtest: D-M3-02: Hub deadline survives restart; forged local timestamps are advisory; grace unverified, late blocked
+ok 6 - D-M3-02: Hub deadline survives restart; forged local timestamps are advisory; grace unverified, late blocked
+  ---
+  duration_ms: 4.312602
+  type: 'test'
+  ...
+# Subtest: D-M3-03: game uses Hub receive time; late rounds rejected, frozen server time proves exact tie, replay cannot enter next phase
+ok 7 - D-M3-03: game uses Hub receive time; late rounds rejected, frozen server time proves exact tie, replay cannot enter next phase
+  ---
+  duration_ms: 31.509594
+  type: 'test'
+  ...
+# Subtest: D-M3-04: same-index rescue phase rejects stale answers and duplicate keys
+ok 8 - D-M3-04: same-index rescue phase rejects stale answers and duplicate keys
+  ---
+  duration_ms: 2.291409
+  type: 'test'
+  ...
+# Subtest: D-M3-05: HTTPS end and switch close exam/game, preserve latest draft, prevent student writes and old-session access
+ok 9 - D-M3-05: HTTPS end and switch close exam/game, preserve latest draft, prevent student writes and old-session access
+  ---
+  duration_ms: 374.080441
+  type: 'test'
+  ...
+# Subtest: Trạm Điều Hành Phòng Tin — M3 Checkpoint 1: Module 05 KIỂM TRA / THI LAN (Portable, dữ liệu giả)
+    # Subtest: M3E-01: Tham chiếu read-only kho 002 (xác minh schema thực, không sao chép) & chuẩn hóa gói đề A/M1/D1, chặn trộn synthetic/production
+    ok 1 - M3E-01: Tham chiếu read-only kho 002 (xác minh schema thực, không sao chép) & chuẩn hóa gói đề A/M1/D1, chặn trộn synthetic/production
+      ---
+      duration_ms: 29.945856
+      type: 'test'
+      ...
+    # Subtest: M3E-02: Tạo phiên thi qua HTTPS TLS + Auth thật, kiểm tra phạm vi/mã vào thi, KHÔNG lộ đáp án tới HS, đồng hồ đồng bộ Hub & chặn ngoài quyền
+    ok 2 - M3E-02: Tạo phiên thi qua HTTPS TLS + Auth thật, kiểm tra phạm vi/mã vào thi, KHÔNG lộ đáp án tới HS, đồng hồ đồng bộ Hub & chặn ngoài quyền
+      ---
+      duration_ms: 289.589718
+      type: 'test'
+      ...
+    # Subtest: M3E-03: Lưu nháp cục bộ khi rớt mạng -> restart StudentAgent -> reconnect đồng bộ -> nộp bài offline chống trùng + xung đột 409 + bền vững sau khởi động lại Hub
+    ok 3 - M3E-03: Lưu nháp cục bộ khi rớt mạng -> restart StudentAgent -> reconnect đồng bộ -> nộp bài offline chống trùng + xung đột 409 + bền vững sau khởi động lại Hub
+      ---
+      duration_ms: 217.112457
+      type: 'test'
+      ...
+    # Subtest: M3E-04: Chấm quy tắc xác định đủ 4 dạng câu hỏi (mcq_single/mcq_multi/true_false/short_exact), GV duyệt & xuất kết quả JSON Envelope v1 + CSV
+    ok 4 - M3E-04: Chấm quy tắc xác định đủ 4 dạng câu hỏi (mcq_single/mcq_multi/true_false/short_exact), GV duyệt & xuất kết quả JSON Envelope v1 + CSV
+      ---
+      duration_ms: 28.55616
+      type: 'test'
+      ...
+    # Subtest: M3E-05: Tín hiệu rời trang chỉ tham khảo (KHÔNG tự phạt/kết luận gian lận) & chặn tuyệt đối keystroke/webcam/screenshot
+    ok 5 - M3E-05: Tín hiệu rời trang chỉ tham khảo (KHÔNG tự phạt/kết luận gian lận) & chặn tuyệt đối keystroke/webcam/screenshot
+      ---
+      duration_ms: 18.529141
+      type: 'test'
+      ...
+    # Subtest: M3E-06: Hết giờ (timeout) chặn vào thi mới, chặn nộp quá hạn sau ân hạn, và tự chốt bản nháp gần nhất khi đóng phiên thi
+    ok 6 - M3E-06: Hết giờ (timeout) chặn vào thi mới, chặn nộp quá hạn sau ân hạn, và tự chốt bản nháp gần nhất khi đóng phiên thi
+      ---
+      duration_ms: 1185.298621
+      type: 'test'
+      ...
+    1..6
+ok 10 - Trạm Điều Hành Phòng Tin — M3 Checkpoint 1: Module 05 KIỂM TRA / THI LAN (Portable, dữ liệu giả)
+  ---
+  duration_ms: 1771.373488
+  type: 'suite'
+  ...
+# Subtest: Trạm Điều Hành Phòng Tin — M3 Checkpoint 2: Module 06 TRÒ CHƠI LAN 3 Cơ chế (Portable, dữ liệu giả)
+    # Subtest: M3G-01: Cơ chế 1 (individual_race — Đấu cá nhân): vòng chơi, điểm chuẩn + tốc độ + chuỗi đúng, xử lý hòa tuyệt đối (is_tied), chống gửi trùng/đổi đáp án & mất mạng kết nối lại
+    ok 1 - M3G-01: Cơ chế 1 (individual_race — Đấu cá nhân): vòng chơi, điểm chuẩn + tốc độ + chuỗi đúng, xử lý hòa tuyệt đối (is_tied), chống gửi trùng/đổi đáp án & mất mạng kết nối lại
+      ---
+      duration_ms: 311.440849
+      type: 'test'
+      ...
+    # Subtest: M3G-02: Cơ chế 2 (team_coop — Đội hợp tác): thưởng đồng thuận đội (synergy), tự điều chỉnh mẫu số khi 1 thành viên mất mạng thật & lưu bền vững qua restart Hub
+    ok 2 - M3G-02: Cơ chế 2 (team_coop — Đội hợp tác): thưởng đồng thuận đội (synergy), tự điều chỉnh mẫu số khi 1 thành viên mất mạng thật & lưu bền vững qua restart Hub
+      ---
+      duration_ms: 390.992349
+      type: 'test'
+      ...
+    # Subtest: M3G-03: Cơ chế 3 (class_quest — Cả lớp cùng chinh phục): ngưỡng vượt trạm, kích hoạt Vòng Cứu Trợ khi hụt ngưỡng (tốn 1 khiên), chinh phục thành công sau cứu trợ & chống nghẽn khi máy rớt mạng
+    ok 3 - M3G-03: Cơ chế 3 (class_quest — Cả lớp cùng chinh phục): ngưỡng vượt trạm, kích hoạt Vòng Cứu Trợ khi hụt ngưỡng (tốn 1 khiên), chinh phục thành công sau cứu trợ & chống nghẽn khi máy rớt mạng
+      ---
+      duration_ms: 44.746361
+      type: 'test'
+      ...
+    1..3
+ok 11 - Trạm Điều Hành Phòng Tin — M3 Checkpoint 2: Module 06 TRÒ CHƠI LAN 3 Cơ chế (Portable, dữ liệu giả)
+  ---
+  duration_ms: 749.075394
+  type: 'suite'
+  ...
+# Subtest: D-M4-01: policy is active-session scoped and URL segment/origin bound
+ok 12 - D-M4-01: policy is active-session scoped and URL segment/origin bound
+  ---
+  duration_ms: 10.446249
+  type: 'test'
+  ...
+# Subtest: D-M4-02: connector modes and receipts are room-local, durable
+ok 13 - D-M4-02: connector modes and receipts are room-local, durable
+  ---
+  duration_ms: 6.446025
+  type: 'test'
+  ...
+# Subtest: D-M4-03: canary wave rejects downgrade, revoked, missing, empty and leaves every target unchanged
+ok 14 - D-M4-03: canary wave rejects downgrade, revoked, missing, empty and leaves every target unchanged
+  ---
+  duration_ms: 11.284226
+  type: 'test'
+  ...
+# Subtest: D-M4-04: rollback does not revive staged verification or override a newer rollout
+ok 15 - D-M4-04: rollback does not revive staged verification or override a newer rollout
+  ---
+  duration_ms: 4.159503
+  type: 'test'
+  ...
+# Subtest: D-M4-05: verification fails if device version changes during staging
+ok 16 - D-M4-05: verification fails if device version changes during staging
+  ---
+  duration_ms: 0.561423
+  type: 'test'
+  ...
+# Subtest: D-M4-06: idempotency conflicts across targets, duplicate observations rejected, keys unambiguous
+ok 17 - D-M4-06: idempotency conflicts across targets, duplicate observations rejected, keys unambiguous
+  ---
+  duration_ms: 4.063669
+  type: 'test'
+  ...
+# Subtest: D-M4-07: preview binds checksum, actor and clear-score option, not only contents
+ok 18 - D-M4-07: preview binds checksum, actor and clear-score option, not only contents
+  ---
+  duration_ms: 1.182625
+  type: 'test'
+  ...
+# Subtest: D-M4-08: ledger changes invalidate preview/confirmation, newer score not cleared
+ok 19 - D-M4-08: ledger changes invalidate preview/confirmation, newer score not cleared
+  ---
+  duration_ms: 10.262723
+  type: 'test'
+  ...
+# Subtest: D-M4-09: scheduled retry waits, explicit manual retry can resume after restart
+ok 20 - D-M4-09: scheduled retry waits, explicit manual retry can resume after restart
+  ---
+  duration_ms: 2.902266
+  type: 'test'
+  ...
+# Subtest: D-M4-10: canonical source root rejects outside symlink, accepts synthetic file in root
+ok 21 - D-M4-10: canonical source root rejects outside symlink, accepts synthetic file in root
+  ---
+  duration_ms: 2.976738
+  type: 'test'
+  ...
+# Subtest: D-M4-11: restore archived exam/game files exact after restart; active work protected
+ok 22 - D-M4-11: restore archived exam/game files exact after restart; active work protected
+  ---
+  duration_ms: 43.592939
+  type: 'test'
+  ...
+# Subtest: D-M4-12: restore binds preview actor/options/live state, rejects traversal and tampered ID
+ok 23 - D-M4-12: restore binds preview actor/options/live state, rejects traversal and tampered ID
+  ---
+  duration_ms: 6.346776
+  type: 'test'
+  ...
+# Subtest: D-M4-13: protect current synced observations and pending package on restore
+ok 24 - D-M4-13: protect current synced observations and pending package on restore
+  ---
+  duration_ms: 4.997421
+  type: 'test'
+  ...
+# Subtest: D-M4-14: canary also rejects persistent revoked credential after Hub restart
+ok 25 - D-M4-14: canary also rejects persistent revoked credential after Hub restart
+  ---
+  duration_ms: 0.479449
+  type: 'test'
+  ...
+# Subtest: M4O-01: Đa phòng bền vững qua restart & phân quyền từng phòng nghiêm ngặt (chặn chéo phòng và thu hồi phòng tức thì)
+ok 26 - M4O-01: Đa phòng bền vững qua restart & phân quyền từng phòng nghiêm ngặt (chặn chéo phòng và thu hồi phòng tức thì)
+  ---
+  duration_ms: 512.035054
+  type: 'test'
+  ...
+# Subtest: M4O-02: Bảo trì nối hợp đồng 001 read-only, vòng đời báo hỏng + lịch sử sự cố bền vững qua restart Hub
+ok 27 - M4O-02: Bảo trì nối hợp đồng 001 read-only, vòng đời báo hỏng + lịch sử sự cố bền vững qua restart Hub
+  ---
+  duration_ms: 200.527824
+  type: 'test'
+  ...
+# Subtest: M4O-03: Tắt/khởi động chỉ mô phỏng có cảnh báo giữ bài khi đang thi & giữ tắt cổng OS thật
+ok 28 - M4O-03: Tắt/khởi động chỉ mô phỏng có cảnh báo giữ bài khi đang thi & giữ tắt cổng OS thật
+  ---
+  duration_ms: 129.828161
+  type: 'test'
+  ...
+# Subtest: M4O-04: Cập nhật Canary giả lập — kiểm version/chặn hạ cấp/chặn checksum lỗi/xác minh thí điểm -> mở rộng có xác nhận -> rollback
+ok 29 - M4O-04: Cập nhật Canary giả lập — kiểm version/chặn hạ cấp/chặn checksum lỗi/xác minh thí điểm -> mở rộng có xác nhận -> rollback
+  ---
+  duration_ms: 114.659698
+  type: 'test'
+  ...
+# Subtest: M4O-05: Sao lưu có preview/checksum, chặn bản hỏng, tự động rollback khi lỗi giữa chừng & hoàn nguyên thủ công
+ok 30 - M4O-05: Sao lưu có preview/checksum, chặn bản hỏng, tự động rollback khi lỗi giữa chừng & hoàn nguyên thủ công
+  ---
+  duration_ms: 144.807568
+  type: 'test'
+  ...
+# Subtest: M4S-01: Kiểm schema nguồn A/M1/D1 thực tế read-only từ tệp trên đĩa (không sao chép, chặn path traversal & schema lỗi, báo trung thực khi chưa gắn)
+ok 31 - M4S-01: Kiểm schema nguồn A/M1/D1 thực tế read-only từ tệp trên đĩa (không sao chép, chặn path traversal & schema lỗi, báo trung thực khi chưa gắn)
+  ---
+  duration_ms: 255.892642
+  type: 'test'
+  ...
+# Subtest: M4S-02: Chính sách Internet tùy chọn mô phỏng theo tiết & Adapter Google Classroom/Drive/Cloud giả lập (không mở tường lửa OS, không mạng thật)
+ok 32 - M4S-02: Chính sách Internet tùy chọn mô phỏng theo tiết & Adapter Google Classroom/Drive/Cloud giả lập (không mở tường lửa OS, không mạng thật)
+  ---
+  duration_ms: 124.136277
+  type: 'test'
+  ...
+# Subtest: M4S-03: Hợp đồng Mạch Ngọc read-only (không phụ thuộc PR10), bảo toàn nghiêm ngặt điểm 0 / thiếu (null) / Miễn & chống trùng/xung đột idempotency
+ok 33 - M4S-03: Hợp đồng Mạch Ngọc read-only (không phụ thuộc PR10), bảo toàn nghiêm ngặt điểm 0 / thiếu (null) / Miễn & chống trùng/xung đột idempotency
+  ---
+  duration_ms: 133.031334
+  type: 'test'
+  ...
+# Subtest: M4S-04: Chống ghi đè quan sát mới bằng bản cũ DÙ XUẤT LẠI gói mới (new exported_at + new idempotency_key) & giữ điểm thật khi thiếu ô điểm
+ok 34 - M4S-04: Chống ghi đè quan sát mới bằng bản cũ DÙ XUẤT LẠI gói mới (new exported_at + new idempotency_key) & giữ điểm thật khi thiếu ô điểm
+  ---
+  duration_ms: 145.504638
+  type: 'test'
+  ...
+# Subtest: M4S-05: Hàng đợi đồng bộ offline chịu rớt mạng & khởi động lại Hub (Google Classroom mô phỏng offline -> restart -> online -> flush không trùng)
+ok 35 - M4S-05: Hàng đợi đồng bộ offline chịu rớt mạng & khởi động lại Hub (Google Classroom mô phỏng offline -> restart -> online -> flush không trùng)
+  ---
+  duration_ms: 171.56918
+  type: 'test'
+  ...
+1..35
+# tests 71
+# suites 6
+# pass 71
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2262.413063

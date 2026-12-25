@@ -1,0 +1,2011 @@
+{
+  "viewports": [
+    {
+      "w": 390,
+      "h": 844,
+      "screen": "teacher",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 390,
+        "height": 3918,
+        "screen": "teacher",
+        "theme": "light",
+        "compact": false,
+        "visibleMachines": 0,
+        "deviceTop": 1382.25,
+        "deviceBottom": 2106.25,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "screen": "student",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 390,
+        "height": 2523,
+        "screen": "student",
+        "theme": "light",
+        "compact": false,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "screen": "game",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 390,
+        "height": 3239,
+        "screen": "game",
+        "theme": "light",
+        "compact": false,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "screen": "teacher",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 390,
+        "height": 3918,
+        "screen": "teacher",
+        "theme": "dark",
+        "compact": false,
+        "visibleMachines": 0,
+        "deviceTop": 1382.25,
+        "deviceBottom": 2106.25,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "screen": "student",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 390,
+        "height": 2523,
+        "screen": "student",
+        "theme": "dark",
+        "compact": false,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "screen": "game",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 390,
+        "height": 3239,
+        "screen": "game",
+        "theme": "dark",
+        "compact": false,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 820,
+      "h": 1180,
+      "screen": "teacher",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 820,
+        "height": 3276,
+        "screen": "teacher",
+        "theme": "light",
+        "compact": false,
+        "visibleMachines": 0,
+        "deviceTop": 1140,
+        "deviceBottom": 1888,
+        "aisles": [
+          {
+            "w": 22,
+            "h": 774
+          },
+          {
+            "w": 22,
+            "h": 774
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 820,
+      "h": 1180,
+      "screen": "student",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 820,
+        "height": 2031,
+        "screen": "student",
+        "theme": "light",
+        "compact": false,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 820,
+      "h": 1180,
+      "screen": "game",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 820,
+        "height": 2550,
+        "screen": "game",
+        "theme": "light",
+        "compact": false,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 820,
+      "h": 1180,
+      "screen": "teacher",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 820,
+        "height": 3220,
+        "screen": "teacher",
+        "theme": "dark",
+        "compact": false,
+        "visibleMachines": 5,
+        "deviceTop": 1084,
+        "deviceBottom": 1832,
+        "aisles": [
+          {
+            "w": 22,
+            "h": 774
+          },
+          {
+            "w": 22,
+            "h": 774
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 820,
+      "h": 1180,
+      "screen": "student",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 820,
+        "height": 1975,
+        "screen": "student",
+        "theme": "dark",
+        "compact": false,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 820,
+      "h": 1180,
+      "screen": "game",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 820,
+        "height": 2494,
+        "screen": "game",
+        "theme": "dark",
+        "compact": false,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1280,
+      "h": 800,
+      "screen": "teacher",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1280,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1280,
+      "h": 800,
+      "screen": "student",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "screen": "student",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1280,
+      "h": 800,
+      "screen": "game",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1280,
+        "height": 1013,
+        "screen": "game",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1280,
+      "h": 800,
+      "screen": "teacher",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1280,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1280,
+      "h": 800,
+      "screen": "student",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "screen": "student",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1280,
+      "h": 800,
+      "screen": "game",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1280,
+        "height": 1013,
+        "screen": "game",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "student",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 800,
+        "screen": "student",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "game",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 1013,
+        "screen": "game",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "student",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 800,
+        "screen": "student",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "game",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 1013,
+        "screen": "game",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "screen": "teacher",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1920,
+        "height": 1080,
+        "screen": "teacher",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 330,
+        "deviceBottom": 646,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "screen": "student",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1920,
+        "height": 1080,
+        "screen": "student",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "screen": "game",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1920,
+        "height": 1080,
+        "screen": "game",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "screen": "teacher",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1920,
+        "height": 1080,
+        "screen": "teacher",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 330,
+        "deviceBottom": 646,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "screen": "student",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1920,
+        "height": 1080,
+        "screen": "student",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "screen": "game",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1920,
+        "height": 1080,
+        "screen": "game",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 0,
+        "deviceTop": 0,
+        "deviceBottom": 0,
+        "aisles": [
+          {
+            "w": 0,
+            "h": 0
+          },
+          {
+            "w": 0,
+            "h": 0
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    }
+  ],
+  "extra": [
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "light",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "light",
+        "shine": "none",
+        "shineOpacity": "0"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "light",
+      "palette": "fluent",
+      "perf": "high",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "high",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "light",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "light",
+        "shine": "none",
+        "shineOpacity": "0"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "dark",
+      "palette": "fluent",
+      "perf": "high",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "high",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "light",
+      "palette": "ubuntu",
+      "perf": "light",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "light",
+        "shine": "none",
+        "shineOpacity": "0"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "light",
+      "palette": "ubuntu",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "light",
+      "palette": "ubuntu",
+      "perf": "high",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "high",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "dark",
+      "palette": "ubuntu",
+      "perf": "light",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "light",
+        "shine": "none",
+        "shineOpacity": "0"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "dark",
+      "palette": "ubuntu",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "dark",
+      "palette": "ubuntu",
+      "perf": "high",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "high",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "light",
+      "palette": "leaf",
+      "perf": "light",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "light",
+        "shine": "none",
+        "shineOpacity": "0"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "light",
+      "palette": "leaf",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "light",
+      "palette": "leaf",
+      "perf": "high",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "light",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "high",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "dark",
+      "palette": "leaf",
+      "perf": "light",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "light",
+        "shine": "none",
+        "shineOpacity": "0"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "dark",
+      "palette": "leaf",
+      "perf": "balanced",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "balanced",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "screen": "teacher",
+      "theme": "dark",
+      "palette": "leaf",
+      "perf": "high",
+      "errors": [],
+      "external": [],
+      "metrics": {
+        "width": 1366,
+        "height": 907,
+        "screen": "teacher",
+        "theme": "dark",
+        "compact": true,
+        "visibleMachines": 40,
+        "deviceTop": 402.75,
+        "deviceBottom": 718.75,
+        "aisles": [
+          {
+            "w": 30,
+            "h": 338
+          },
+          {
+            "w": 30,
+            "h": 338
+          }
+        ],
+        "clipped": [],
+        "fonts": [
+          [
+            "Baloo 2",
+            "loaded"
+          ]
+        ],
+        "fontCheck": true,
+        "perf": "high",
+        "shine": "highlightSweep",
+        "shineOpacity": "1"
+      }
+    }
+  ],
+  "reduced": {
+    "width": 1366,
+    "height": 907,
+    "screen": "teacher",
+    "theme": "dark",
+    "compact": true,
+    "visibleMachines": 40,
+    "deviceTop": 402.75,
+    "deviceBottom": 718.75,
+    "aisles": [
+      {
+        "w": 30,
+        "h": 338
+      },
+      {
+        "w": 30,
+        "h": 338
+      }
+    ],
+    "clipped": [],
+    "fonts": [
+      [
+        "Baloo 2",
+        "loaded"
+      ]
+    ],
+    "fontCheck": true,
+    "perf": "balanced",
+    "shine": "none",
+    "shineOpacity": "0"
+  },
+  "print": {
+    "reason": "rgb(51, 51, 51)",
+    "body": "rgb(255, 255, 255)",
+    "shine": "none",
+    "detail": "block"
+  }
+}
