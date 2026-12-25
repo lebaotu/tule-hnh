@@ -44,3 +44,14 @@ Mở trực tiếp `index.html` bằng trình duyệt, hoặc phục vụ thư m
 
 ## Cập nhật điểm nhấn chặng/máy
 Chặng đã xong, máy chờ ACK/hỗ trợ và máy lỗi dùng cùng mặt bóng, gradient phủ góc dưới phải và vệt sáng lướt 2,8 giây lệch pha; màu trạng thái vẫn phân biệt rõ. Hiệu ứng tắt ở mức Nhẹ, giảm chuyển động và bản in.
+
+## M5.1 — D kiểm và chốt logic mẫu sau bàn giao M
+
+Cơ sở chính xác: commit M 342c41fcadf64cc55aff5209c4e6470f1faf7458 (tree bcff2d6d2e8b3f8eb9f375737482d348bec14aa8). Giữ 3 bảng màu, 3 nền, góc lá, điểm nhấn M, 2 lối đi, Bản đồ gọn và panel thu/mở. Không sửa lõi, API, console cũ, 001, MG hoặc Mạch Ngọc; không gộp main.
+
+- **Giáo viên:** số liệu từ fixture 40 máy; phạm vi gửi có 36 đủ điều kiện, 2 mất LAN, 1 thu hồi, 1 lỗi. ACK là giả lập có đợi 650ms, phạm vi/phiên thao tác riêng, hủy kết quả cũ khi đổi phạm vi, không báo thành công cho máy bị loại. M14 cập nhật nhãn khi ACK. KPI biên nhận 32/40 khác ACK; 37/40 nối Hub giả (máy lỗi vẫn có thể nối, 2 offline và 1 thu hồi không được nối). Mọi nút thao tác OS/WAN vẫn khóa.
+- **Học sinh:** 1 câu mẫu độc lập, lựa chọn/nháp/biên nhận lưu cục bộ theo key dành riêng M5.1, không chứa dữ liệu thật. Mất LAN mô phỏng không cấp biên nhận; nối lại mới nộp; khóa đáp án sau nộp hoặc hết giờ. Tải lại giữ trạng thái, một biên nhận giả duy nhất trong mỗi phiên. Phiên mẫu mới chỉ mở sau khi chốt/hết giờ, ID giả không trùng. Nếu trình duyệt từ chối đọc/ghi, chỉ dùng bộ nhớ phiên và nói rõ không bảo đảm lưu khi tải lại. Đồng hồ chỉ là mô phỏng, không phải đồng hồ Hub.
+- **Trò chơi:** bắt đầu từ vòng 4 trên 6 của dữ liệu ví dụ, 3 câu mẫu, chọn/gửi/khóa lượt/mở vòng tiếp/kết thúc. Điểm giả +100 khi đúng, giảm khiên khi sai; chống gửi trùng, bảng tổ lấy phạm vi từ fixture. Không tự nhận là chấm điểm thi thật hoặc đồng bộ Hub thật.
+- **Điều hướng:** 01/05/06 chạy đúng màn, các module còn lại có lý do khóa riêng, chưa nhân rộng. Tham số URL và tùy chọn giao diện giới hạn trong giá trị hợp lệ.
+- **Font:** Baloo 2 Việt variable 400–800, nhúng bytes nguyên gốc từ tài nguyên đang dùng ở tht-d1 trong lebaotu/tule68 tại main 55e5140c9d14cfbd953118a96bc4c9138edbb80c. SHA256 4e3ebfdef65d2afbd8d6690cd7c070e12129c2274a3b59c6516ab51de1c2ce6e. License SIL OFL 1.1 kèm Baloo2-OFL.txt. Không tải font từ mạng; 79/79 chữ tiếng Việt có dấu trong mã giao diện có glyph. Giữ logo trường đã nhúng sẵn.
+- **Mở thử:** mở index.html trực tiếp trên trình duyệt máy tính, không cần Internet. Đây là mẫu giao diện HTML dùng dữ liệu giả; chưa phải bộ cài GV/HS hoặc sản phẩm có kết nối LAN. Xem [minh chứng](evidence/README.md). Để chạy kiểm thử từ thư mục tram-phong-tin, cần Python + Playwright và Chromium, đặt biến CHROMIUM theo đường dẫn Chromium; chạy python src/console/m5-preview/tests/behavior.py và python src/console/m5-preview/tests/layout.py; lõi npm run test:portable. Có thể đặt M5_EVIDENCE_DIR để chọn thư mục kết quả.

@@ -1,0 +1,210 @@
+[
+  {
+    "test": "fixture counts",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "40 fixture machines",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "offline font loaded",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "full map toggle",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "compact toggle back",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "detail collapse",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "detail reopen",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "single ACK",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "offline blocked",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "revoked blocked",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "error blocked",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "row follows anchor",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "row mixed ACK",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "all 40 selected",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "all40 partial ACK",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "scope change cancels stale ACK",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "new scope resets alert",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "7 modules disabled",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "module05 routes",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "empty draft cannot submit",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "select answer",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "offline no receipt",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "offline draft survives reload",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "reconnect receipt",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "duplicate submit and post-submit choice locked",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "receipt and lock survive reload",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "explicit new mock session resets only synthetic fixture",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "new session gets distinct fake receipt",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "module06 routes",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "game round4 locks and scores",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "no duplicate game score",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "round5 opens",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "wrong answer reduces shield",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "finish round6",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "module01 routes",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "no page JS failures or remote requests",
+    "status": "PASS",
+    "detail": {
+      "errors": [],
+      "external": []
+    }
+  },
+  {
+    "test": "storage failure honest",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "volatile receipt explicit",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "volatile reload not falsely retained",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "simulated exam expires and locks",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "expired session can restart",
+    "status": "PASS",
+    "detail": ""
+  }
+]
