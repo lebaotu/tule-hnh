@@ -510,7 +510,7 @@ class MaintenanceOpsEngine {
   // --- Canary Software Update Pipeline (Simulated Artifacts + Version & Checksum Verification) ---
   registerSimulatedUpdatePackage({
     version,
-    minCompatibleVersion = "0.2.0",
+    minCompatibleVersion = "0.1.0",
     channel = "canary",
     simulatedContent = null,
     expectedSha256 = null,

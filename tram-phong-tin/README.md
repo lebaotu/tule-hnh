@@ -1,7 +1,7 @@
-# Trạm Điều Hành Phòng Tin (Tên tạm) — M3 Kiểm tra/Thi LAN & Trò chơi LAN 3 Cơ chế
+# Trạm Điều Hành Phòng Tin (Tên tạm) — M4 Bảo trì, Đa phòng, Internet Tùy chọn & Đồng bộ Mạch Ngọc
 
-> **Phạm vi nhánh:** `an/tram-phong-tin-m3` (tách từ mốc M2 đã được D duyệt `2c6c0cf`). Hoàn toàn cô lập trong thư mục `tram-phong-tin/`. Giữ nguyên **PR #11/#12/#13**, `main`, `mach-ngoc`, `001-quan-li-phong-tin`, `002-ngan-hang-cau-hoi` và mọi sản phẩm hiện hữu của `lebaotu/tule-hnh`.
-> **An toàn công khai:** 100% dữ liệu kiểm thử là **dữ liệu mẫu (`synthetic`)**, mặc định chỉ chạy trên loopback `127.0.0.1`, điều khiển OS thật giữ TẮT (`real_os_failsafe_verified = false`) cho đến khi nghiệm thu 2 máy Windows thật. Không cài lên máy trường, không WAN, không VPS/Cloud.
+> **Phạm vi nhánh:** `an/tram-phong-tin-m4` (tách từ mốc M3 đã được D duyệt `9501d1b` — PR #15). Hoàn toàn cô lập trong thư mục `tram-phong-tin/`. Giữ nguyên **PR #11–#15**, `main`, `mach-ngoc`, `001-quan-li-phong-tin`, `002-ngan-hang-cau-hoi`, `003-so-danh-gia-tin-hoc` và mọi sản phẩm hiện hữu của `lebaotu/tule-hnh`.
+> **An toàn công khai:** 100% dữ liệu kiểm thử là **dữ liệu mẫu (`synthetic`)**, mặc định chỉ chạy trên loopback `127.0.0.1`, điều khiển OS thật và tường lửa OS thật giữ **TẮT** (`real_os_failsafe_verified = false`, `real_os_firewall_executed = false`); Cloud/Google Classroom/Drive mô phỏng 100%. Không cài lên máy trường, không WAN, không VPS/Cloud.
 
 ---
 
@@ -15,13 +15,14 @@ Hai điểm nhận diện cốt lõi của trải nghiệm điều hành (M ch�
 
 ---
 
-## 2. Tài liệu kiến trúc, bộ cài thử & bàn giao M3
+## 2. Tài liệu kiến trúc, bộ cài thử & bàn giao M4
 
 | Tài liệu / Thư mục | Nội dung |
 |---|---|
-| [`CHECKPOINT-M3.md`](./CHECKPOINT-M3.md) | Hồ sơ bàn giao chính thức M3: Checkpoint 1 (Tham chiếu read-only kho `002`/`A/M1/D1` + Module 05 Thi LAN), Checkpoint 2 (Module 06 Trò chơi LAN 3 cơ chế thực + thử tải 40 HS HTTPS TLS). |
-| [`TEST-MATRIX.md`](./TEST-MATRIX.md) | Ma trận kiểm thử tự động **42 portable + 2 Veyon OS** (báo rõ `PASS/SKIP/FAIL`), thử tải 40 HS M1/M2/M3 và danh mục giới hạn trung thực. |
-| [`UI-HANDOVER-FOR-M.md`](./UI-HANDOVER-FOR-M.md) | Hợp đồng trạng thái, API M1–M3 (Bản đồ lớp sống, Dòng tiết học, Thi LAN & 3 Cơ chế Trò chơi LAN) bàn giao cho M chủ trì thiết kế đồ họa chính thức. |
+| [`CHECKPOINT-M4.md`](./CHECKPOINT-M4.md) | Hồ sơ bàn giao chính thức M4: Checkpoint 1 (Module 08 Bảo trì 001 read-only, Canary, nguồn mô phỏng giữ bài & Module 10 Đa phòng/RBAC/Backup-Rollback) và Checkpoint 2 (Module 07 Internet/Cloud mô phỏng, Module 09 Đồng bộ Mạch Ngọc chống ghi đè bản cũ & kiểm schema nguồn `A/M1/D1` thực tế read-only). |
+| [`CHECKPOINT-M3.md`](./CHECKPOINT-M3.md) | Hồ sơ bàn giao M3 (Module 05 Thi LAN + Module 06 Trò chơi LAN 3 cơ chế, đã được D chốt tại `9501d1b`). |
+| [`TEST-MATRIX.md`](./TEST-MATRIX.md) | Ma trận kiểm thử tự động **57 portable + 2 Veyon OS** (báo rõ `PASS/SKIP/FAIL`), thử tải 40 client M1/M2/M3/M4 và danh mục giới hạn trung thực. |
+| [`UI-HANDOVER-FOR-M.md`](./UI-HANDOVER-FOR-M.md) | Hợp đồng trạng thái, API M1–M4 bàn giao cho M chủ trì thiết kế đồ họa & UI GV/HS chính thức. |
 | [`windows/README-WINDOWS.md`](./windows/README-WINDOWS.md) | Bộ cài thử & gỡ sạch Windows 10/11 64-bit tách máy GV/HS (0 phụ thuộc OpenSSL, 0 BOM PowerShell 5.1) và kịch bản nghiệm thu 2 máy cho D ([`windows/TEST-2-WINDOWS-PC.md`](./windows/TEST-2-WINDOWS-PC.md)). |
 | [`ARCHITECTURE.md`](./ARCHITECTURE.md) & [`ROADMAP.md`](./ROADMAP.md) | Kiến trúc 6 lớp, bản đồ 10 module, Threat Model và lộ trình phân kỳ M0 → M5. |
 | [`contracts/schema-v1.json`](./contracts/schema-v1.json) & [`contracts/modules-map.json`](./contracts/modules-map.json) | Hợp đồng dữ liệu JSON Schema v1 và bản đồ 10 module lớn. |
@@ -33,19 +34,20 @@ Hai điểm nhận diện cốt lõi của trải nghiệm điều hành (M ch�
 ```bash
 cd tram-phong-tin
 
-# 1. Chạy toàn bộ bộ kiểm thử (42 portable + 2 Veyon OS, báo rõ PASS / SKIP / FAIL & trạng thái GATE)
+# 1. Chạy toàn bộ bộ kiểm thử (57 portable + 2 Veyon OS, báo rõ PASS / SKIP / FAIL & trạng thái GATE)
 npm test
 
 # 2. Chạy riêng từng cụm kiểm thử
 npm run test:portable
-npm run test:m3:exam
-npm run test:m3:games
+npm run test:m4:ops
+npm run test:m4:sync
 npm run test:veyon
 
-# 3. Chạy 3 bài thử tải 40 client (cơ bản, tệp lớn HTTPS TLS, và 40 HS Thi + 3 Trò chơi LAN HTTPS TLS)
+# 3. Chạy 4 bài thử tải 40 client (M1 cơ bản, M2 tệp lớn HTTPS TLS, M3 Thi+3 Game, M4 Đa phòng+Mạch Ngọc)
 npm run loadtest
 npm run loadtest:large
 npm run loadtest:m3
+npm run loadtest:m4
 
 # 4. Kiểm chứng cục bộ Veyon CLI GPLv2
 npm run probe:veyon

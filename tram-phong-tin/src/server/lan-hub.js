@@ -16,7 +16,9 @@ const { ExamEngine } = require("../modules/exam-engine");
 const { LanGameEngine, GAME_MODES } = require("../modules/game-engine");
 const { MaintenanceOpsEngine } = require("../modules/maintenance-ops");
 const { BackupRestoreManager } = require("../modules/backup-restore");
-const { inspectAvailableQuestionBanks } = require("../modules/question-bank-ref");
+const { InternetPolicyEngine } = require("../modules/internet-policy");
+const { MachNgocSyncEngine } = require("../modules/mach-ngoc-sync");
+const { inspectAvailableQuestionBanks, inspectAM1D1SourceFile } = require("../modules/question-bank-ref");
 const {
   stripUtf8Bom,
   isLoopbackHost,
@@ -139,7 +141,9 @@ class LanHubServer {
     allowedLanCidrs = null,
     realOsFailsafeVerified = false,
     maxPackageBytes = DEFAULT_MAX_FILE_BYTES,
-    maxSubmissionBytes = DEFAULT_MAX_FILE_BYTES
+    maxSubmissionBytes = DEFAULT_MAX_FILE_BYTES,
+    am1d1Sources = null,
+    am1d1AllowedRoot = null
   } = {}) {
     if (!isSafeLanBindHost(host, { tlsConfig, realAuthEnabled, lanOptInConfirmed })) {
       throw new Error(
@@ -171,6 +175,8 @@ class LanHubServer {
     this.realOsFailsafeVerified = Boolean(realOsFailsafeVerified);
     this.maxPackageBytes = maxPackageBytes;
     this.maxSubmissionBytes = maxSubmissionBytes;
+    this.am1d1Sources = Array.isArray(am1d1Sources) ? am1d1Sources : null;
+    this.am1d1AllowedRoot = am1d1AllowedRoot ? path.resolve(am1d1AllowedRoot) : null;
 
     this.adapter = adapter || new MockControlAdapter();
     this.auth = new AuthManager({
@@ -185,8 +191,8 @@ class LanHubServer {
     this.games = new LanGameEngine({ storageDir, datasetKind });
     this.maintenance = new MaintenanceOpsEngine({ storageDir, datasetKind, schoolYear: this.store.schoolYear });
     this.backups = new BackupRestoreManager({ storageDir, datasetKind, schoolYear: this.store.schoolYear });
-    this.internetPolicy = null;
-    this.machNgocSync = null;
+    this.internetPolicy = new InternetPolicyEngine({ storageDir, datasetKind });
+    this.machNgocSync = new MachNgocSyncEngine({ storageDir, datasetKind, schoolYear: this.store.schoolYear });
     this.audit = new AuditLogger({ filePath: auditFilePath });
     this.heartbeatTimeoutMs = heartbeatTimeoutMs;
     this.watchdogIntervalMs = watchdogIntervalMs;
@@ -632,7 +638,20 @@ class LanHubServer {
           real_os_failsafe_verified: this.realOsFailsafeVerified,
           real_os_control_enabled: Boolean(!adapterDesc.simulated && this.realOsFailsafeVerified && adapterDesc.real_os_failsafe_verified),
           durable_storage: Boolean(this.store.storageDir),
-          modules_active: ["M01", "M02", "M03", "M04", "M05_EXAM_LAN", "M06_LAN_GAMES", "M08_MAINTENANCE", "M10_MULTIROOM_GOVERNANCE"],
+          simulated_cloud_only: true,
+          real_os_firewall_executed: false,
+          modules_active: [
+            "M01",
+            "M02",
+            "M03",
+            "M04",
+            "M05_EXAM_LAN",
+            "M06_LAN_GAMES",
+            "M07_INTERNET_OPTIONAL_SIM",
+            "M08_MAINTENANCE",
+            "M09_MACH_NGOC_SYNC",
+            "M10_MULTIROOM_GOVERNANCE"
+          ],
           game_modes: Object.keys(GAME_MODES),
           limits: {
             max_package_bytes: this.maxPackageBytes,
@@ -650,15 +669,38 @@ class LanHubServer {
         return sendJson(res, 200, {
           read_only: true,
           dataset_kind: this.store.datasetKind,
-          banks: inspectAvailableQuestionBanks()
+          banks: inspectAvailableQuestionBanks({ am1d1Sources: this.am1d1Sources })
         });
       }
 
-      // 1d. Read-only 001 Quản lý phòng Tin contract inspection (NEVER modifies 001)
+      if (req.method === "POST" && pathname === "/api/v1/question-banks/inspect-am1d1") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"] });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        if (!this.am1d1AllowedRoot) {
+          return sendJson(res, 403, {
+            error_code: "AM1D1_ROOT_NOT_CONFIGURED",
+            error: "Chưa cấu hình thư mục nguồn read-only am1d1AllowedRoot trên Hub để kiểm tệp A/M1/D1."
+          });
+        }
+        const inspected = inspectAM1D1SourceFile(body.file_path, {
+          expectedKind: body.expected_kind || null,
+          allowedRoot: this.am1d1AllowedRoot
+        });
+        return sendJson(res, inspected.status || (inspected.ok ? 200 : 422), inspected);
+      }
+
+      // 1d. Read-only 001 & Mạch Ngọc contract inspections (NEVER modify 001 / 002 / 003 / Mạch Ngọc)
       if (req.method === "GET" && pathname === "/api/v1/contracts/001") {
         const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"] });
         if (!principal) return;
         return sendJson(res, 200, this.maintenance.inspect001Contract());
+      }
+
+      if (req.method === "GET" && pathname === "/api/v1/contracts/mach-ngoc") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"] });
+        if (!principal) return;
+        return sendJson(res, 200, this.machNgocSync.inspectMachNgocContract());
       }
 
       // 1b. Public TLS info & CA cert (never exposes private keys!)
@@ -2921,7 +2963,7 @@ class LanHubServer {
         const body = await readJsonBody(req);
         const reg = this.maintenance.registerSimulatedUpdatePackage({
           version: body.version,
-          minCompatibleVersion: body.min_compatible_version || "0.2.0",
+          minCompatibleVersion: body.min_compatible_version || "0.1.0",
           channel: body.channel || "canary",
           simulatedContent: body.simulated_content,
           expectedSha256: body.expected_sha256 || null,
@@ -2979,6 +3021,160 @@ class LanHubServer {
           });
         }
         return sendJson(res, out.status, out);
+      }
+
+      // 15d. Module 07 — Optional Internet Policy (SIMULATED) & Simulated Cloud Connectors
+      if (req.method === "GET" && subPath === "/internet/policy") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        return sendJson(res, 200, this.internetPolicy.getRoomPolicy(roomId, room.session ? room.session.session_id : null));
+      }
+
+      if (req.method === "PUT" && subPath === "/internet/policy") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId, requireSessionMatch: true });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const upd = this.internetPolicy.updateRoomPolicy({
+          roomId,
+          sessionId: room.session ? room.session.session_id : null,
+          internetAvailable: Boolean(body.internet_available),
+          focusProfile: body.focus_profile || "lan_only",
+          allowedResources: body.allowed_resources || [],
+          updatedBy: principal.actor_id
+        });
+        if (!upd.ok) return sendJson(res, upd.status, upd);
+        this.audit.record({
+          roomId,
+          sessionId: room.session ? room.session.session_id : null,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "internet:policy_update",
+          outcome: "allowed",
+          adapterMode: "SIMULATED_ONLY",
+          detail: `Cập nhật chính sách Internet MÔ PHỎNG (${upd.policy.focus_profile}, internet=${upd.policy.internet_available}, allowlist=${upd.policy.allowed_resources.length}).`
+        });
+        return sendJson(res, 200, upd.policy);
+      }
+
+      if (req.method === "POST" && subPath === "/internet/evaluate") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin", "student"], roomId });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const verdict = this.internetPolicy.evaluateResourceAccess({ roomId, url: body.url });
+        return sendJson(res, 200, verdict);
+      }
+
+      if (req.method === "GET" && subPath === "/internet/connectors") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        return sendJson(res, 200, { connectors: this.internetPolicy.listConnectors(), simulated: true, network_call_made: false });
+      }
+
+      const connPatchMatch = /^\/internet\/connectors\/([^/]+)$/.exec(subPath);
+      if (req.method === "PATCH" && connPatchMatch) {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const connectorId = decodeURIComponent(connPatchMatch[1]);
+        const body = await readJsonBody(req);
+        const upd = this.internetPolicy.setConnectorMode({ connectorId, mode: body.mode });
+        if (!upd.ok) return sendJson(res, upd.status, upd);
+        return sendJson(res, 200, upd.connector);
+      }
+
+      // 15e. Module 09 — Durable Offline Sync Outbox (Mạch Ngọc & Simulated Cloud, Anti-Stale-Overwrite, 0/Missing/Exempt)
+      if (req.method === "GET" && subPath === "/sync/outbox") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        return sendJson(res, 200, { room_id: roomId, outbox: this.machNgocSync.listOutbox(roomId) });
+      }
+
+      if (req.method === "POST" && subPath === "/sync/enqueue") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const enq = this.machNgocSync.enqueuePackage({
+          roomId,
+          sessionId: room.session ? room.session.session_id : null,
+          target: body.target || "mach_ngoc_sim",
+          idempotencyKey: body.idempotency_key,
+          schoolYear: body.school_year || this.store.schoolYear,
+          source: body.source || null,
+          datasetKind: body.dataset_kind || this.store.datasetKind,
+          exportedAt: body.exported_at || new Date().toISOString(),
+          observations: body.observations || [],
+          actorId: principal.actor_id
+        });
+        if (!enq.ok) return sendJson(res, enq.status, enq);
+        this.audit.record({
+          roomId,
+          sessionId: room.session ? room.session.session_id : null,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "sync:enqueue",
+          outcome: "allowed",
+          adapterMode: "SIMULATED_ONLY",
+          detail: `Đưa gói '${enq.item.item_id}' vào hàng đợi '${enq.item.target}' (dedup=${Boolean(enq.deduplicated)}, obs=${enq.item.summary.total_observations}).`
+        });
+        return sendJson(res, enq.status, enq);
+      }
+
+      const syncItemActionMatch = /^\/sync\/outbox\/([^/]+)\/(preview|confirm)$/.exec(subPath);
+      if (req.method === "POST" && syncItemActionMatch) {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const itemId = decodeURIComponent(syncItemActionMatch[1]);
+        const op = syncItemActionMatch[2];
+        const body = await readJsonBody(req);
+        const out =
+          op === "preview"
+            ? this.machNgocSync.previewOutboxItem({
+                roomId,
+                itemId,
+                confirmClearScores: Boolean(body.confirm_clear_scores)
+              })
+            : this.machNgocSync.confirmOutboxItem({
+                roomId,
+                itemId,
+                confirm: Boolean(body.confirm),
+                expectedChecksum: body.expected_checksum || null,
+                confirmClearScores: Boolean(body.confirm_clear_scores),
+                actorId: principal.actor_id
+              });
+        return sendJson(res, out.status, out);
+      }
+
+      if (req.method === "POST" && subPath === "/sync/flush") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const body = await readJsonBody(req);
+        const flushed = this.machNgocSync.flushOutbox({
+          roomId,
+          target: body.target || null,
+          internetPolicy: this.internetPolicy,
+          actorId: principal.actor_id
+        });
+        this.audit.record({
+          roomId,
+          sessionId: room.session ? room.session.session_id : null,
+          actorRole: principal.role,
+          actorId: principal.actor_id,
+          action: "sync:flush",
+          outcome: "allowed",
+          adapterMode: "SIMULATED_ONLY",
+          detail: `Đẩy hàng đợi đồng bộ: synced=${flushed.flushed_count}, retry_scheduled=${flushed.retry_scheduled_count}.`
+        });
+        return sendJson(res, flushed.status, flushed);
+      }
+
+      if (req.method === "GET" && subPath === "/sync/ledger") {
+        const principal = this.requireAuth(req, res, { roles: ["teacher", "admin"], roomId });
+        if (!principal) return;
+        const target = parsed.searchParams.get("target") || null;
+        const schoolYear = parsed.searchParams.get("school_year") || null;
+        return sendJson(res, 200, {
+          room_id: roomId,
+          entries: this.machNgocSync.listLedger(roomId, { target, schoolYear })
+        });
       }
 
       // 16. Bridge export & anti-stale-overwrite verification for Mạch Ngọc / 001

@@ -1,6 +1,6 @@
 {
   "schema": "tram-phong-tin-loadtest-m3-v1",
-  "generated_at": "2026-12-24T23:51:56.743Z",
+  "generated_at": "2026-12-25T00:38:55.071Z",
   "environment": {
     "os": "Linux 6.18.65 (x64)",
     "node": "v22.23.5",
@@ -23,12 +23,12 @@
       "top_summary": [
         {
           "device_id": "M01",
-          "score": 310,
+          "score": 315,
           "rank": 1
         },
         {
           "device_id": "M02",
-          "score": 310,
+          "score": 315,
           "rank": 2
         }
       ]
@@ -68,64 +68,64 @@
   "latency": {
     "exam_join_40_tls": {
       "count": 40,
-      "avg_ms": 269.18,
-      "p50_ms": 269.09,
-      "p95_ms": 270.92,
-      "p99_ms": 271.22,
-      "max_ms": 271.22
+      "avg_ms": 308.55,
+      "p50_ms": 308.32,
+      "p95_ms": 311.7,
+      "p99_ms": 312,
+      "max_ms": 312
     },
     "exam_autosave_40_tls": {
       "count": 40,
-      "avg_ms": 289.64,
-      "p50_ms": 289.71,
-      "p95_ms": 290.37,
-      "p99_ms": 290.5,
-      "max_ms": 290.5
+      "avg_ms": 390.65,
+      "p50_ms": 390.68,
+      "p95_ms": 391.21,
+      "p99_ms": 391.25,
+      "max_ms": 391.25
     },
     "exam_submit_durable_40_tls": {
       "count": 40,
-      "avg_ms": 386.1,
-      "p50_ms": 386.19,
-      "p95_ms": 387.03,
-      "p99_ms": 387.12,
-      "max_ms": 387.12
+      "avg_ms": 943.55,
+      "p50_ms": 943.54,
+      "p95_ms": 944.73,
+      "p99_ms": 944.83,
+      "max_ms": 944.83
     },
     "exam_retry_idempotent_40_tls": {
       "count": 40,
-      "avg_ms": 24.01,
-      "p50_ms": 23.57,
-      "p95_ms": 26.07,
-      "p99_ms": 26.44,
-      "max_ms": 26.44
+      "avg_ms": 27.73,
+      "p50_ms": 27.77,
+      "p95_ms": 28.49,
+      "p99_ms": 28.51,
+      "max_ms": 28.51
     },
     "game_individual_race_80_answers_tls": {
       "count": 80,
-      "avg_ms": 309.62,
-      "p50_ms": 227.17,
-      "p95_ms": 394.77,
-      "p99_ms": 394.98,
-      "max_ms": 394.98
+      "avg_ms": 379.84,
+      "p50_ms": 247.75,
+      "p95_ms": 513.44,
+      "p99_ms": 513.49,
+      "max_ms": 513.49
     },
     "game_team_coop_80_answers_tls": {
       "count": 80,
-      "avg_ms": 319.2,
-      "p50_ms": 231.95,
-      "p95_ms": 407.26,
-      "p99_ms": 407.42,
-      "max_ms": 407.42
+      "avg_ms": 388.57,
+      "p50_ms": 267.82,
+      "p95_ms": 510.73,
+      "p99_ms": 512.13,
+      "max_ms": 512.13
     },
     "game_class_quest_80_answers_tls": {
       "count": 80,
-      "avg_ms": 303.11,
-      "p50_ms": 203.81,
-      "p95_ms": 403.57,
-      "p99_ms": 403.69,
-      "max_ms": 403.69
+      "avg_ms": 326.73,
+      "p50_ms": 232.6,
+      "p95_ms": 421.84,
+      "p99_ms": 421.9,
+      "max_ms": 421.9
     }
   },
   "resources": {
-    "total_wall_ms": 3487.02,
-    "process_cpu_ms": 1280.84,
-    "peak_rss_mb": 77.98
+    "total_wall_ms": 4697.8,
+    "process_cpu_ms": 1516.66,
+    "peak_rss_mb": 77.63
   }
 }
