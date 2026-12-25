@@ -34,3 +34,10 @@ Mở trực tiếp `index.html` bằng trình duyệt, hoặc phục vụ thư m
 - Ngăn trái 01–10 dáng lá nhà mình; nút/tab/đáp án chọn gradient nhấn phủ góc dưới phải, mặt bóng, vệt sáng 2,8 giây, nhấn lún lò xo; không Glass Liquid, nền đặc nhẹ.
 - Chủ đề Ubuntu cam · Fluent xanh dương · Lá non xanh lá; nền Giấy ô li · Thước kẻ · Viễn thông; sáng/tối/tự động bằng biểu tượng tròn, avatar ngoài cùng; nền tối hạ bão hòa, không sặc sỡ.
 - Giữ nguyên bản đồ 5 dãy × 8, dòng tiết 6 chặng, ACK/offline/thu hồi, giờ Hub, lưu nháp, điểm chờ duyệt và lý do khóa nút; vẫn mô phỏng, chưa nối API/OS thật.
+
+## Cập nhật v3 — tinh chỉnh theo D (25/12/2026)
+- Giữ nhận diện v2 thầy duyệt (logo thật, ngăn trái dáng lá, nút gradient vệt sáng, Ubuntu/Fluent/Lá non, nền 3 loại, không Glass Liquid).
+- Màn GV có chế độ **Bản đồ gọn** (mặc định ở khổ ≥1181px): thu gọn tiêu đề/KPI/dòng 35 phút, đủ 40 máy trong một khung ở 1366×768 và 1920×1080, không cuộn dọc để xem bản đồ. Nút bật/tắt Bản đồ gọn và Thu/Mở panel chi tiết.
+- Bản đồ vẽ rõ 2 lối đi sau dãy 1 và dãy 3, nhãn sơ đồ phòng thực; bố trí tham chiếu 5×8, cấu hình lại sau khảo sát phòng thật.
+- Trạng thái máy luôn chữ + ký hiệu + màu; nút nổi chữ trắng tương phản rõ ở sáng/tối; in luôn chữ tối trên nền trắng kể cả chữ phụ.
+- Đã chụp kiểm 390/820/1280/1366/1920 sáng/tối, Nhẹ/Cân bằng/Cao. Chưa nối API, chưa merge main, chưa nhân rộng 10 module — chờ D duyệt một lượt cuối.
