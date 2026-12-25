@@ -2,7 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { randomId, sha256Hex } = require("../common/crypto");
+const { randomId, randomSecret, sha256Hex } = require("../common/crypto");
 const { canonicalJson } = require("../common/schema");
 const { stripUtf8Bom } = require("../common/network");
 const { writeFileDurableSync } = require("./store-utils");
@@ -52,6 +52,9 @@ function normalizeObservationScore(rawObs) {
     rawStatus === "exempt" ||
     (typeof rawScore === "string" && ["mien", "m", "exempt"].includes(normalizeTextKey(rawScore)));
 
+  const numericInput = typeof rawScore === "number" || (typeof rawScore === "string" && rawScore.trim() !== "" && Number.isFinite(Number(rawScore.replace(",","."))));
+  if ((isExplicitExempt || rawStatus === "missing") && numericInput) return {ok:false,error:"Mâu thuẫn trạng thái miễn/thiếu với điểm số."};
+  if (rawScore !== null && rawScore !== undefined && !["number","string"].includes(typeof rawScore)) return {ok:false,error:"Kiểu điểm không hợp lệ."};
   if (isExplicitExempt) {
     return {
       ok: true,
@@ -178,6 +181,7 @@ class MachNgocSyncEngine {
     this.idempotencyIndex = new Map(); // `${roomId}::${idempotencyKey}` -> item_id
     this.ledger = new Map(); // `${target}::${school_year}|${room_id}|${student_key}|${assessment_id}` -> latest observation
     this.syncAudit = [];
+    this.previews = new Map();
 
     if (this.storageDir) {
       fs.mkdirSync(this._dir(), { recursive: true });
@@ -228,15 +232,15 @@ class MachNgocSyncEngine {
       if (item && item.item_id) this.outbox.set(item.item_id, JSON.parse(JSON.stringify(item)));
     }
     this.idempotencyIndex = new Map();
-    if (snapshot.idempotency_index && typeof snapshot.idempotency_index === "object") {
-      for (const [k, v] of Object.entries(snapshot.idempotency_index)) {
-        this.idempotencyIndex.set(k, v);
-      }
+    for (const item of this.outbox.values()) {
+      this.idempotencyIndex.set(JSON.stringify([item.room_id,item.idempotency_key]),item.item_id);
+      if (["confirmed_ready","retry_scheduled"].includes(item.status) && !item.confirmed_ledger_sha256) item.status = "queued_pending_confirm";
     }
+    this.previews.clear();
     this.ledger = new Map();
     if (snapshot.ledger && typeof snapshot.ledger === "object") {
       for (const [k, v] of Object.entries(snapshot.ledger)) {
-        this.ledger.set(k, JSON.parse(JSON.stringify(v)));
+        if (v && v.target && v.school_year && v.room_id && v.student_key && v.assessment_id) this.ledger.set(this._obsLedgerKey(v.target,v.school_year,v.room_id,v.student_key,v.assessment_id), JSON.parse(JSON.stringify(v)));
       }
     }
     this.syncAudit = Array.isArray(snapshot.sync_audit) ? JSON.parse(JSON.stringify(snapshot.sync_audit)) : [];
@@ -248,7 +252,7 @@ class MachNgocSyncEngine {
   }
 
   _obsLedgerKey(target, schoolYear, roomId, studentKey, assessmentId) {
-    return `${target}::${schoolYear}|${roomId}|${studentKey}|${assessmentId}`;
+    return JSON.stringify([target,schoolYear,roomId,studentKey,assessmentId]);
   }
 
   enqueuePackage({
@@ -287,8 +291,10 @@ class MachNgocSyncEngine {
     }
 
     const normalizedObs = [];
+    const seenObs = new Set();
     for (let i = 0; i < observations.length; i++) {
       const raw = observations[i];
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {ok:false,status:400,error_code:"INVALID_OBSERVATION_KEY"};
       const studentKey = String(raw.student_key || raw.device_id || raw.ma || "").trim();
       const assessmentId = String(raw.assessment_id || raw.exam_id || raw.period_id || "").trim();
       const observedAt = String(raw.observed_at || "").trim();
@@ -298,12 +304,15 @@ class MachNgocSyncEngine {
       if (!studentKey || !assessmentId) {
         return { ok: false, status: 400, error_code: "INVALID_OBSERVATION_KEY", error: `Quan sát thứ ${i + 1} thiếu student_key hoặc assessment_id.` };
       }
-      if (!observedAt || Number.isNaN(observedMs)) {
+      if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(observedAt) || Number.isNaN(observedMs)) {
         return { ok: false, status: 400, error_code: "INVALID_OBSERVED_AT", error: `Quan sát '${studentKey}/${assessmentId}' thiếu thời điểm quan sát observed_at (ISO).` };
       }
-      if (!Number.isInteger(rev) || rev < 1) {
+      if (!Number.isSafeInteger(rev) || rev < 1) {
         return { ok: false, status: 400, error_code: "INVALID_OBSERVATION_REVISION", error: "observation_revision phải là số nguyên dương." };
       }
+      const obsKey = JSON.stringify([studentKey,assessmentId]);
+      if (seenObs.has(obsKey)) return {ok:false,status:409,error_code:"DUPLICATE_OBSERVATION",error:"Một gói chỉ được có một quan sát cho mỗi học sinh/bài."};
+      seenObs.add(obsKey);
       const sc = normalizeObservationScore(raw);
       if (!sc.ok) {
         return { ok: false, status: 400, error_code: "INVALID_OBSERVATION_SCORE", error: `Quan sát '${studentKey}': ${sc.error}` };
@@ -337,6 +346,7 @@ class MachNgocSyncEngine {
         room_id: roomId,
         session_id: sessionId
       },
+      target,
       datasetType: "student-scores",
       dataset_kind: datasetKind,
       schoolYear: sy.value,
@@ -345,12 +355,12 @@ class MachNgocSyncEngine {
     };
     const contentChecksum = sha256Hex(canonicalJson(payloadBody));
 
-    const idemKey = `${roomId}::${cleanKey}`;
+    const idemKey = JSON.stringify([roomId,cleanKey]);
     const existingId = this.idempotencyIndex.get(idemKey);
     if (existingId) {
       const existing = this.outbox.get(existingId);
       if (existing) {
-        if (existing.checksum_sha256 === contentChecksum) {
+        if (existing.target === target && (existing.checksum_sha256 === contentChecksum || (!existing.payload.target && sha256Hex(canonicalJson({...existing.payload,target})) === contentChecksum))) {
           return { ok: true, status: 200, deduplicated: true, item: existing };
         }
         return {
@@ -428,11 +438,22 @@ class MachNgocSyncEngine {
     return { action: "update", key, current: cur };
   }
 
-  previewOutboxItem({ roomId, itemId, confirmClearScores = false }) {
+  _ledgerSha(item) {
+    return sha256Hex(canonicalJson(item.payload.observations.map(obs => {
+      const key = this._obsLedgerKey(item.target,item.school_year,item.room_id,obs.student_key,obs.assessment_id);
+      return [key,this.ledger.get(key) || null];
+    })));
+  }
+
+  previewOutboxItem({ roomId, itemId, confirmClearScores = false, actorId = "teacher" }) {
     const item = this.outbox.get(itemId);
     if (!item || item.room_id !== roomId) {
       return { ok: false, status: 404, error_code: "SYNC_ITEM_NOT_FOUND", error: "Không tìm thấy gói đồng bộ trong hàng đợi phòng này." };
     }
+    if (item.status === "synced") return {ok:false,status:409,error_code:"ALREADY_SYNCED"};
+    const token = randomSecret(24);
+    const ledgerSha = this._ledgerSha(item);
+    this.previews.set(itemId, { token, actorId, ledgerSha, checksum: item.checksum_sha256, clear: confirmClearScores === true, expires: Date.now()+5*60*1000 });
     const counts = {
       will_insert: 0,
       will_update: 0,
@@ -474,18 +495,20 @@ class MachNgocSyncEngine {
       target: item.target,
       school_year: item.school_year,
       checksum_sha256: item.checksum_sha256,
+      preview_token: token,
+      confirm_clear_scores: confirmClearScores === true,
       status_current: item.status,
       counts,
       decisions
     };
   }
 
-  confirmOutboxItem({ roomId, itemId, confirm = false, expectedChecksum = null, confirmClearScores = false, actorId = "teacher" }) {
+  confirmOutboxItem({ roomId, itemId, confirm = false, expectedChecksum = null, previewToken = null, confirmClearScores = false, actorId = "teacher" }) {
     const item = this.outbox.get(itemId);
     if (!item || item.room_id !== roomId) {
       return { ok: false, status: 404, error_code: "SYNC_ITEM_NOT_FOUND", error: "Không tìm thấy gói đồng bộ trong hàng đợi." };
     }
-    if (!confirm) {
+    if (confirm !== true) {
       return { ok: false, status: 400, error_code: "CONFIRMATION_REQUIRED", error: "Cần xác nhận tường minh (confirm: true) sau khi xem trước gói đồng bộ." };
     }
     if (!expectedChecksum || String(expectedChecksum).trim().toLowerCase() !== item.checksum_sha256) {
@@ -494,15 +517,22 @@ class MachNgocSyncEngine {
     if (item.status === "synced") {
       return { ok: true, status: 200, already_synced: true, item };
     }
+    const preview = this.previews.get(itemId);
+    if (!preview || preview.token !== previewToken || preview.actorId !== actorId || preview.expires < Date.now() ||
+        preview.checksum !== item.checksum_sha256 || preview.ledgerSha !== this._ledgerSha(item) || preview.clear !== (confirmClearScores === true)) {
+      return { ok:false,status:409,error_code:"SYNC_PREVIEW_REQUIRED_OR_STALE",error:"Phải xem trước đúng gói, cùng người xác nhận và lựa chọn, trên dữ liệu hiện tại." };
+    }
+    this.previews.delete(itemId);
     item.status = "confirmed_ready";
-    item.confirm_clear_scores = Boolean(confirmClearScores);
+    item.confirm_clear_scores = confirmClearScores === true;
+    item.confirmed_ledger_sha256 = preview.ledgerSha;
     item.confirmed_by = actorId;
     item.confirmed_at = new Date().toISOString();
     this._persist();
     return { ok: true, status: 200, item };
   }
 
-  flushOutbox({ roomId, target = null, internetPolicy = null, actorId = "teacher" }) {
+  flushOutbox({ roomId, target = null, internetPolicy = null, actorId = "teacher", forceRetry = false }) {
     const candidates = [...this.outbox.values()]
       .filter((it) => it.room_id === roomId && (!target || it.target === target))
       .filter((it) => it.status === "confirmed_ready" || it.status === "retry_scheduled")
@@ -510,6 +540,17 @@ class MachNgocSyncEngine {
 
     const results = [];
     for (const item of candidates) {
+      if (item.confirmed_ledger_sha256 !== this._ledgerSha(item)) {
+        item.status = "queued_pending_confirm";
+        item.confirmed_ledger_sha256 = null;
+        item.next_retry_at = null;
+        results.push({item_id:item.item_id,target:item.target,outcome:"preview_required",error_code:"SYNC_PREVIEW_STALE"});
+        continue;
+      }
+      if (item.status === "retry_scheduled" && forceRetry !== true && Date.parse(item.next_retry_at)>Date.now()) {
+        results.push({item_id:item.item_id,target:item.target,outcome:"retry_waiting",next_retry_at:item.next_retry_at});
+        continue;
+      }
       const now = new Date().toISOString();
       item.attempts += 1;
       item.last_attempt_at = now;
@@ -638,6 +679,8 @@ class MachNgocSyncEngine {
       status: 200,
       flushed_count: results.filter((r) => r.outcome === "synced").length,
       retry_scheduled_count: results.filter((r) => r.outcome === "retry_scheduled").length,
+      preview_required_count: results.filter(r=>r.outcome==="preview_required").length,
+      retry_waiting_count: results.filter(r=>r.outcome==="retry_waiting").length,
       results
     };
   }

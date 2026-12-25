@@ -15,11 +15,13 @@ function normalizeAllowedUrl(rawUrl) {
   if (!s) return null;
   try {
     const u = new URL(s);
-    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    if ((u.protocol !== "https:" && u.protocol !== "http:") || u.username || u.password) return null;
     return {
       url: u.toString(),
       hostname: u.hostname.toLowerCase(),
-      origin: u.origin
+      origin: u.origin,
+      pathname: u.pathname,
+      search: u.search
     };
   } catch {
     return null;
@@ -39,18 +41,7 @@ class InternetPolicyEngine {
     this.storageDir = storageDir ? path.resolve(storageDir) : null;
     this.datasetKind = datasetKind;
     this.roomPolicies = new Map(); // roomId -> policy object
-    this.connectors = new Map(); // connectorId -> { connector_id, mode, simulated, network_call_made, deliveries[] }
-
-    for (const cid of ALLOWED_CONNECTORS) {
-      this.connectors.set(cid, {
-        connector_id: cid,
-        mode: cid === "mach_ngoc_sim" ? "online" : "offline",
-        simulated: true,
-        network_call_made: false,
-        real_oauth_used: false,
-        deliveries: []
-      });
-    }
+    this.connectors = new Map(); // JSON tuple [roomId, connectorId] -> independent simulated state
 
     if (this.storageDir) {
       fs.mkdirSync(this._dir(), { recursive: true });
@@ -99,11 +90,25 @@ class InternetPolicyEngine {
         this.roomPolicies.set(k, JSON.parse(JSON.stringify(v)));
       }
     }
+    this.connectors = new Map();
     if (snapshot.connectors && typeof snapshot.connectors === "object") {
       for (const [k, v] of Object.entries(snapshot.connectors)) {
+        // Legacy global mode never leaks across rooms. Preserve per-room delivery receipts only.
         if (ALLOWED_CONNECTORS.has(k)) {
-          this.connectors.set(k, JSON.parse(JSON.stringify(v)));
+          for (const d of Array.isArray(v?.deliveries) ? v.deliveries : []) {
+            if (d.room_id) this._connector(d.room_id, k).deliveries.push(d);
+          }
+          continue;
         }
+        try {
+          const [roomId, connectorId] = JSON.parse(k);
+          if (typeof roomId === "string" && roomId && ALLOWED_CONNECTORS.has(connectorId)) {
+            const conn = this._connector(roomId, connectorId);
+            if (ALLOWED_CONNECTOR_MODES.has(v.mode)) conn.mode = v.mode;
+            conn.updated_at = v.updated_at;
+            conn.deliveries = (Array.isArray(v.deliveries) ? v.deliveries : []).filter(d => d.room_id === roomId);
+          }
+        } catch { /* invalid persisted key */ }
       }
     }
     if (persist) this._persist();
@@ -111,7 +116,7 @@ class InternetPolicyEngine {
 
   getRoomPolicy(roomId, sessionId = null) {
     const existing = this.roomPolicies.get(roomId);
-    if (existing) return existing;
+    if (existing && sessionId && existing.session_id === sessionId) return existing;
     return {
       room_id: roomId,
       session_id: sessionId,
@@ -134,6 +139,7 @@ class InternetPolicyEngine {
     allowedResources = [],
     updatedBy = "teacher"
   }) {
+    if (!sessionId) return { ok: false, status: 409, error_code: "SESSION_REQUIRED", error: "Cần phiên học đang hoạt động." };
     const prof = String(focusProfile || "lan_only").trim();
     if (!ALLOWED_PROFILES.has(prof)) {
       return {
@@ -182,8 +188,8 @@ class InternetPolicyEngine {
     return { ok: true, status: 200, policy };
   }
 
-  evaluateResourceAccess({ roomId, url }) {
-    const policy = this.getRoomPolicy(roomId);
+  evaluateResourceAccess({ roomId, sessionId = null, url }) {
+    const policy = this.getRoomPolicy(roomId, sessionId);
     const parsed = normalizeAllowedUrl(url);
     if (!parsed) {
       return {
@@ -203,9 +209,16 @@ class InternetPolicyEngine {
         lan_core_independent: true
       };
     }
-    const matched = policy.allowed_resources.find(
-      (r) => r.hostname === parsed.hostname && parsed.url.startsWith(r.url.replace(/\/$/, ""))
-    );
+    const matched = policy.allowed_resources.find((r) => {
+      const allowed = normalizeAllowedUrl(r.url);
+      if (!allowed || allowed.origin !== parsed.origin) return false;
+      // A path matches itself or a child segment, never a sibling prefix.
+      // Reject encoded path separators/dots to avoid ambiguous normalization.
+      if (/%(?:2f|5c|2e)/i.test(parsed.pathname) || /%(?:2f|5c|2e)/i.test(allowed.pathname)) return false;
+      const prefix = allowed.pathname.replace(/\/$/, "");
+      if (allowed.search) return parsed.pathname === allowed.pathname && parsed.search === allowed.search;
+      return parsed.pathname === allowed.pathname || parsed.pathname.startsWith(prefix + "/");
+    });
     if (policy.focus_profile === "allowlist_only" && !matched) {
       return {
         allowed: false,
@@ -224,7 +237,19 @@ class InternetPolicyEngine {
     };
   }
 
-  setConnectorMode({ connectorId, mode }) {
+  _connector(roomId, connectorId) {
+    if (!roomId || !ALLOWED_CONNECTORS.has(connectorId)) return null;
+    const key = JSON.stringify([roomId, connectorId]);
+    if (!this.connectors.has(key)) this.connectors.set(key, {
+      connector_id: connectorId, room_id: roomId,
+      mode: connectorId === "mach_ngoc_sim" ? "online" : "offline",
+      simulated: true, network_call_made: false, real_oauth_used: false, deliveries: []
+    });
+    return this.connectors.get(key);
+  }
+
+  setConnectorMode({ roomId, connectorId, mode }) {
+    if (!roomId) return { ok: false, status: 400, error_code: "ROOM_REQUIRED" };
     if (!ALLOWED_CONNECTORS.has(connectorId)) {
       return {
         ok: false,
@@ -241,15 +266,15 @@ class InternetPolicyEngine {
         error: "Trạng thái kết nối mô phỏng chỉ nhận: online, offline, transient_error."
       };
     }
-    const conn = this.connectors.get(connectorId);
+    const conn = this._connector(roomId, connectorId);
     conn.mode = mode;
     conn.updated_at = new Date().toISOString();
     this._persist();
-    return { ok: true, status: 200, connector: this.getConnectorPublic(connectorId) };
+    return { ok: true, status: 200, connector: this.getConnectorPublic(roomId, connectorId) };
   }
 
-  getConnectorPublic(connectorId) {
-    const conn = this.connectors.get(connectorId);
+  getConnectorPublic(roomId, connectorId) {
+    const conn = this._connector(roomId, connectorId);
     if (!conn) return null;
     return {
       connector_id: conn.connector_id,
@@ -262,8 +287,8 @@ class InternetPolicyEngine {
     };
   }
 
-  listConnectors() {
-    return [...this.connectors.keys()].map((id) => this.getConnectorPublic(id));
+  listConnectors(roomId) {
+    return [...ALLOWED_CONNECTORS].map((id) => this.getConnectorPublic(roomId, id));
   }
 
   /**
@@ -271,7 +296,7 @@ class InternetPolicyEngine {
    * (Google Classroom / Google Drive / Mạch Ngọc / Cloud). NEVER makes real network calls.
    */
   simulateDeliver(connectorId, { roomId, packageId, checksum, summary }) {
-    const conn = this.connectors.get(connectorId);
+    const conn = this._connector(roomId, connectorId);
     if (!conn) {
       return { ok: false, retryable: false, error_code: "UNKNOWN_CONNECTOR", error: `Không có adapter '${connectorId}'.` };
     }

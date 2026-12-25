@@ -46,7 +46,17 @@ function compareSemver(a, b) {
   if (pa.prerelease === pb.prerelease) return 0;
   if (pa.prerelease === null) return 1;
   if (pb.prerelease === null) return -1;
-  return pa.prerelease.localeCompare(pb.prerelease);
+  const aa = pa.prerelease.split("."), bb = pb.prerelease.split(".");
+  for (let i = 0; i < Math.max(aa.length, bb.length); i++) {
+    if (aa[i] === undefined) return -1;
+    if (bb[i] === undefined) return 1;
+    if (aa[i] === bb[i]) continue;
+    const an = /^\d+$/.test(aa[i]), bn = /^\d+$/.test(bb[i]);
+    if (an && bn) return BigInt(aa[i]) < BigInt(bb[i]) ? -1 : 1;
+    if (an !== bn) return an ? -1 : 1;
+    return aa[i] < bb[i] ? -1 : 1;
+  }
+  return 0;
 }
 
 function deviceIdToMachineNumber(deviceId) {
@@ -109,11 +119,12 @@ function inspect001Contract({ repoRoot = REPO_ROOT } = {}) {
  *   pilot canary rollout -> verify canary health/version/checksum -> confirm room promotion OR rollback.
  */
 class MaintenanceOpsEngine {
-  constructor({ storageDir = null, datasetKind = "synthetic", schoolYear = "2026-2027", repoRoot = REPO_ROOT } = {}) {
+  constructor({ storageDir = null, datasetKind = "synthetic", schoolYear = "2026-2027", repoRoot = REPO_ROOT, isDeviceRevoked = () => false } = {}) {
     this.storageDir = storageDir ? path.resolve(storageDir) : null;
     this.datasetKind = datasetKind;
     this.schoolYear = schoolYear;
     this.repoRoot = repoRoot;
+    this.isDeviceRevoked = isDeviceRevoked;
     this.incidents = new Map(); // incident_id -> record
     this.powerLogs = []; // simulated power audit events
     this.updatePackages = new Map(); // package_id -> simulated release metadata
@@ -566,6 +577,25 @@ class MaintenanceOpsEngine {
     return { ok: true, status: 201, package: record };
   }
 
+  _currentDeviceVersion(room, did) {
+    const dev = room.devices.get(did);
+    const tracked = this.deviceVersions.get(`${room.room_id}::${did}`)?.current_version;
+    const actual = dev?.agent_version;
+    if (tracked && actual && compareSemver(actual, tracked) > 0) return actual;
+    return tracked || actual || "0.3.0-m3";
+  }
+
+  _validateUpgrade(room, did, pkg) {
+    const dev = room.devices.get(did);
+    if (!dev || dev.revoked || this.isDeviceRevoked(room.room_id,did)) return { ok: false, status: 404, error_code: "DEVICE_NOT_FOUND", error: "Máy không tồn tại hoặc đã thu hồi." };
+    const version = this._currentDeviceVersion(room, did);
+    const min = compareSemver(version, pkg.min_compatible_version);
+    const up = compareSemver(pkg.version, version);
+    if (min === null || up === null || min < 0) return { ok: false, status: 409, error_code: "INCOMPATIBLE_BASE_VERSION", error: "Phiên bản cơ sở không tương thích." };
+    if (up <= 0) return { ok: false, status: 409, error_code: "DOWNGRADE_OR_SAME_VERSION_BLOCKED", error: "Chặn hạ cấp hoặc cài trùng phiên bản." };
+    return { ok: true, version };
+  }
+
   startCanaryRollout({ room, packageId, pilotDeviceIds = [], startedBy = "admin" }) {
     const pkg = this.updatePackages.get(packageId);
     if (!pkg) {
@@ -581,32 +611,11 @@ class MaintenanceOpsEngine {
       };
     }
 
-    const deviceSnapshots = {};
+    const deviceSnapshots = Object.create(null);
     for (const did of pilots) {
-      const dev = room.devices.get(did);
-      if (!dev) {
-        return { ok: false, status: 404, error_code: "DEVICE_NOT_FOUND", error: `Thiết bị '${did}' không tồn tại trong phòng '${room.room_id}'.` };
-      }
-      const key = `${room.room_id}::${did}`;
-      const existingVer = (this.deviceVersions.get(key) && this.deviceVersions.get(key).current_version) || dev.agent_version || "0.3.0-m3";
-      const cmpMin = compareSemver(existingVer, pkg.min_compatible_version);
-      if (cmpMin !== null && cmpMin < 0) {
-        return {
-          ok: false,
-          status: 409,
-          error_code: "INCOMPATIBLE_BASE_VERSION",
-          error: `Máy '${did}' đang ở bản ${existingVer}, thấp hơn mức tương thích tối thiểu ${pkg.min_compatible_version}.`
-        };
-      }
-      const cmpUpgrade = compareSemver(pkg.version, existingVer);
-      if (cmpUpgrade !== null && cmpUpgrade <= 0) {
-        return {
-          ok: false,
-          status: 409,
-          error_code: "DOWNGRADE_OR_SAME_VERSION_BLOCKED",
-          error: `Chặn hạ cấp/cài trùng bản cho máy '${did}': hiện tại ${existingVer}, gói yêu cầu ${pkg.version}.`
-        };
-      }
+      const check = this._validateUpgrade(room, did, pkg);
+      if (!check.ok) return check;
+      const existingVer = check.version;
       deviceSnapshots[did] = {
         device_id: did,
         previous_version: existingVer,
@@ -646,11 +655,19 @@ class MaintenanceOpsEngine {
     if (!rollout || rollout.room_id !== room.room_id) {
       return { ok: false, status: 404, error_code: "ROLLOUT_NOT_FOUND", error: "Không tìm thấy đợt cập nhật canary trong phòng." };
     }
+    if (rollout.status !== "canary_in_progress" || !rollout.pilot_device_ids.includes(deviceId)) {
+      return { ok: false, status: 409, error_code: "CANARY_PHASE_INVALID", error: "Không nhận xác minh ngoài pha canary đang diễn ra." };
+    }
     const devEntry = rollout.devices[deviceId];
-    if (!devEntry) {
+    if (!devEntry || devEntry.stage !== "canary_staged") {
       return { ok: false, status: 400, error_code: "NOT_A_CANARY_DEVICE", error: `Máy '${deviceId}' không thuộc nhóm thí điểm của đợt này.` };
     }
 
+    const pkg = this.updatePackages.get(rollout.package_id);
+    const upgrade = pkg && this._validateUpgrade(room, deviceId, pkg);
+    if (!upgrade?.ok || upgrade.version !== devEntry.previous_version) {
+      return { ok: false, status: 409, error_code: "CANARY_BASE_CHANGED", error: "Máy đã đổi phiên bản hoặc quyền kể từ lúc thí điểm." };
+    }
     const now = new Date().toISOString();
     const checksumOk = String(reportedSha256 || "").trim().toLowerCase() === rollout.expected_sha256;
     const versionOk = String(reportedVersion || "").trim() === rollout.target_version;
@@ -685,6 +702,7 @@ class MaintenanceOpsEngine {
       current_version: rollout.target_version,
       previous_version: devEntry.previous_version,
       updated_at: now,
+      rollout_id: rolloutId,
       channel: "canary_sim"
     });
     const devObj = room.devices.get(deviceId);
@@ -712,7 +730,7 @@ class MaintenanceOpsEngine {
     if (!rollout || rollout.room_id !== room.room_id) {
       return { ok: false, status: 404, error_code: "ROLLOUT_NOT_FOUND", error: "Không tìm thấy đợt cập nhật canary." };
     }
-    if (!confirm) {
+    if (confirm !== true) {
       return {
         ok: false,
         status: 400,
@@ -728,16 +746,28 @@ class MaintenanceOpsEngine {
         error: `Không thể mở rộng khi canary chưa đạt xác minh (trạng thái hiện tại: '${rollout.status}').`
       };
     }
-    const targets =
-      Array.isArray(waveDeviceIds) && waveDeviceIds.length > 0
-        ? [...new Set(waveDeviceIds)].filter((id) => room.devices.has(id) && !rollout.pilot_device_ids.includes(id))
-        : [...room.devices.keys()].filter((id) => !rollout.pilot_device_ids.includes(id));
-
+    const pkg = this.updatePackages.get(rollout.package_id);
+    if (!pkg || !Array.isArray(waveDeviceIds)) return { ok: false, status: 400, error_code: "INVALID_WAVE" };
+    // All-or-nothing: reject unknown/pilot/revoked/incompatible targets before changing any device.
+    const targets = waveDeviceIds.length ? [...new Set(waveDeviceIds)] : [...room.devices.keys()].filter(id => !rollout.pilot_device_ids.includes(id));
+    if (!targets.length || targets.some(id => rollout.pilot_device_ids.includes(id))) return { ok: false, status: 400, error_code: "INVALID_WAVE" };
+    for (const id of rollout.pilot_device_ids) {
+      const tracked = this.deviceVersions.get(`${room.room_id}::${id}`);
+      if (!room.devices.has(id) || room.devices.get(id).revoked || this.isDeviceRevoked(room.room_id,id) || tracked?.rollout_id !== rolloutId || this._currentDeviceVersion(room,id) !== rollout.target_version) {
+        return { ok: false, status: 409, error_code: "CANARY_BASE_CHANGED" };
+      }
+    }
+    const versions = new Map();
+    for (const id of targets) {
+      const checked = this._validateUpgrade(room,id,pkg);
+      if (!checked.ok) return checked;
+      versions.set(id, checked.version);
+    }
     const now = new Date().toISOString();
     for (const did of targets) {
       const devObj = room.devices.get(did);
       const key = `${room.room_id}::${did}`;
-      const prevVer = (this.deviceVersions.get(key) && this.deviceVersions.get(key).current_version) || (devObj && devObj.agent_version) || "0.3.0-m3";
+      const prevVer = versions.get(did);
       rollout.devices[did] = {
         device_id: did,
         previous_version: prevVer,
@@ -751,6 +781,7 @@ class MaintenanceOpsEngine {
         current_version: rollout.target_version,
         previous_version: prevVer,
         updated_at: now,
+        rollout_id: rolloutId,
         channel: "promoted_sim"
       });
       if (devObj) devObj.agent_version = rollout.target_version;
@@ -767,18 +798,26 @@ class MaintenanceOpsEngine {
     if (!rollout || rollout.room_id !== room.room_id) {
       return { ok: false, status: 404, error_code: "ROLLOUT_NOT_FOUND", error: "Không tìm thấy đợt cập nhật canary." };
     }
+    if (rollout.status === "rolled_back") return { ok: false, status: 409, error_code: "CANARY_PHASE_INVALID" };
     const now = new Date().toISOString();
     const rolledBackDevices = [];
+    const skippedDevices = [];
     for (const [did, entry] of Object.entries(rollout.devices)) {
-      const prevVer = entry.previous_version || "0.3.0-m3";
-      this.deviceVersions.set(`${room.room_id}::${did}`, {
+      const key = `${room.room_id}::${did}`;
+      const current = this.deviceVersions.get(key);
+      const devObj = room.devices.get(did);
+      if (!devObj || devObj.revoked || this.isDeviceRevoked(room.room_id,did) || current?.rollout_id !== rolloutId || this._currentDeviceVersion(room,did) !== entry.target_version || !["canary_verified","promoted_sim"].includes(entry.stage)) {
+        skippedDevices.push(did);
+        continue;
+      }
+      const prevVer = entry.previous_version;
+      this.deviceVersions.set(key, {
         current_version: prevVer,
         previous_version: entry.target_version,
         updated_at: now,
         channel: "rolled_back_sim"
       });
-      const devObj = room.devices.get(did);
-      if (devObj) devObj.agent_version = prevVer;
+      devObj.agent_version = prevVer;
       entry.stage = "rolled_back";
       entry.updated_at = now;
       rolledBackDevices.push({ device_id: did, restored_version: prevVer });
@@ -786,7 +825,7 @@ class MaintenanceOpsEngine {
     rollout.status = "rolled_back";
     rollout.history.push({ at: now, actor: actorId, event: "canary_rolled_back", reason, count: rolledBackDevices.length });
     this._persist();
-    return { ok: true, status: 200, rollout, rolled_back_devices: rolledBackDevices };
+    return { ok: true, status: 200, rollout, rolled_back_devices: rolledBackDevices, skipped_devices: skippedDevices };
   }
 }
 

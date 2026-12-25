@@ -425,7 +425,7 @@ test("M4S-03: Hợp đồng Mạch Ngọc read-only (không phụ thuộc PR10),
       ca,
       "POST",
       `/api/v1/rooms/ROOM-DEMO-01/sync/outbox/${item.item_id}/confirm`,
-      { confirm: true, expected_checksum: item.checksum_sha256 },
+      { confirm: true, expected_checksum: item.checksum_sha256, preview_token: prev.data.preview_token },
       token
     );
     assert.equal(okConf.status, 200);
@@ -489,7 +489,7 @@ test("M4S-04: Chống ghi đè quan sát mới bằng bản cũ DÙ XUẤT LẠI
         ca,
         "POST",
         `/api/v1/rooms/ROOM-DEMO-01/sync/outbox/${item.item_id}/confirm`,
-        { confirm: true, expected_checksum: item.checksum_sha256, confirm_clear_scores: confirmClearScores },
+        { confirm: true, expected_checksum: item.checksum_sha256, preview_token: prev.data.preview_token, confirm_clear_scores: confirmClearScores },
         token
       );
       assert.equal(conf.status, 200);
@@ -605,12 +605,14 @@ test("M4S-05: Hàng đợi đồng bộ offline chịu rớt mạng & khởi đ�
     assert.equal(enq.status, 201);
     const item = enq.data.item;
 
+    const previewOffline = await reqTls(hub1.baseUrl,ca,"POST",`/api/v1/rooms/ROOM-DEMO-01/sync/outbox/${item.item_id}/preview`,{},token1);
+    assert.equal(previewOffline.status,200);
     await reqTls(
       hub1.baseUrl,
       ca,
       "POST",
       `/api/v1/rooms/ROOM-DEMO-01/sync/outbox/${item.item_id}/confirm`,
-      { confirm: true, expected_checksum: item.checksum_sha256 },
+      { confirm: true, expected_checksum: item.checksum_sha256, preview_token: previewOffline.data.preview_token },
       token1
     );
 
@@ -661,7 +663,7 @@ test("M4S-05: Hàng đợi đồng bộ offline chịu rớt mạng & khởi đ�
       ca,
       "POST",
       "/api/v1/rooms/ROOM-DEMO-01/sync/flush",
-      { target: "google_classroom_sim" },
+      { target: "google_classroom_sim", force_retry: true },
       token2
     );
     assert.equal(flushOnline.status, 200);

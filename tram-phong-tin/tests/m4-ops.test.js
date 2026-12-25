@@ -646,12 +646,14 @@ test("M4O-05: Sao lưu có preview/checksum, chặn bản hỏng, tự động r
     assert.equal(badRestore.data.error_code, "BACKUP_CHECKSUM_MISMATCH");
 
     // 3. Simulated mid-apply failure triggers automatic transactional rollback!
+    const failurePreview = await reqTls(hub.baseUrl,ca,"POST",`/api/v1/admin/backups/${bkp1.backup_id}/preview`,{simulate_apply_failure:true},token);
+    assert.equal(failurePreview.status,200);
     const failedRestore = await reqTls(
       hub.baseUrl,
       ca,
       "POST",
       `/api/v1/admin/backups/${bkp1.backup_id}/restore`,
-      { confirm: true, expected_checksum: bkp1.checksum_sha256, simulate_apply_failure: true },
+      { confirm: true, expected_checksum: bkp1.checksum_sha256, preview_token: failurePreview.data.preview_token, simulate_apply_failure: true },
       token
     );
     assert.equal(failedRestore.status, 500);
@@ -664,12 +666,14 @@ test("M4O-05: Sao lưu có preview/checksum, chặn bản hỏng, tự động r
     assert.equal(incStill.data.incidents.length, 2);
 
     // 4. Clean confirmed restore succeeds & removes ROOM-TEMP-99, returning to 1 incident
+    const cleanPreview = await reqTls(hub.baseUrl,ca,"POST",`/api/v1/admin/backups/${bkp1.backup_id}/preview`,{},token);
+    assert.equal(cleanPreview.status,200);
     const okRestore = await reqTls(
       hub.baseUrl,
       ca,
       "POST",
       `/api/v1/admin/backups/${bkp1.backup_id}/restore`,
-      { confirm: true, expected_checksum: bkp1.checksum_sha256 },
+      { confirm: true, expected_checksum: bkp1.checksum_sha256, preview_token: cleanPreview.data.preview_token },
       token
     );
     assert.equal(okRestore.status, 200);
@@ -681,12 +685,14 @@ test("M4O-05: Sao lưu có preview/checksum, chặn bản hỏng, tự động r
     assert.equal(incRestored.data.incidents.length, 1);
 
     // 5. Explicit rollback restores ROOM-TEMP-99 and both incidents!
+    const rbPreview = await reqTls(hub.baseUrl,ca,"POST",`/api/v1/admin/backups/${okRestore.data.rollback_backup_id}/preview`,{},token);
+    assert.equal(rbPreview.status,200);
     const explicitRb = await reqTls(
       hub.baseUrl,
       ca,
       "POST",
       "/api/v1/admin/backups/rollback",
-      { rollback_backup_id: okRestore.data.rollback_backup_id, confirm: true },
+      { rollback_backup_id: okRestore.data.rollback_backup_id, confirm: true, expected_checksum: rbPreview.data.checksum_sha256, preview_token: rbPreview.data.preview_token },
       token
     );
     assert.equal(explicitRb.status, 200);

@@ -2,7 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { randomId, sha256Hex } = require("../common/crypto");
+const { randomId, randomSecret, sha256Hex } = require("../common/crypto");
 const { canonicalJson } = require("../common/schema");
 const { stripUtf8Bom } = require("../common/network");
 const { writeFileDurableSync } = require("./store-utils");
@@ -26,6 +26,7 @@ class BackupRestoreManager {
     this.schoolYear = schoolYear;
     this.backups = new Map(); // backup_id -> full backup object
     this.lastRollbackId = null;
+    this.previews = new Map();
 
     if (this.storageDir) {
       fs.mkdirSync(this._dir(), { recursive: true });
@@ -38,6 +39,7 @@ class BackupRestoreManager {
   }
 
   _backupFile(backupId) {
+    if (!/^(BKP|RBK)-[0-9a-f]{12}$/.test(backupId)) throw new Error("Invalid backup id");
     return path.join(this._dir(), `${backupId}.json`);
   }
 
@@ -52,8 +54,9 @@ class BackupRestoreManager {
     for (const f of fs.readdirSync(dir)) {
       if (!f.endsWith(".json")) continue;
       try {
+        if (!fs.lstatSync(path.join(dir,f)).isFile()) continue;
         const parsed = JSON.parse(stripUtf8Bom(fs.readFileSync(path.join(dir, f), "utf8")));
-        if (parsed && parsed.backup_id) {
+        if (parsed && /^(BKP|RBK)-[0-9a-f]{12}$/.test(parsed.backup_id) && f === parsed.backup_id + ".json" && !fs.lstatSync(path.join(dir,f)).isSymbolicLink()) {
           this.backups.set(parsed.backup_id, parsed);
           if (parsed.kind === "pre_restore_rollback") {
             if (!this.lastRollbackId || parsed.created_at > (this.backups.get(this.lastRollbackId)?.created_at || "")) {
@@ -76,7 +79,12 @@ class BackupRestoreManager {
         capacity: room.layout.capacity,
         performance_mode: room.performance_mode || "balanced",
         sessionSeq: room.sessionSeq,
-        session: JSON.parse(JSON.stringify(room.session))
+        session: JSON.parse(JSON.stringify(room.session)),
+        protected_refs: {
+          packages: [...room.packages.values()].map(p=>[p.package_id,p.checksum_sha256]),
+          receipts: room.submissionsList.map(r=>[r.receipt_id,r.checksum_sha256]),
+          devices: [...room.devices.values()].filter(d=>d.registered || d.revoked || d.status === "online" || d.offline_queue_depth).map(d=>[d.device_id,!!d.registered,!!d.revoked,d.status,d.offline_queue_depth])
+        }
       });
     }
 
@@ -112,7 +120,7 @@ class BackupRestoreManager {
         })
       : [];
 
-    return {
+    return JSON.parse(JSON.stringify({
       rooms,
       rbac_assignments: rbacAssignments,
       maintenance: maintenance ? maintenance.exportSnapshotState() : null,
@@ -120,7 +128,7 @@ class BackupRestoreManager {
       games: gamesList,
       internet_policy: internetPolicy ? internetPolicy.exportSnapshotState() : null,
       mach_ngoc_sync: machNgocSync ? machNgocSync.exportSnapshotState() : null
-    };
+    }));
   }
 
   createBackup({
@@ -190,11 +198,14 @@ class BackupRestoreManager {
     if (!backupId) {
       return { ok: false, status: 400, error_code: "BACKUP_ID_REQUIRED", error: "Cần cung cấp backup_id hoặc dữ liệu bản sao lưu." };
     }
+    if (!/^(BKP|RBK)-[0-9a-f]{12}$/.test(backupId)) return {ok:false,status:400,error_code:"INVALID_BACKUP_ID"};
     if (this.storageDir) {
       const file = this._backupFile(backupId);
       if (fs.existsSync(file)) {
         try {
+          if (!fs.lstatSync(file).isFile() || fs.realpathSync(file) !== path.join(fs.realpathSync(this._dir()), path.basename(file))) return {ok:false,status:403,error_code:"INVALID_BACKUP_PATH"};
           const parsed = JSON.parse(stripUtf8Bom(fs.readFileSync(file, "utf8")));
+          if (parsed.backup_id !== backupId) return {ok:false,status:422,error_code:"BACKUP_ID_MISMATCH"};
           return { ok: true, backup: parsed, source: "disk" };
         } catch (err) {
           return {
@@ -245,6 +256,32 @@ class BackupRestoreManager {
         };
       }
     }
+    if (backup.school_year !== this.schoolYear) errors.push("Năm học bản sao lưu không khớp.");
+    if (!/^(BKP|RBK)-[0-9a-f]{12}$/.test(backup.backup_id)) errors.push("Mã bản sao lưu không hợp lệ.");
+    const p = backup.payload;
+    if (p && Array.isArray(p.rooms)) {
+      const ids = new Set();
+      for (const room of p.rooms) {
+        if (!room || !/^ROOM-[A-Z0-9_-]{2,32}$/.test(room.room_id) || ids.has(room.room_id) ||
+            !Number.isInteger(room.capacity) || room.capacity < 1 || room.capacity > 60 ||
+            !["light","balanced","high"].includes(room.performance_mode) || typeof room.name !== "string") {
+          errors.push("Cấu hình phòng không hợp lệ hoặc bị trùng."); break;
+        }
+        ids.add(room.room_id);
+      }
+      for (const [list,key,prefix,mapFields] of [[p.exams,"exam_id","exm",["attempts"]],[p.games,"game_id","gam",["players","teams"]]]) {
+        const seen = new Set();
+        if (!Array.isArray(list)) { errors.push("Thiếu danh sách thi/trò chơi."); continue; }
+        for (const record of list) {
+          if (!record || !new RegExp("^"+prefix+"-[0-9a-f]{12}$").test(record[key]) || seen.has(record[key]) || !ids.has(record.room_id) ||
+              !mapFields.every(field=>Array.isArray(record[field]) && record[field].every(entry=>Array.isArray(entry)&&entry.length===2))) {
+            errors.push("Bản ghi thi/trò chơi không hợp lệ hoặc trùng."); break;
+          }
+          seen.add(record[key]);
+        }
+      }
+      if (!Array.isArray(p.rbac_assignments) || !p.rbac_assignments.every(a=>a&&typeof a.username==="string"&&Array.isArray(a.allowed_rooms))) errors.push("RBAC không hợp lệ.");
+    }
     // Reject any leaked raw secret fields
     const serialized = JSON.stringify(backup.payload || {});
     if (/password_hash|BEGIN PRIVATE KEY|signingSecret/i.test(serialized)) {
@@ -258,7 +295,7 @@ class BackupRestoreManager {
     };
   }
 
-  previewRestore({ backupId = null, backupData = null, components }) {
+  previewRestore({ backupId = null, backupData = null, actorId = "admin", simulateApplyFailure = false, components }) {
     const resolved = this.resolveBackupObject({ backupId, backupData });
     if (!resolved.ok) return resolved;
     const backup = resolved.backup;
@@ -276,6 +313,11 @@ class BackupRestoreManager {
 
     const current = this.capturePayload(components);
     const target = backup.payload;
+    const guard = this._checkRestoreSafety(target,components);
+    if (!guard.ok) return {...guard,preview_only:true};
+    const previewToken = randomSecret(24);
+    this.previews.set(previewToken, {backupId: backup.backup_id, checksum:backup.checksum_sha256, actorId, liveSha:sha256Hex(canonicalJson(current)), simulateApplyFailure:simulateApplyFailure===true,expires:Date.now()+5*60*1000});
+    for (const [key,value] of this.previews) if (value.expires < Date.now() || this.previews.size > 100) this.previews.delete(key);
     const currentRoomIds = new Set(current.rooms.map((r) => r.room_id));
     const targetRoomIds = new Set(target.rooms.map((r) => r.room_id));
     const addedRooms = [...targetRoomIds].filter((id) => !currentRoomIds.has(id));
@@ -291,6 +333,8 @@ class BackupRestoreManager {
       dataset_kind: backup.dataset_kind,
       checksum_sha256: backup.checksum_sha256,
       checksum_valid: true,
+      preview_token: previewToken,
+      scope: "configuration_and_module_records_only; preserves live room session, raw packages, submissions and authentication",
       diff: {
         rooms_before: current.rooms.length,
         rooms_after: target.rooms.length,
@@ -311,6 +355,58 @@ class BackupRestoreManager {
     };
   }
 
+  _checkRestoreSafety(payload,{store,auth,exams,games,machNgocSync}) {
+    const targetIds=new Set(payload.rooms.map(r=>r.room_id));
+    for (const room of store.rooms.values()) {
+      if(room.screenshare?.active || [...room.devices.values()].some(d=>d.offline_queue_depth>0 || d.lock_state==="locked" || d.focus_mode)) return {ok:false,status:409,error_code:"RESTORE_ACTIVE_WORK",error:"Chốt chia sẻ, mở quyền học tập và nộp bài đang chờ trước khi khôi phục."};
+      const target=payload.rooms.find(r=>r.room_id===room.room_id);
+      if (!target && (["ROOM-DEMO-01","ROOM-DEMO-02"].includes(room.room_id) || room.packages.size || room.submissionsList.length || [...(auth?.registeredDevices.values()||[])].some(d=>d.room_id===room.room_id) ||
+          [...room.devices.values()].some(d=>d.registered||d.revoked||d.status==="online"||d.offline_queue_depth))) {
+        return {ok:false,status:409,error_code:"RESTORE_ROOM_DATA_PROTECTED",error:"Không gỡ phòng có dữ liệu/nền phòng/thiết bị đã ghép."};
+      }
+      if (target && target.capacity!==room.layout.capacity) return {ok:false,status:409,error_code:"RESTORE_CAPACITY_CHANGE_UNSUPPORTED",error:"Không tự thay sức chứa phòng."};
+    }
+    if ([...(exams?.exams.values()||[])].some(e=>e.status!=="closed") || [...(games?.games.values()||[])].some(g=>g.status!=="finished") ||
+        payload.exams.some(e=>e.status!=="closed") || payload.games.some(g=>g.status!=="finished")) return {ok:false,status:409,error_code:"RESTORE_ACTIVE_WORK",error:"Chốt thi/trò chơi trước khi khôi phục; không mở lại phiên cũ."};
+    for(const room of payload.rooms) if(!store.rooms.has(room.room_id)&&store.storageDir) {
+      const dir=store.roomDiskDir(room.room_id);
+      for(const sub of ["packages","receipts","submissions"]) if(fs.existsSync(path.join(dir,sub))&&fs.readdirSync(path.join(dir,sub)).length)
+        return {ok:false,status:409,error_code:"RESTORE_ROOM_DATA_PROTECTED",error:"Phòng có tệp bài làm lưu trên đĩa; cần xử lý riêng."};
+    }
+    if (machNgocSync) {
+      // Backups may archive configuration but cannot erase newer synced grades or pending packages.
+      const targetSync=payload.mach_ngoc_sync || {};
+      const targetLedger=new Map(Object.values(targetSync.ledger || {}).map(v=>[JSON.stringify([v.target,v.school_year,v.room_id,v.student_key,v.assessment_id]),v]));
+      for(const v of machNgocSync.ledger.values()) {
+        const other=targetLedger.get(JSON.stringify([v.target,v.school_year,v.room_id,v.student_key,v.assessment_id]));
+        if(!other || canonicalJson(v)!==canonicalJson(other)) return {ok:false,status:409,error_code:"RESTORE_SYNC_LEDGER_PROTECTED",error:"Không quay lui sổ điểm đã đồng bộ; cần xử lý riêng."};
+      }
+      const targetOutbox=new Map((targetSync.outbox||[]).map(v=>[v.item_id,v]));
+      for(const v of machNgocSync.outbox.values()) if(!targetOutbox.has(v.item_id)||canonicalJson(v)!==canonicalJson(targetOutbox.get(v.item_id))) return {ok:false,status:409,error_code:"RESTORE_SYNC_OUTBOX_PROTECTED",error:"Không xóa hoặc quay lui gói đồng bộ đang lưu; cần xử lý riêng."};
+    }
+    return {ok:true};
+  }
+
+  _replaceActivityRecords(engine, records, key, prefix, fields, directory, persistMethod) {
+    if (!engine) return;
+    const next = new Map(records.map(record=>{
+      const copy=JSON.parse(JSON.stringify(record));
+      for(const field of fields) copy[field]=new Map(copy[field]);
+      return [copy[key],copy];
+    }));
+    // Write all desired records first, then remove obsolete known activity files.
+    for(const record of next.values()) engine[persistMethod](record);
+    if(directory && fs.existsSync(directory)) {
+      const allowed=new RegExp("^"+prefix+"-[0-9a-f]{12}\\.json$");
+      for(const name of fs.readdirSync(directory)) if(allowed.test(name)&&!next.has(name.slice(0,-5))) {
+        const file=path.join(directory,name);
+        if(!fs.lstatSync(file).isFile()) throw new Error("Unexpected activity record type");
+        fs.unlinkSync(file);
+      }
+    }
+    engine[key==="exam_id"?"exams":"games"]=next;
+  }
+
   _applyPayload(payload, { store, auth, maintenance, exams, games, internetPolicy, machNgocSync, simulateApplyFailure = false }) {
     // 1. Rooms & room configs
     const nextRoomIds = new Set(payload.rooms.map((r) => r.room_id));
@@ -323,13 +419,14 @@ class BackupRestoreManager {
       let room = store.rooms.get(rMeta.room_id);
       if (!room) {
         room = store.createRoom(rMeta.room_id, rMeta.name, rMeta.capacity || 40);
+        // Restored metadata never reactivates a previously issued session token.
+        room.session = {...room.session,session_id:randomId("SES-RESTORED"),active:false,stage:"ket_thuc",ended_at:new Date().toISOString()};
       } else {
         room.name = rMeta.name;
         room.layout.name = rMeta.name;
       }
       room.performance_mode = rMeta.performance_mode || "balanced";
-      room.sessionSeq = rMeta.sessionSeq || room.sessionSeq;
-      if (rMeta.session) room.session = JSON.parse(JSON.stringify(rMeta.session));
+      room.sessionSeq = Math.max(room.sessionSeq, Number(rMeta.sessionSeq)||1);
       store.persistRoomIndex(room);
     }
     if (typeof store.persistRoomsRegistry === "function") {
@@ -348,42 +445,14 @@ class BackupRestoreManager {
       if (typeof auth._persistUsers === "function") auth._persistUsers();
     }
 
-    // Simulated mid-apply failure hook (for deterministic rollback verification in synthetic/test mode)
-    if (simulateApplyFailure && this.datasetKind === "synthetic") {
-      throw Object.assign(new Error("Lỗi giả lập giữa chừng khi đang áp dụng khôi phục (kích hoạt tự động rollback)."), {
-        error_code: "SIMULATED_RESTORE_APPLY_FAILURE"
-      });
-    }
-
     // 3. Maintenance state
     if (maintenance && payload.maintenance) {
       maintenance.importSnapshotState(payload.maintenance, { persist: true });
     }
 
-    // 4. Exams & Games (re-hydrate Map fields cleanly)
-    if (exams && Array.isArray(payload.exams)) {
-      exams.exams = new Map();
-      for (const e of payload.exams) {
-        if (e && e.exam_id) {
-          const copy = JSON.parse(JSON.stringify(e));
-          copy.attempts = new Map(Array.isArray(copy.attempts) ? copy.attempts : []);
-          exams.exams.set(copy.exam_id, copy);
-          if (typeof exams._persistExam === "function") exams._persistExam(copy);
-        }
-      }
-    }
-    if (games && Array.isArray(payload.games)) {
-      games.games = new Map();
-      for (const g of payload.games) {
-        if (g && g.game_id) {
-          const copy = JSON.parse(JSON.stringify(g));
-          copy.players = new Map(Array.isArray(copy.players) ? copy.players : []);
-          copy.teams = new Map(Array.isArray(copy.teams) ? copy.teams : []);
-          games.games.set(copy.game_id, copy);
-          if (typeof games._persistGame === "function") games._persistGame(copy);
-        }
-      }
-    }
+    // 4. Restore exact archived records on memory AND disk.
+    this._replaceActivityRecords(exams,payload.exams,"exam_id","exm",["attempts"],exams?.examsDir,"_persistExam");
+    this._replaceActivityRecords(games,payload.games,"game_id","gam",["players","teams"],games?.gamesDir,"_persistGame");
 
     // 5. Internet Policy & Mạch Ngọc Sync
     if (internetPolicy && payload.internet_policy) {
@@ -392,6 +461,13 @@ class BackupRestoreManager {
     if (machNgocSync && payload.mach_ngoc_sync) {
       machNgocSync.importSnapshotState(payload.mach_ngoc_sync, { persist: true });
     }
+    // Simulated mid-apply failure hook (for deterministic rollback verification in synthetic/test mode)
+    if (simulateApplyFailure && this.datasetKind === "synthetic") {
+      throw Object.assign(new Error("Lỗi giả lập sau khi ghi các mô-đun trong lúc áp dụng khôi phục (kích hoạt tự động rollback)."), {
+        error_code: "SIMULATED_RESTORE_APPLY_FAILURE"
+      });
+    }
+
   }
 
   restoreBackup({
@@ -399,11 +475,12 @@ class BackupRestoreManager {
     backupData = null,
     confirm = false,
     expectedChecksum = null,
+    previewToken = null,
     actorId = "admin",
     simulateApplyFailure = false,
     components
   }) {
-    if (!confirm) {
+    if (confirm !== true) {
       return {
         ok: false,
         status: 400,
@@ -435,6 +512,17 @@ class BackupRestoreManager {
       };
     }
 
+    const preview = this.previews.get(previewToken);
+    if (!preview || preview.backupId !== backup.backup_id || preview.checksum !== backup.checksum_sha256 ||
+        preview.actorId !== actorId || preview.expires < Date.now() || preview.simulateApplyFailure !== (simulateApplyFailure===true) ||
+        preview.liveSha !== sha256Hex(canonicalJson(this.capturePayload(components)))) {
+      return {ok:false,status:409,error_code:"BACKUP_PREVIEW_REQUIRED_OR_STALE",live_state_modified:false,error:"Xem trước lại đúng bản sao lưu và lựa chọn trên dữ liệu hiện tại."};
+    }
+    const guard=this._checkRestoreSafety(backup.payload,components);
+    if(!guard.ok) return guard;
+    this.previews.delete(previewToken);
+    const oldRooms = new Map(components.store.rooms);
+    const oldState = this.capturePayload(components);
     // Automatically capture a durable pre-restore rollback point before ANY mutation
     const rollbackPoint = this.createBackup({
       label: `Điểm hoàn nguyên trước khi khôi phục ${backup.backup_id}`,
@@ -455,7 +543,16 @@ class BackupRestoreManager {
       };
     } catch (err) {
       // Automatic transactional rollback back to pre-restore state
-      this._applyPayload(rollbackPoint.payload, { ...components, simulateApplyFailure: false });
+      try {
+        components.store.rooms = oldRooms;
+        for(const meta of oldState.rooms) {
+          const room = oldRooms.get(meta.room_id);
+          if(room) {room.session = meta.session; room.sessionSeq=meta.sessionSeq;}
+        }
+        this._applyPayload(rollbackPoint.payload, { ...components, simulateApplyFailure: false });
+      } catch(rollbackErr) {
+        return {ok:false,status:500,error_code:"RESTORE_ROLLBACK_FAILED",rolled_back:false,rollback_backup_id:rollbackPoint.backup_id,error:"Khôi phục lỗi; tự hoàn nguyên chưa thành công. Giữ bản sao lưu, cần kiểm tra lưu trữ."};
+      }
       return {
         ok: false,
         status: 500,
@@ -467,7 +564,7 @@ class BackupRestoreManager {
     }
   }
 
-  rollbackToSnapshot({ rollbackBackupId = null, confirm = false, actorId = "admin", components }) {
+  rollbackToSnapshot({ rollbackBackupId = null, confirm = false, expectedChecksum = null, previewToken = null, actorId = "admin", components }) {
     const targetId = rollbackBackupId || this.lastRollbackId;
     if (!targetId) {
       return { ok: false, status: 404, error_code: "NO_ROLLBACK_POINT", error: "Chưa có điểm hoàn nguyên nào." };
@@ -477,7 +574,8 @@ class BackupRestoreManager {
     return this.restoreBackup({
       backupId: targetId,
       confirm,
-      expectedChecksum: resolved.backup.checksum_sha256,
+      expectedChecksum,
+      previewToken,
       actorId,
       components
     });
