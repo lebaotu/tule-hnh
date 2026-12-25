@@ -27,3 +27,10 @@ Mở trực tiếp `index.html` bằng trình duyệt, hoặc phục vụ thư m
 
 1. Duyệt nhận diện “Mạch tiết học” navy–teal và ba màn exemplar này trước khi nhân rộng 10 module.
 2. Xác nhận bố trí vật lý thật của phòng (số dãy, lối đi, bàn GV, bảng/máy chiếu, cửa) để thay bố trí tham chiếu.
+
+## Cập nhật exemplar v2 (thầy duyệt 25/12/2026)
+
+- Logo trường thật ở góc trái kèm đúng hai dòng trường; Baloo 2 toàn giao diện.
+- Ngăn trái 01–10 dáng lá nhà mình; nút/tab/đáp án chọn gradient nhấn phủ góc dưới phải, mặt bóng, vệt sáng 2,8 giây, nhấn lún lò xo; không Glass Liquid, nền đặc nhẹ.
+- Chủ đề Ubuntu cam · Fluent xanh dương · Lá non xanh lá; nền Giấy ô li · Thước kẻ · Viễn thông; sáng/tối/tự động bằng biểu tượng tròn, avatar ngoài cùng; nền tối hạ bão hòa, không sặc sỡ.
+- Giữ nguyên bản đồ 5 dãy × 8, dòng tiết 6 chặng, ACK/offline/thu hồi, giờ Hub, lưu nháp, điểm chờ duyệt và lý do khóa nút; vẫn mô phỏng, chưa nối API/OS thật.
