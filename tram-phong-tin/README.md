@@ -63,3 +63,6 @@ npm run probe:veyon
 | Thử tải 40 client (`loadtest-40.js`, `loadtest-40-large.js`) | **40 client MÔ PHỎNG** trên loopback `127.0.0.1` | Đã đo 80 MB tải + 40 MB nộp `fsync` qua HTTPS TLS + dự báo băng thông 100 Mbps / 1 Gbps; chưa đo trên switch vật lý phòng Tin. |
 | Bộ cài thử Windows 10/11 64-bit & chiếu VNC 2 máy (`windows/`) | **CHƯA KIỂM trên Windows thật** | Đã chuẩn bị bộ cài/gỡ sạch PowerShell và kịch bản [`windows/TEST-2-WINDOWS-PC.md`](./windows/TEST-2-WINDOWS-PC.md) để D nghiệm thu trên 2 máy Windows cô lập. |
 
+
+### Cập nhật D — M3 chốt 5 lỗi biên (25/12)
+Hợp đồng M3 bổ sung số thứ tự nháp nghiêm ngặt, deadline Hub và round/phase/id bắt buộc cho câu trả lời trò chơi. Kết thúc hoặc đổi tiết cũng đóng thi và trò chơi. Không sử dụng `response_ms` client để tính điểm; không coi thời gian lưu cục bộ là chứng minh nộp trước hạn. Xem [báo cáo D](evidence/d-m3-final/README.md) và [hợp đồng UI](UI-HANDOVER-FOR-M.md). Giữ OS thật tắt đến khi nghiệm thu Windows.

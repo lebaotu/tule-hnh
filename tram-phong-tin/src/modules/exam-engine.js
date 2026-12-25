@@ -327,11 +327,21 @@ class ExamEngine {
       return { ok: false, status: 409, error_code: "EXAM_ALREADY_FINALIZED", error: "Bài thi đã nộp/chốt, không thể lưu nháp thêm." };
     }
     const clock = this.computeClock(exam);
-    if (exam.status !== "active" || clock.grace_expired) {
-      return { ok: false, status: 409, error_code: "EXAM_TIME_EXPIRED", error: "Đã hết giờ làm bài (bao gồm thời gian ân hạn)." };
+    if (exam.status !== "active" || clock.time_expired) {
+      return { ok: false, status: 409, error_code: "EXAM_TIME_EXPIRED", error: "Đã hết giờ làm bài; không thể ghi đè bản nháp đã lưu trên Hub." };
     }
 
-    const incomingSeq = typeof draftSeq === "number" ? draftSeq : attempt.draft_seq + 1;
+    const incomingSeq = draftSeq;
+    if (!Number.isSafeInteger(incomingSeq) || incomingSeq < 1) {
+      return { ok: false, status: 400, error_code: "INVALID_DRAFT_SEQ", error: "draft_seq phải là số nguyên dương." };
+    }
+    const nextAnswers = answers && typeof answers === "object" && !Array.isArray(answers) ? { ...answers } : {};
+    if (incomingSeq === attempt.draft_seq) {
+      if (canonicalJson(nextAnswers) !== canonicalJson(attempt.draft_answers)) {
+        return { ok: false, status: 409, error_code: "EXAM_DRAFT_SEQ_CONFLICT", error: "Bản nháp cùng số thứ tự nhưng khác nội dung; không ghi đè." };
+      }
+      return { ok: true, status: 200, deduplicated: true, draft_seq: attempt.draft_seq, clock };
+    }
     if (incomingSeq < attempt.draft_seq) {
       return {
         ok: true,
@@ -343,8 +353,9 @@ class ExamEngine {
     }
 
     attempt.draft_seq = incomingSeq;
-    attempt.draft_answers = answers && typeof answers === "object" ? { ...answers } : {};
-    attempt.draft_saved_at = savedLocallyAt || clock.server_now;
+    attempt.draft_answers = nextAnswers;
+    attempt.draft_saved_at = clock.server_now;
+    attempt.draft_client_timestamp = savedLocallyAt || null;
     this._persistExam(exam);
 
     return {
@@ -483,7 +494,8 @@ class ExamEngine {
     clientSubmissionId,
     answers = {},
     savedLocallyAt = null,
-    offlineRetryCount = 0
+    offlineRetryCount = 0,
+    allowNewSubmission = true
   }) {
     const exam = this.getExam(roomId, examId);
     if (!exam) return { ok: false, status: 404, error_code: "EXAM_NOT_FOUND", error: "Không tìm thấy phiên kiểm tra." };
@@ -516,6 +528,9 @@ class ExamEngine {
       };
     }
 
+    if (!allowNewSubmission) {
+      return { ok: false, status: 409, error_code: "M3_SESSION_INACTIVE", error: "Tiết học đã kết thúc; chỉ có thể tra biên nhận nộp trước đó." };
+    }
     if (attempt.status !== "in_progress") {
       return {
         ok: false,
@@ -531,21 +546,18 @@ class ExamEngine {
       return { ok: false, status: 409, error_code: "EXAM_CLOSED", error: "Phiên thi đã đóng, không nhận bài nộp mới." };
     }
 
-    const savedMs = savedLocallyAt ? Date.parse(savedLocallyAt) : nowMs;
-    const endsMs = Date.parse(exam.ends_at);
     let timingStatus = "on_time";
+    if (clock.grace_expired) {
+      return {
+        ok: false, status: 409, error_code: "EXAM_DEADLINE_PASSED",
+        error: "Đã quá thời gian nộp bài (vượt qua thời gian ân hạn)."
+      };
+    }
     if (clock.time_expired) {
-      const savedBeforeEnd = !Number.isNaN(savedMs) && savedMs <= endsMs;
-      if (!clock.grace_expired || savedBeforeEnd) {
-        timingStatus = savedBeforeEnd ? "offline_saved_before_deadline" : "grace_window";
-      } else {
-        return {
-          ok: false,
-          status: 409,
-          error_code: "EXAM_DEADLINE_PASSED",
-          error: "Đã quá thời gian nộp bài (vượt qua thời gian ân hạn)."
-        };
-      }
+      // Client time is advisory; only an immutable Hub-received draft is verifiable.
+      const knownDraft = attempt.draft_saved_at && Date.parse(attempt.draft_saved_at) <= Date.parse(exam.ends_at)
+        && sha256Hex(canonicalJson(this._mapStudentAnswersToCanonical(exam, attempt, attempt.draft_answers))) === answersSha;
+      timingStatus = knownDraft ? "grace_verified_hub_draft" : "grace_unverified_teacher_review";
     }
 
     const grading = this._gradeAttemptDeterministic(exam, attempt, canonicalAnswers);
@@ -595,6 +607,7 @@ class ExamEngine {
     const exam = this.getExam(roomId, examId);
     if (!exam) return { ok: false, status: 404, error_code: "EXAM_NOT_FOUND", error: "Không tìm thấy phiên kiểm tra." };
 
+    if (exam.status === "closed") return { ok: true, status: 200, exam: this.summarizeExamForTeacher(exam), auto_finalized_devices: [] };
     const nowIso = new Date().toISOString();
     exam.status = "closed";
     exam.closed_at = nowIso;

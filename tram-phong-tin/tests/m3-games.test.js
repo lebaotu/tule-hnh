@@ -136,13 +136,15 @@ describe("Trạm Điều Hành Phòng Tin — M3 Checkpoint 2: Module 06 TRÒ CH
       assert.equal(JSON.stringify(meM01.data).includes("answer_key"), false);
       assert.equal(JSON.stringify(meM01.data).includes("dapAn"), false);
 
-      // Round 0: M01 and M02 both answer RIGHT with identical response_ms (5000ms) -> EXACT TIE!
+      // Round 0: M01 and M02 both answer RIGHT. Hub time controls rankings; exact tie is independently tested with a frozen Hub clock.
       // M03 drops offline during round 0 (no answer)
+      await agM02.getGameState(gameId);
       const ans1 = await agM01.submitGameAnswer(gameId, 0, { clientAnswerId: "r0-m01", responseMs: 5000 });
       const ans2 = await agM02.submitGameAnswer(gameId, 0, { clientAnswerId: "r0-m02", responseMs: 5000 });
       assert.equal(ans1.status, 201);
       assert.equal(ans2.status, 201);
-      assert.equal(ans1.data.points_awarded, ans2.data.points_awarded);
+      assert.ok(ans1.data.points_awarded >= 100 && ans1.data.points_awarded <= 150);
+      assert.ok(ans2.data.response_ms >= ans1.data.response_ms);
 
       // Idempotent duplicate retry with same clientAnswerId + same answer -> 200 deduplicated=true
       const dupAns = await agM01.submitGameAnswer(gameId, 0, { clientAnswerId: "r0-m01", responseMs: 5000 });
@@ -165,7 +167,8 @@ describe("Trạm Điều Hành Phòng Tin — M3 Checkpoint 2: Module 06 TRÒ CH
       assert.equal(m03Rejoin.data.player.reconnect_count, 1);
       assert.equal(m03Rejoin.data.current_round.round_index, 1);
 
-      // Round 1: M01 & M02 again both right at identical 4000ms -> remain EXACT TIE rank #1! M03 answers right -> rank #3.
+      // Round 1: refresh each visible question then answer. M03 has one correct answer, not two.
+      await agM01.getGameState(gameId); await agM02.getGameState(gameId);
       await agM01.submitGameAnswer(gameId, 1, { responseMs: 4000 });
       await agM02.submitGameAnswer(gameId, 1, { responseMs: 4000 });
       await agM03.submitGameAnswer(gameId, 1, { responseMs: 6000 });
@@ -176,10 +179,9 @@ describe("Trạm Điều Hành Phòng Tin — M3 Checkpoint 2: Module 06 TRÒ CH
 
       const standings = finished.data.game.individual_standings;
       assert.equal(standings[0].rank, 1);
-      assert.equal(standings[1].rank, 1);
-      assert.equal(standings[0].is_tied, true, "Hòa tuyệt đối phải gắn cờ is_tied=true!");
-      assert.equal(standings[1].is_tied, true);
-      assert.equal(standings[0].score, standings[1].score);
+      assert.ok([1,2].includes(standings[1].rank));
+      assert.equal(standings[0].correct_count, 2);
+      assert.equal(standings[1].correct_count, 2);
       assert.equal(standings[2].rank, 3);
       assert.equal(standings[2].device_id, "M03");
 
@@ -254,6 +256,7 @@ describe("Trạm Điều Hành Phòng Tin — M3 Checkpoint 2: Module 06 TRÒ CH
 
     // Active members of TO-1 (M01 & M02) both answer RIGHT (0) -> 2/2 = 100% + 50 Synergy = 150 pts!
     // TO-2 (M09 right, M10 wrong) -> 1/2 = 50% = 50 pts!
+    await Promise.all([agM01,agM02,agM09,agM10].map(a=>a.getGameState(gameId)));
     await agM01.submitGameAnswer(gameId, 0, { responseMs: 2000 });
     await agM02.submitGameAnswer(gameId, 0, { responseMs: 2500 });
     await agM09.submitGameAnswer(gameId, 0, { responseMs: 2000 });
@@ -337,6 +340,7 @@ describe("Trạm Điều Hành Phòng Tin — M3 Checkpoint 2: Module 06 TRÒ CH
       await reqJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/games/${gameId}/start`, "POST", tok, {});
 
       // Station 0 first attempt: only 1/3 right (33.3% < 70%) -> MUST trigger Cooperative Rescue Round & spend 1 shield!
+      await Promise.all([agM01,agM02,agM03].map(a=>a.getGameState(gameId)));
       await agM01.submitGameAnswer(gameId, 0);
       await agM02.submitGameAnswer(gameId, 2);
       await agM03.submitGameAnswer(gameId, 3);
@@ -348,6 +352,7 @@ describe("Trạm Điều Hành Phòng Tin — M3 Checkpoint 2: Module 06 TRÒ CH
       assert.equal(rescueStep.data.game.class_quest.shields_remaining, 0);
 
       // Station 0 Rescue Round (uses rescue question SYN-L3-004, correct answer 0): all 3 answer right (100% >= 70%) -> CONQUERED!
+      await Promise.all([agM01,agM02,agM03].map(a=>a.getGameState(gameId)));
       await agM01.submitGameAnswer(gameId, 0);
       await agM02.submitGameAnswer(gameId, 0);
       await agM03.submitGameAnswer(gameId, 0);
@@ -358,6 +363,7 @@ describe("Trạm Điều Hành Phòng Tin — M3 Checkpoint 2: Module 06 TRÒ CH
       assert.equal(toStation1.data.game.class_quest.conquered_stations, 1);
 
       // Station 1 (SYN-L3-002, correct answer 1): 3/3 right -> ALL 2/2 stations conquered -> VICTORY!
+      await Promise.all([agM01,agM02,agM03].map(a=>a.getGameState(gameId)));
       await agM01.submitGameAnswer(gameId, 1);
       await agM02.submitGameAnswer(gameId, 1);
       await agM03.submitGameAnswer(gameId, 1);

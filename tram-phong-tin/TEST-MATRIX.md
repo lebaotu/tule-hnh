@@ -128,3 +128,14 @@ Chi tiết tại [`evidence/veyon-probe-evidence.json`](./evidence/veyon-probe-e
 3. **Chưa đo thực tế trên switch & dây mạng vật lý của phòng Tin** (con số băng thông 100 Mbps / 1 Gbps mới là dự báo từ thử tải loopback TLS).
 4. **Giao diện hiện tại vẫn là bản tạm đủ dùng** để kiểm chức năng; thiết kế đồ họa chính thức thuộc quyền chủ trì của M ([`UI-HANDOVER-FOR-M.md`](./UI-HANDOVER-FOR-M.md)).
 
+
+## 3. Rà soát độc lập D M3 (25/12)
+
+Giữ kết quả checkpoint An ở trên làm bằng chứng lịch sử. Bộ kiểm mới bổ sung `tests/m3-boundary.test.js` vào portable suite; phép thử hòa tuyệt đối từ đồng hồ Hub cố định chuyển sang ca D-M3-03 (không còn giả lập giờ phản hồi do client khai). Các ca:
+- D-M3-01: thứ tự nháp; retry giống nội dung; xung đột cùng seq; giá trị seq không hợp lệ; hết giờ không ghi đè.
+- D-M3-02: đồng hồ sau restart; thời gian cục bộ không đáng tin; chỉ trong ân hạn có thể nhận chưa xác thực và chờ GV duyệt; quá hạn từ chối.
+- D-M3-03: thời gian Hub, hòa chính xác, hết vòng, retry và replay qua vòng mới/sau restart.
+- D-M3-04: replay qua phase cứu trợ cùng số vòng.
+- D-M3-05: HTTPS kết thúc/đổi tiết, đóng thi/game, giữ bài và không nhận tác vụ tiết cũ; cổng OS vẫn tắt.
+
+Xem kết quả và giới hạn tại [evidence/d-m3-final/README.md](evidence/d-m3-final/README.md).

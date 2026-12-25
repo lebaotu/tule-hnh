@@ -465,6 +465,7 @@
     }
   };
 
+  const m3Text = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   async function refreshM3Panels() {
     if (!state.token) return;
     const [exRes, gmRes] = await Promise.all([
@@ -479,7 +480,7 @@
       } else {
         exBox.innerHTML = list.slice(0, 5).map((e) => `
           <div class="list-item">
-            <strong>${e.title}</strong> [${e.status}] · Mã vào: <code>${e.exam_code}</code><br>
+            <strong>${m3Text(e.title)}</strong> [${m3Text(e.status)}] · Mã vào: <code>${m3Text(e.exam_code)}</code><br>
             <span class="muted">Vào: ${e.summary.joined_count}/${e.summary.target_count} · Nộp: ${e.summary.submitted_count} · Duyệt: ${e.summary.approved_count} · Tín hiệu tham khảo: ${e.summary.total_advisory_signals} · Còn: ${Math.ceil((e.clock.remaining_ms || 0) / 1000)}s</span>
           </div>
         `).join("");
@@ -499,10 +500,10 @@
               : ` · Người chơi: ${g.joined_count}`;
           return `
             <div class="list-item">
-              <strong>${g.title}</strong> [${g.status}] · Vòng ${g.current_round_index + 1}/${g.total_rounds}${extra}
+              <strong>${m3Text(g.title)}</strong> [${m3Text(g.status)}] · Vòng ${g.current_round_index + 1}/${g.total_rounds}${extra}
               <div style="margin-top:4px;display:flex;gap:6px">
-                ${g.status === "lobby" ? `<button type="button" class="btn-chip" data-gstart="${g.game_id}">Bắt đầu</button>` : ""}
-                ${g.status === "running" ? `<button type="button" class="btn-chip" data-gnext="${g.game_id}">Vòng kế</button><button type="button" class="btn-chip" data-gfin="${g.game_id}">Kết thúc</button>` : ""}
+                ${g.status === "lobby" ? `<button type="button" class="btn-chip" data-gstart="${m3Text(g.game_id)}">Bắt đầu</button>` : ""}
+                ${g.status === "running" ? `<button type="button" class="btn-chip" data-gnext="${m3Text(g.game_id)}">Vòng kế</button><button type="button" class="btn-chip" data-gfin="${m3Text(g.game_id)}">Kết thúc</button>` : ""}
               </div>
             </div>
           `;

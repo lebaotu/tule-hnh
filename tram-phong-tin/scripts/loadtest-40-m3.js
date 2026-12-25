@@ -259,7 +259,7 @@ async function main() {
           timed(
             () => httpsJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/games/${gid}/answer`, "POST", s.token, {
               answer: s.idx <= 32 ? 0 : 2, // 80% accuracy (>= 70%)
-              response_ms: 1500 + s.idx * 50
+              round_index: 0, phase: "active", client_answer_id: `r0-${mode}-${s.idx}`
             }, tlsConfig.caCertPem, keepAliveAgent),
             gameAnswerMs[mode]
           )
@@ -273,7 +273,7 @@ async function main() {
           timed(
             () => httpsJson(`${info.url}/api/v1/rooms/ROOM-DEMO-01/games/${gid}/answer`, "POST", s.token, {
               answer: s.idx <= 34 ? 1 : 3, // 85% accuracy (>= 70%)
-              response_ms: 1400 + s.idx * 40
+              round_index: 1, phase: "active", client_answer_id: `r1-${mode}-${s.idx}`
             }, tlsConfig.caCertPem, keepAliveAgent),
             gameAnswerMs[mode]
           )

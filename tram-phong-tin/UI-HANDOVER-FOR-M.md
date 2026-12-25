@@ -45,3 +45,11 @@ M thiết kế 3 trải nghiệm trực quan khác biệt rõ ràng (không sao 
 1. **`individual_race` (Đấu cá nhân — Đường Đua Tốc Độ):** Bảng xếp hạng cá nhân (`individual_standings[]`), huy hiệu chuỗi đúng (`streak`), nhãn đồng hạng minh bạch (`is_tied`, `tie_broken_by`).
 2. **`team_coop` (Đội hợp tác — Tiếp Sức Đồng Đội):** Thẻ theo tổ (`team_standings[]`, `TO-1`..`TO-5`), chỉ báo thưởng đồng thuận (`synergy_unlocked`), hiển thị rõ thành viên đang hoạt động / tạm mất mạng (`offline_excluded`) để học sinh thấy sự công bằng khi rớt dây mạng.
 3. **`class_quest` (Cả lớp cùng chinh phục — Cả Lớp Vượt Trạm):** Thanh tiến độ trạm (`conquered_stations / total_stations`), thanh khiên bảo vệ (`shields_remaining`), màn chuyển trạng thái **Vòng Cứu Trợ (`rescue_active`)**, và kết quả tập thể (`victory` | `partial_victory` | `needs_review`).
+
+### Hợp đồng mới sau rà soát D M3 (25/12)
+
+- HS thi: hiển thị giờ Hub; đến giờ thì ngừng sửa. Trong ân hạn chỉ bản nháp Hub xác thực trùng nội dung mới có nhãn xác thực; bản chưa xác thực có nhãn chờ GV xem, không kết luận gian lận. Sau ân hạn không nhận nộp mới; bản cục bộ vẫn còn để GV hỗ trợ.
+- Bản nháp có số thứ tự nguyên dương. Cùng số + cùng nội dung là xác nhận lặp; cùng số + nội dung khác trả 409 và không ghi đè. Màn hình cần báo xung đột, không xóa bản cục bộ.
+- Trò chơi: render câu hỏi từ `GET /games/:id/me`; gửi `round_index`, `phase`, `client_answer_id` ổn định của chính câu đang hiện. Không tự chuyển lượt khi đáp án cũ gửi lại. Điểm tốc độ và hòa tính bởi Hub, không tin thời gian phía HS; hết giờ chặn câu trả lời mới. Đổi sang vòng cứu trợ cũng là đổi phase.
+- Kết thúc/đổi tiết: chốt bài từ bản nháp Hub, dừng trò chơi; không tác vụ mới ở tiết cũ. GV vẫn xem/xuất lịch sử. Không mở cổng điều khiển OS thật.
+- M3 hiện có API phía HS và panel GV tạm; chưa phải giao diện làm bài/điều hành hoàn chỉnh. M thiết kế màn hình thật, D/An nối API và nghiệm thu, không thêm nút giả.
