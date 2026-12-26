@@ -1,7 +1,7 @@
 /* COSPUTER — dữ liệu nút tri thức (giai đoạn 4: sâu hết 59/59 nút, 10/10 miền)
    Mỗi nút: code, title, grades, goal, model (miền sâu), scenario,
    predict {q, options, answer, explain}, misconception {wrong, right}, links.
-   status: "sau" = mô hình sâu đã thi công. Giai đoạn 4: 59/59 nút đều sâu, 0 khung xương. */
+   status: "sau" = mô hình sâu đã thi công. Giai đoạn 4: 59/59 nút đều sâu trọn vẹn. */
 window.COS_DATA = {
 domains: [
  {id:1, name:"Điện và mạch", tag:"Nơi mọi cú nhấp chuột bắt đầu", color:"#f59e0b", status:"sau",
