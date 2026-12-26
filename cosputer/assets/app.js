@@ -1,4 +1,4 @@
-/* COSPUTER — vỏ ứng dụng giai đoạn 2 (offline file://, không fetch) */
+/* COSPUTER — vỏ ứng dụng giai đoạn 3 (offline file://, không fetch) */
 (function(){
 "use strict";
 var DATA=window.COS_DATA, MODELS=window.COS_MODELS;
@@ -385,7 +385,7 @@ function viewRoot(){
   var doneCount=Object.keys(progress.done).length;
   head.innerHTML="<h2 class='sec'>Bản đồ 10 miền</h2>"+
     "<p class='secsub long'>Mỗi miền là một vùng của vũ trụ máy tính, mỗi nút có địa chỉ riêng để mở thẳng bài cần dạy. "+
-    "Ba miền Dữ liệu, Phần cứng, Hệ điều hành đã có mô hình sâu; các miền còn lại là khung xương rõ trạng thái, sẽ làm sâu dần.</p>";
+    "Tám miền đã có mô hình sâu; Phòng thí nghiệm và Kho tri thức còn là khung xương rõ trạng thái, sẽ làm sâu dần.</p>";
   mainEl.appendChild(head);
   mainEl.appendChild(searchToolbar());
   var prog=h("section");

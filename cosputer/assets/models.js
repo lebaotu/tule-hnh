@@ -1243,5 +1243,465 @@ M.screentime=function(el){
 };
 
 
+/* ---------- Giai đoạn 3: Điện và mạch (1.x) + Phần mềm (5.x) + AI (8.x) ---------- */
+function labShell(el,intro){
+  var stage=h("div","stage"); var view=h("div"); var note=notice("","");
+  stage.appendChild(h("p",null,intro)); stage.appendChild(view);
+  var ctl=h("div","controls");
+  el.appendChild(stage); el.appendChild(ctl); el.appendChild(note);
+  return {stage:stage,view:view,ctl:ctl,note:note,
+    say:function(msg,cls){ note.className="notice "+(cls||""); note.innerHTML=msg; }};
+}
+function toggleBtn(ctl,label,initial,onChange){
+  var state=initial;
+  var b=h("button","btn",label+": "+(state?"Bật":"Tắt"));
+  b.addEventListener("click",function(){ state=!state;
+    b.textContent=label+": "+(state?"Bật":"Tắt"); onChange(state); });
+  ctl.appendChild(b); return b;
+}
+
+/* 1.1 Nguồn điện */
+M.power=function(el){
+  var mains=true,battery=true,load=40;
+  var L=labShell(el,"<b>Bật/tắt điện lưới và pin</b>, kéo mức tải. Máy nào còn chạy khi rút phích?");
+  var st=stats([["—","Máy tính để bàn"],["—","Máy tính xách tay"],["—","Bộ nguồn"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    var desktop=mains, laptop=mains||battery;
+    L.view.innerHTML=""; L.view.appendChild(flowBox([
+      ["Điện lưới 220V",mains?"đang cấp":"đã rút",mains?"ok":"bad"],
+      ["Bộ nguồn","đổi thành điện áp thấp an toàn",mains?"ok":"warn"],
+      ["Linh kiện","CPU · RAM · ổ cứng",desktop||laptop?"ok":"bad"],
+      ["Pin",battery?"dự phòng sẵn sàng":"đã cạn/hỏng",battery?"ok":"bad"]]));
+    st.set(0,desktop?"Chạy":"Tắt ngay"); st.set(1,laptop?(mains?"Chạy bằng điện lưới":"Chạy bằng pin"):"Tắt");
+    st.set(2,mains?"Đang biến đổi điện":"Không có điện vào");
+    L.say(!mains&&battery?"Rút phích: máy để bàn tắt ngay, nhưng máy xách tay <b>chuyển sang pin</b> nên vẫn chạy. Bộ nguồn biến điện lưới 220V thành điện áp thấp an toàn cho linh kiện.":
+      !mains&&!battery?"<b>Mất cả điện lưới lẫn pin:</b> mọi máy đều tắt. Việc chưa lưu trong RAM sẽ mất — lí do phải lưu bài thường xuyên.":
+      "Điện lưới qua <b>bộ nguồn</b> được biến đổi thành các mức điện áp thấp, ổn định để nuôi linh kiện. Tải càng cao, bộ nguồn càng phải cấp nhiều điện.","good");
+  }
+  toggleBtn(L.ctl,"Điện lưới",true,function(v){mains=v;render();});
+  toggleBtn(L.ctl,"Pin dự phòng",true,function(v){battery=v;render();});
+  var s=slider("Mức tải của máy",10,100,40,10,"%");
+  s.input.addEventListener("input",function(){load=+s.input.value;render();});
+  L.ctl.appendChild(s.wrap); render();
+};
+
+/* 1.2 Công tắc và mạch kín */
+M.circuit=function(el){
+  var sw1=true,sw2=false,broken=false;
+  var L=labShell(el,"<b>Đóng/mở hai công tắc</b> và thử làm đứt dây. Khi nào đèn sáng?");
+  var st=stats([["—","Mạch điện"],["—","Bóng đèn"],["—","Dòng điện"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    var closed=sw1&&sw2&&!broken;
+    L.view.innerHTML=""; L.view.appendChild(flowBox([
+      ["Pin / nguồn","cấp điện","ok"],
+      ["Công tắc 1",sw1?"đóng":"mở",sw1?"ok":"bad"],
+      ["Công tắc 2",sw2?"đóng":"mở",sw2?"ok":"bad"],
+      ["Dây dẫn",broken?"bị đứt":"nguyên vẹn",broken?"bad":"ok"],
+      ["Bóng đèn",closed?"SÁNG":"tắt",closed?"ok":"warn"]]));
+    st.set(0,closed?"Kín":"Hở"); st.set(1,closed?"Sáng":"Tắt"); st.set(2,closed?"Đang chạy vòng kín":"Không chạy");
+    L.say(closed?"<b>Mạch kín hoàn chỉnh:</b> dòng điện chạy một vòng từ nguồn qua công tắc, dây dẫn, bóng đèn rồi trở về nguồn.":
+      "Mạch đang <b>hở</b> ở "+(!sw1?"công tắc 1":!sw2?"công tắc 2":"chỗ dây đứt")+". Chỉ một chỗ hở cũng làm dòng điện dừng hẳn — sửa đúng chỗ đó đèn mới sáng.",
+      closed?"good":"warn");
+  }
+  toggleBtn(L.ctl,"Công tắc 1",true,function(v){sw1=v;render();});
+  toggleBtn(L.ctl,"Công tắc 2",false,function(v){sw2=v;render();});
+  toggleBtn(L.ctl,"Dây dẫn nguyên vẹn",true,function(v){broken=!v;render();});
+  render();
+};
+
+/* 1.3 Transistor */
+M.transistor=function(el){
+  var gate=false,size=45;
+  var L=labShell(el,"<b>Bật điện áp cổng</b> để mở transistor, rồi kéo kích thước chip. Một chip chứa bao nhiêu công tắc?");
+  var st=stats([["—","Transistor"],["—","Kích thước tiến trình"],["—","Số transistor ước tính"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    var count=Math.round(28*Math.pow(45/size,2)*10)/10;
+    L.view.innerHTML=""; L.view.appendChild(flowBox([
+      ["Cực cổng",gate?"có điện áp: MỞ":"không điện áp: ĐÓNG",gate?"ok":"bad"],
+      ["Kênh dẫn",gate?"dòng điện đi qua = 1":"chặn dòng = 0",gate?"ok":"warn"],
+      ["Con chip",size+" nm, hàng tỉ công tắc","ok"]]));
+    st.set(0,gate?"Mở (1)":"Đóng (0)"); st.set(1,size+" nm"); st.set(2,count+" tỉ");
+    L.say("Transistor là <b>công tắc điện tử không có bộ phận chuyển động</b>: điện áp ở cực cổng quyết định dòng điện qua hay bị chặn. Tiến trình càng nhỏ ("+size+" nm), càng nhét được nhiều transistor — khoảng <b>"+count+" tỉ</b> trên một chip hiện đại, bật/tắt hàng tỉ lần mỗi giây.","good");
+  }
+  toggleBtn(L.ctl,"Điện áp cổng",false,function(v){gate=v;render();});
+  var s=slider("Kích thước tiến trình",3,90,45,1,"nm");
+  s.input.addEventListener("input",function(){size=+s.input.value;render();});
+  L.ctl.appendChild(s.wrap); render();
+};
+
+/* 1.4 Cổng logic */
+M.logic=function(el){
+  var A=true,B=false,gate=0;
+  var gates=["VÀ (AND)","HOẶC (OR)","KHÔNG (NOT)","KHÁC (XOR)"];
+  var L=labShell(el,"<b>Chọn cổng logic và bật/tắt hai đầu vào A, B.</b> Máy tính ra quyết định đúng/sai thế nào?");
+  var st=stats([["—","Đầu vào A"],["—","Đầu vào B"],["—","Đầu ra"]]);
+  L.stage.appendChild(st.el);
+  function out(){ return gate===0?(A&&B):gate===1?(A||B):gate===2?!A:(A!==B); }
+  function render(){
+    var o=out();
+    L.view.innerHTML=""; L.view.appendChild(flowBox([
+      ["A",A?"1 (đúng)":"0 (sai)",A?"ok":"warn"],
+      ["Cổng "+gates[gate],"quy tắc quyết định","ok"],
+      ["B",gate===2?"không dùng":(B?"1 (đúng)":"0 (sai)"),B?"ok":"warn"],
+      ["Đầu ra",o?"1 (đúng)":"0 (sai)",o?"ok":"bad"]]));
+    st.set(0,A?"1":"0"); st.set(1,B?"1":"0"); st.set(2,o?"1":"0");
+    var rule=["VÀ chỉ đúng khi cả hai cùng đúng.","HOẶC đúng khi ít nhất một đầu đúng.","KHÔNG đảo ngược: đúng thành sai, sai thành đúng.","KHÁC đúng khi hai đầu khác nhau."][gate];
+    L.say("<b>"+rule+"</b> Ghép hàng tỉ cổng như vậy, máy tính cộng số, so sánh và ra mọi quyết định.",o?"good":"warn");
+  }
+  L.ctl.appendChild(seg(gates,function(i){gate=i;render();}));
+  toggleBtn(L.ctl,"Đầu vào A",true,function(v){A=v;render();});
+  toggleBtn(L.ctl,"Đầu vào B",false,function(v){B=v;render();});
+  render();
+};
+
+/* 1.5 Pin và an toàn điện */
+M.battery=function(el){
+  var charge=70,wet=false,swollen=false;
+  var L=labShell(el,"<b>Kéo mức pin</b> và thử các tình huống nguy hiểm. Khi nào phải dừng lại và báo người lớn?");
+  var st=stats([["70%","Mức pin"],["—","Trạng thái"],["—","Việc cần làm"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    var danger=wet||swollen;
+    L.view.innerHTML=""; L.view.appendChild(flowBox([
+      ["Pin",charge+"%",charge>20?"ok":"warn"],
+      ["Tay / phích cắm",wet?"TAY ƯỚT":"khô ráo",wet?"bad":"ok"],
+      ["Vỏ pin",swollen?"PHỒNG, nóng":"bình thường",swollen?"bad":"ok"]]));
+    st.set(0,charge+"%"); st.set(1,danger?"NGUY HIỂM":"An toàn");
+    st.set(2,danger?"Dừng ngay, báo người lớn":charge<=20?"Sạc pin":"Dùng bình thường");
+    L.say(wet?"<b>Tay ướt chạm điện là nguy hiểm:</b> nước dẫn điện vào cơ thể. Lau khô tay, đứng chỗ khô rồi mới cắm/rút phích.":
+      swollen?"<b>Pin phồng là dấu hiệu hỏng nguy hiểm:</b> ngừng dùng, không tự tháo, báo ngay thầy cô/bố mẹ để xử lí đúng cách.":
+      charge<=20?"Pin yếu dần theo thời gian dùng. Sạc bằng bộ sạc đúng loại, không vừa sạc vừa chơi game nặng làm máy nóng.":
+      "Điện an toàn khi thiết bị nguyên vẹn, tay khô và dùng đúng bộ sạc. Không tự mở thiết bị điện.","good");
+    if(danger)L.note.className="notice bad";
+  }
+  var s=slider("Mức pin",0,100,70,5,"%");
+  s.input.addEventListener("input",function(){charge=+s.input.value;render();});
+  L.ctl.appendChild(s.wrap);
+  toggleBtn(L.ctl,"Tay khô ráo",true,function(v){wet=!v;render();});
+  toggleBtn(L.ctl,"Vỏ pin bình thường",true,function(v){swollen=!v;render();});
+  render();
+};
+
+/* 1.6 Tản nhiệt */
+M.thermal=function(el){
+  var load=50,fan=true,dust=false;
+  var L=labShell(el,"<b>Kéo mức tải, tắt quạt, thêm bụi bẩn.</b> Vì sao máy nóng thì chậm lại?");
+  var st=stats([["—","Nhiệt độ chip"],["—","Hiệu năng"],["—","Quạt"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    var temp=Math.round(38+load*0.55-(fan?14:0)+(dust?12:0));
+    var throttle=temp>=90;
+    L.view.innerHTML=""; L.view.appendChild(flowBox([
+      ["Chip","tải "+load+"%",load>75?"warn":"ok"],
+      ["Tản nhiệt + quạt",fan?(dust?"quay nhưng bám bụi":"quay, thổi hơi nóng ra"):"ĐÃ TẮT",fan&&!dust?"ok":"bad"],
+      ["Nhiệt độ",temp+"°C",throttle?"bad":temp>75?"warn":"ok"]]));
+    st.set(0,temp+"°C"); st.set(1,throttle?"Tự giảm tốc để nguội":"Ổn định"); st.set(2,fan?"Đang quay":"Đã tắt");
+    L.say(throttle?"<b>Chip quá nóng nên tự giảm tốc</b> để bảo vệ linh kiện — máy chậm, giật. Bật quạt, vệ sinh bụi và đặt máy chỗ thoáng để sửa.":
+      "Linh kiện biến điện thành nhiệt khi làm việc. Quạt và lá tản nhiệt đưa hơi nóng ra ngoài, giữ chip dưới ngưỡng nguy hiểm.",
+      throttle?"bad":"good");
+  }
+  var s=slider("Mức tải của máy",10,100,50,5,"%");
+  s.input.addEventListener("input",function(){load=+s.input.value;render();});
+  L.ctl.appendChild(s.wrap);
+  toggleBtn(L.ctl,"Quạt tản nhiệt",true,function(v){fan=v;render();});
+  toggleBtn(L.ctl,"Khe tản nhiệt sạch",true,function(v){dust=!v;render();});
+  render();
+};
+
+/* 5.1 Ứng dụng */
+M.apps=function(el){
+  var tasks=[["Vẽ một bức tranh","Ứng dụng vẽ","bút, màu, lớp vẽ"],["Viết bài văn","Ứng dụng soạn thảo","chữ, đoạn, lưu tệp"],
+    ["Tính điểm cả lớp","Ứng dụng bảng tính","ô, công thức, biểu đồ"],["Học lập trình khối lệnh","Ứng dụng lập trình","khối lệnh, sân khấu, nhân vật"]];
+  var ram=8,open=1;
+  var L=labShell(el,"<b>Chọn việc cần làm</b> rồi mở thêm ứng dụng. Vì sao một máy cần nhiều ứng dụng khác nhau?");
+  var st=stats([["—","Ứng dụng phù hợp"],["—","Đang mở"],["—","RAM còn trống"]]);
+  L.stage.appendChild(st.el);
+  function render(i){
+    var used=Math.min(ram,open*1.5);
+    L.view.innerHTML=""; L.view.appendChild(flowBox([
+      ["Việc của em",tasks[i][0],"ok"],["Ứng dụng",tasks[i][1],""],["Công cụ riêng",tasks[i][2],"ok"]]));
+    st.set(0,tasks[i][1]); st.set(1,open+" ứng dụng"); st.set(2,(ram-used).toFixed(1)+" / "+ram+" GB");
+    L.say("Mỗi ứng dụng là <b>chương trình chuyên cho một việc</b>, với công cụ riêng. Mở càng nhiều ứng dụng cùng lúc càng tốn RAM — mở "+open+" ứng dụng dùng khoảng "+used.toFixed(1)+" GB.","good");
+  }
+  L.ctl.appendChild(pickRow(tasks.map(function(t){return t[0];}),function(i){render(i);}));
+  var more=h("button","btn","Mở thêm một ứng dụng");
+  more.addEventListener("click",function(){ open=Math.min(6,open+1); render(0); });
+  var close=h("button","btn","Đóng bớt ứng dụng");
+  close.addEventListener("click",function(){ open=Math.max(1,open-1); render(0); });
+  L.ctl.appendChild(more); L.ctl.appendChild(close); render(0);
+};
+
+/* 5.2 Trình duyệt web */
+M.browser=function(el){
+  var step=0,cache=false,tabs=1;
+  var steps=[["Gõ địa chỉ","trình duyệt nhận địa chỉ trang"],["Hỏi DNS","dịch tên miền thành địa chỉ số"],
+    ["Xin trang từ máy chủ","gửi yêu cầu qua mạng"],["Tải HTML, ảnh, mã","nhận từng phần của trang"],
+    ["Vẽ lên màn hình","dựng bố cục, chữ và hình"]];
+  var L=labShell(el,"<b>Bấm từng bước tải trang.</b> Vài giây chờ đợi, trình duyệt đã làm những gì?");
+  var st=stats([["0/5","Bước đã xong"],["—","Bộ nhớ đệm"],["—","Số thẻ đang mở"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    L.view.innerHTML=""; L.view.appendChild(flowBox(steps.map(function(s,i){
+      return [s[0],i<step?s[1]:(i===step?"sắp làm":"chưa tới"),i<step?"ok":i===step?"warn":""];
+    })));
+    st.set(0,step+"/5"); st.set(1,cache?"Có bản sao, tải nhanh hơn":"Chưa có"); st.set(2,tabs+" thẻ");
+    L.say(step>=5?"<b>Trang đã hiện.</b> Trình duyệt vừa hỏi DNS, xin trang từ máy chủ, tải nội dung rồi vẽ lên màn hình. Mở lại trang cũ nhanh hơn nhờ bản sao trong bộ nhớ đệm. Mở nhiều thẻ cùng lúc tốn thêm RAM.":
+      "Bước tiếp theo: <b>"+steps[step][0]+"</b> — "+steps[step][1]+".",step>=5?"good":"");
+  }
+  var next=h("button","btn primary","Làm bước tiếp theo");
+  next.addEventListener("click",function(){ if(step<5)step++; if(step>=5)cache=true; render(); });
+  var again=h("button","btn","Tải lại trang");
+  again.addEventListener("click",function(){ step=cache?3:0; render();
+    if(cache)L.say("Tải lại: trình duyệt dùng <b>bản sao đệm</b> cho phần không đổi nên bỏ qua vài bước, trang hiện nhanh hơn.","good"); });
+  var tab=h("button","btn","Mở thêm thẻ");
+  tab.addEventListener("click",function(){ tabs=Math.min(10,tabs+1); render(); });
+  L.ctl.appendChild(next); L.ctl.appendChild(again); L.ctl.appendChild(tab); render();
+};
+
+/* 5.3 Giao diện người dùng */
+M.ui=function(el){
+  var icon=0,size=44,label=true;
+  var icons=[["Thùng rác","hình thùng rác quen thuộc",95],["Hình vuông lạ","không gợi ý gì",35],["Chữ nhỏ “Xóa”","đọc được nhưng chậm",70]];
+  var L=labShell(el,"<b>Chọn biểu tượng nút Xóa, kéo kích thước nút.</b> Thiết kế nào giúp người dùng đoán đúng ngay?");
+  var st=stats([["—","Độ dễ đoán"],["—","Kích thước nút"],["—","Nhãn chữ"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    var score=Math.min(100,icons[icon][2]+(size>=44?5:-15)+(label?5:-5));
+    L.view.innerHTML=""; L.view.appendChild(flowBox([
+      ["Biểu tượng",icons[icon][0],"ok"],["Ý nghĩa gợi ra",icons[icon][1],score>75?"ok":"warn"],
+      ["Người dùng mới",score>75?"đoán đúng ngay":"phải thử hoặc hỏi",score>75?"ok":"bad"]]));
+    st.set(0,score+"%"); st.set(1,size+" px"); st.set(2,label?"Có":"Không");
+    L.say(score>75?"<b>Giao diện tốt tự giải thích:</b> biểu tượng quen thuộc, nút đủ lớn để chạm (từ khoảng 44px), kèm nhãn chữ rõ ràng.":
+      "Người dùng phải đoán mò: biểu tượng lạ, nút nhỏ hoặc thiếu nhãn làm thao tác chậm và dễ bấm nhầm.",
+      score>75?"good":"warn");
+  }
+  L.ctl.appendChild(pickRow(icons.map(function(x){return x[0];}),function(i){icon=i;render();}));
+  var s=slider("Kích thước nút",24,64,44,2,"px");
+  s.input.addEventListener("input",function(){size=+s.input.value;render();});
+  L.ctl.appendChild(s.wrap);
+  toggleBtn(L.ctl,"Nhãn chữ dưới biểu tượng",true,function(v){label=v;render();});
+  render();
+};
+
+/* 5.4 Kiểm thử chương trình */
+M.testing=function(el){
+  var fixed=false,ran=0;
+  var cases=[["Điểm 10","Giỏi",true],["Điểm 8","Giỏi",true],["Điểm 5","Trung bình",true],
+    ["Điểm 0","Chưa đạt",true],["Điểm 11 (nhập sai)","Phải báo lỗi",false],["Để trống điểm","Phải nhắc nhập",false]];
+  var L=labShell(el,"Chương trình xếp loại học sinh. <b>Chạy bộ kiểm thử</b>, tìm ca lỗi rồi sửa chương trình.");
+  var st=stats([["0/6","Ca đã thử"],["—","Ca đạt"],["—","Kết luận"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    var pass=cases.filter(function(c){return c[2]||fixed;}).length;
+    L.view.innerHTML=""; L.view.appendChild(flowBox(cases.map(function(c){
+      var ok=c[2]||fixed; return [c[0],"mong đợi: "+c[1],ran?(ok?"ok":"bad"):""];
+    })));
+    st.set(0,ran+"/6"); st.set(1,ran?pass+"/6":"—");
+    st.set(2,!ran?"Chưa thử":pass===6?"Đủ tin cậy để phát hành":"Còn lỗi, chưa phát hành");
+    L.say(!ran?"Chương trình chạy đúng với điểm bình thường chưa đủ. Hãy thử cả <b>trường hợp biên</b>: điểm 0, điểm vượt thang, để trống.":
+      pass<6?"<b>Phát hiện lỗi:</b> chương trình chưa xử lí điểm nhập sai và ô trống. Kiểm thử tốt là cố tình tìm chỗ chương trình gãy.":
+      "<b>Đạt cả 6 ca.</b> Đã sửa kiểm tra dữ liệu vào. Kiểm thử không chứng minh chương trình hoàn hảo, nhưng giảm mạnh lỗi đến tay người dùng.",
+      pass===6&&ran?"good":ran?"warn":"");
+  }
+  var run=h("button","btn primary","Chạy 6 ca kiểm thử");
+  run.addEventListener("click",function(){ran=6;render();});
+  var fix=h("button","btn","Sửa: kiểm tra dữ liệu vào");
+  fix.addEventListener("click",function(){fixed=true;ran=6;render();});
+  L.ctl.appendChild(run); L.ctl.appendChild(fix); render();
+};
+
+/* 5.5 Bản quyền phần mềm */
+M.license=function(el){
+  var cases=[
+    ["Dùng phần mềm miễn phí mã nguồn mở, ghi rõ nguồn","Đúng bản quyền","Phần mềm tự do cho phép dùng và chia sẻ theo giấy phép của nó."],
+    ["Tải bản bẻ khóa của phần mềm trả tiền","Vi phạm bản quyền","Dùng phần mềm trả tiền mà không có giấy phép là lấy công sức của người làm ra; bản bẻ khóa còn hay kèm mã độc."],
+    ["Trường mua giấy phép cho phòng Tin, cài đúng số máy","Đúng bản quyền","Giấy phép quy định số máy/số người được dùng; cài đúng phạm vi là tôn trọng tác giả."],
+    ["Chép bài của bạn, sửa tên thành của mình","Vi phạm bản quyền","Tác phẩm của người khác phải ghi nguồn và xin phép khi cần, kể cả bài làm của bạn học."]];
+  var done={};
+  var L=labShell(el,"<b>Chọn từng tình huống</b> và phán đoán: đúng hay vi phạm bản quyền?");
+  var st=stats([["0/4","Tình huống đã xét"],["—","Đúng bản quyền"],["—","Vi phạm"]]);
+  L.stage.appendChild(st.el);
+  function render(i){
+    var ok=Object.keys(done).filter(function(k){return done[k].indexOf("Đúng")===0;}).length;
+    var bad=Object.keys(done).length-ok;
+    L.view.innerHTML=""; L.view.appendChild(flowBox([[cases[i][0],"",done[i]?(done[i].indexOf("Đúng")===0?"ok":"bad"):""],
+      ["Phán quyết",done[i]||"chưa xét",done[i]?(done[i].indexOf("Đúng")===0?"ok":"bad"):"warn"]]));
+    st.set(0,Object.keys(done).length+"/4"); st.set(1,ok); st.set(2,bad);
+    L.say(done[i]?("<b>"+done[i]+".</b> "+cases[i][2]):"Hãy suy nghĩ: phần mềm/tác phẩm này của ai, giấy phép cho phép điều gì?",
+      done[i]?(done[i].indexOf("Đúng")===0?"good":"warn"):"");
+  }
+  L.ctl.appendChild(pickRow(cases.map(function(c){return c[0];}),function(i){done[i]=cases[i][1];render(i);}));
+  render(0);
+};
+
+/* 5.6 Vòng đời chương trình */
+M.lifecycle=function(el){
+  var stage=0,bugs=3;
+  var stages=[["Ý tưởng","chương trình giải quyết việc gì"],["Thiết kế","màn hình, dữ liệu, cách dùng"],
+    ["Viết mã","biến thiết kế thành chương trình"],["Kiểm thử","tìm và sửa lỗi"],
+    ["Phát hành","đưa tới người dùng"],["Cập nhật","vá lỗi, thêm tính năng, bảo mật"]];
+  var L=labShell(el,"<b>Đưa chương trình qua từng giai đoạn.</b> Vì sao phát hành xong vẫn phải cập nhật mãi?");
+  var st=stats([["1/6","Giai đoạn"],["—","Lỗi còn tồn"],["—","Phiên bản"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    L.view.innerHTML=""; L.view.appendChild(flowBox(stages.map(function(s,i){
+      return [s[0],i<stage?"đã xong":i===stage?s[1]:"chưa tới",i<stage?"ok":i===stage?"warn":""];
+    })));
+    st.set(0,(stage+1)+"/6"); st.set(1,bugs+" lỗi"); st.set(2,stage>=4?"v1."+(stage-3):"chưa phát hành");
+    L.say(stage<5?"Đang ở giai đoạn <b>"+stages[stage][0]+"</b>: "+stages[stage][1]+".":
+      "<b>Cập nhật là vòng đời tiếp diễn:</b> người dùng phát hiện lỗi mới, thiết bị thay đổi, lỗ hổng bảo mật xuất hiện. Chương trình không cập nhật sẽ dần lỗi thời và mất an toàn.",
+      stage>=5?"good":"");
+  }
+  var next=h("button","btn primary","Sang giai đoạn tiếp theo");
+  next.addEventListener("click",function(){ if(stage<5){stage++; if(stage===3)bugs=1; if(stage===5)bugs=0;} render(); });
+  var back=h("button","btn","Quay lại từ đầu");
+  back.addEventListener("click",function(){stage=0;bugs=3;render();});
+  L.ctl.appendChild(next); L.ctl.appendChild(back); render();
+};
+
+/* 8.1 Máy học từ dữ liệu */
+M.mldat=function(el){
+  var cats=2,dogs=2;
+  var L=labShell(el,"<b>Cho máy xem thêm ảnh mèo/chó có nhãn.</b> Máy phân biệt hai con vật bằng cách nào?");
+  var st=stats([["4","Ví dụ đã học"],["—","Độ chính xác ước tính"],["—","Quy luật máy tìm thấy"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    var n=cats+dogs, acc=Math.min(97,Math.round(55+n*3.2-Math.abs(cats-dogs)*2));
+    L.view.innerHTML=""; L.view.appendChild(flowBox([
+      ["Ảnh mèo có nhãn",cats+" ảnh","ok"],["Máy học","tìm đặc điểm phân biệt","warn"],
+      ["Ảnh chó có nhãn",dogs+" ảnh","ok"],["Ảnh mới chưa thấy","máy đoán: mèo hay chó?",acc>85?"ok":"warn"]]));
+    st.set(0,n); st.set(1,acc+"%"); st.set(2,n>=10?"Tai, mõm, lông, dáng":"Còn mơ hồ");
+    L.say("Không ai lập trình từng quy tắc “tai nhọn là mèo”. Máy <b>tự tìm quy luật từ ví dụ có nhãn</b>; càng nhiều ví dụ đa dạng, cân bằng, máy đoán ảnh mới càng đúng. Hiện độ chính xác ước tính <b>"+acc+"%</b>.","good");
+  }
+  var c=h("button","btn","Thêm 2 ảnh mèo"); c.addEventListener("click",function(){cats+=2;render();});
+  var d=h("button","btn","Thêm 2 ảnh chó"); d.addEventListener("click",function(){dogs+=2;render();});
+  var reset=h("button","btn","Học lại từ đầu"); reset.addEventListener("click",function(){cats=2;dogs=2;render();});
+  L.ctl.appendChild(c); L.ctl.appendChild(d); L.ctl.appendChild(reset); render();
+};
+
+/* 8.2 Huấn luyện mô hình */
+M.training=function(el){
+  var quality=90,epochs=1;
+  var L=labShell(el,"<b>Kéo chất lượng nhãn dữ liệu và số vòng huấn luyện.</b> Dữ liệu sai thì máy học điều gì?");
+  var st=stats([["—","Chất lượng nhãn"],["—","Vòng huấn luyện"],["—","Độ chính xác"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    var acc=Math.max(20,Math.min(98,Math.round(quality*(0.55+Math.min(epochs,10)*0.045))));
+    L.view.innerHTML=""; L.view.appendChild(flowBox([
+      ["Dữ liệu có nhãn","đúng "+quality+"%",quality>80?"ok":"bad"],
+      ["Huấn luyện",epochs+" vòng xem lại dữ liệu","warn"],
+      ["Kiểm tra","thử trên dữ liệu chưa học",acc>85?"ok":"warn"],
+      ["Mô hình","đúng khoảng "+acc+"%",acc>85?"ok":"bad"]]));
+    st.set(0,quality+"% đúng"); st.set(1,epochs+" vòng"); st.set(2,acc+"%");
+    L.say(quality<70?"<b>Dữ liệu huấn luyện sai thì máy học sai:</b> nhãn nhầm dạy máy quy luật nhầm, luyện thêm nhiều vòng cũng không cứu được. Sửa dữ liệu trước, huấn luyện sau.":
+      "Huấn luyện là cho máy xem dữ liệu nhiều vòng, mỗi vòng điều chỉnh để đoán đúng hơn, rồi <b>kiểm tra trên dữ liệu chưa từng học</b> để biết máy có thật sự hiểu không.",
+      quality<70?"bad":"good");
+  }
+  var q=slider("Nhãn dữ liệu đúng",30,100,90,5,"%");
+  q.input.addEventListener("input",function(){quality=+q.input.value;render();});
+  var e=slider("Số vòng huấn luyện",1,20,1,1,"vòng");
+  e.input.addEventListener("input",function(){epochs=+e.input.value;render();});
+  L.ctl.appendChild(q.wrap); L.ctl.appendChild(e.wrap); render();
+};
+
+/* 8.3 Nhận diện hình ảnh và tiếng nói */
+M.recognition=function(el){
+  var noise=20,light=80;
+  var L=labShell(el,"<b>Kéo độ ồn và ánh sáng.</b> Vì sao trợ lí ảo nghe nhầm, máy ảnh nhận diện sai?");
+  var st=stats([["—","Nhận diện giọng nói"],["—","Nhận diện hình ảnh"],["—","Độ tin cậy"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    var voice=Math.max(15,100-noise), img=Math.max(15,Math.round(light*0.95));
+    var conf=Math.round((voice+img)/2);
+    L.view.innerHTML=""; L.view.appendChild(flowBox([
+      ["Giọng nói của em","ồn "+noise+"%",voice>70?"ok":"bad"],
+      ["AI nhận diện","so khớp mẫu đã học","warn"],
+      ["Hình ảnh","sáng "+light+"%",img>70?"ok":"bad"],
+      ["Kết quả","tin cậy "+conf+"%",conf>70?"ok":"warn"]]));
+    st.set(0,voice+"%"); st.set(1,img+"%"); st.set(2,conf+"%");
+    L.say(conf>70?"Tín hiệu rõ: giọng ít ồn, hình đủ sáng, AI so khớp mẫu đã học với độ tin cậy cao.":
+      "<b>Tín hiệu nhiễu làm AI đoán sai:</b> tiếng ồn che giọng nói, thiếu sáng che đặc điểm hình ảnh. Nói rõ, gần micro và đủ sáng giúp nhận diện đúng hơn.",
+      conf>70?"good":"warn");
+  }
+  var n=slider("Độ ồn xung quanh",0,90,20,5,"%");
+  n.input.addEventListener("input",function(){noise=+n.input.value;render();});
+  var l=slider("Ánh sáng khi chụp",10,100,80,5,"%");
+  l.input.addEventListener("input",function(){light=+l.input.value;render();});
+  L.ctl.appendChild(n.wrap); L.ctl.appendChild(l.wrap); render();
+};
+
+/* 8.4 AI có thể sai */
+M.aiwrong=function(el){
+  var claims=[
+    ["AI nói: “Cá voi là loài cá lớn nhất.”","SAI","Cá voi là động vật có vú. AI đoán theo xác suất từ dữ liệu, có thể nói rất tự tin mà vẫn sai."],
+    ["AI nói: “Thủ đô của Việt Nam là Hà Nội.”","ĐÚNG","Thông tin phổ biến, kiểm chứng được ở nhiều nguồn uy tín."],
+    ["AI bịa một cuốn sách và tên tác giả nghe rất thật","SAI","AI có thể “ảo giác”: bịa nguồn, số liệu, trích dẫn. Luôn tra cứu nguồn gốc trước khi dùng."],
+    ["AI tóm tắt bài học, em đối chiếu sách giáo khoa rồi mới chép","CÁCH LÀM ĐÚNG","Dùng AI như bản nháp, con người kiểm chứng bằng nguồn tin cậy."]];
+  var done={};
+  var L=labShell(el,"<b>Xét từng câu trả lời của AI.</b> Khi nào không nên tin ngay?");
+  var st=stats([["0/4","Đã xét"],["—","AI nói đúng"],["—","AI nói sai / cần sửa"]]);
+  L.stage.appendChild(st.el);
+  function render(i){
+    var wrong=Object.keys(done).filter(function(k){return done[k]==="SAI";}).length;
+    L.view.innerHTML=""; L.view.appendChild(flowBox([[claims[i][0],"",done[i]?(done[i]==="SAI"?"bad":"ok"):""],
+      ["Kết luận",done[i]||"chưa kiểm chứng",done[i]?(done[i]==="SAI"?"bad":"ok"):"warn"]]));
+    st.set(0,Object.keys(done).length+"/4");
+    st.set(1,Object.keys(done).length-wrong); st.set(2,wrong);
+    L.say(done[i]?("<b>"+done[i]+".</b> "+claims[i][2]):"Đừng tin vì AI nói trôi chảy. Hãy hỏi: nguồn nào chứng minh điều này?",
+      done[i]==="SAI"?"warn":done[i]?"good":"");
+  }
+  L.ctl.appendChild(pickRow(claims.map(function(c){return c[0];}),function(i){done[i]=claims[i][1];render(i);}));
+  render(0);
+};
+
+/* 8.5 Trách nhiệm con người */
+M.airesponsibility=function(el){
+  var cases=[
+    ["Dùng AI tạo ảnh bạn học rồi đăng trêu chọc","SAI — con người chịu trách nhiệm","AI chỉ tạo theo yêu cầu; người đăng gây tổn thương cho bạn và phải chịu hậu quả."],
+    ["AI gợi ý đáp án, em kiểm chứng rồi tự quyết định","ĐÚNG — con người làm chủ","Con người đặt mục tiêu, kiểm tra kết quả và chịu trách nhiệm về lựa chọn cuối cùng."],
+    ["Đưa thông tin cá nhân của lớp cho AI lạ xử lí","SAI — xâm phạm riêng tư","Dữ liệu của người khác không được tùy tiện chia sẻ; phải có phép và đúng mục đích."],
+    ["Báo thầy cô khi AI trả lời sai về bài học","ĐÚNG — góp phần sửa hệ thống","Phản hồi giúp cải thiện dữ liệu và cảnh báo người khác không lặp lại lỗi."]];
+  var done={};
+  var L=labShell(el,"<b>Xét từng cách dùng AI.</b> AI làm sai, ai chịu trách nhiệm?");
+  var st=stats([["0/4","Đã xét"],["—","Cách dùng đúng"],["—","Cách dùng sai"]]);
+  L.stage.appendChild(st.el);
+  function render(i){
+    var bad=Object.keys(done).filter(function(k){return done[k].indexOf("SAI")===0;}).length;
+    L.view.innerHTML=""; L.view.appendChild(flowBox([[cases[i][0],"",done[i]?(done[i].indexOf("SAI")===0?"bad":"ok"):""],
+      ["Trách nhiệm",done[i]||"chưa xét",done[i]?(done[i].indexOf("SAI")===0?"bad":"ok"):"warn"]]));
+    st.set(0,Object.keys(done).length+"/4"); st.set(1,Object.keys(done).length-bad); st.set(2,bad);
+    L.say(done[i]?("<b>"+done[i]+".</b> "+cases[i][2]):"Hãy nghĩ: ai ra quyết định, ai bị ảnh hưởng, ai phải sửa hậu quả?",
+      done[i]&&done[i].indexOf("SAI")===0?"warn":done[i]?"good":"");
+  }
+  L.ctl.appendChild(pickRow(cases.map(function(c){return c[0];}),function(i){done[i]=cases[i][1];render(i);}));
+  render(0);
+};
+
+/* 8.6 AI trong lớp học */
+M.aiclass=function(el){
+  var ways=[
+    ["“Làm hộ em bài văn, em chép nguyên.”","KHÔNG PHẢI HỌC","Chép nguyên bài của AI không tạo kiến thức; thầy cô cũng không biết em hiểu đến đâu."],
+    ["“Gợi ý cho em 3 ý, em tự viết rồi nhờ góp ý.”","HỌC THẬT","AI làm gia sư gợi mở, em vẫn tự suy nghĩ, viết và sửa — kiến thức ở lại với em."],
+    ["“Giải thích bài toán này từng bước, đừng cho đáp án.”","HỌC THẬT","Hỏi cách làm giúp hiểu bản chất; tự làm bước cuối để kiểm tra mình."],
+    ["“Tóm tắt bài, em đối chiếu sách rồi ghi lại bằng lời của em.”","HỌC THẬT","Kiểm chứng nguồn và diễn đạt lại là hai bước biến thông tin thành hiểu biết."]];
+  var done={};
+  var L=labShell(el,"<b>Chọn cách nhờ AI giúp học.</b> Cách nào là học thật, cách nào chỉ là chép hộ?");
+  var st=stats([["0/4","Đã xét"],["—","Học thật"],["—","Chép hộ"]]);
+  L.stage.appendChild(st.el);
+  function render(i){
+    var bad=Object.keys(done).filter(function(k){return done[k].indexOf("KHÔNG")===0;}).length;
+    L.view.innerHTML=""; L.view.appendChild(flowBox([[ways[i][0],"",done[i]?(done[i].indexOf("KHÔNG")===0?"bad":"ok"):""],
+      ["Đánh giá",done[i]||"chưa xét",done[i]?(done[i].indexOf("KHÔNG")===0?"bad":"ok"):"warn"]]));
+    st.set(0,Object.keys(done).length+"/4"); st.set(1,Object.keys(done).length-bad); st.set(2,bad);
+    L.say(done[i]?("<b>"+done[i]+".</b> "+ways[i][2]):"Nguyên tắc: AI gợi ý — em suy nghĩ — em tự làm — em kiểm chứng.",
+      done[i]&&done[i].indexOf("KHÔNG")===0?"warn":done[i]?"good":"");
+  }
+  L.ctl.appendChild(pickRow(ways.map(function(w){return w[0];}),function(i){done[i]=ways[i][1];render(i);}));
+  render(0);
+};
+
 window.COS_MODELS=M;
 })();
