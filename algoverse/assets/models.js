@@ -52,7 +52,7 @@ function chipsView(items,hi,done,dim){
 }
 /* trình phát từng bước: events[{msg,render(stage)}] */
 function player(events,ctx){
-  var stage=h("div","stage"); var msg=h("p","alg-msg"); var counter=h("span","pill");
+  var stage=h("div","stage"); var msg=h("p","alg-msg"); var counter=h("span","pill step-counter");
   var i=0,timer=null;
   function show(){
     stage.innerHTML=""; events[i].render(stage); msg.innerHTML=events[i].msg;
@@ -2409,7 +2409,7 @@ if(!h8){
     items.forEach(function(v,i){ wrap.appendChild(h8("span","alg-chip"+(hi&&hi.indexOf(i)>=0?" hi":"")+
       (done&&done.indexOf(i)>=0?" done":"")+(dim&&dim.indexOf(i)>=0?" dim":""),String(v))); });
     return wrap; };
-  player8=function(events,ctx){ var stage=h8("div","stage"); var msg=h8("p","alg-msg"); var counter=h8("span","pill");
+  player8=function(events,ctx){ var stage=h8("div","stage"); var msg=h8("p","alg-msg"); var counter=h8("span","pill step-counter");
     var i=0,timer=null;
     function show(){ stage.innerHTML=""; events[i].render(stage); msg.innerHTML=events[i].msg;
       counter.textContent="Bước "+(i+1)+" / "+events.length;

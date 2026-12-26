@@ -496,3 +496,30 @@ path.mm-hidden{transform:none!important}
 }
 @media (prefers-reduced-motion:reduce){.mm-node,.mm-branch{transition:none!important}}
 body.reduce-motion .mm-node,body.reduce-motion .mm-branch{transition:none!important}
+
+/* Cân nút/pill toàn app — rà 26/12/2026 theo góp ý thầy Tú */
+.card{display:flex;flex-direction:column;height:100%}
+.card .meta{margin-top:auto;padding-top:14px}
+.meta{align-items:center}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 12px;line-height:1.15;text-align:center;vertical-align:middle}
+.btnrow{align-items:center}
+.btn{justify-content:center;text-align:center;line-height:1.15;min-height:48px}
+.btnrow>.pill{min-height:48px;padding:8px 18px;font-size:15px}
+.btnrow>.pill.step-counter{min-width:138px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip,.kicker,.nodehead .codebig,.searchres .code,.linkchips .code,.mm-center .mm-stat,.mm-center .mm-ochips span,.mm-domain .mm-cnt,.mm-code{display:inline-flex;align-items:center;justify-content:center;line-height:1.15;text-align:center;vertical-align:middle}
+.chip{min-height:38px}
+.kicker{min-height:32px}
+.nodehead .codebig{min-height:34px}
+.searchres .code,.linkchips .code{min-height:24px}
+.mm-center .mm-stat{min-height:30px}
+.mm-center .mm-ochips span{min-height:28px}
+.mm-domain .mm-cnt,.mm-code{min-height:26px}
+.seg{align-items:stretch;vertical-align:middle}
+.seg button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;line-height:1.15;text-align:center}
+.ctl output{display:inline-flex;align-items:center;justify-content:center;min-height:38px;line-height:1.15;text-align:center}
+.readout{align-items:stretch}
+.readout .stat{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.alg-chip{line-height:1.15;text-align:center}
+.mm-tog,.mm-hud button{display:inline-flex;align-items:center;justify-content:center;line-height:1;text-align:center;padding:0}
+@media(max-width:560px){.btnrow>.pill.step-counter{min-width:126px}}
+
