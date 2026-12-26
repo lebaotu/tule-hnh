@@ -291,3 +291,35 @@ html[data-mode="dark"] .orbitbox{background:radial-gradient(circle at 50% 42%,va
 html[data-mode="dark"][data-theme="ubuntu"] .iconbtn,html[data-mode="dark"][data-theme="ubuntu"] .kicker{color:#ffb38a}
 html[data-mode="dark"][data-theme="ubuntu"] .stat b{background:linear-gradient(90deg,#ff9a62,#ffd166);-webkit-background-clip:text;background-clip:text}
 html[data-mode="dark"][data-theme="ubuntu"] .orbitcard .orbitnum{color:#ffb38a}
+
+/* Giai đoạn 2: mô hình Mạng + An toàn số, avatar hai tầng */
+.opt.sel{border-color:var(--accent);background:var(--accent-soft,var(--surface));box-shadow:inset 0 0 0 2px var(--accent)}
+.flowbox{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:14px 0}
+.flownode{flex:1 1 130px;background:var(--surface);border:2px solid var(--border);border-radius:18px 18px 18px 6px;padding:14px;text-align:center}
+.flownode b{display:block;font-size:17px;line-height:1.25}
+.flownode small{display:block;margin-top:4px;color:var(--muted);font-weight:600;line-height:1.4}
+.flownode.ok{border-color:#16a34a}.flownode.warn{border-color:#d97706}.flownode.bad{border-color:#dc2626}
+.flowarrow{align-self:center;font-size:24px;font-weight:800;color:var(--accent)}
+.packetgrid{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.packet{width:46px;height:46px;display:grid;place-items:center;border-radius:13px 13px 13px 4px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:800;box-shadow:var(--shadow)}
+.packet.reroute{background:linear-gradient(135deg,#d97706,#f59e0b);transform:translateY(6px)}
+.signalbars{display:flex;align-items:flex-end;gap:5px;height:44px;margin:8px 0 2px}
+.signalbars i{width:14px;border-radius:4px;background:var(--border);display:block}
+.signalbars i:nth-child(1){height:12px}.signalbars i:nth-child(2){height:20px}.signalbars i:nth-child(3){height:28px}.signalbars i:nth-child(4){height:36px}.signalbars i:nth-child(5){height:44px}
+.signalbars i.on{background:linear-gradient(180deg,var(--accent2),var(--accent))}
+.mailbox{background:var(--surface);border:1px solid var(--border);border-radius:18px 18px 18px 6px;padding:16px;margin:12px 0;line-height:1.55}
+.mailfrom{font-weight:800;margin-bottom:8px;overflow-wrap:anywhere}
+.clues{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.clues span{border:1px dashed var(--accent);border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:700}
+.avatar{overflow:hidden;padding:0}
+.avatar-img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.avatar-fallback{display:grid;place-items:center;width:100%;height:100%}
+.avatar-settings{display:grid;justify-items:center;gap:10px;text-align:center;padding:4px 0 8px}
+.avatar-preview{width:104px;height:104px}
+.avatar-big{width:104px;height:104px;object-fit:cover;display:block;border-radius:50%;border:3px solid var(--accent);box-shadow:var(--shadow)}
+span.avatar-big{display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:34px;font-weight:800}
+.avatar-pick{position:relative;cursor:pointer}
+.avatar-file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.avatar-status{margin:0;font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.45}
+.avatar-status.ok{color:#15803d}.avatar-status.err{color:#dc2626}
+@media(max-width:640px){.flowbox{flex-direction:column}.flowarrow{transform:rotate(90deg)}.packet{width:40px;height:40px}}

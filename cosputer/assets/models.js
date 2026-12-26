@@ -731,5 +731,517 @@ M.diagnose=function(el, ctx){
   el.appendChild(stage); el.appendChild(row); render();
 };
 
+/* ---------- Giai đoạn 2: Mạng và Internet (6.x) + An toàn số (7.x) ---------- */
+function pickRow(options,onPick){
+  var el=h("div","opts"); var btns=[];
+  options.forEach(function(o,i){ var b=h("button","opt",o);
+    b.addEventListener("click",function(){ btns.forEach(function(x){x.classList.remove("sel");});
+      b.classList.add("sel"); onPick(i,b); });
+    btns.push(b); el.appendChild(b); });
+  return el;
+}
+function flowBox(items){ /* [[title,sub,cls],...] */
+  var el=h("div","flowbox");
+  items.forEach(function(it,i){
+    if(i)el.appendChild(h("span","flowarrow","→"));
+    el.appendChild(h("div","flownode "+(it[2]||""),"<b>"+it[0]+"</b><small>"+(it[1]||"")+"</small>"));
+  });
+  return el;
+}
+
+/* 6.1 Mạng máy tính */
+M.network=function(el){
+  var state={switchOn:true,printer:true,internet:false};
+  var stage=h("div","stage");
+  var view=h("div"); var note=notice("","");
+  var st=stats([["—","Máy in dùng chung"],["—","Chia sẻ tệp trong lớp"],["—","Internet"]]);
+  function render(msg){
+    view.innerHTML="";
+    view.appendChild(flowBox([
+      ["Máy của em","192.168.1.12",""],
+      ["Bộ chuyển mạch",state.switchOn?"đang bật":"đang tắt",state.switchOn?"ok":"bad"],
+      ["Máy in lớp",state.printer?"sẵn sàng":"mất kết nối",state.printer&&state.switchOn?"ok":"bad"],
+      ["Internet",state.internet?"có đường ra":"chưa nối",state.internet&&state.switchOn?"ok":"warn"]]));
+    var canPrint=state.switchOn&&state.printer;
+    st.set(0,canPrint?"In được":"Không in được");
+    st.set(1,state.switchOn?"Chia sẻ được":"Bị cô lập");
+    st.set(2,state.switchOn&&state.internet?"Vào được":"Chưa vào được");
+    note.className="notice "+(canPrint?"good":"bad");
+    note.innerHTML=msg||(canPrint?
+      "Lệnh in đi từ máy của em qua <b>bộ chuyển mạch</b> tới máy in dùng chung. Internet tắt vẫn in nội bộ được.":
+      "Đường đi bị đứt ở "+(!state.switchOn?"<b>bộ chuyển mạch</b>":"<b>máy in</b>")+". Hãy sửa đúng chỗ đứt rồi gửi lại lệnh in.");
+  }
+  var ctl=h("div","controls");
+  [["switchOn","Bộ chuyển mạch"],["printer","Máy in nối mạng"],["internet","Đường Internet"]].forEach(function(it){
+    var b=h("button","btn",it[1]+": "+(state[it[0]]?"Bật":"Tắt"));
+    b.addEventListener("click",function(){ state[it[0]]=!state[it[0]];
+      b.textContent=it[1]+": "+(state[it[0]]?"Bật":"Tắt"); render(); });
+    ctl.appendChild(b);
+  });
+  var print=h("button","btn primary","Gửi lệnh in bài làm");
+  print.addEventListener("click",function(){
+    render(state.switchOn&&state.printer?
+      "<b>In thành công!</b> Cả lớp dùng chung một máy in nhờ mạng nội bộ, không cần mỗi máy một máy in.":
+      "<b>Lệnh in không tới nơi.</b> Kiểm tra từng chặng: máy của em → bộ chuyển mạch → máy in.");
+  });
+  ctl.appendChild(print);
+  stage.appendChild(h("p",null,"<b>Bật/tắt từng thiết bị</b> rồi gửi lệnh in. Quan sát chặng nào làm cả lớp mất máy in."));
+  stage.appendChild(view); stage.appendChild(st.el);
+  el.appendChild(stage); el.appendChild(ctl); el.appendChild(note); render();
+};
+
+/* 6.2 Gói tin và tuyến đường */
+M.packets=function(el){
+  var size=250, broken=false;
+  var stage=h("div","stage"); var view=h("div"); var note=notice("","");
+  var st=stats([["0","Gói tin"],["0 KB","Mỗi gói"],["—","Tuyến đường"]]);
+  function render(){
+    var n=Math.ceil(1000/size);
+    view.innerHTML="";
+    var grid=h("div","packetgrid");
+    for(var i=0;i<n;i++)grid.appendChild(h("span","packet"+(broken&&i%3===1?" reroute":""),(i+1)));
+    view.appendChild(grid);
+    view.appendChild(flowBox([["Ảnh 1.000 KB","chia nhỏ",""],
+      [broken?"Đường vòng B":"Đường chính A",broken?"tuyến A bị đứt":"nhanh nhất",broken?"warn":"ok"],
+      ["Máy bạn","ghép đúng thứ tự","ok"]]));
+    st.set(0,n); st.set(1,size+" KB"); st.set(2,broken?"Đi vòng, chậm hơn":"Đường chính");
+    note.className="notice "+(broken?"warn":"good");
+    note.innerHTML=broken?
+      "Một tuyến bị đứt, các gói <b>tự tìm đường vòng</b> và vẫn tới nơi. Mỗi gói mang số thứ tự nên máy nhận ghép lại đúng ảnh.":
+      "Ảnh được chia thành <b>"+n+" gói</b>, mỗi gói có địa chỉ đến và số thứ tự. Gói nhỏ đi len lỏi qua mạng dễ hơn một khối lớn.";
+  }
+  var ctl=h("div","controls");
+  var s=slider("Kích thước mỗi gói",50,500,250,50,"KB");
+  s.input.addEventListener("input",function(){ size=+s.input.value; render(); });
+  ctl.appendChild(s.wrap);
+  var br=h("button","btn","Làm đứt tuyến chính");
+  br.addEventListener("click",function(){ broken=!broken;
+    br.textContent=broken?"Nối lại tuyến chính":"Làm đứt tuyến chính"; render(); });
+  ctl.appendChild(br);
+  stage.appendChild(h("p",null,"<b>Kéo kích thước gói</b> và thử làm đứt tuyến chính. Ảnh có tới nơi không?"));
+  stage.appendChild(view); stage.appendChild(st.el);
+  el.appendChild(stage); el.appendChild(ctl); el.appendChild(note); render();
+};
+
+/* 6.3 DNS */
+M.dns=function(el){
+  var book={"truonghoc.edu.vn":"203.0.113.15","thuvien.edu.vn":"203.0.113.40","cosputer.example":"198.51.100.7"};
+  var cache={};
+  var stage=h("div","stage"); var view=h("div"); var note=notice("","");
+  var st=stats([["0","Lần hỏi DNS"],["—","Địa chỉ tìm được"],["—","Nguồn trả lời"]]);
+  var asks=0;
+  function lookup(name){
+    var hit=!!cache[name];
+    if(!hit){ asks++; cache[name]=book[name]; }
+    view.innerHTML="";
+    view.appendChild(flowBox([["Em gõ",name,""],
+      [hit?"Bộ nhớ đệm":"Máy chủ DNS",hit?"đã nhớ sẵn":"tra danh bạ",hit?"ok":"warn"],
+      ["Máy chủ web",book[name],"ok"]]));
+    st.set(0,asks); st.set(1,book[name]); st.set(2,hit?"Bộ nhớ đệm":"DNS");
+    note.className="notice good";
+    note.innerHTML=hit?
+      "Lần này máy <b>nhớ sẵn trong bộ nhớ đệm</b> nên không cần hỏi DNS nữa — nhanh hơn.":
+      "DNS dịch tên dễ nhớ <b>"+name+"</b> thành địa chỉ số <b>"+book[name]+"</b> để máy tính tìm đúng máy chủ.";
+  }
+  var ctl=h("div","controls");
+  Object.keys(book).forEach(function(name){
+    var b=h("button","btn","Mở "+name);
+    b.addEventListener("click",function(){ lookup(name); });
+    ctl.appendChild(b);
+  });
+  var wrong=h("button","btn","Gõ sai: truonghoc.edu.com");
+  wrong.addEventListener("click",function(){
+    view.innerHTML=""; view.appendChild(flowBox([["Em gõ","truonghoc.edu.com","bad"],
+      ["Máy chủ DNS","không có tên này","bad"],["Kết quả","không mở được","bad"]]));
+    st.set(1,"Không tìm thấy"); st.set(2,"DNS");
+    note.className="notice bad";
+    note.innerHTML="Sai một chữ trong tên miền là DNS tra ra <b>địa chỉ khác hoặc không có</b>. Đây cũng là cách trang giả mạo đánh lừa: tên gần giống trang thật.";
+  });
+  ctl.appendChild(wrong);
+  stage.appendChild(h("p",null,"<b>Bấm mở một trang</b>, rồi mở lại lần nữa để thấy bộ nhớ đệm giúp nhanh thế nào."));
+  stage.appendChild(view); stage.appendChild(st.el);
+  el.appendChild(stage); el.appendChild(ctl); el.appendChild(note); lookup("truonghoc.edu.vn");
+};
+
+/* 6.4 Website và máy chủ */
+M.webserver=function(el){
+  var serverOn=true, cache=false;
+  var stage=h("div","stage"); var view=h("div"); var note=notice("","");
+  var st=stats([["—","Máy chủ"],["—","Bản sao trong máy em"],["—","Trang hiển thị"]]);
+  function render(msg,cls){
+    view.innerHTML="";
+    view.appendChild(flowBox([["Trình duyệt","xin trang web",""],
+      ["Máy chủ",serverOn?"luôn bật, gửi bản sao":"đang tắt",serverOn?"ok":"bad"],
+      ["Màn hình của em",cache?"có bản sao cũ":"chưa có gì",cache?"warn":""]]));
+    st.set(0,serverOn?"Đang bật":"Đang tắt");
+    st.set(1,cache?"Có":"Chưa có");
+    st.set(2,serverOn||cache?"Xem được":"Không xem được");
+    note.className="notice "+(cls||"");
+    note.innerHTML=msg;
+  }
+  var ctl=h("div","controls");
+  var open=h("button","btn primary","Mở trang web");
+  open.addEventListener("click",function(){
+    if(serverOn){ cache=true;
+      render("<b>Trang hiện lên.</b> Máy chủ gửi một <b>bản sao</b> về trình duyệt; bản gốc vẫn nằm trên máy chủ.","good");
+    } else if(cache){
+      render("Máy chủ tắt nhưng em vẫn thấy <b>bản sao cũ</b> trong bộ nhớ đệm. Nội dung mới sẽ không cập nhật được.","warn");
+    } else {
+      render("<b>Không mở được.</b> Trang web không nằm trong máy em; máy chủ tắt thì không ai gửi bản sao về.","bad");
+    }
+  });
+  var toggle=h("button","btn","Tắt máy chủ");
+  toggle.addEventListener("click",function(){ serverOn=!serverOn;
+    toggle.textContent=serverOn?"Tắt máy chủ":"Bật máy chủ";
+    render(serverOn?"Máy chủ đã bật lại, sẵn sàng gửi trang cho mọi người.":"Máy chủ đã tắt. Thử mở trang web xem sao.",serverOn?"good":"warn"); });
+  var clear=h("button","btn","Xóa bản sao đệm");
+  clear.addEventListener("click",function(){ cache=false;
+    render("Đã xóa bản sao trong máy. Lần mở sau phải xin lại từ máy chủ.",""); });
+  ctl.appendChild(open); ctl.appendChild(toggle); ctl.appendChild(clear);
+  stage.appendChild(h("p",null,"<b>Mở trang, tắt máy chủ, mở lại.</b> Trang web thực ra “ở” đâu?"));
+  stage.appendChild(view); stage.appendChild(st.el);
+  el.appendChild(stage); el.appendChild(ctl); el.appendChild(note);
+  render("Bấm <b>Mở trang web</b> để trình duyệt xin một bản sao từ máy chủ.","");
+};
+
+/* 6.5 Thư điện tử và đám mây */
+M.cloudmail=function(el){
+  var online=true, sent=false, synced=false;
+  var stage=h("div","stage"); var view=h("div"); var note=notice("","");
+  var st=stats([["—","Hộp thư đi"],["—","Máy chủ đám mây"],["—","Máy tính bảng"]]);
+  function render(msg,cls){
+    view.innerHTML="";
+    view.appendChild(flowBox([["Máy của em",sent?"đã soạn thư + tệp":"chưa gửi gì",sent?"ok":""],
+      ["Đám mây",synced?"đã giữ một bản":"chưa có bản",synced?"ok":"warn"],
+      ["Máy tính bảng",synced?"đồng bộ xong":"chưa thấy tệp",synced?"ok":""]]));
+    st.set(0,sent?(online?"Đã gửi":"Đang chờ mạng"):"Trống");
+    st.set(1,synced?"Có bản sao":"Chưa có");
+    st.set(2,synced?"Đã đồng bộ":"Chưa đồng bộ");
+    note.className="notice "+(cls||""); note.innerHTML=msg;
+  }
+  var ctl=h("div","controls");
+  var send=h("button","btn primary","Gửi thư kèm bài làm");
+  send.addEventListener("click",function(){ sent=true;
+    if(online){ synced=true;
+      render("<b>Đã gửi và đồng bộ.</b> Tệp nằm trên máy chủ đám mây nên mở máy tính bảng cũng thấy.","good");
+    } else {
+      render("<b>Thư nằm chờ trong hộp thư đi.</b> Không có mạng, thư chưa đi đâu được. Bật mạng lại để gửi.","warn");
+    } });
+  var net=h("button","btn","Tắt mạng");
+  net.addEventListener("click",function(){ online=!online;
+    net.textContent=online?"Tắt mạng":"Bật mạng lại";
+    if(online&&sent&&!synced){ synced=true;
+      render("<b>Có mạng trở lại:</b> thư tự gửi đi và tệp đồng bộ lên đám mây.","good");
+    } else render(online?"Mạng đã bật.":"Mạng đã tắt. Thử gửi thư xem điều gì xảy ra.",online?"good":"warn"); });
+  var del=h("button","btn","Xóa tệp trên máy của em");
+  del.addEventListener("click",function(){
+    render(synced?
+      "Xóa trên máy của em nhưng <b>bản trên đám mây vẫn còn</b> — đó là sức mạnh của đồng bộ, cũng là lí do phải nghĩ trước khi đưa tệp lên.":
+      "Chưa đồng bộ mà đã xóa thì tệp <b>mất thật</b>. Hãy gửi/đồng bộ trước.",synced?"good":"bad"); });
+  ctl.appendChild(send); ctl.appendChild(net); ctl.appendChild(del);
+  stage.appendChild(h("p",null,"<b>Gửi thư, tắt mạng, xóa tệp</b> và quan sát bản sao trên đám mây."));
+  stage.appendChild(view); stage.appendChild(st.el);
+  el.appendChild(stage); el.appendChild(ctl); el.appendChild(note);
+  render("“Đám mây” thực ra là <b>máy chủ của người khác</b> đặt ở trung tâm dữ liệu, luôn bật để giữ tệp cho em.","");
+};
+
+/* 6.6 Wi-Fi */
+M.wifi=function(el){
+  var dist=3, walls=0;
+  var stage=h("div","stage"); var view=h("div"); var note=notice("","");
+  var st=stats([["0%","Độ mạnh sóng"],["0 Mb/s","Tốc độ ước tính"],["—","Trải nghiệm"]]);
+  function render(){
+    var signal=Math.max(4,Math.round(100-dist*3.2-walls*16));
+    var speed=Math.max(1,Math.round(signal*1.4));
+    view.innerHTML="";
+    var bars=h("div","signalbars");
+    for(var i=1;i<=5;i++)bars.appendChild(h("i",signal>=i*18?"on":""));
+    view.appendChild(flowBox([["Bộ phát Wi-Fi","phòng giáo viên",""],
+      ["Khoảng cách",dist+" m · "+walls+" bức tường",signal>55?"ok":signal>28?"warn":"bad"],
+      ["Máy của em",signal+"% sóng",signal>55?"ok":signal>28?"warn":"bad"]]));
+    view.appendChild(bars);
+    st.set(0,signal+"%"); st.set(1,speed+" Mb/s");
+    st.set(2,signal>55?"Mượt":signal>28?"Chậm, chờ tải":"Rất yếu, dễ rớt");
+    note.className="notice "+(signal>55?"good":signal>28?"warn":"bad");
+    note.innerHTML=signal>55?
+      "Sóng mạnh: gần bộ phát và ít vật cản. Dữ liệu được mã hóa thành sóng vô tuyến bay qua không khí.":
+      signal>28?"Sóng yếu dần vì <b>khoảng cách và tường</b> hấp thụ sóng. Cách sửa: đến gần hơn hoặc đặt bộ phát ở vị trí thoáng.":
+      "Sóng quá yếu: máy phải gửi lại nhiều lần nên rất chậm. Kỹ sư sẽ <b>dời bộ phát</b> hoặc thêm điểm phát sóng.";
+  }
+  var ctl=h("div","controls");
+  var s1=slider("Khoảng cách tới bộ phát",1,25,3,1,"m");
+  s1.input.addEventListener("input",function(){ dist=+s1.input.value; render(); });
+  var s2=slider("Số bức tường chắn",0,4,0,1,"tường");
+  s2.input.addEventListener("input",function(){ walls=+s2.input.value; render(); });
+  ctl.appendChild(s1.wrap); ctl.appendChild(s2.wrap);
+  stage.appendChild(h("p",null,"<b>Kéo khoảng cách và số tường</b> để tìm vì sao góc lớp sóng yếu hơn bàn đầu."));
+  stage.appendChild(view); stage.appendChild(st.el);
+  el.appendChild(stage); el.appendChild(ctl); el.appendChild(note); render();
+};
+
+/* 7.1 Mật khẩu mạnh */
+M.password=function(el){
+  var stage=h("div","stage");
+  var inp=h("input","txtin"); inp.type="text"; inp.value="123456"; inp.maxLength=48;
+  inp.setAttribute("aria-label","Thử một mật khẩu mẫu, không nhập mật khẩu thật");
+  var reuse=false;
+  var st=stats([["—","Độ mạnh"],["—","Thời gian đoán ước tính"],["—","Dùng lại nơi khác"]]);
+  var meter=bar("Độ mạnh mật khẩu");
+  var note=notice("warn","Chỉ thử mật khẩu <b>mẫu</b> ở đây. Tuyệt đối không gõ mật khẩu thật của em vào bất kì trang lạ nào.");
+  function render(){
+    var p=inp.value, pool=0;
+    if(/[a-z]/.test(p))pool+=26; if(/[A-Z]/.test(p))pool+=26;
+    if(/[0-9]/.test(p))pool+=10; if(/[^A-Za-z0-9]/.test(p))pool+=32;
+    var common=/^(123456|password|matkhau|qwerty|111111|abc123)/i.test(p);
+    var bits=pool?Math.round(p.length*Math.log2(pool)):0;
+    if(common)bits=Math.min(bits,8);
+    var pct=Math.min(100,bits*1.4);
+    meter.set(pct,bits+" bit");
+    st.set(0,common?"Rất yếu — quá quen thuộc":bits<35?"Yếu":bits<60?"Khá":bits<90?"Mạnh":"Rất mạnh");
+    st.set(1,common||bits<28?"Vài giây":bits<45?"Vài giờ":bits<65?"Nhiều năm":"Hàng thế kỉ");
+    st.set(2,reuse?"Có — nguy hiểm":"Không");
+    if(reuse){ note.className="notice bad";
+      note.innerHTML="Mật khẩu mạnh đến đâu mà <b>dùng chung mọi nơi</b> thì một nơi lộ là mất tất cả. Mỗi tài khoản một mật khẩu riêng.";
+    } else if(common){ note.className="notice bad";
+      note.innerHTML="Đây là mật khẩu kẻ xấu thử <b>đầu tiên</b>. Hãy dùng một câu dài dễ nhớ với riêng em, ví dụ ghép 4 từ không liên quan.";
+    } else if(bits>=60){ note.className="notice good";
+      note.innerHTML="Tốt! <b>Dài</b> quan trọng hơn kí tự lạ. Giữ bí mật, không chia sẻ cho bất kì ai, kể cả người tự xưng là thầy cô qua tin nhắn.";
+    } else { note.className="notice warn";
+      note.innerHTML="Thêm độ dài sẽ mạnh lên rất nhanh. Một <b>cụm từ dài</b> dễ nhớ mà khó đoán hơn một dãy ngắn đầy kí tự lạ.";
+    }
+  }
+  inp.addEventListener("input",render);
+  var ctl=h("div","controls");
+  ["123456","MeoCon2026","song-xanh-trang-sang-7"].forEach(function(sample){
+    var b=h("button","btn","Thử: "+sample);
+    b.addEventListener("click",function(){ inp.value=sample; render(); });
+    ctl.appendChild(b);
+  });
+  var rb=h("button","btn","Dùng lại mật khẩu này mọi nơi: Tắt");
+  rb.addEventListener("click",function(){ reuse=!reuse;
+    rb.textContent="Dùng lại mật khẩu này mọi nơi: "+(reuse?"Bật":"Tắt"); render(); });
+  ctl.appendChild(rb);
+  stage.appendChild(h("p",null,"<b>Thử các mật khẩu mẫu</b> và tự gõ một cụm từ dài. Điều gì làm mật khẩu mạnh lên nhanh nhất?"));
+  var wrap=h("div"); wrap.appendChild(inp); stage.appendChild(wrap);
+  stage.appendChild(meter.el); stage.appendChild(st.el);
+  el.appendChild(stage); el.appendChild(ctl); el.appendChild(note); render();
+};
+
+/* 7.2 Thư giả và lừa đảo */
+M.phishing=function(el){
+  var cases=[
+   {from:"Ngân hàng ABC <hotro@abc-bank-secure.xyz>",
+    body:"Tài khoản của bạn sắp bị khóa! Bấm vào liên kết và nhập mật khẩu ngay trong 10 phút.",
+    clues:["Địa chỉ gửi lạ, đuôi .xyz","Dọa khóa tài khoản, ép làm ngay","Xin nhập mật khẩu qua liên kết"],fake:true},
+   {from:"Thư viện trường <thuvien@truonghoc.edu.vn>",
+    body:"Sách em mượn đến hạn trả vào thứ Sáu. Em mang sách tới thư viện nhé, không cần bấm liên kết nào.",
+    clues:["Địa chỉ đúng của trường","Không xin mật khẩu","Không ép thời gian"],fake:false},
+   {from:"Trúng thưởng <qua-tang@nhan-qua-mien-phi.top>",
+    body:"Chúc mừng! Em trúng điện thoại. Gửi họ tên, địa chỉ nhà và ảnh chụp để nhận quà.",
+    clues:["Quà từ trên trời rơi xuống","Xin thông tin cá nhân","Địa chỉ gửi lạ"],fake:true}];
+  var idx=0, score=0, answered=false;
+  var stage=h("div","stage"); var head=h("p",null,"");
+  var mail=h("div","mailbox"); var fb=h("div","explain");
+  var next=h("button","btn primary","Thư tiếp theo"); next.style.display="none";
+  function render(){
+    answered=false;
+    head.innerHTML="<b>Thư "+(idx+1)+" / "+cases.length+"</b> · Nhận diện đúng: "+score;
+    mail.innerHTML="<div class='mailfrom'>Từ: "+cases[idx].from+"</div><p>"+cases[idx].body+"</p>"+
+      "<div class='clues'>"+cases[idx].clues.map(function(c){return "<span>"+c+"</span>";}).join("")+"</div>";
+    fb.className="explain"; next.style.display="none";
+  }
+  var opts=pickRow(["Thư thật — an toàn","Thư giả — lừa đảo"],function(i){
+    if(answered)return; answered=true;
+    var right=(i===1)===cases[idx].fake;
+    if(right)score++;
+    head.innerHTML="<b>Thư "+(idx+1)+" / "+cases.length+"</b> · Nhận diện đúng: "+score;
+    fb.className="explain show";
+    fb.innerHTML=(right?"<b class='ok'>Nhận diện đúng!</b> ":"<b class='no'>Chưa đúng.</b> ")+
+      (cases[idx].fake?
+        "Dấu hiệu lừa đảo nằm ở các thẻ phía trên. Cách xử lí: <b>không bấm, không trả lời, báo thầy cô hoặc bố mẹ</b>.":
+        "Thư thật không xin mật khẩu và không ép em làm ngay. Khi phân vân, cứ hỏi người lớn trước.");
+    next.style.display="inline-flex";
+    next.textContent=idx===cases.length-1?"Xem kết quả":"Thư tiếp theo";
+  });
+  next.addEventListener("click",function(){
+    if(idx===cases.length-1){
+      mail.innerHTML="<p><b>Hoàn thành!</b> Em nhận diện đúng "+score+"/"+cases.length+" thư.</p>"+
+        "<p>Quy tắc vàng: <b>dừng lại — kiểm tra người gửi — hỏi người lớn</b> trước khi bấm bất cứ liên kết lạ nào.</p>";
+      fb.className="explain"; next.style.display="none"; return;
+    }
+    idx++; render();
+  });
+  stage.appendChild(h("p",null,"<b>Đọc kĩ người gửi và nội dung</b>, soi các dấu hiệu rồi quyết định."));
+  stage.appendChild(head); stage.appendChild(mail);
+  el.appendChild(stage); el.appendChild(opts); el.appendChild(fb);
+  var row=h("div","btnrow"); row.appendChild(next); el.appendChild(row); render();
+};
+
+/* 7.3 Sao lưu dữ liệu */
+M.backup=function(el){
+  var copies={may:true,usb:false,cloud:false};
+  var stage=h("div","stage"); var view=h("div"); var note=notice("","");
+  var st=stats([["1","Số bản sao"],["—","Nơi giữ bản sao"],["—","Mức an toàn"]]);
+  function count(){ return (copies.may?1:0)+(copies.usb?1:0)+(copies.cloud?1:0); }
+  function render(msg,cls){
+    view.innerHTML="";
+    view.appendChild(flowBox([["Bài làm trên máy",copies.may?"còn":"đã mất",copies.may?"ok":"bad"],
+      ["USB ở nhà",copies.usb?"có bản sao":"chưa sao lưu",copies.usb?"ok":"warn"],
+      ["Đám mây",copies.cloud?"có bản sao":"chưa sao lưu",copies.cloud?"ok":"warn"]]));
+    var n=count();
+    st.set(0,n); st.set(1,[copies.may?"Máy":null,copies.usb?"USB":null,copies.cloud?"Đám mây":null].filter(Boolean).join(" · ")||"Không còn nơi nào");
+    st.set(2,n>=3?"Rất an toàn":n===2?"Khá an toàn":n===1?"Nguy hiểm":"Mất trắng");
+    note.className="notice "+(cls||""); note.innerHTML=msg;
+  }
+  var ctl=h("div","controls");
+  var bUsb=h("button","btn","Sao lưu vào USB");
+  bUsb.addEventListener("click",function(){ copies.usb=true;
+    render("Đã có thêm một bản ở <b>nơi khác</b>. Máy hỏng vẫn còn USB.","good"); });
+  var bCloud=h("button","btn","Sao lưu lên đám mây");
+  bCloud.addEventListener("click",function(){ copies.cloud=true;
+    render("Ba bản ở ba nơi: đây là tinh thần <b>quy tắc 3-2-1</b> của kỹ sư dữ liệu.","good"); });
+  var bCrash=h("button","btn","Máy hỏng bất ngờ!");
+  bCrash.addEventListener("click",function(){ var had=copies.usb||copies.cloud; copies.may=false;
+    render(had?"Máy hỏng nhưng <b>bài làm vẫn còn</b> nhờ bản sao lưu. Khôi phục lại là xong.":
+      "<b>Mất trắng!</b> Chỉ một bản duy nhất trên máy hỏng. Sao lưu phải làm <b>trước</b> khi sự cố xảy ra.",had?"good":"bad"); });
+  var bReset=h("button","btn","Làm lại từ đầu");
+  bReset.addEventListener("click",function(){ copies={may:true,usb:false,cloud:false};
+    render("Bài làm mới chỉ có một bản trên máy. Em sẽ sao lưu ở đâu trước?","warn"); });
+  ctl.appendChild(bUsb); ctl.appendChild(bCloud); ctl.appendChild(bCrash); ctl.appendChild(bReset);
+  stage.appendChild(h("p",null,"<b>Sao lưu trước, rồi cho máy hỏng thử.</b> Bài làm của em còn không?"));
+  stage.appendChild(view); stage.appendChild(st.el);
+  el.appendChild(stage); el.appendChild(ctl); el.appendChild(note);
+  render("Hiện bài làm chỉ có <b>một bản</b>. Một sự cố là mất hết.","warn");
+};
+
+/* 7.4 Quyền riêng tư và dấu chân số */
+M.footprint=function(el){
+  var items=[
+   {t:"Ảnh lớp đi dã ngoại (không ghi tên trường)",risk:1},
+   {t:"Họ tên đầy đủ + lớp + trường",risk:3},
+   {t:"Địa chỉ nhà và giờ bố mẹ đi vắng",risk:3},
+   {t:"Bài thơ em tự sáng tác",risk:0},
+   {t:"Mật khẩu tài khoản học tập",risk:3},
+   {t:"Ảnh thú cưng nhà em",risk:1}];
+  var chosen={};
+  var stage=h("div","stage"); var note=notice("","");
+  var st=stats([["0","Mục định đăng"],["0","Điểm rủi ro"],["—","Đánh giá"]]);
+  function render(){
+    var n=0,risk=0;
+    items.forEach(function(it,i){ if(chosen[i]){ n++; risk+=it.risk; } });
+    st.set(0,n); st.set(1,risk);
+    st.set(2,risk===0?"An toàn":risk<=2?"Cân nhắc thêm":"Nguy hiểm");
+    note.className="notice "+(risk===0?"good":risk<=2?"warn":"bad");
+    note.innerHTML=risk===0?
+      "Lựa chọn an toàn. Nhớ: đăng lên rồi, người khác có thể <b>chụp màn hình và chia sẻ lại</b>; xóa bài gốc không xóa được mọi bản sao.":
+      risk<=2?"Khá ổn, nhưng hãy hỏi: <b>ai xem được, có lộ vị trí/thông tin riêng không?</b> Đặt chế độ chỉ bạn bè và hỏi ý bố mẹ.":
+      "<b>Dừng lại!</b> Thông tin này có thể giúp người lạ tìm tới em ngoài đời. Không đăng địa chỉ, lịch sinh hoạt, mật khẩu hay thông tin định danh chi tiết.";
+  }
+  var list=h("div","opts");
+  items.forEach(function(it,i){
+    var b=h("button","opt","Đăng: "+it.t);
+    b.addEventListener("click",function(){ chosen[i]=!chosen[i];
+      b.classList.toggle("sel",!!chosen[i]); render(); });
+    list.appendChild(b);
+  });
+  var del=h("button","btn","Xóa bài đã đăng");
+  del.addEventListener("click",function(){
+    note.className="notice warn";
+    note.innerHTML="Xóa bài gốc chỉ gỡ bản của em. Nếu ai đó đã <b>chụp màn hình, tải về hoặc chia sẻ</b> thì dấu chân số vẫn còn. Nghĩ trước khi đăng luôn rẻ hơn sửa sau.";
+  });
+  stage.appendChild(h("p",null,"<b>Chọn những gì em định đăng</b> lên mạng và xem điểm rủi ro thay đổi."));
+  stage.appendChild(st.el);
+  el.appendChild(stage); el.appendChild(list);
+  var row=h("div","btnrow"); row.appendChild(del); el.appendChild(row);
+  el.appendChild(note); render();
+};
+
+/* 7.5 Ứng xử văn minh */
+M.civility=function(el){
+  var cases=[
+   {s:"Bạn cùng lớp đăng bài vẽ, một bạn khác bình luận chê bai nặng lời. Em thấy bình luận đó.",
+    opts:["Bấm thích cho vui","Nhắn riêng động viên bạn vẽ, báo thầy cô nếu chê bai tiếp diễn","Chê thêm cho bạn ấy quê"],
+    answer:1,why:"Đứng về phía bạn bị tổn thương và báo người lớn là cách dập bắt nạt trên mạng. Im lặng hùa theo làm tổn thương lớn hơn."},
+   {s:"Trong game, một người lạ nhắn tin hỏi em học trường nào, nhà ở đâu.",
+    opts:["Trả lời thật cho lịch sự","Không trả lời thông tin riêng, chặn và báo bố mẹ/thầy cô","Hẹn gặp để làm quen"],
+    answer:1,why:"Người lạ trên mạng không cần biết trường và nhà của em. Chặn, báo người lớn và không hẹn gặp."},
+   {s:"Em lỡ gửi một tin nhắn làm bạn buồn trong nhóm lớp.",
+    opts:["Xóa tin rồi coi như chưa có gì","Xin lỗi bạn rõ ràng, rút lại lời nói và không lặp lại","Đổ lỗi cho bạn nhạy cảm"],
+    answer:1,why:"Xóa tin không xóa cảm xúc của bạn. Xin lỗi thật lòng là cách sửa lỗi văn minh nhất, trên mạng cũng như ngoài đời."}];
+  var idx=0,score=0,answered=false;
+  var stage=h("div","stage"); var head=h("p",null,"");
+  var box=notice("warn",""); box.style.fontSize="18px";
+  var fb=h("div","explain"); var opts=h("div","opts");
+  var next=h("button","btn primary","Tình huống tiếp theo"); next.style.display="none";
+  function render(){
+    answered=false;
+    head.innerHTML="<b>Tình huống "+(idx+1)+" / "+cases.length+"</b> · Ứng xử đúng: "+score;
+    box.innerHTML="<b>Tình huống:</b> "+cases[idx].s;
+    fb.className="explain"; next.style.display="none"; opts.innerHTML="";
+    cases[idx].opts.forEach(function(o,i){
+      var b=h("button","opt",o);
+      b.addEventListener("click",function(){
+        if(answered)return; answered=true;
+        var right=i===cases[idx].answer;
+        if(right)score++;
+        opts.querySelectorAll(".opt").forEach(function(x,j){ x.disabled=true;
+          if(j===cases[idx].answer)x.className="opt right"; });
+        if(!right)b.className="opt wrong";
+        head.innerHTML="<b>Tình huống "+(idx+1)+" / "+cases.length+"</b> · Ứng xử đúng: "+score;
+        fb.className="explain show";
+        fb.innerHTML=(right?"<b class='ok'>Ứng xử văn minh!</b> ":"<b class='no'>Chưa ổn.</b> ")+cases[idx].why;
+        next.style.display="inline-flex";
+        next.textContent=idx===cases.length-1?"Xem kết quả":"Tình huống tiếp theo";
+      });
+      opts.appendChild(b);
+    });
+  }
+  next.addEventListener("click",function(){
+    if(idx===cases.length-1){
+      box.className="notice good";
+      box.innerHTML="<b>Hoàn thành!</b> Em ứng xử đúng "+score+"/"+cases.length+" tình huống. Quy tắc nhớ mãi: điều không nói ngoài đời thì trên mạng cũng không nói.";
+      fb.className="explain"; opts.innerHTML=""; next.style.display="none"; return;
+    }
+    idx++; render();
+  });
+  stage.appendChild(head); stage.appendChild(box);
+  el.appendChild(stage); el.appendChild(opts); el.appendChild(fb);
+  var row=h("div","btnrow"); row.appendChild(next); el.appendChild(row); render();
+};
+
+/* 7.6 Trò chơi và thời gian màn hình */
+M.screentime=function(el){
+  var game=60, move=60, sleep=9;
+  var stage=h("div","stage"); var note=notice("","");
+  var st=stats([["—","Chơi game"],["—","Vận động"],["—","Giấc ngủ"]]);
+  var meter=bar("Mức cân bằng trong ngày");
+  function render(){
+    var score=100;
+    if(game>120)score-=(game-120)/3;
+    if(move<60)score-=(60-move)*0.8;
+    if(sleep<9)score-=(9-sleep)*18;
+    score=Math.max(5,Math.min(100,Math.round(score)));
+    meter.set(score,score+"/100");
+    st.set(0,game+" phút"); st.set(1,move+" phút"); st.set(2,sleep+" giờ");
+    note.className="notice "+(score>=80?"good":score>=55?"warn":"bad");
+    note.innerHTML=score>=80?
+      "Ngày cân bằng: chơi điều độ, vận động đủ, ngủ đủ. Mắt nghỉ theo quy tắc <b>20-20-20</b>: 20 phút nhìn màn hình, nhìn xa 20 giây.":
+      score>=55?"Bắt đầu lệch cân bằng. Thử giảm giờ chơi hoặc tăng vận động/giấc ngủ và xem điểm thay đổi.":
+      "<b>Mắt và não đang quá tải.</b> Chơi quá lâu, ít vận động và thiếu ngủ làm giảm tập trung học tập. Hãy sắp xếp lại ngày của em.";
+  }
+  var ctl=h("div","controls");
+  var s1=slider("Chơi game mỗi ngày",0,300,60,15,"phút");
+  s1.input.addEventListener("input",function(){ game=+s1.input.value; render(); });
+  var s2=slider("Vận động ngoài trời",0,180,60,15,"phút");
+  s2.input.addEventListener("input",function(){ move=+s2.input.value; render(); });
+  var s3=slider("Giấc ngủ mỗi đêm",5,11,9,0.5,"giờ");
+  s3.input.addEventListener("input",function(){ sleep=+s3.input.value; render(); });
+  ctl.appendChild(s1.wrap); ctl.appendChild(s2.wrap); ctl.appendChild(s3.wrap);
+  stage.appendChild(h("p",null,"<b>Sắp xếp một ngày của em</b> bằng ba thanh kéo. Ngày nào là ngày cân bằng?"));
+  stage.appendChild(meter.el); stage.appendChild(st.el);
+  el.appendChild(stage); el.appendChild(ctl); el.appendChild(note); render();
+};
+
+
 window.COS_MODELS=M;
 })();

@@ -1,4 +1,4 @@
-/* COSPUTER — vỏ ứng dụng giai đoạn 1 (offline file://, không fetch) */
+/* COSPUTER — vỏ ứng dụng giai đoạn 2 (offline file://, không fetch) */
 (function(){
 "use strict";
 var DATA=window.COS_DATA, MODELS=window.COS_MODELS;
@@ -100,8 +100,83 @@ function themePanel(){
   group("Sáng / tối",[["auto","Tự động"],["light","Sáng"],["dark","Tối"]],"mode");
   return p;
 }
+
+/* ---------- ảnh chân dung hai tầng: chỉ lưu trên thiết bị ---------- */
+var AVATAR_KEY="cosputer-avatar-v1";
+function avatarData(){ try{ return localStorage.getItem(AVATAR_KEY)||""; }catch(e){ return ""; } }
+function avatarFace(cls){
+  var d=avatarData();
+  if(d)return "<img class='"+cls+"' src='"+d+"' alt='Ảnh đại diện'>";
+  return "<span class='"+cls+" avatar-fallback'>Tú</span>";
+}
+function processAvatarFile(file,statusEl,done){
+  if(!file)return;
+  statusEl.className="avatar-status";
+  statusEl.textContent="Đang xử lí ảnh…";
+  var url=URL.createObjectURL(file);
+  var img=new Image();
+  img.onload=function(){
+    try{
+      var side=Math.min(img.naturalWidth,img.naturalHeight);
+      var out=Math.min(512,side);
+      var cv=document.createElement("canvas"); cv.width=out; cv.height=out;
+      var ctx=cv.getContext("2d");
+      ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,out,out);
+      var data=cv.toDataURL("image/jpeg",0.88);
+      localStorage.setItem(AVATAR_KEY,data);
+      URL.revokeObjectURL(url);
+      statusEl.className="avatar-status ok";
+      statusEl.textContent="Đã lưu ảnh đại diện trên thiết bị này.";
+      done();
+    }catch(e){
+      URL.revokeObjectURL(url);
+      statusEl.className="avatar-status err";
+      statusEl.textContent="Không lưu được ảnh. Hãy thử ảnh JPG/PNG nhỏ hơn.";
+    }
+  };
+  img.onerror=function(){
+    URL.revokeObjectURL(url);
+    statusEl.className="avatar-status err";
+    statusEl.textContent="Trình duyệt chưa đọc được tệp này. Với ảnh HEIC/HEIF, hãy thử lại trên Safari/iPhone hoặc chọn bản JPG.";
+  };
+  img.src=url;
+}
+function avatarSettings(){
+  var box=h("div","avatar-settings");
+  var preview=h("div","avatar-preview"); preview.innerHTML=avatarFace("avatar-big");
+  var status=h("p","avatar-status",avatarData()?"Ảnh chỉ lưu trên thiết bị này, không đưa lên GitHub.":"Chưa chọn ảnh — đang hiện vòng chữ Tú.");
+  var input=h("input"); input.type="file";
+  input.accept="image/*,.heic,.heif";
+  input.className="avatar-file";
+  input.setAttribute("aria-label","Chọn ảnh đại diện");
+  var label=h("label","btn primary avatar-pick",avatarData()?"Thay ảnh đại diện":"Thêm ảnh đại diện");
+  label.appendChild(input);
+  input.addEventListener("change",function(){
+    processAvatarFile(input.files&&input.files[0],status,function(){
+      preview.innerHTML=avatarFace("avatar-big");
+      label.firstChild.textContent="Thay ảnh đại diện";
+      renderHeader();
+    });
+    input.value="";
+  });
+  var del=h("button","btn","Xóa ảnh");
+  del.addEventListener("click",function(){
+    try{ localStorage.removeItem(AVATAR_KEY); }catch(e){}
+    preview.innerHTML=avatarFace("avatar-big");
+    label.firstChild.textContent="Thêm ảnh đại diện";
+    status.className="avatar-status ok";
+    status.textContent="Đã xóa ảnh. Avatar trở về vòng chữ Tú.";
+    renderHeader();
+  });
+  var actions=h("div","btnrow"); actions.appendChild(label); actions.appendChild(del);
+  box.appendChild(preview); box.appendChild(actions); box.appendChild(status);
+  return box;
+}
+
 function settingsPanel(){
   var p=themePanel();
+  p.appendChild(h("h4",null,"Ảnh đại diện"));
+  p.appendChild(avatarSettings());
   p.appendChild(h("h4",null,"Hỗ trợ học tập"));
   [["few","Ít chữ"],["big","Chữ lớn"],["reduce","Giảm chuyển động"]].forEach(function(it){
     var row=h("div","switchrow","<span>"+it[1]+"</span>");
@@ -148,7 +223,7 @@ function renderHeader(){
     var m2=h("button","menuitem",ICONS.lock+"<span>Khóa về màn chào</span>");
     m2.addEventListener("click",function(){ setEntered(false); render(); window.scrollTo(0,0); });
     menu.appendChild(m1); menu.appendChild(m2);
-    var av=h("button","avatar","Tú"); av.title="Tài khoản giáo viên"; av.setAttribute("aria-label","Menu tài khoản");
+    var av=h("button","avatar",avatarFace("avatar-img")); av.title="Tài khoản giáo viên"; av.setAttribute("aria-label","Menu tài khoản");
     av.addEventListener("click",function(e){ e.stopPropagation();
       var open=menu.classList.contains("open"); closePanels(); if(!open)menu.classList.add("open"); });
     headerEl.appendChild(av); headerEl.appendChild(menu); headerEl.appendChild(sp);
