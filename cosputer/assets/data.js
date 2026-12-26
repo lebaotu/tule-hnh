@@ -1,7 +1,6 @@
-/* COSPUTER — dữ liệu nút tri thức (giai đoạn 4: sâu hết 59/59 nút, 10/10 miền)
-   Mỗi nút: code, title, grades, goal, model (miền sâu), scenario,
-   predict {q, options, answer, explain}, misconception {wrong, right}, links.
-   status: "sau" = mô hình sâu đã thi công. Giai đoạn 4: 59/59 nút đều sâu trọn vẹn. */
+/* COSPUTER — dữ liệu nút tri thức (69 nút sâu, 10 miền)
+   Mỗi nút: code, title, grades, goal, model, scenario,
+   predict {q, options, answer, explain}, misconception {wrong, right}, links, slug. */
 window.COS_DATA = {
  "domains": [
   {
@@ -195,6 +194,36 @@ window.COS_DATA = {
       "9.2"
      ],
      "slug": "tan-nhiet-va-bao-ve-linh-kien"
+    },
+    {
+     "code": "1.7",
+     "title": "Cảm biến và tín hiệu số",
+     "grades": [
+      5
+     ],
+     "model": "sensoradc",
+     "slug": "cam-bien-va-tin-hieu-so",
+     "goal": "Hiểu cảm biến biến đại lượng vật lí thành điện áp, rồi ADC biến điện áp thành số để máy ra quyết định.",
+     "scenario": "Máy không cảm thấy nóng như người, nhưng quạt vẫn tự bật đúng lúc nhờ cảm biến nhiệt độ.",
+     "predict": {
+      "q": "Nhiệt độ tăng thì điện áp cảm biến LM35 thay đổi thế nào?",
+      "options": [
+       "Tăng 10 mV mỗi °C",
+       "Giảm về 0",
+       "Không đổi"
+      ],
+      "answer": 0,
+      "explain": "LM35 cho khoảng 10 mV/°C: 25°C cho 250 mV, 32°C cho 320 mV. ADC đổi điện áp ấy thành mã số."
+     },
+     "misconception": {
+      "wrong": "Máy tính cảm thấy nóng giống con người.",
+      "right": "Cảm biến đo đại lượng vật lí, ADC đổi thành số, chương trình so số với ngưỡng để điều khiển quạt."
+     },
+     "links": [
+      "1.6",
+      "1.4",
+      "2.1"
+     ]
     }
    ],
    "slug": "dien-va-mach"
@@ -393,6 +422,36 @@ window.COS_DATA = {
       "3.3"
      ],
      "slug": "dung-luong-va-don-vi"
+    },
+    {
+     "code": "2.7",
+     "title": "Bit kiểm tra lỗi",
+     "grades": [
+      5
+     ],
+     "model": "parity",
+     "slug": "bit-kiem-tra-loi",
+     "goal": "Hiểu bit chẵn lẻ giúp phát hiện một bit bị lật khi truyền, nhưng không phát hiện mọi lỗi.",
+     "scenario": "Một bit bị nhiễu lật trên đường truyền; máy nhận cần biết gói dữ liệu đã hỏng.",
+     "predict": {
+      "q": "Lật đúng 2 bit trong gói có bit chẵn lẻ thì máy nhận thế nào?",
+      "options": [
+       "Luôn phát hiện",
+       "Có thể không phát hiện vì tổng vẫn chẵn",
+       "Tự sửa được ngay"
+      ],
+      "answer": 1,
+      "explain": "Hai lần lật đưa tính chẵn lẻ về như cũ, nên kiểm tra đơn giản này bỏ sót. Hệ thật dùng mã mạnh hơn như CRC."
+     },
+     "misconception": {
+      "wrong": "Có bit kiểm tra là dữ liệu không bao giờ sai.",
+      "right": "Bit chẵn lẻ chỉ phát hiện một số lỗi, không sửa được và bỏ sót lỗi lật hai bit."
+     },
+     "links": [
+      "2.1",
+      "2.2",
+      "6.2"
+     ]
     }
    ],
    "slug": "du-lieu"
@@ -589,6 +648,37 @@ window.COS_DATA = {
       "9.1"
      ],
      "slug": "lap-may-va-chan-doan"
+    },
+    {
+     "code": "3.7",
+     "title": "GPU — xử lí song song",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "gpu",
+     "slug": "gpu-xu-li-song-song",
+     "goal": "Hiểu GPU mạnh ở nhiều phép tính giống nhau cùng lúc, nhất là tô hàng triệu điểm ảnh.",
+     "scenario": "Một khung hình 1080p có hơn hai triệu điểm ảnh cần tính màu rất nhanh.",
+     "predict": {
+      "q": "1080p60 cần xử lí khoảng bao nhiêu điểm ảnh mỗi giây?",
+      "options": [
+       "2 triệu",
+       "124,4 triệu",
+       "60 nghìn"
+      ],
+      "answer": 1,
+      "explain": "1920×1080 = 2.073.600 điểm ảnh/khung; nhân 60 khung/giây được 124.416.000 điểm ảnh/giây."
+     },
+     "misconception": {
+      "wrong": "GPU chỉ là CPU nhanh hơn cho mọi việc.",
+      "right": "GPU giỏi việc song song giống nhau; việc tuần tự nhiều rẽ nhánh vẫn hợp CPU hơn."
+     },
+     "links": [
+      "2.3",
+      "3.1",
+      "3.4"
+     ]
     }
    ],
    "slug": "phan-cung"
@@ -787,6 +877,36 @@ window.COS_DATA = {
       "1.5"
      ],
      "slug": "tat-may-an-toan"
+    },
+    {
+     "code": "4.7",
+     "title": "Chia lượt CPU",
+     "grades": [
+      5
+     ],
+     "model": "scheduler",
+     "slug": "chia-luot-cpu",
+     "goal": "Hiểu hệ điều hành chia thời gian CPU cho nhiều tiến trình để máy đáp ứng công bằng.",
+     "scenario": "Nhạc vẫn phát trong lúc em vẽ và soạn thảo dù CPU phải chia lượt.",
+     "predict": {
+      "q": "Chia lượt giúp việc ngắn thế nào?",
+      "options": [
+       "Không phải chờ việc dài làm xong hết",
+       "Làm CPU nhân đôi",
+       "Xóa mọi thời gian chờ"
+      ],
+      "answer": 0,
+      "explain": "Việc ngắn nhận lượt sớm nên xong sớm hơn; đổi lại máy phải chuyển việc nhiều lần hơn."
+     },
+     "misconception": {
+      "wrong": "Nhiều chương trình chạy cùng lúc nghĩa là CPU làm mọi việc cùng một thời điểm.",
+      "right": "Hệ điều hành chuyển lượt rất nhanh; lượng tử quá nhỏ gây nhiều lần chuyển việc."
+     },
+     "links": [
+      "3.1",
+      "4.3",
+      "9.7"
+     ]
     }
    ],
    "slug": "he-dieu-hanh"
@@ -982,6 +1102,37 @@ window.COS_DATA = {
       "4.6"
      ],
      "slug": "vong-doi-mot-chuong-trinh"
+    },
+    {
+     "code": "5.7",
+     "title": "Thuật toán tìm kiếm nhị phân",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "binarysearch",
+     "slug": "thuat-toan-tim-kiem-nhi-phan",
+     "goal": "Hiểu thuật toán loại bỏ một nửa khả năng sau mỗi lần so sánh khi dữ liệu đã sắp xếp.",
+     "scenario": "Tìm một số trong 1–100 mà không cần đoán từng số từ đầu.",
+     "predict": {
+      "q": "Tìm 73 trong 1–100, dãy đoán đúng là gì?",
+      "options": [
+       "1, 2, 3, 4…",
+       "50, 75, 62, 68, 71, 73",
+       "100, 99, 98…"
+      ],
+      "answer": 1,
+      "explain": "Mỗi lần đoán ở giữa vùng còn khả thi và loại bỏ một nửa không chứa đáp án."
+     },
+     "misconception": {
+      "wrong": "Tìm nhị phân dùng được trên mọi dãy.",
+      "right": "Dãy phải được sắp xếp trước; nếu chưa sắp xếp, thuật toán có thể bỏ sót đáp án."
+     },
+     "links": [
+      "5.4",
+      "1.4",
+      "2.1"
+     ]
     }
    ],
    "slug": "phan-mem"
@@ -1177,6 +1328,37 @@ window.COS_DATA = {
       "9.2"
      ],
      "slug": "wi-fi"
+    },
+    {
+     "code": "6.7",
+     "title": "Băng thông và độ trễ",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "bandwidth",
+     "slug": "bang-thong-va-do-tre",
+     "goal": "Phân biệt MB, Mbps và ms; ước lượng thời gian tải và chia sẻ đường truyền.",
+     "scenario": "Mạng ghi 100 Mbps nhưng tệp 100 MB không tải xong trong một giây.",
+     "predict": {
+      "q": "Tệp 100 MB trên đường 100 Mbps cần ít nhất bao lâu?",
+      "options": [
+       "1 giây",
+       "8 giây",
+       "100 giây"
+      ],
+      "answer": 1,
+      "explain": "100 MB = 800 Mb; 800/100 = 8 giây ở điều kiện lí tưởng."
+     },
+     "misconception": {
+      "wrong": "100 Mbps nghĩa là tải 100 MB mỗi giây.",
+      "right": "Mbps đếm bit, MB đếm byte; 1 byte = 8 bit, chưa kể hao phí và chia sẻ."
+     },
+     "links": [
+      "2.6",
+      "6.2",
+      "6.6"
+     ]
     }
    ],
    "slug": "mang-internet"
@@ -1377,6 +1559,37 @@ window.COS_DATA = {
       "8.6"
      ],
      "slug": "tro-choi-va-thoi-gian-man-hinh"
+    },
+    {
+     "code": "7.7",
+     "title": "Xác thực hai bước",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "twofactor",
+     "slug": "xac-thuc-hai-buoc",
+     "goal": "Hiểu lớp khóa thứ hai bảo vệ tài khoản ngay cả khi mật khẩu bị lộ.",
+     "scenario": "Kẻ xấu biết mật khẩu giả lập nhưng không giữ thiết bị nhận mã của em.",
+     "predict": {
+      "q": "Ai được phép xin mã xác thực của em?",
+      "options": [
+       "Người tự xưng quản trị",
+       "Không ai",
+       "Bạn thân"
+      ],
+      "answer": 1,
+      "explain": "Mã xác thực chỉ nhập vào trang đăng nhập chính thức của mình, không đọc cho bất kì ai."
+     },
+     "misconception": {
+      "wrong": "Có xác thực hai bước thì đọc mã cho người khác vẫn an toàn.",
+      "right": "Đọc mã là trao luôn lớp khóa thứ hai; kẻ xấu có thể vào tài khoản."
+     },
+     "links": [
+      "7.1",
+      "7.2",
+      "4.4"
+     ]
     }
    ],
    "slug": "an-toan-so"
@@ -1571,6 +1784,36 @@ window.COS_DATA = {
       "7.5"
      ],
      "slug": "ai-trong-lop-hoc"
+    },
+    {
+     "code": "8.7",
+     "title": "AI dự đoán từ tiếp theo",
+     "grades": [
+      5
+     ],
+     "model": "nexttoken",
+     "slug": "ai-du-doan-tu-tiep-theo",
+     "goal": "Hiểu AI tạo chữ dự đoán đơn vị tiếp theo theo xác suất từ ngữ cảnh.",
+     "scenario": "Sau cụm “Con mèo đang”, AI cân nhắc ngủ, ăn, chạy, kêu với xác suất khác nhau.",
+     "predict": {
+      "q": "Câu AI viết trôi chảy có chắc đúng không?",
+      "options": [
+       "Chắc chắn đúng",
+       "Chưa chắc, cần kiểm chứng",
+       "Sai hết"
+      ],
+      "answer": 1,
+      "explain": "AI chọn từ có khả năng cao theo mẫu đã học; trôi chảy không đồng nghĩa đúng sự thật."
+     },
+     "misconception": {
+      "wrong": "AI luôn tra một đáp án có sẵn rồi chép ra.",
+      "right": "AI tạo chữ bằng dự đoán nối tiếp; vì vậy có thể sáng tạo nhưng cũng có thể bịa."
+     },
+     "links": [
+      "8.1",
+      "8.4",
+      "8.6"
+     ]
     }
    ],
    "slug": "tri-tue-nhan-tao"
@@ -1764,6 +2007,36 @@ window.COS_DATA = {
       "7.3"
      ],
      "slug": "thu-thach-ky-su-nhi"
+    },
+    {
+     "code": "9.7",
+     "title": "Hành trình một cú nhấp chuột",
+     "grades": [
+      5
+     ],
+     "model": "clicktrace",
+     "slug": "hanh-trinh-mot-cu-nhap-chuot",
+     "goal": "Tổng hợp toàn hệ thống thành chuỗi thời gian và tìm nút thắt làm máy chậm.",
+     "scenario": "Từ lúc bấm chuột đến lúc trang hiện lên, thời gian mất ở nhiều chặng khác nhau.",
+     "predict": {
+      "q": "Muốn trang nhanh hơn, nên sửa chặng nào trước?",
+      "options": [
+       "Chặng dài nhất",
+       "Chặng ngắn nhất",
+       "Nâng mọi thứ như nhau"
+      ],
+      "answer": 0,
+      "explain": "Sửa nút thắt dài nhất cho hiệu quả rõ nhất; nâng phần đã nhanh ít tác dụng."
+     },
+     "misconception": {
+      "wrong": "Máy chậm chỉ do CPU yếu.",
+      "right": "Mạng, DNS, máy chủ, tải dữ liệu và vẽ khung hình đều có thể là nút thắt."
+     },
+     "links": [
+      "3.1",
+      "6.3",
+      "6.7"
+     ]
     }
    ],
    "slug": "phong-thi-nghiem"
@@ -1930,6 +2203,38 @@ window.COS_DATA = {
       "5.3"
      ],
      "slug": "thuat-ngu-anh-viet"
+    },
+    {
+     "code": "10.6",
+     "title": "Nghề nghiệp công nghệ",
+     "grades": [
+      3,
+      4,
+      5
+     ],
+     "model": "careers",
+     "slug": "nghe-nghiep-cong-nghe",
+     "goal": "Biết nhiều nghề cùng tạo và vận hành thế giới máy tính, liên hệ sở thích với nút tri thức.",
+     "scenario": "Ngoài lập trình viên còn có thiết kế, kiểm thử, mạng, dữ liệu, an toàn và giáo viên Tin học.",
+     "predict": {
+      "q": "Kết quả gợi ý nghề trong mô hình có phải quyết định tương lai không?",
+      "options": [
+       "Đúng, phải theo",
+       "Không, chỉ để khám phá",
+       "Chỉ đúng một nghề"
+      ],
+      "answer": 1,
+      "explain": "Điểm sở thích chỉ gợi ý hướng khám phá; nghề thật cần học, thử và thay đổi theo thời gian."
+     },
+     "misconception": {
+      "wrong": "Làm công nghệ chỉ có nghề lập trình.",
+      "right": "Một sản phẩm cần nhiều nghề phối hợp, từ phần cứng, phần mềm đến hỗ trợ người dùng."
+     },
+     "links": [
+      "10.3",
+      "10.4",
+      "9.5"
+     ]
     }
    ],
    "slug": "kho-tri-thuc"
@@ -1980,7 +2285,8 @@ window.COS_DATA = {
     "3.3",
     "2.3",
     "7.1",
-    "7.5"
+    "7.5",
+    "7.7"
    ]
   },
   {
@@ -1997,7 +2303,9 @@ window.COS_DATA = {
     "4.3",
     "4.5",
     "6.4",
-    "8.4"
+    "8.4",
+    "6.7",
+    "4.7"
    ]
   },
   {
@@ -2014,7 +2322,8 @@ window.COS_DATA = {
     "4.3",
     "7.2",
     "1.1",
-    "7.3"
+    "7.3",
+    "2.7"
    ]
   },
   {
@@ -2031,7 +2340,9 @@ window.COS_DATA = {
     "8.1",
     "9.4",
     "9.2",
-    "9.6"
+    "9.6",
+    "9.7",
+    "3.7"
    ]
   }
  ],

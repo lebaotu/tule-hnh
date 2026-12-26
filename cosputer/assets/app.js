@@ -690,7 +690,7 @@ function viewRoot(){
   var doneCount=Object.keys(progress.done).length;
   head.innerHTML="<h2 class='sec'>Bản đồ 10 miền</h2>"+
     "<p class='secsub long'>Mỗi miền là một vùng của vũ trụ máy tính, mỗi nút có địa chỉ riêng để mở thẳng bài cần dạy. "+
-    "Cả 10 miền đã có mô hình sâu: 59/59 nút đều bấm, thử và sửa lỗi được.</p>";
+    "Cả 10 miền đã có mô hình sâu: 69/69 nút đều bấm, thử và sửa lỗi được.</p>";
   mainEl.appendChild(head);
   mainEl.appendChild(searchToolbar());
   var prog=h("section");
@@ -764,27 +764,24 @@ function viewOrbit(id){
 /* ---------- trang nút ---------- */
 function predictBlock(n){
   var sec=h("section","lab predict");
-  sec.innerHTML="<h3>"+ICONS.bulb+" Dự đoán trước khi thao tác</h3>"+
-    "<p class='scenario long'>Kỹ sư giỏi luôn dự đoán trước, rồi mới kiểm chứng bằng mô hình.</p>"+
-    "<p><b>"+esc(n.predict.q)+"</b></p>";
+  sec.innerHTML="<h3>Dự đoán trước khi thử</h3><p><b>"+esc(n.predict.q)+"</b></p>";
   var opts=h("div","opts"); var fb=h("div","explain");
-  n.predict.options.forEach(function(o,i){
-    var b=h("button","opt",esc(o));
+  var order=n.predict.options.map(function(o,i){return i;});
+  var seed=0; String(n.code).split("").forEach(function(c){seed+=c.charCodeAt(0);});
+  order.sort(function(a,b){return ((seed*(a+3)*37)%11)-((seed*(b+3)*37)%11);});
+  order.forEach(function(i){
+    var b=h("button","opt",esc(n.predict.options[i]));
     b.addEventListener("click",function(){
       var right=i===n.predict.answer;
-      opts.querySelectorAll(".opt").forEach(function(x,j){
-        x.disabled=true; if(j===n.predict.answer)x.className="opt right"; });
-      if(!right)b.className="opt wrong";
+      opts.querySelectorAll(".opt").forEach(function(x){x.classList.remove("right","wrongpick");});
+      b.classList.add(right?"right":"wrongpick");
       fb.className="explain show";
-      fb.innerHTML=(right?"<b class='ok'>Dự đoán đúng!</b> ":"<b class='no'>Chưa đúng — và đó là lúc học được nhiều nhất.</b> ")+
-        esc(n.predict.explain)+
-        (right?"<br><b>Nút này đã ghi nhận hoàn thành trên máy.</b>":"<br>Hãy thao tác mô hình ở trên rồi quay lại đọc lời giải thích.");
-      if(right){ progress.done[n.code]=true; save("cosputer-progress-v1",progress); }
+      fb.innerHTML=(right?"<b>Đúng rồi!</b> ":"<b>Chưa đúng — cứ thao tác mô hình rồi chọn lại.</b> ")+esc(n.predict.explain);
+      if(right)markDone(n.code);
     });
     opts.appendChild(b);
   });
-  sec.appendChild(opts); sec.appendChild(fb);
-  return sec;
+  sec.appendChild(opts); sec.appendChild(fb); return sec;
 }
 function viewNode(n){
   var d=n.domain;
@@ -805,7 +802,9 @@ function viewNode(n){
     var lab=h("section","lab");
     lab.innerHTML="<h3>"+ICONS.flask+" Mô hình tương tác</h3>"+
       "<p class='scenario long'>"+esc(n.scenario||"")+"</p>";
-    var mount=h("div");
+    var projectorBtn=h("button","btn projector-open","⛶ Chế độ máy chiếu"); projectorBtn.type="button";
+    projectorBtn.addEventListener("click",function(){toggleProjector(true);}); lab.appendChild(projectorBtn);
+    var mount=h("div","modelmount");
     lab.appendChild(mount); mainEl.appendChild(lab);
     MODELS[n.model](mount,{cases:DATA.diagnosisCases,href:hrefNode,
       onDone:function(){ progress.done[n.code]=true; save("cosputer-progress-v1",progress); }});
@@ -855,5 +854,94 @@ if(window.matchMedia)window.matchMedia("(prefers-color-scheme: dark)")
   .addEventListener&&window.matchMedia("(prefers-color-scheme: dark)")
   .addEventListener("change",function(){ if(settings.mode==="auto")applySettings(); });
 window.addEventListener("hashchange",function(){ if(entered()&&ROUTE===""){ render(); window.scrollTo(0,0); } });
+
+/* ---------- chế độ máy chiếu (port từ ALGOVERSE, adapted cho COSPUTER) ---------- */
+var projectorBar=null, projectorPredict=false;
+function projectorButtons(){
+  return Array.prototype.slice.call(mainEl.querySelectorAll(".lab:not(.predict) button")).filter(function(b){
+    return b.offsetParent!==null && !b.disabled && !b.classList.contains("projector-open");
+  });
+}
+function findStepButton(kind){
+  var btns=projectorButtons();
+  var pats={next:/tiếp theo|bước tiếp|thông báo tiếp|ca tiếp|sang giai đoạn/i,
+            prev:/từ đầu|làm lại|học lại|quay lại/i,
+            play:/^chạy |^bật máy|^dừng/i};
+  var hit=btns.filter(function(b){return pats[kind].test(b.textContent.trim());})[0];
+  if(hit)return hit;
+  if(kind==="next")return btns.filter(function(b){return b.classList.contains("primary");})[0]||null;
+  return null;
+}
+function pauseProjectorAuto(){
+  var b=projectorButtons().filter(function(x){return /^dừng/i.test(x.textContent.trim());})[0];
+  if(b)b.click();
+}
+function refreshProjectorBar(){
+  if(!projectorBar)return;
+  ["prev","next","play"].forEach(function(k){
+    var b=projectorBar.querySelector("[data-pj='"+k+"']");
+    if(b){var has=!!findStepButton(k); b.disabled=!has; b.classList.toggle("pj-off",!has);}
+  });
+}
+function ensureProjectorBar(){
+  if(projectorBar)return projectorBar;
+  projectorBar=h("div","projector-bar");
+  projectorBar.innerHTML="<button type='button' class='btn' data-pj='prev'>↺ Từ đầu</button>"+
+    "<button type='button' class='btn' data-pj='predict'>⏸ Dừng · Dự đoán</button>"+
+    "<button type='button' class='btn primary' data-pj='next'>Bước tiếp →</button>"+
+    "<button type='button' class='btn' data-pj='play'>▶ Chạy / Dừng</button>"+
+    "<button type='button' class='btn' data-pj='exit'>Thoát máy chiếu</button>";
+  projectorBar.addEventListener("click",function(ev){
+    var b=ev.target.closest("[data-pj]"); if(!b)return;
+    var k=b.dataset.pj;
+    if(k==="exit")toggleProjector(false);
+    else if(k==="predict")toggleProjectorPredict();
+    else {var t=findStepButton(k); if(t)t.click(); setTimeout(refreshProjectorBar,60);}
+  });
+  document.body.appendChild(projectorBar); return projectorBar;
+}
+function toggleProjectorPredict(force){
+  projectorPredict=force!==undefined?force:!projectorPredict;
+  document.body.classList.toggle("projector-predict",projectorPredict);
+  var b=projectorBar&&projectorBar.querySelector("[data-pj='predict']");
+  if(b)b.textContent=projectorPredict?"▶ Chạy tiếp":"⏸ Dừng · Dự đoán";
+  if(projectorPredict){pauseProjectorAuto();
+    var p=mainEl.querySelector(".lab.predict"); if(p)p.scrollIntoView({behavior:"smooth",block:"center"});}
+  else {var l=mainEl.querySelector(".lab:not(.predict)"); if(l)l.scrollIntoView({behavior:"smooth",block:"start"});}
+}
+function toggleProjector(on){
+  ensureProjectorBar();
+  document.body.classList.toggle("projector",!!on);
+  if(on){refreshProjectorBar();
+    var l=mainEl.querySelector(".lab:not(.predict)"); if(l)l.scrollIntoView({block:"start"});
+    if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});
+  } else {
+    if(projectorPredict)toggleProjectorPredict(false);
+    if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});
+  }
+}
+document.addEventListener("fullscreenchange",function(){
+  if(!document.fullscreenElement&&document.body.classList.contains("projector")){
+    document.body.classList.remove("projector");
+    if(projectorPredict)toggleProjectorPredict(false);
+  }
+});
+document.addEventListener("keydown",function(ev){
+  var t=ev.target;
+  if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
+  var on=document.body.classList.contains("projector");
+  if(!on){ if((ev.key==="f"||ev.key==="F")&&mainEl.querySelector(".projector-open"))toggleProjector(true); return; }
+  if(ev.key==="Escape"){toggleProjector(false);return;}
+  if(ev.key==="p"||ev.key==="P"){toggleProjectorPredict();return;}
+  if(ev.key==="ArrowRight"||ev.key==="PageDown"||ev.key===" "){
+    ev.preventDefault();
+    if(projectorPredict){toggleProjectorPredict(false);return;}
+    var n=findStepButton("next"); if(n)n.click(); setTimeout(refreshProjectorBar,60);
+  }
+  if(ev.key==="ArrowLeft"||ev.key==="PageUp"){
+    ev.preventDefault(); var p=findStepButton("prev"); if(p)p.click(); setTimeout(refreshProjectorBar,60);
+  }
+});
+
 render();
 })();
