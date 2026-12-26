@@ -36,15 +36,39 @@ function notice(cls, html){ return h("div","notice "+(cls||""),html); }
 
 var M = {};
 
+/* ---------- Bổ sung 27/12/2026: hình SVG trạng thái thật cho 20 nút còn thiếu ----------
+   fig100/svg100/T100/box100/wire100 khai báo ở khối mở rộng 100 nút (hoisted). */
+function esc100(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function cell100(x,y,w,hh,fill,stroke,sw){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="12" fill="'+fill+'" stroke="'+(stroke||"#94a3b8")+'" stroke-width="'+(sw||3)+'"/>';}
+function track100(x,y,w,hh,frac,fill){var fw=Math.max(0,Math.min(1,frac))*w;
+  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="'+(hh/2)+'" class="c100-track"/>'+
+  (fw>2?'<rect x="'+x+'" y="'+y+'" width="'+fw.toFixed(1)+'" height="'+hh+'" rx="'+(hh/2)+'" fill="'+fill+'"/>':"");}
+function badge100(x,y,w,label,fill){return cell100(x,y,w,40,fill,fill)+T100(x+w/2,y+27,label,"cv-label cv-white");}
+
 /* 2.1 Bit & byte */
 M.bits=function(el){
   var stage=h("div","stage"); var bitsEl=h("div","bits"); var state=[0,0,0,0,1,0,1,1];
+  var fig=fig100("bits"), nbits=8, curV=0;
+  function drawFig(){
+    var cells="",sum=[];
+    state.forEach(function(b,i){var x=89+i*74,w=Math.pow(2,7-i); if(b)sum.push(w);
+      cells+=(b?'<circle cx="'+(x+32)+'" cy="112" r="30" fill="#f59e0b" opacity="0.22"/>':"")+
+      cell100(x,78,64,78,b?"#fef3c7":"#e5e7eb",b?"#d97706":"#94a3b8",b?5:3)+
+      '<circle cx="'+(x+32)+'" cy="106" r="17" fill="'+(b?"#facc15":"#cbd5e1")+'" stroke="#92400e" stroke-width="3"/>'+
+      T100(x+32,146,b,"cv-label cv-dark")+T100(x+32,178,w,"cv-small");});
+    var mw=Math.min(38,Math.floor(560/nbits)),mx=380-(mw*nbits+(nbits-1)*4)/2,mini="";
+    for(var i=0;i<nbits;i++)mini+=cell100(mx+i*(mw+4),262,mw,32,i<8&&state[i]?"#fde68a":"#e0f2fe","#0284c7",2);
+    fig.innerHTML=svg100("Bit và byte — 8 đèn, mỗi đèn 0 hoặc 1",cells+
+      T100(380,212,(sum.length?sum.join(" + ")+" = ":"")+"<tspan class=\"cv-big2\">"+curV+"</tspan> (thập phân)","cv-label")+
+      T100(380,248,"Dãy "+nbits+" bit đếm được 2^"+nbits+" = "+fmt(Math.pow(2,nbits))+" giá trị","cv-label")+mini,
+      "Bấm đèn để đổi bit; kéo số bit để xem dãy dài hơn đếm được bao nhiêu");
+  }
   var st=stats([["0","Giá trị thập phân"],["8 bit = 1 byte","Độ dài dãy"],["256","Số giá trị đếm được"]]);
   var btns=[];
   function render(){
     var v=0; state.forEach(function(b,i){ v=v*2+b; btns[i].className="bit"+(b?" on":"");
       btns[i].firstChild.textContent=b; });
-    st.set(0,fmt(v));
+    st.set(0,fmt(v)); curV=v; drawFig();
   }
   state.forEach(function(b,i){
     var btn=h("button","bit","<span>"+b+"</span><small>"+Math.pow(2,7-i)+"</small>");
@@ -56,17 +80,17 @@ M.bits=function(el){
   stage.appendChild(bitsEl); stage.appendChild(st.el);
   var ctl=h("div","controls"); var s=slider("Số bit của dãy",1,16,8,1,"bit");
   var note=notice("","8 bit ghép thành <b>1 byte</b> — đơn vị đếm dung lượng quen thuộc nhất.");
-  s.input.addEventListener("input",function(){ var n=+s.input.value;
+  s.input.addEventListener("input",function(){ var n=+s.input.value; nbits=n; drawFig();
     st.set(1,n+" bit"+(n===8?" = 1 byte":"")); st.set(2,fmt(Math.pow(2,n)));
     note.innerHTML=n!==8?"Dãy đèn vẫn là <b>8 bit mẫu</b> để bấm; thanh kéo cho biết nếu dãy dài <b>"+n+" bit</b> thì đếm được <b>"+fmt(Math.pow(2,n))+"</b> giá trị.":n===8?"8 bit ghép thành <b>1 byte</b> — đơn vị đếm dung lượng quen thuộc nhất.":
       "Với <b>"+n+" bit</b>, đếm được <b>"+fmt(Math.pow(2,n))+"</b> giá trị khác nhau (2<sup>"+n+"</sup>). Thêm 1 bit là gấp đôi!";
   });
-  ctl.appendChild(s.wrap); el.appendChild(stage); el.appendChild(ctl); el.appendChild(note); render();
+  ctl.appendChild(s.wrap); el.appendChild(fig); el.appendChild(stage); el.appendChild(ctl); el.appendChild(note); render();
 };
 
 /* 2.2 Mã chữ */
 M.charcode=function(el){
-  var stage=h("div","stage");
+  var stage=h("div","stage"); var fig=fig100("charcode");
   var inp=h("input","txtin"); inp.type="text"; inp.value="Xin chào COSPUTER!"; inp.maxLength=40;
   inp.setAttribute("aria-label","Gõ chữ để xem mã");
   var st=stats([["0","Kí tự"],["0 byte","Dung lượng UTF-8"],["0","Bit"]]);
@@ -78,6 +102,19 @@ M.charcode=function(el){
       rows+="<tr><td>"+(c===" "?"(dấu cách)":c)+"</td><td>"+cp+"</td><td>"+cp.toString(2)+"</td><td>"+b+"</td></tr>"; });
     chars.slice(24).forEach(function(c){ var cp=c.codePointAt(0); bytes+=cp<128?1:cp<2048?2:cp<65536?3:4; });
     tbl.querySelector("tbody").innerHTML=rows||"<tr><td colspan='4'>Hãy gõ vài chữ…</td></tr>";
+    var tiles="",show=chars.slice(0,9),tw=72,tx=380-(show.length*tw+(show.length-1)*6)/2;
+    var bcol=["#16a34a","#d97706","#7c3aed","#dc2626"];
+    show.forEach(function(c,i){var cp=c.codePointAt(0),b=cp<128?1:cp<2048?2:cp<65536?3:4,x=tx+i*(tw+6),blocks="";
+      for(var k=0;k<b;k++)blocks+=cell100(x+tw/2-b*11+k*22,196,18,18,bcol[b-1],bcol[b-1],1);
+      tiles+=cell100(x,82,tw,140,"#e0f2fe","#0284c7",3)+
+      T100(x+tw/2,126,c===" "?"(cách)":esc100(c),c===" "?"cv-small cv-dark":"cv-big c100-big2 cv-dark")+
+      T100(x+tw/2,156,"mã "+cp,"cv-small cv-dark")+blocks+
+      T100(x+tw/2,238,b+" byte","cv-small cv-dark");});
+    fig.innerHTML=svg100("Mã chữ — mỗi kí tự là một mã số",
+      (show.length?tiles:T100(380,160,"Hãy gõ vài chữ để xem mã của chúng","cv-label"))+
+      (chars.length>9?T100(380,268,"… và "+(chars.length-9)+" kí tự nữa (bảng dưới hiện 24 kí tự đầu)","cv-caption"):"")+
+      T100(380,296,"Tổng: "+chars.length+" kí tự · "+bytes+" byte UTF-8 · "+fmt(bytes*8)+" bit","cv-label"),
+      "Ô xanh 1 byte (không dấu) · ô vàng 2 byte (chữ có dấu tiếng Việt)");
     st.set(0,chars.length); st.set(1,bytes+" byte"); st.set(2,fmt(bytes*8));
   }
   inp.addEventListener("input",render);
@@ -85,7 +122,7 @@ M.charcode=function(el){
   stage.appendChild(h("div",null,"")).appendChild(inp);
   stage.appendChild(st.el);
   var wrap=h("div","stage"); wrap.appendChild(tbl);
-  el.appendChild(stage); el.appendChild(wrap);
+  el.appendChild(fig); el.appendChild(stage); el.appendChild(wrap);
   el.appendChild(notice("","Chữ không dấu tốn <b>1 byte</b>, chữ có dấu tiếng Việt thường tốn <b>2 byte</b> trong UTF-8. Đó là lí do tệp tiếng Việt nặng hơn một chút so với tiếng Anh cùng độ dài."));
   render();
 };
@@ -213,7 +250,7 @@ M.compress=function(el){
 
 /* 2.6 Đơn vị dung lượng */
 M.units=function(el){
-  var stage=h("div","stage");
+  var stage=h("div","stage"); var fig=fig100("units");
   var st=stats([["—","Byte"],["—","KB"],["—","MB / GB"]]);
   var cap=bar("USB trống 2 GB — chứa được bao nhiêu?");
   stage.appendChild(st.el); stage.appendChild(h("div",null,"")).appendChild(cap.el);
@@ -222,6 +259,18 @@ M.units=function(el){
   function upd(){ var mb=+s.input.value;
     st.set(0,fmt(mb*1000000)); st.set(1,fmt(mb*1000)); st.set(2,mb+" MB = "+(mb/1000).toFixed(2).replace(".",",")+" GB");
     cap.set(mb/2000*100, mb<=2000?("Vừa, còn dư "+fmt(2000-mb)+" MB"):"Không vừa, thừa "+fmt(mb-2000)+" MB");
+    var frac=Math.min(1,mb/2000),over=mb>2000,side=Math.round(40+86*Math.log10(Math.max(1,mb))/Math.log10(4000));
+    var steps=["byte","KB","MB","GB","TB"],ladder="",hi=mb>=1000?3:2;
+    steps.forEach(function(u,i){var x=70+i*128,y=252-i*0;
+      ladder+=cell100(x,y,104,44,i===hi?"#bbf7d0":"#e5e7eb",i===hi?"#16a34a":"#94a3b8",i===hi?5:3)+
+      T100(x+52,y+29,u,"cv-label cv-dark")+(i<4?T100(x+116,y+29,"×1000","cv-small"):"");});
+    fig.innerHTML=svg100("Đơn vị dung lượng — tệp có vừa USB 2 GB?",
+      cell100(58,108,44,74,"#cbd5e1","#64748b")+cell100(102,92,318,106,"#e5e7eb",over?"#dc2626":"#64748b",4)+
+      '<rect x="106" y="96" width="'+(310*frac).toFixed(0)+'" height="98" rx="10" fill="'+(over?"#dc2626":frac>0.85?"#f59e0b":"#16a34a")+'"/>'+
+      T100(261,138,"USB 2 GB","cv-label cv-white")+T100(261,166,over?"KHÔNG VỪA — thừa "+fmt(mb-2000)+" MB":"đã dùng "+Math.round(mb/20)+"% · còn dư "+fmt(2000-mb)+" MB","cv-small cv-white")+
+      cell100(560-side/2,145-side/2,side,side,"#dbeafe","#2563eb",4)+
+      T100(560,152,"TỆP","cv-label cv-dark")+T100(560,232,fmt(mb)+" MB","cv-label")+ladder,
+      "Kéo dung lượng tệp hoặc bấm mẫu: hộp tệp to dần, USB đầy dần");
   }
   s.input.addEventListener("input",upd); upd();
   ctl.appendChild(s.wrap);
@@ -230,7 +279,7 @@ M.units=function(el){
   .forEach(function(p){ var b=h("button","btn",p[0]);
     b.addEventListener("click",function(){ s.input.value=p[1]; s.out.textContent=p[1]+" MB"; upd(); });
     presets.appendChild(b); });
-  el.appendChild(stage); el.appendChild(ctl); el.appendChild(presets);
+  el.appendChild(fig); el.appendChild(stage); el.appendChild(ctl); el.appendChild(presets);
   el.appendChild(notice("","Quy ước dễ nhớ cho tiểu học: <b>1 KB ≈ 1.000 byte, 1 MB ≈ 1.000 KB, 1 GB ≈ 1.000 MB, 1 TB ≈ 1.000 GB</b>. Máy tính đếm chính xác theo 1.024, nên USB 16 GB cắm vào thường hiện khoảng 14,9 GB."));
 };
 
@@ -275,7 +324,7 @@ M.cpu=function(el){
 
 /* 3.2 RAM — phân biệt nhu cầu bộ nhớ / RAM vật lý dùng / bộ nhớ ảo */
 M.ram=function(el){
-  var stage=h("div","stage");
+  var stage=h("div","stage"); var fig=fig100("ram");
   var apps=[["Trình duyệt (10 tab)",2.4],["Phần mềm vẽ",1.0],["Trò chơi",3.2],["Họp trực tuyến",1.4],["Soạn thảo",0.5],["Phát nhạc",0.4]];
   var total=8, on=[true,false,false,false,true,false];
   var b=bar("RAM vật lý 8 GB — bàn làm việc thật");
@@ -297,6 +346,22 @@ M.ram=function(el){
       warn.innerHTML="RAM vật lý gần đầy ("+f(phys)+"/8 GB), chưa phải mượn bộ nhớ ảo nhưng chuyển chương trình bắt đầu chậm.";
     } else { speed.set(0,"Mượt"); warn.className="notice good";
       warn.innerHTML="Nhu cầu "+f(need)+" GB nằm gọn trong RAM vật lý 8 GB, chưa cần bộ nhớ ảo: chuyển chương trình rất nhanh."; }
+    var short=["Duyệt","Vẽ","Game","Họp","Soạn","Nhạc"],cols=["#2563eb","#7c3aed","#dc2626","#0ea5e9","#16a34a","#d97706"];
+    var segs="",sx=60;
+    apps.forEach(function(a,i){if(!on[i])return;var w=Math.min(a[1],Math.max(0,total-(sx-60)/58.75))*58.75;
+      if(w>4){segs+='<rect x="'+sx.toFixed(0)+'" y="104" width="'+w.toFixed(0)+'" height="92" fill="'+cols[i]+'"/>'+
+      (w>54?T100(sx+w/2,146,short[i],"cv-small cv-white"):"")+T100(sx+w/2,172,f(a[1]),"cv-small cv-white");sx+=w;}});
+    var status=virt>0?["RẤT CHẬM","#dc2626"]:need>total*0.75?["CHẬT","#d97706"]:["MƯỢT","#16a34a"];
+    fig.innerHTML=svg100("RAM — bàn làm việc 8 GB, phần thừa mượn ổ cứng",
+      T100(295,86,"Bàn RAM vật lý 8 GB","cv-label")+T100(625,86,"Ổ cứng (mượn)","cv-label")+
+      cell100(60,104,470,92,"#e5e7eb","#64748b",4)+segs+
+      (phys<total?T100(60+phys*58.75+(total-phys)*58.75/2,146,"trống "+f(total-phys)+" GB","cv-small cv-dark"):"")+
+      cell100(560,104,140,92,"#e5e7eb",virt>0?"#dc2626":"#94a3b8",virt>0?5:3)+
+      (virt>0?'<rect x="564" y="'+(192-Math.min(84,virt/2*84)).toFixed(0)+'" width="132" height="'+Math.min(84,virt/2*84).toFixed(0)+'" fill="#dc2626"/>':"")+
+      T100(630,virt>0?182:146,"ảo "+f(virt)+" GB","cv-label "+(virt>0?"cv-white":"cv-dark"))+
+      badge100(300,222,160,status[0],status[1])+
+      T100(380,292,"Nhu cầu "+f(need)+" GB · RAM thật dùng "+f(phys)+" GB · bộ nhớ ảo "+f(virt)+" GB","cv-label"),
+      "Mở thêm chương trình: bàn đầy dần, vượt 8 GB là phải mượn ổ cứng");
   }
   apps.forEach(function(a,i){
     var btn=h("button","appchip"+(on[i]?" on":""),a[0]+"<small>cần "+String(a[1]).replace(".",",")+" GB</small>");
@@ -306,14 +371,14 @@ M.ram=function(el){
   stage.appendChild(h("p",null,"<b>Bấm mở/đóng chương trình.</b> Ba con số khác nhau: <b>nhu cầu bộ nhớ</b> (chương trình muốn dùng), <b>RAM vật lý đang dùng</b> (thanh RAM thật, tối đa 8 GB) và <b>bộ nhớ ảo</b> (phần vượt bị mượn ổ cứng). Mở hết xem điều gì xảy ra:"));
   stage.appendChild(grid);
   var wrap=h("div","stage"); wrap.appendChild(b.el); wrap.appendChild(vb.el); wrap.appendChild(speed.el); wrap.appendChild(warn);
-  el.appendChild(stage); el.appendChild(wrap);
+  el.appendChild(fig); el.appendChild(stage); el.appendChild(wrap);
   el.appendChild(notice("","Tắt máy là <b>dọn sạch bàn RAM</b>: chương trình chưa lưu sẽ mất. Tệp đã lưu nằm an toàn trong ổ cứng (nút 3.3). Số GB từng chương trình là <b>minh họa</b> để học nguyên lí."));
   upd();
 };
 
 /* 3.3 Ổ cứng */
 M.disk=function(el){
-  var stage=h("div","stage");
+  var stage=h("div","stage"); var fig=fig100("disk");
   var cap=256, used=120, kind="SSD";
   var b=bar("Ổ cứng 256 GB");
   var st=stats([["—","Đang dùng"],["—","Còn trống"],["—","Chép 10 GB mất"]]);
@@ -322,6 +387,23 @@ M.disk=function(el){
     st.set(0,fmt(used)+" GB"); st.set(1,fmt(Math.max(0,cap-used))+" GB");
     var speed=kind==="SSD"?500:110;
     st.set(2,"≈ "+Math.round(10240/speed)+" giây ("+kind+")");
+    var pct=used/cap,fill=pct>=0.85?"#dc2626":pct>=0.7?"#f59e0b":"#16a34a",dev="";
+    if(kind==="SSD"){dev=cell100(70,84,240,128,"#14532d","#16a34a",4);
+      for(var i=0;i<4;i++)dev+=cell100(92+(i%2)*104,102+Math.floor(i/2)*54,88,42,"#111827","#f59e0b",3);
+      dev+=T100(190,238,"SSD — chip nhớ, không bộ phận quay","cv-small");}
+    else{dev='<circle cx="190" cy="148" r="72" fill="#cbd5e1" stroke="#64748b" stroke-width="5"/>'+
+      '<circle cx="190" cy="148" r="46" fill="none" stroke="#94a3b8" stroke-width="3"/>'+
+      '<circle cx="190" cy="148" r="16" fill="#475569"/>'+
+      '<path d="M286 92 L206 140" stroke="#334155" stroke-width="9" stroke-linecap="round"/>'+
+      T100(190,238,"HDD — đĩa quay + đầu đọc","cv-small");}
+    fig.innerHTML=svg100("Ổ cứng "+kind+" — tủ hồ sơ 256 GB",dev+
+      T100(540,92,"Đã dùng "+fmt(used)+" GB · còn trống "+fmt(Math.max(0,cap-used))+" GB","cv-label")+
+      track100(360,112,340,40,pct,fill)+
+      '<path d="M'+(360+340*0.8)+' 104 V160" stroke="#dc2626" stroke-width="4" stroke-dasharray="6 5"/>'+
+      T100(360+340*0.8,180,"giữ trống ≥20%","cv-small")+
+      T100(540,216,"Chép 10 GB mất ≈ "+Math.round(10240/speed)+" giây ("+speed+" MB/giây)","cv-label")+
+      T100(540,248,pct>=0.85?"Ổ gần đầy: máy chậm dần":pct>=0.7?"Sắp chật: nên dọn bớt":"Còn rộng rãi","cv-label"),
+      "Thêm tệp / dọn rác / đổi SSD–HDD rồi xem thanh dung lượng và tốc độ");
   }
   stage.appendChild(b.el); stage.appendChild(st.el);
   var row=h("div","btnrow");
@@ -331,7 +413,7 @@ M.disk=function(el){
     row.appendChild(btn); });
   var row2=h("div","btnrow"); row2.appendChild(h("b",null,"Loại ổ: "));
   row2.appendChild(seg(["SSD (chip nhớ)","HDD (đĩa quay)"],function(i){ kind=i?"HDD":"SSD"; upd(); }));
-  el.appendChild(stage); el.appendChild(row); el.appendChild(row2);
+  el.appendChild(fig); el.appendChild(stage); el.appendChild(row); el.appendChild(row2);
   el.appendChild(notice("","Ổ gần đầy không chỉ hết chỗ lưu: hệ điều hành cũng cần khoảng trống để làm việc, nên máy chậm dần. Giữ trống ít nhất <b>15–20%</b> dung lượng."));
   upd();
 };
@@ -346,18 +428,34 @@ M.board=function(el){
    ["Cổng USB/HDMI","Cửa kết nối","Nằm ở cạnh sau bo mạch: cắm chuột, bàn phím, màn hình, USB."],
    ["Nguồn (PSU)","Cấp điện","Biến điện lưới thành các mức điện an toàn và chia cho mọi linh kiện."]];
   var stage=h("div","stage"); var grid=h("div","boardgrid"); var btns=[];
+  var fig=fig100("board"),selPart=-1;
+  function drawFig(){
+    var pos=[[70,96,118,104,"CPU"],[222,88,118,120,"RAM"],[374,96,150,48,"Ổ SSD M.2"],
+             [374,168,196,44,"Card đồ họa PCIe"],[548,88,40,120,"USB HDMI"],[618,110,104,96,"NGUỒN PSU"]];
+    var body='<rect x="44" y="72" width="556" height="172" rx="20" fill="#14532d" stroke="#16a34a" stroke-width="4"/>'+
+      '<path d="M70 228 H560 M96 96 V228 M340 96 V228" stroke="#22c55e" stroke-width="3" opacity="0.45"/>'+
+      wire100("M600 158 H618",true);
+    pos.forEach(function(p,i){var on=i===selPart;
+      body+=cell100(p[0],p[1],p[2],p[3],on?"#fef3c7":"#dcfce7",on?"#d97706":"#16a34a",on?6:3)+
+      (p[4]==="USB HDMI"?T100(p[0]+20,p[1]+52,"USB","cv-small cv-dark")+T100(p[0]+20,p[1]+76,"HDMI","cv-small cv-dark")
+        :T100(p[0]+p[2]/2,p[1]+p[3]/2+6,p[4],p[2]>130?"cv-label cv-dark":"cv-small cv-dark"));});
+    fig.innerHTML=svg100("Bo mạch chủ — tấm mạch nối mọi linh kiện",body+
+      T100(380,282,selPart<0?"Bấm một linh kiện bên dưới để xem vị trí của nó trên bo mạch"
+        :parts[selPart][0]+" — "+parts[selPart][1],"cv-label"),
+      "CPU · RAM · SSD · card đồ họa · cổng kết nối · nguồn cấp điện");
+  }
   var info=notice("","<b>Bấm vào từng linh kiện</b> trên bo mạch để xem nó làm nhiệm vụ gì và cắm ở đâu.");
   parts.forEach(function(p,i){
     var btn=h("button","part",p[0]+"<small>"+p[1]+"</small>");
     btn.addEventListener("click",function(){
-      btns.forEach(function(x){x.className="part";}); btn.className="part on";
+      btns.forEach(function(x){x.className="part";}); btn.className="part on"; selPart=i; drawFig();
       info.innerHTML="<b>"+p[0]+" — "+p[1]+".</b> "+p[2];
     });
     btns.push(btn); grid.appendChild(btn);
   });
   stage.appendChild(h("p",null,"Bo mạch chủ là tấm mạch lớn nối mọi linh kiện thành một hệ thống:"));
   stage.appendChild(grid); stage.appendChild(info);
-  el.appendChild(stage);
+  el.appendChild(fig); el.appendChild(stage); drawFig();
   el.appendChild(notice("warn","Chỉ quan sát, <b>không tự mở thùng máy ở trường</b> khi chưa được thầy cho phép. Tĩnh điện từ tay cũng có thể làm hỏng linh kiện."));
 };
 
@@ -373,7 +471,26 @@ M.io=function(el){
     var col=h("div","sortcol","<h4>"+c[1]+"</h4>"); colEls[c[0]]=col; cols.appendChild(col);
   });
   var selected=null, done=0;
-  function pick(btn,item){ selected={btn:btn,item:item};
+  var fig=fig100("io"),placed={in:[],out:[],both:[]},wrongZone="";
+  function drawFig(){
+    function zone(x,y,w,hh,key,label,col,arrow){
+      var chips="";
+      placed[key].forEach(function(nm,i){var wide=key==="both",cw=wide?w-24:(w-24)/2;
+        var cx=wide?x+12:x+10+(i%2)*((w-24)/2+4),cy=y+38+(wide?i:Math.floor(i/2))*32;
+        chips+=cell100(cx,cy,cw,28,"#dcfce7","#16a34a",2)+T100(cx+cw/2,cy+19,esc100(nm.length>15?nm.slice(0,15)+"…":nm),"cv-small cv-dark");});
+      return cell100(x,y,w,hh,"#e0f2fe",wrongZone===key?"#dc2626":col,wrongZone===key?6:4)+
+        T100(x+w/2,y+26,label,"cv-label cv-dark")+chips;}
+    fig.innerHTML=svg100("Thiết bị vào và ra — dữ liệu đi chiều nào?",
+      zone(36,78,212,150,"in","VÀO máy","#16a34a")+zone(512,78,212,150,"out","RA khỏi máy","#2563eb")+
+      zone(254,240,252,66,"both","CẢ VÀO VÀ RA","#7c3aed")+
+      '<path d="M248 140 H300" stroke="#16a34a" stroke-width="7"/><path d="M300 140 l-16 -9 v18 z" fill="#16a34a"/>'+
+      '<path d="M460 140 H512" stroke="#2563eb" stroke-width="7"/><path d="M512 140 l-16 -9 v18 z" fill="#2563eb"/>'+
+      cell100(304,92,152,104,"#111827","#334155",4)+T100(380,140,"MÁY TÍNH","cv-label cv-white")+
+      T100(380,168,done+" / "+items.length+" đúng","cv-small cv-white")+
+      T100(380,222,selected?"Đang chọn: "+esc100(selected.item[0]):(done===items.length?"Phân loại xong tất cả!":"Chọn một thiết bị bên dưới"),"cv-label"),
+      "Dữ liệu vào máy · ra khỏi máy · hay cả hai chiều?");
+  }
+  function pick(btn,item){ selected={btn:btn,item:item}; wrongZone=""; drawFig();
     pool.querySelectorAll(".appchip").forEach(function(x){x.classList.remove("on");});
     btn.classList.add("on"); }
   items.forEach(function(it){
@@ -385,17 +502,17 @@ M.io=function(el){
     colEls[k].addEventListener("click",function(){
       if(!selected)return;
       var it=selected.item;
-      if(it[1]===k){ selected.btn.remove();
+      if(it[1]===k){ placed[k].push(it[0]); wrongZone=""; selected.btn.remove();
         colEls[k].appendChild(h("div","filechip",it[0]+" ✓"));
         done++; score.set(0,done+" / "+items.length);
         score.set(1,done===items.length?"Xuất sắc!":"Đúng rồi!");
-        selected=null;
-      } else { score.set(1,"Chưa đúng, nghĩ theo chiều dữ liệu nhé"); }
+        selected=null; drawFig();
+      } else { wrongZone=k; drawFig(); score.set(1,"Chưa đúng, nghĩ theo chiều dữ liệu nhé"); }
     });
   });
   stage.appendChild(h("p",null,"<b>Bấm chọn một thiết bị</b>, rồi bấm vào cột phân loại đúng. Xét theo chiều dữ liệu đi vào hay ra khỏi máy."));
   stage.appendChild(pool); stage.appendChild(cols); stage.appendChild(score.el);
-  el.appendChild(stage);
+  el.appendChild(fig); el.appendChild(stage); drawFig();
 };
 
 /* 3.6 Lắp máy */
@@ -539,7 +656,7 @@ M.files=function(el){
 
 /* 4.3 Tiến trình */
 M.process=function(el){
-  var stage=h("div","stage");
+  var stage=h("div","stage"); var fig=fig100("process");
   var procs=[["Trình duyệt",18,1.8],["Phần mềm vẽ",8,0.9],["Trò chơi",45,2.6],["Phát nhạc",3,0.3]];
   var hung=-1;
   var cpuB=bar("CPU đang dùng"), ramB=bar("RAM đang dùng (8 GB)");
@@ -551,6 +668,19 @@ M.process=function(el){
     if(hung>=0&&wins[hung].alive)cpu+=40;
     cpuB.set(Math.min(100,cpu),Math.min(100,cpu)+"%");
     ramB.set(ram/8*100,ram.toFixed(1).replace(".",",")+" / 8 GB");
+    var cols=["#2563eb","#7c3aed","#dc2626","#d97706"],cards="";
+    procs.forEach(function(p,i){var x=36+i*176,alive=wins[i].alive,isHung=hung===i&&alive;
+      var use=alive?p[1]+(isHung?40:0):0;
+      cards+=cell100(x,80,158,138,alive?"#e0f2fe":"#e5e7eb",isHung?"#dc2626":alive?cols[i]:"#94a3b8",isHung?6:3)+
+      '<circle cx="'+(x+20)+'" cy="100" r="7" fill="#ef4444"/><circle cx="'+(x+42)+'" cy="100" r="7" fill="#f59e0b"/><circle cx="'+(x+64)+'" cy="100" r="7" fill="#22c55e"/>'+
+      T100(x+79,132,p[0],"cv-small cv-dark")+
+      T100(x+79,158,"CPU "+use+"%","cv-label cv-dark")+track100(x+18,168,122,16,Math.min(1,use/85),isHung?"#dc2626":cols[i])+
+      T100(x+79,206,alive?"RAM "+String(p[2]).replace(".",",")+" GB":"đã đóng","cv-small cv-dark")+
+      (isHung?badge100(x+24,222,110,"TREO!","#dc2626"):alive?"":'<path d="M'+(x+52)+' 92 L'+(x+106)+' 196 M'+(x+106)+' 92 L'+(x+52)+' 196" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>');});
+    fig.innerHTML=svg100("Tiến trình — mỗi chương trình đang chạy chiếm tài nguyên",cards+
+      T100(200,274,"CPU tổng "+Math.min(100,cpu)+"%","cv-label")+track100(90,284,220,20,Math.min(1,cpu/100),cpu>=90?"#dc2626":"#2563eb")+
+      T100(540,274,"RAM tổng "+ram.toFixed(1).replace(".",",")+" / 8 GB","cv-label")+track100(430,284,220,20,ram/8,"#16a34a"),
+      "Cho trò chơi treo, rồi kết thúc riêng tiến trình đó để trả tài nguyên");
   }
   procs.forEach(function(p,i){
     var w=h("div","win");
@@ -578,12 +708,12 @@ M.process=function(el){
   stage.appendChild(grid);
   var wrap=h("div","stage"); wrap.appendChild(cpuB.el); wrap.appendChild(ramB.el); wrap.appendChild(log);
   var row=h("div","btnrow"); row.appendChild(hang);
-  el.appendChild(stage); el.appendChild(wrap); el.appendChild(row); upd();
+  el.appendChild(fig); el.appendChild(stage); el.appendChild(wrap); el.appendChild(row); upd();
 };
 
 /* 4.4 Phân quyền */
 M.permission=function(el){
-  var stage=h("div","stage");
+  var stage=h("div","stage"); var fig=fig100("permission");
   var perms=[["Máy ảnh",false,"Chụp ảnh bài làm"],["Micrô",false,"Thu âm đọc bài"],
              ["Vị trí",false,"Biết em đang ở đâu"],["Danh bạ",false,"Đọc số điện thoại người thân"],
              ["Tệp của em",true,"Mở và lưu bài làm"]];
@@ -598,6 +728,19 @@ M.permission=function(el){
       verdict.innerHTML="Ứng dụng <b>vẽ tranh</b> chỉ cần quyền tệp để lưu tranh. Cấp đúng quyền tối thiểu là an toàn nhất."; }
     else { verdict.className="notice warn";
       verdict.innerHTML="Ứng dụng vẽ tranh đang được cấp thêm: <b>"+extra.join(", ")+"</b>. Nó có thật sự cần những quyền này không?"; }
+    var pos=[[52,86],[52,196],[558,86],[558,196],[305,252]],gates="";
+    perms.forEach(function(p,i){var x=pos[i][0],y=pos[i][1],need=p[0]==="Tệp của em";
+      var col=!p[1]?"#94a3b8":need?"#16a34a":"#dc2626";
+      gates+='<path d="M'+(x+75)+' '+(y+28)+' L380 165" stroke="'+col+'" stroke-width="'+(p[1]?6:3)+'" '+(p[1]?"":'stroke-dasharray="3 9"')+'/>'+
+      cell100(x,y,150,56,p[1]?(need?"#dcfce7":"#fee2e2"):"#e5e7eb",col,p[1]?5:3)+
+      T100(x+75,y+25,p[0],"cv-label cv-dark")+T100(x+75,y+47,p[1]?(need?"BẬT · cần thiết":"BẬT · thừa?"):"TẮT","cv-small cv-dark");});
+    fig.innerHTML=svg100("Phân quyền — cấp đúng quyền tối thiểu",
+      cell100(315,80,130,160,"#111827","#334155",4)+
+      '<circle cx="352" cy="126" r="17" fill="#ef4444"/><circle cx="398" cy="118" r="15" fill="#f59e0b"/>'+
+      '<circle cx="376" cy="156" r="16" fill="#22c55e"/><circle cx="352" cy="182" r="13" fill="#3b82f6"/>'+
+      T100(380,226,"Vẽ tranh vui","cv-small cv-white")+gates+
+      T100(380,70,"Rủi ro riêng tư: "+(pct<25?"THẤP":pct<55?"TRUNG BÌNH":"CAO")+" ("+pct+"%)","cv-label"),
+      "Bật/tắt từng quyền: cửa mở thừa là dữ liệu riêng tư đi ra ngoài");
   }
   stage.appendChild(h("p",null,"Ứng dụng <b>“Vẽ tranh vui”</b> xin các quyền sau. Em bật/tắt để quyết định cấp quyền nào:"));
   perms.forEach(function(p){
@@ -607,7 +750,7 @@ M.permission=function(el){
     row.appendChild(sw); stage.appendChild(row);
   });
   stage.appendChild(risk.el); stage.appendChild(verdict);
-  el.appendChild(stage); upd();
+  el.appendChild(fig); el.appendChild(stage); upd();
 };
 
 /* 4.5 Lỗi hệ thống */
@@ -1134,7 +1277,7 @@ M.wifi=function(el){
 
 /* 7.1 Mật khẩu mạnh */
 M.password=function(el){
-  var stage=h("div","stage");
+  var stage=h("div","stage"); var fig=fig100("password");
   var inp=h("input","txtin"); inp.type="text"; inp.value="123456"; inp.maxLength=48;
   inp.setAttribute("aria-label","Thử một mật khẩu mẫu, không nhập mật khẩu thật");
   var reuse=false;
@@ -1162,6 +1305,23 @@ M.password=function(el){
     } else { note.className="notice warn";
       note.innerHTML="Thêm độ dài sẽ mạnh lên rất nhanh. Một <b>cụm từ dài</b> dễ nhớ mà khó đoán hơn một dãy ngắn đầy kí tự lạ.";
     }
+    var col=common||bits<35?"#dc2626":bits<60?"#d97706":"#16a34a";
+    var dots="";for(var i=0;i<Math.min(28,p.length);i++)dots+='<circle cx="'+(292+i*15)+'" cy="104" r="5" fill="#334155"/>';
+    var classes=[["a-z",/[a-z]/.test(p)],["A-Z",/[A-Z]/.test(p)],["0-9",/[0-9]/.test(p)],["#!?",/[^A-Za-z0-9]/.test(p)]],chips="";
+    classes.forEach(function(c,i){chips+=cell100(292+i*104,196,92,42,c[1]?"#dcfce7":"#e5e7eb",c[1]?"#16a34a":"#94a3b8",c[1]?4:3)+
+      T100(338+i*104,224,c[0],"cv-label cv-dark");});
+    var accounts="";
+    if(reuse){["Học tập","Thư viện","Trò chơi"].forEach(function(a,i){var x=292+i*140;
+      accounts+=cell100(x,252,126,44,"#fee2e2","#dc2626",3)+T100(x+63,272,a,"cv-small cv-dark")+T100(x+63,290,"cùng một khóa","cv-small cv-dark");});}
+    fig.innerHTML=svg100("Mật khẩu mạnh — dài và riêng cho từng tài khoản",
+      '<path d="M170 78 L238 104 V168 C238 222 208 252 170 268 C132 252 102 222 102 168 V104 Z" fill="'+col+'" opacity="0.18" stroke="'+col+'" stroke-width="6"/>'+
+      T100(170,168,bits,"cv-big cv-dark")+T100(170,198,"bit độ mạnh","cv-small")+
+      T100(170,296,common?"QUÁ QUEN THUỘC":bits<35?"YẾU":bits<60?"KHÁ":bits<90?"MẠNH":"RẤT MẠNH","cv-label")+
+      T100(292,86,"Độ dài: "+p.length+" kí tự (chỉ hiện chấm, không hiện mật khẩu)","cv-small","start")+dots+
+      track100(292,126,420,30,pct/100,col)+
+      T100(292,182,"Thời gian đoán minh họa: "+(common||bits<28?"vài giây":bits<45?"vài giờ":bits<65?"nhiều năm":"hàng thế kỉ"),"cv-label","start")+chips+accounts+
+      (reuse?"":T100(292,280,"Mỗi tài khoản một mật khẩu riêng","cv-label","start")),
+      "Thử mẫu dài hơn: thanh độ mạnh và khiên đổi màu theo trạng thái");
   }
   inp.addEventListener("input",render);
   var ctl=h("div","controls");
@@ -1177,7 +1337,7 @@ M.password=function(el){
   stage.appendChild(h("p",null,"<b>Thử các mật khẩu mẫu</b> và tự gõ một cụm từ dài. Điều gì làm mật khẩu mạnh lên nhanh nhất?"));
   var wrap=h("div"); wrap.appendChild(inp); stage.appendChild(wrap);
   stage.appendChild(meter.el); stage.appendChild(st.el);
-  el.appendChild(stage); el.appendChild(ctl); el.appendChild(note); render();
+  el.appendChild(fig); el.appendChild(stage); el.appendChild(ctl); el.appendChild(note); render();
 };
 
 
@@ -1372,7 +1532,7 @@ M.civility=function(el){
 /* 7.6 Trò chơi và thời gian màn hình */
 M.screentime=function(el){
   var game=60, move=60, sleep=9;
-  var stage=h("div","stage"); var note=notice("","");
+  var stage=h("div","stage"); var note=notice("",""); var fig=fig100("screentime");
   var st=stats([["—","Chơi game"],["—","Vận động"],["—","Giấc ngủ"]]);
   var meter=bar("Mức cân bằng trong ngày");
   function render(){
@@ -1388,6 +1548,21 @@ M.screentime=function(el){
       "Ngày cân bằng: chơi điều độ, vận động đủ, ngủ đủ. Mắt nghỉ theo quy tắc <b>20-20-20 (20 phút · 20 feet ≈ 6 m · 20 giây)</b>: 20 phút nhìn màn hình, nhìn xa khoảng 6 mét (20 feet) trong 20 giây.":
       score>=55?"Bắt đầu lệch cân bằng. Thử giảm giờ chơi hoặc tăng vận động/giấc ngủ và xem điểm thay đổi.":
       "<b>Mắt và não đang quá tải.</b> Chơi quá lâu, ít vận động và thiếu ngủ làm giảm tập trung học tập. Hãy sắp xếp lại ngày của em.";
+    var other=Math.max(0,24-sleep-game/60-move/60);
+    var segs=[["Ngủ "+sleep+" giờ",sleep,"#4f46e5"],["Học & việc khác "+other.toFixed(1).replace(".",",")+" giờ",other,"#cbd5e1"],
+              ["Vận động "+move+" phút",move/60,"#16a34a"],["Chơi game "+game+" phút",game/60,game>120?"#dc2626":"#f59e0b"]];
+    var sx=60,barSvg="",legend="";
+    segs.forEach(function(sg,i){var w=sg[1]/24*640;
+      if(w>2)barSvg+='<rect x="'+sx.toFixed(0)+'" y="104" width="'+w.toFixed(0)+'" height="56" fill="'+sg[2]+'"/>';
+      legend+=cell100(60+(i%2)*330,196+Math.floor(i/2)*44,300,36,"#e5e7eb",sg[2],4)+
+        '<rect x="'+(76+(i%2)*330)+'" y="'+(206+Math.floor(i/2)*44)+'" width="22" height="16" fill="'+sg[2]+'"/>'+
+        T100(108+(i%2)*330,220+Math.floor(i/2)*44,sg[0],"cv-small cv-dark","start");sx+=w;});
+    fig.innerHTML=svg100("Một ngày 24 giờ — cân bằng chơi, vận động, ngủ",
+      '<circle cx="96" cy="76" r="20" fill="#facc15" stroke="#d97706" stroke-width="3"/>'+
+      '<path d="M676 58 a22 22 0 1 0 14 34 a26 26 0 1 1 -14 -34" fill="#818cf8"/>'+
+      cell100(60,104,640,56,"#e5e7eb","#64748b",3)+barSvg+
+      T100(380,186,"Cân bằng: "+score+"/100","cv-label")+legend,
+      "Kéo ba thanh: dải 24 giờ và điểm cân bằng đổi theo lựa chọn của em");
   }
   var ctl=h("div","controls");
   var s1=slider("Chơi game mỗi ngày",0,300,60,15,"phút");
@@ -1399,7 +1574,7 @@ M.screentime=function(el){
   ctl.appendChild(s1.wrap); ctl.appendChild(s2.wrap); ctl.appendChild(s3.wrap);
   stage.appendChild(h("p",null,"<b>Sắp xếp một ngày của em</b> bằng ba thanh kéo. Ngày nào là ngày cân bằng?"));
   stage.appendChild(meter.el); stage.appendChild(st.el);
-  el.appendChild(stage); el.appendChild(ctl); el.appendChild(note); render();
+  el.appendChild(fig); el.appendChild(stage); el.appendChild(ctl); el.appendChild(note); render();
 };
 
 
@@ -2291,6 +2466,7 @@ M.sensoradc=function(el){
 M.parity=function(el){
  var letters={A:65,B:66,C:67},letter="A",flips=0;
  var L=labShell(el,"<b>Chọn chữ và số bit bị nhiễu lật</b>. Bit đầu tiên là bit chẵn lẻ chẵn.");
+ var fig=fig100("parity"); el.insertBefore(fig,L.stage);
  var st=stats([["—","Gói gửi"],["—","Gói nhận"],["—","Số bit 1"],["—","Kết luận"]]); L.stage.appendChild(st.el);
  function bitsOf(v){return v.toString(2).padStart(8,"0");}
  function render(){
@@ -2300,6 +2476,19 @@ M.parity=function(el){
   L.view.innerHTML=""; var row=h("div","bits");
   bitsOf(recv).split("").forEach(function(b,i){var btn=h("button","bit"+(b==="1"?" on":""),"<span>"+b+"</span><small>"+(i===0?"kiểm tra":"dữ liệu")+"</small>");btn.disabled=true;row.appendChild(btn);});
   L.view.appendChild(row);
+  function bitRow(y,val,base){var out="";bitsOf(val).split("").forEach(function(b,i){var x=150+i*70;
+    var flipped=base!==null&&bitsOf(base)[i]!==b;
+    out+=cell100(x,y,60,54,flipped?"#fee2e2":i===0?"#fef3c7":b==="1"?"#dcfce7":"#e5e7eb",
+      flipped?"#dc2626":i===0?"#d97706":"#64748b",flipped?6:3)+
+      T100(x+30,y+37,b,"cv-label cv-dark")+(flipped?T100(x+30,y-8,"bị lật","cv-small"):i===0?T100(x+30,y-8,"kiểm tra","cv-small"):"");});return out;}
+  fig.innerHTML=svg100("Bit kiểm tra lỗi — đếm số bit 1 phải chẵn",
+    T100(40,116,"Gửi chữ "+letter,"cv-label","start")+bitRow(82,sent,null)+
+    '<path d="M380 142 V166" stroke="'+(flips?"#dc2626":"#16a34a")+'" stroke-width="6"/>'+
+    T100(404,162,flips?"nhiễu lật "+flips+" bit":"đường truyền yên","cv-label","start")+
+    T100(40,238,"Nhận được","cv-label","start")+bitRow(204,recv,sent)+
+    badge100(250,268,260,flips===2?"CHẴN NHƯNG SAI — không phát hiện":ok?"CHẴN — NHẬN GÓI":"LẺ — BÁO LỖI, GỬI LẠI",
+      flips===2?"#d97706":ok?"#16a34a":"#dc2626"),
+    "Lật 1 bit thì phát hiện được; lật 2 bit thì tổng lại chẵn");
   st.set(0,bitsOf(sent));st.set(1,bitsOf(recv));st.set(2,rones);st.set(3,ok?"Chẵn — nhận":"Lẻ — báo lỗi");
   L.say(flips===2?"Lật <b>2 bit</b> làm tổng vẫn chẵn nên máy <b>không phát hiện</b> được lỗi. Bit chẵn lẻ chỉ là lớp kiểm tra đơn giản.":ok?"Tổng số bit 1 là chẵn, gói qua được kiểm tra.":"Tổng số bit 1 là lẻ, máy biết gói đã hỏng và xin gửi lại.",flips===2?"warn":"good");
  }
@@ -2311,6 +2500,7 @@ M.parity=function(el){
 M.gpu=function(el){
  var res=[640*480,1280*720,1920*1080],names=["640×480","1280×720","1920×1080"],ri=2,painters=1000,fps=60;
  var L=labShell(el,"<b>Chọn độ phân giải, số họa sĩ song song và fps</b>. Mô hình rút gọn: mỗi họa sĩ tô 1 điểm ảnh mỗi nhịp.");
+ var fig=fig100("gpu"); el.insertBefore(fig,L.stage);
  var st=stats([["—","Điểm ảnh/khung"],["—","Nhịp/khung"],["—","Điểm ảnh/giây"],["16,7 ms","Ngân sách 60 fps"]]); L.stage.appendChild(st.el);
  function render(){
   var px=res[ri], beats=Math.ceil(px/painters);
@@ -2318,6 +2508,19 @@ M.gpu=function(el){
   for(var i=0;i<24;i++){var c=h("div","career","Điểm ảnh "+(i+1));c.style.background=i%3?"#dbeafe":"#fef3c7";grid.appendChild(c);}
   L.view.appendChild(grid);
   st.set(0,fmt(px)+" ("+names[ri]+")");st.set(1,fmt(beats));st.set(2,fmt(px*fps));st.set(3,(1000/fps).toFixed(1).replace(".",",")+" ms");
+  var density=[[7,4],[11,6],[15,8]][ri],dots="";
+  for(var gy=0;gy<density[1];gy++)for(var gx=0;gx<density[0];gx++)
+    dots+='<circle cx="'+(92+gx*(236/(density[0]-1)))+'" cy="'+(112+gy*(104/(density[1]-1)))+'" r="6" fill="'+((gx+gy)%3?"#38bdf8":"#f59e0b")+'"/>';
+  var lit=painters===1?1:100,cores="";
+  for(var ci=0;ci<100;ci++){var cx=448+(ci%10)*24,cy=92+Math.floor(ci/10)*17;
+    cores+=cell100(cx,cy,19,13,ci<lit?"#16a34a":"#e5e7eb",ci<lit?"#14532d":"#94a3b8",1);}
+  fig.innerHTML=svg100("GPU — nhiều họa sĩ tô điểm ảnh cùng lúc",
+    cell100(66,86,288,152,"#111827","#334155",4)+dots+
+    T100(210,272,names[ri]+" · "+fmt(px)+" điểm ảnh/khung","cv-label")+
+    (painters===1000?cell100(438,82,248,182,"none","#7c3aed",3)+cell100(446,74,248,182,"none","#a78bfa",3):"")+cores+
+    T100(568,272,fmt(painters)+" họa sĩ song song"+(painters===1000?" (10 lớp × 100)":""),"cv-label")+
+    T100(380,296,"Cần "+fmt(beats)+" nhịp/khung · ngân sách "+(1000/fps).toFixed(1).replace(".",",")+" ms ở "+fps+" fps","cv-label"),
+    "Tăng độ phân giải thì điểm ảnh nhiều lên; thêm họa sĩ thì ít nhịp hơn");
   L.say("1080p60 cần <b>124.416.000 điểm ảnh/giây</b>. GPU thật phức tạp hơn mô hình họa sĩ, nhưng ý chính là <b>song song hàng loạt</b>.","good");
  }
  L.ctl.appendChild(seg(names,function(i){ri=i;render();})); L.ctl.querySelectorAll("button")[2].click();
@@ -2329,6 +2532,7 @@ M.gpu=function(el){
 M.scheduler=function(el){
  var q=2;
  var L=labShell(el,"<b>Ba việc:</b> Vẽ 6, Nhạc 4, Soạn thảo 2 đơn vị. Chọn lượng tử chia lượt.");
+ var fig=fig100("scheduler"); el.insertBefore(fig,L.stage);
  var st=stats([["—","Việc ngắn xong lúc"],["—","Số lần chuyển"],["5,33","Chờ trung bình"]]); L.stage.appendChild(st.el);
  function render(){
   var jobs=[["Vẽ",6],["Nhạc",4],["Soạn",2]],seq=[],t=0,done={};
@@ -2339,6 +2543,16 @@ M.scheduler=function(el){
    g.appendChild(row);});
   L.view.appendChild(g);
   st.set(0,done["Soạn"]);st.set(1,seq.length-1);
+  var cols={"Vẽ":"#7c3aed","Nhạc":"#2563eb","Soạn":"#16a34a"},rows={"Vẽ":92,"Nhạc":146,"Soạn":200},gantt="";
+  ["Vẽ","Nhạc","Soạn"].forEach(function(name){
+    gantt+=T100(132,rows[name]+27,name,"cv-label","end")+cell100(146,rows[name],528,40,"#e5e7eb","#94a3b8",2)+
+    T100(146+done[name]*44,rows[name]-8,"xong "+done[name],"cv-small");});
+  seq.forEach(function(x){gantt+='<rect x="'+(146+x[1]*44)+'" y="'+rows[x[0]]+'" width="'+((x[2]-x[1])*44)+'" height="40" fill="'+cols[x[0]]+'" stroke="#ffffff" stroke-width="2"/>'+
+    ((x[2]-x[1])>=2?T100(146+(x[1]+x[2])/2*44,rows[x[0]]+27,"CPU","cv-small cv-white"):"");});
+  for(var t=0;t<=12;t++)gantt+=T100(146+t*44,268,t,"cv-small");
+  fig.innerHTML=svg100("Chia lượt CPU — lượng tử "+q+" đơn vị",gantt+
+    T100(380,296,"Việc ngắn (Soạn) xong lúc "+done["Soạn"]+" · chuyển việc "+(seq.length-1)+" lần","cv-label"),
+    "CPU nhảy qua lại giữa các việc: việc ngắn không phải chờ tới cuối");
   L.say("Lượng tử <b>"+q+"</b>: việc ngắn xong lúc <b>"+done["Soạn"]+"</b> thay vì 12 khi làm tuần tự; chuyển việc <b>"+(seq.length-1)+"</b> lần. Chia lượt cải thiện đáp ứng, không xóa mọi chờ đợi.","good");
  }
  L.ctl.appendChild(seg(["Lượng tử 1","Lượng tử 2","Lượng tử 3"],function(i){q=i+1;render();}));
@@ -2348,12 +2562,26 @@ M.scheduler=function(el){
 M.binarysearch=function(el){
  var lo=1,hi=100,target=73,steps=0,sorted=true,last=null;
  var L=labShell(el,"<b>Đoán số bí mật 73 trong 1–100</b> bằng cách luôn đoán giữa vùng còn khả thi.");
+ var fig=fig100("binarysearch"); el.insertBefore(fig,L.stage);
  var st=stats([["1–100","Vùng còn lại"],["0","Số lần đoán"],["7","Tối đa cần"]]); L.stage.appendChild(st.el);
  function render(){
   L.view.innerHTML=""; var barEl=h("div","pipe"); var left=(lo-1),width=(hi-lo+1);
   barEl.innerHTML="<i style='transform:translateX("+left+"%) scaleX("+(width/100)+")'></i>"; L.view.appendChild(barEl);
   L.view.appendChild(h("p",null,last===null?"Bấm <b>Đoán giữa</b> để bắt đầu.":"Vừa đoán <b>"+last+"</b>"+(last===target?" — đúng!":last<target?" — thấp hơn số bí mật, loại nửa trái.":" — cao hơn số bí mật, loại nửa phải.")));
   st.set(0,lo+"–"+hi);st.set(1,steps);
+  function X(v){return 70+(v-1)/99*620;}
+  var bars="";for(var i=0;i<20;i++){var bh=sorted?14+i*3.4:14+((i*37)%19)*3.4;
+    bars+='<rect x="'+(78+i*30)+'" y="'+(238-bh)+'" width="20" height="'+bh+'" fill="'+(sorted?"#38bdf8":"#f59e0b")+'"/>';}
+  var stepDots="";for(var k=0;k<7;k++)stepDots+='<circle cx="'+(186+k*24)+'" cy="78" r="9" fill="'+(k<steps?"#16a34a":"#e5e7eb")+'" stroke="#64748b" stroke-width="2"/>';
+  fig.innerHTML=svg100(sorted?"Tìm kiếm nhị phân — mỗi lần đoán loại một nửa":"Dãy chưa sắp xếp — loại nửa không còn bảo đảm",
+    T100(70,84,"Lần đoán:","cv-label","start")+stepDots+T100(690,84,steps+" / tối đa 7","cv-label","end")+
+    cell100(70,128,620,44,"#e5e7eb","#64748b",3)+
+    '<rect x="'+X(lo)+'" y="128" width="'+Math.max(6,X(hi)-X(lo))+'" height="44" fill="#16a34a"/>'+
+    (last!==null?'<path d="M'+X(last)+' 112 l-11 -18 h22 z" fill="#dc2626"/>'+T100(X(last),86,last,"cv-label"):"")+
+    T100(X(lo),196,lo,"cv-label")+T100(X(hi),196,hi,"cv-label")+
+    T100(70,196,"1","cv-small")+T100(690,196,"100","cv-small")+bars+
+    T100(380,262,last===target?"ĐÚNG! Tìm thấy 73 sau "+steps+" lần đoán":"Vùng còn khả thi: "+lo+"–"+hi+" ("+(hi-lo+1)+" số)","cv-label"),
+    sorted?"Thanh xanh là vùng còn lại; cột tăng dần cho thấy dãy đã sắp xếp":"Cột lộn xộn: đoán giữa không loại được nửa nào một cách chắc chắn");
   L.say(sorted?"Dãy đã sắp xếp nên mỗi lần đoán loại được khoảng một nửa khả năng. Dãy đúng: <b>50 → 75 → 62 → 68 → 71 → 73</b>.":"Dãy chưa sắp xếp: loại nửa có thể loại luôn đáp án, thuật toán không còn bảo đảm.","good");
  }
  var b=h("button","btn primary","Đoán giữa"); b.addEventListener("click",function(){if(lo>hi||last===target)return;last=Math.floor((lo+hi)/2);steps++;if(last<target)lo=last+1;else if(last>target)hi=last-1;render();});
@@ -2366,12 +2594,30 @@ M.binarysearch=function(el){
 M.bandwidth=function(el){
  var mb=80,mbps=100,users=1,ping=40;
  var L=labShell(el,"<b>Kéo dung lượng, tốc độ, số người dùng</b>. Nhớ: 1 byte = 8 bit.");
+ var fig=fig100("bandwidth"); el.insertBefore(fig,L.stage);
  var st=stats([["—","Thời gian lí tưởng"],["—","Mỗi người nhận"],["—","Độ trễ"]]); L.stage.appendChild(st.el);
  function render(){
   var each=mbps/users, sec=mb*8/each;
   L.view.innerHTML=""; var pipe=h("div","pipe"); pipe.innerHTML="<i style='transform:scaleX("+Math.min(1,mbps/200)+")'></i>"; L.view.appendChild(pipe);
   L.view.appendChild(h("p",null,"Ống truyền "+mbps+" Mbps chia cho "+users+" người · sóng ping "+ping+" ms đi riêng, không phải thời gian tải tệp."));
   st.set(0,sec.toFixed(1).replace(".",",")+" giây");st.set(1,each+" Mbps");st.set(2,ping+" ms");
+  var ph=22+mbps/200*58,packets="";
+  for(var i=0;i<7;i++)packets+='<circle cx="'+(216+i*44)+'" cy="150" r="11" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>';
+  var lanes="",lh=150/users;
+  for(var u=0;u<users;u++){var ly=82+u*lh;
+    lanes+=cell100(548,ly,164,Math.max(14,lh-5),"#dbeafe","#2563eb",2)+
+    (lh>=24?T100(630,ly+lh/2+6,"Người "+(u+1)+": "+each+" Mbps","cv-small cv-dark")
+           :T100(630,ly+lh/2+5,each+" Mbps","cv-small cv-dark"));}
+  var wave="M90 282";for(var wx=0;wx<=20;wx++)wave+=" L"+(90+wx*16)+" "+(282-Math.sin(wx/20*Math.PI*4)*12);
+  fig.innerHTML=svg100("Băng thông và độ trễ — ống to khác sóng nhanh",
+    cell100(52,104,116,92,"#fef3c7","#d97706",4)+T100(110,144,"TỆP","cv-label cv-dark")+
+    T100(110,172,mb+" MB","cv-label cv-dark")+
+    '<rect x="196" y="'+(150-ph/2)+'" width="324" height="'+ph+'" rx="'+(ph/2)+'" fill="#bae6fd" stroke="#0284c7" stroke-width="4"/>'+packets+
+    T100(358,150-ph/2-14,"Ống "+mbps+" Mbps","cv-label")+lanes+
+    '<path d="'+wave+'" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>'+
+    T100(452,288,"Ping "+ping+" ms (độ trễ, đi riêng)","cv-label","start")+
+    T100(380,246,"Tải lí tưởng: "+sec.toFixed(1).replace(".",",")+" giây","cv-label"),
+    "Chia ống cho nhiều người thì mỗi người chậm lại; ping là chuyện khác");
   L.say("Tệp <b>"+mb+" MB</b> = "+(mb*8)+" Mb. Ở "+each+" Mbps mỗi người, thời gian lí tưởng là <b>"+sec.toFixed(1).replace(".",",")+" giây</b>; thực tế còn hao phí.","good");
  }
  var s1=slider("Dung lượng tệp",10,500,80,10,"MB"),s2=slider("Tốc độ đường truyền",10,200,100,10,"Mbps");
@@ -2386,12 +2632,31 @@ M.bandwidth=function(el){
 M.twofactor=function(el){
  var on=true,share=false;
  var L=labShell(el,"<b>Tài khoản giả lập:</b> kẻ xấu đã biết mật khẩu. Bật xác thực hai bước và thử tình huống chia sẻ mã.");
+ var fig=fig100("twofactor"); el.insertBefore(fig,L.stage);
  var st=stats([["Đã lộ","Mật khẩu"],["—","Mã 6 số"],["5/1.000.000","Đoán trúng tối đa"]]); L.stage.appendChild(st.el);
  function render(){
   var safe=on&&!share;
   L.view.innerHTML=""; var d=h("div","doors");
   d.innerHTML="<div class='door locked'>Cửa 1<br>Mật khẩu đã lộ</div><div class='door "+(safe?"locked":"open")+"'>Cửa 2<br>"+(on?(share?"Mã đã bị đọc cho kẻ xấu":"Mã trên thiết bị của em"):"Chưa bật")+"</div>";
   L.view.appendChild(d); st.set(1,on?"Đổi mỗi 30 giây":"Không có");
+  var door2col=safe?"#16a34a":"#dc2626";
+  fig.innerHTML=svg100("Xác thực hai bước — hai lớp cửa khóa",
+    '<circle cx="104" cy="112" r="26" fill="#334155"/><path d="M64 208 C64 158 144 158 144 208 Z" fill="#334155"/>'+
+    T100(104,238,"Kẻ xấu","cv-label")+T100(104,262,"đã biết mật khẩu","cv-small")+
+    cell100(196,84,104,156,"#fee2e2","#dc2626",4)+
+    '<path d="M300 84 L338 104 V220 L300 240 Z" fill="#fca5a5" stroke="#dc2626" stroke-width="4"/>'+
+    T100(248,150,"CỬA 1","cv-label cv-dark")+T100(248,178,"đã mở","cv-small cv-dark")+
+    cell100(392,84,104,156,safe?"#dcfce7":"#fee2e2",door2col,5)+
+    '<circle cx="444" cy="150" r="24" fill="none" stroke="'+door2col+'" stroke-width="7"/>'+
+    '<rect x="436" y="150" width="16" height="30" rx="6" fill="'+door2col+'"/>'+
+    T100(444,216,"CỬA 2","cv-label cv-dark")+
+    (safe?"":'<path d="M496 84 L534 104 V220 L496 240 Z" fill="#fca5a5" stroke="#dc2626" stroke-width="4"/>')+
+    cell100(584,96,124,124,safe?"#e0f2fe":"#fee2e2",safe?"#0284c7":"#dc2626",4)+
+    T100(646,146,"TÀI KHOẢN","cv-label cv-dark")+T100(646,176,safe?"an toàn":"BỊ VÀO!","cv-label cv-dark")+
+    (on?cell100(392,246,104,44,"#111827","#334155",3)+T100(444,268,"● ● ● ● ● ●","cv-small cv-white")+
+        T100(444,306,share?"mã đã bị đọc ra":"mã đổi mỗi 30 giây","cv-small"):"")+
+    badge100(548,252,196,safe?"BỊ CHẶN Ở CỬA 2":"VÀO ĐƯỢC!",safe?"#16a34a":"#dc2626"),
+    "Mật khẩu lộ vẫn chưa đủ: mã trên thiết bị của em là lớp khóa thứ hai");
   L.say(safe?"<b>Kẻ xấu bị chặn ở cửa hai.</b> Mã đổi mỗi 30 giây, tối đa 5 lần thử; không đọc mã cho ai.":share?"<b>Đọc mã là trao lớp khóa thứ hai.</b> Dù có xác thực hai bước, tài khoản vẫn mất.":"Chỉ mật khẩu đã lộ thì kẻ xấu vào được. Hãy bật lớp khóa thứ hai.",safe?"good":"warn");
  }
  L.ctl.appendChild(seg(["Bật hai bước","Tắt hai bước"],function(i){on=i===0;render();}));
@@ -2402,11 +2667,22 @@ M.twofactor=function(el){
 M.nexttoken=function(el){
  var words=[["ngủ",40],["ăn",25],["chạy",20],["kêu",14],["bay",1]],sentence="Con mèo đang",mode=0;
  var L=labShell(el,"<b>AI chọn từ tiếp theo theo xác suất</b> trong kho ngữ cảnh thu nhỏ 100 lượt. Các % xác suất là <b>mô phỏng minh họa tự đặt</b>, khác số liệu thật của mô hình ngôn ngữ lớn.");
+ var fig=fig100("nexttoken"),lastPicked=""; el.insertBefore(fig,L.stage);
  var st=stats([["—","Câu đang tạo"],["—","Từ vừa chọn"]]); L.stage.appendChild(st.el);
  function render(picked){
   L.view.innerHTML=""; var box=h("div","probbars");
   words.forEach(function(w){box.innerHTML+="<div class='probbar'><b>"+w[0]+"</b><span class='track'><i style='width:"+w[1]+"%'></i></span><span>"+w[1]+"%</span></div>";});
-  L.view.appendChild(box); st.set(0,sentence); st.set(1,picked||"—");
+  L.view.appendChild(box); st.set(0,sentence); st.set(1,picked||"—"); lastPicked=picked||lastPicked;
+  var rows="";
+  words.forEach(function(w,i){var y=122+i*34,on=picked===w[0];
+    rows+=T100(150,y+24,w[0],"cv-label","end")+track100(168,y,400,w[1]/100,on?"#16a34a":"#2563eb")+
+    T100(592,y+24,w[1]+"%","cv-label","start")+
+    (on?cell100(160,y-5,520,38,"none","#16a34a",4):"");});
+  fig.innerHTML=svg100("AI dự đoán từ tiếp theo theo xác suất",
+    cell100(120,66,520,44,"#e0f2fe","#0284c7",3)+
+    T100(380,95,esc100(sentence)+(picked?"":" …?"),"cv-label cv-dark")+rows+
+    T100(380,306,mode===0?"Chế độ: luôn chọn từ xác suất cao nhất":"Chế độ: lấy mẫu ngẫu nhiên theo trọng số","cv-label"),
+    "% là mô phỏng minh họa tự đặt, không phải số liệu của mô hình thật");
   L.say("Luôn chọn cao nhất thì dễ đoán; lấy mẫu theo trọng số thì câu đa dạng hơn nhưng đôi khi lạ hoặc sai. AI thật dùng token và ngữ cảnh dài hơn nhiều.","good");
  }
  var b=h("button","btn primary","Chọn từ tiếp theo"); b.addEventListener("click",function(){
@@ -2414,14 +2690,15 @@ M.nexttoken=function(el){
   if(mode===1){var r=Math.random()*100,acc=0;for(var i=0;i<words.length;i++){acc+=words[i][1];if(r<acc){pick=words[i][0];break;}}}
   sentence+=" "+pick; render(pick);
  });
- var r=h("button","btn","Từ đầu"); r.addEventListener("click",function(){sentence="Con mèo đang";render();});
- L.ctl.appendChild(seg(["Luôn chọn cao nhất","Lấy mẫu ngẫu nhiên"],function(i){mode=i;}));
+ var r=h("button","btn","Từ đầu"); r.addEventListener("click",function(){sentence="Con mèo đang";lastPicked="";render();});
+ L.ctl.appendChild(seg(["Luôn chọn cao nhất","Lấy mẫu ngẫu nhiên"],function(i){mode=i;render(lastPicked||undefined);}));
  L.ctl.appendChild(b);L.ctl.appendChild(r); render();
 };
 /* 9.7 Hành trình một cú nhấp chuột */
 M.clicktrace=function(el){
  var dnsCache=false,fastLoad=false,hz120=false;
  var L=labShell(el,"<b>Bộ số đo của mô hình</b>: tìm nút thắt và chọn cải tiến đưa tổng dưới 100 ms.");
+ var fig=fig100("clicktrace"); el.insertBefore(fig,L.stage);
  var st=stats([["—","Tổng thời gian"],["Mạng 40 ms","Nút thắt"],["100 ms","Ngân sách"]]); L.stage.appendChild(st.el);
  function render(){
   var parts=[["Chuột",8],["HĐH",2],["CPU",5],["DNS",dnsCache?0:30],["Mạng",40],["Máy chủ",20],["Tải",fastLoad?5:25],["Vẽ khung",hz120?8.3:16.7]];
@@ -2430,6 +2707,21 @@ M.clicktrace=function(el){
   parts.forEach(function(p){var row=h("div","grow");row.appendChild(h("span","glabel",p[0]));
    var cell=h("span","gcell"+(p[1]>=30?" on":""),p[1].toString().replace(".",",")+" ms");cell.style.flex=Math.max(.25,p[1]/10);row.appendChild(cell);g.appendChild(row);});
   L.view.appendChild(g); st.set(0,total.toFixed(1).replace(".",",")+" ms");
+  var cols=["#64748b","#94a3b8","#7c3aed","#f59e0b","#dc2626","#2563eb","#0ea5e9","#16a34a"];
+  var sx=70,segs="",legend="",maxP=Math.max.apply(null,parts.map(function(p){return p[1];}));
+  parts.forEach(function(p,i){var w=p[1]*4;
+    segs+='<rect x="'+sx.toFixed(0)+'" y="104" width="'+Math.max(3,w).toFixed(0)+'" height="48" fill="'+cols[i]+'"'+
+      (p[1]===maxP?' stroke="#991b1b" stroke-width="4"':' stroke="#ffffff" stroke-width="2"')+'/>';
+    legend+='<rect x="'+(70+(i%4)*168)+'" y="'+(196+Math.floor(i/4)*40)+'" width="20" height="16" fill="'+cols[i]+'"/>'+
+      T100(98+(i%4)*168,210+Math.floor(i/4)*40,p[0]+" "+p[1].toString().replace(".",",")+" ms","cv-small","start");
+    sx+=w;});
+  fig.innerHTML=svg100("Hành trình một cú nhấp chuột — tổng "+total.toFixed(1).replace(".",",")+" ms",
+    cell100(70,104,600,48,"#e5e7eb","#64748b",3)+segs+
+    '<path d="M470 92 V164" stroke="#dc2626" stroke-width="5" stroke-dasharray="8 6"/>'+
+    T100(470,84,"ngân sách 100 ms","cv-label")+
+    T100(70,182,total<100?"Đạt ngân sách dưới 100 ms":"Đoạn đỏ viền đậm là nút thắt lớn nhất","cv-label","start")+legend+
+    badge100(250,268,260,total<100?"ĐẠT < 100 ms":"CHƯA ĐẠT — cải tiến nút thắt",total<100?"#16a34a":"#d97706"),
+    "Bật đệm DNS / tải nhanh / 120 Hz: từng đoạn co lại, tổng giảm theo");
   L.say(total<100?"<b>Đạt ngân sách dưới 100 ms.</b> Cải tiến đúng nút thắt hiệu quả hơn nâng mọi thứ.":"Tổng <b>"+total.toFixed(1).replace(".",",")+" ms</b>. Mạng 40 ms là đoạn lớn nhất; đệm DNS và tải nhanh đưa tổng xuống 96,7 ms.",total<100?"good":"warn");
  }
  L.ctl.appendChild(seg(["DNS chưa đệm","DNS đã đệm"],function(i){dnsCache=i===1;render();}));
@@ -2442,12 +2734,27 @@ M.careers=function(el){
  var interests=["Logic","Vẽ/thiết kế","Kể chuyện","Giúp người","Máy móc","Dữ liệu"],picked=[0,5,3];
  var jobs=[["Lập trình viên",[2,0,1,0,0,1],"5.7 · 5.4"],["Thiết kế giao diện",[0,2,1,1,0,0],"5.3 · 2.3"],["Kiểm thử phần mềm",[2,0,0,1,0,1],"5.4 · 4.5"],["Quản trị mạng",[1,0,0,1,2,0],"6.1 · 9.2"],["Phân tích dữ liệu",[2,0,1,0,0,2],"2.1 · 8.1"],["An toàn thông tin",[2,0,0,1,0,1],"7.1 · 7.7"],["Kĩ sư phần cứng",[1,0,0,0,2,0],"3.6 · 1.7"],["Giáo viên Tin học",[1,1,1,2,0,0],"10.4 · 8.6"]];
  var L=labShell(el,"<b>Chọn 3 sở thích</b> (mặc định Logic, Dữ liệu, Giúp người). Điểm chỉ để khám phá, không định nghề.");
+ var fig=fig100("careers"); el.insertBefore(fig,L.stage);
  var st=stats([["—","Gợi ý đầu"],["6","Điểm tối đa"]]); L.stage.appendChild(st.el);
  function render(){
   var scored=jobs.map(function(j){return [j[0],picked.reduce(function(a,i){return a+j[1][i];},0),j[2]];}).sort(function(a,b){return b[1]-a[1];});
   L.view.innerHTML=""; var grid=h("div","careers");
   scored.forEach(function(j){grid.appendChild(h("div","career","<b>"+j[0]+"</b><br>"+j[1]+"/6 điểm<br><small>Học tiếp: nút "+j[2]+"</small>"));});
   L.view.appendChild(grid); st.set(0,scored[0][0]+" "+scored[0][1]+"/6");
+  var chips="";
+  interests.forEach(function(nm,i){var x=40+(i%2)*110,y=92+Math.floor(i/2)*52,on=picked.indexOf(i)>=0;
+    chips+=cell100(x,y,106,42,on?"#bbf7d0":"#e5e7eb",on?"#16a34a":"#94a3b8",on?4:3)+
+    T100(x+53,y+27,nm,"cv-small cv-dark");});
+  var bars="";
+  scored.slice(0,5).forEach(function(j,i){var y=82+i*40;
+    bars+=T100(268,y+24,j[0],"cv-small","start")+track100(268,y+28,330,14,j[1]/6,i===0?"#16a34a":"#2563eb")+
+    T100(616,y+42,j[1]+"/6","cv-label","start")+
+    (i===0?T100(652,y+20,"gợi ý đầu","cv-small","start"):"");});
+  fig.innerHTML=svg100("Nghề nghiệp công nghệ — sở thích gợi ý hướng học",
+    T100(152,76,"3 sở thích của em","cv-label")+chips+
+    T100(268,76,"Nghề khớp nhất (điểm khám phá)","cv-label","start")+bars+
+    T100(380,306,"Học tiếp cho gợi ý đầu: nút "+scored[0][2],"cv-label"),
+    "Đổi sở thích: thứ hạng nghề thay đổi — điểm chỉ để khám phá");
   L.say("Đổi một sở thích và xem thứ hạng thay đổi. Nghề thật cần học, thử việc thật và phối hợp nhiều người.","good");
  }
  interests.forEach(function(name,i){var b=h("button","btn"+(picked.indexOf(i)>=0?" primary":""),name);
