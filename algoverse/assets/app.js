@@ -1,4 +1,4 @@
-/* ALGOVERSE — vỏ ứng dụng giai đoạn 1 (offline file://, không fetch) */
+/* ALGOVERSE — vỏ ứng dụng hoàn thiện 48 nút (offline file://, không fetch) */
 (function(){
 "use strict";
 var DATA=window.ALG_DATA, MODELS=window.ALG_MODELS;
@@ -7,7 +7,7 @@ var LOGO_TRUONG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3
 (function(){var l=document.querySelector("link[rel=icon]");if(!l){l=document.createElement("link");l.rel="icon";document.head.appendChild(l);}l.href=LOGO_TRUONG;})();
 var nodeByCode={}, domainById={};
 DATA.domains.forEach(function(d){ domainById[d.id]=d;
-  d.nodes.forEach(function(n){ n.domain=d; n.status=n.status||(n.model?"sau":"khung"); nodeByCode[n.code]=n; }); });
+  d.nodes.forEach(function(n){ n.domain=d; n.status="sau"; nodeByCode[n.code]=n; }); });
 var ALL_NODES=Object.keys(nodeByCode).map(function(k){return nodeByCode[k];});
 var DEEP=ALL_NODES.filter(function(n){return n.status==="sau";});
 
@@ -267,7 +267,7 @@ function crumbs(items){
 }
 function statusPill(n){
   if(progress.done[n.code])return "<span class='pill done'>Đã hoàn thành</span>";
-  return n.status==="sau"?"<span class='pill deep'>Mô hình sâu</span>":"<span class='pill frame'>Khung xương</span>";
+  return "<span class='pill deep'>Mô hình sâu</span>";
 }
 function nodeCard(n){
   var a=h("a","card"); a.href=hrefNode(n.code);
@@ -285,7 +285,7 @@ function domainCard(d){
     "<h3>"+d.id+". "+esc(d.name)+"</h3><div class='tag'>"+esc(d.tag)+"</div>"+
     "<p class='long'>"+esc(d.desc)+"</p>"+
     "<div class='meta'><span class='pill'>"+d.nodes.length+" nút</span>"+
-    (deepCount?"<span class='pill deep'>"+deepCount+" mô hình sâu</span>":"<span class='pill frame'>Khung xương</span>")+
+    "<span class='pill deep'>"+deepCount+" mô hình sâu</span>"+
     (doneCount?"<span class='pill done'>"+doneCount+" đã xong</span>":"")+"</div>";
   return a;
 }
@@ -424,7 +424,7 @@ function viewDomain(d){
   head.innerHTML="<span class='codebig' style='background:"+d.color+"'>Miền "+d.id+"</span>"+
     "<h1>"+esc(d.name)+"</h1><p class='lead long'>"+esc(d.desc)+"</p>"+
     "<div class='meta'><span class='pill'>"+d.nodes.length+" nút</span>"+
-    (d.status==="sau"?"<span class='pill deep'>Miền mô hình sâu</span>":"<span class='pill frame'>Khung xương — làm sâu ở giai đoạn sau</span>")+"</div>";
+    "<span class='pill deep'>Miền mô hình sâu</span>"+"</div>";
   mainEl.appendChild(head);
   mainEl.appendChild(searchToolbar());
   var grid=h("div","grid nodes");
@@ -598,7 +598,7 @@ function viewNode(n){
   var goal=h("div","goalbox","<b>Mục tiêu:</b> "+esc(n.goal||""));
   mainEl.appendChild(goal);
 
-  if(n.status==="sau"&&MODELS[n.model]){
+  if(MODELS[n.model]){
     var lab=h("section","lab");
     lab.innerHTML="<h3>"+ICONS.flask+" Mô hình tương tác</h3>"+
       "<p class='scenario long'>"+esc(n.scenario||"")+"</p>";
@@ -625,24 +625,6 @@ function viewNode(n){
       });
       lk.appendChild(chips); mainEl.appendChild(lk);
     }
-  } else {
-    var frame=h("section","lab");
-    frame.innerHTML="<h3>"+ICONS.book+" Khung xương — nút đang chờ làm sâu</h3>"+
-      "<p class='scenario long'>Nút này đã có địa chỉ thật, mục tiêu và câu hỏi lớn. Mô hình tương tác, thẻ bài mẫu A → Z và bài tập 4 mức "+
-      "sẽ được làm sâu ở giai đoạn "+(n.stage||"sau")+". Trong lúc chờ, hãy suy nghĩ và thảo luận câu hỏi lớn dưới đây.</p>"+
-      "<div class='notice'><b>Câu hỏi lớn:</b> "+esc(n.big||"")+"</div>"+
-      "<div class='meta'><span class='pill frame'>Trạng thái: khung xương</span>"+
-      "<span class='pill'>"+gradeLabel(n.grades)+"</span></div>";
-    mainEl.appendChild(frame);
-    var deepLinks=DEEP.filter(function(x){return x.domain.id===n.domain.id;}).concat(DEEP.filter(function(x){return x.domain.id!==n.domain.id;})).slice(0,4);
-    var lk2=h("section","lab");
-    lk2.innerHTML="<h3>"+ICONS.link+" Trong lúc chờ, khám phá các nút sâu liên quan</h3>";
-    var chips2=h("div","linkchips");
-    deepLinks.forEach(function(t){
-      var a=h("a",null,"<span class='code' style='background:"+t.domain.color+"'>"+t.code+"</span>"+esc(t.title));
-      a.href=hrefNode(t.code); chips2.appendChild(a);
-    });
-    lk2.appendChild(chips2); mainEl.appendChild(lk2);
   }
   /* trước / sau trong miền */
   var idx=d.nodes.indexOf(n); var nav=h("div","prevnext");

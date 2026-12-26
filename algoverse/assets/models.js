@@ -587,5 +587,2133 @@ M.indexLookup=function(el,ctx){
   render();
 };
 
+/* ALGOVERSE — mô hình tương tác miền 4: Đệ quy & chia để trị (4.1–4.6)
+   Đoạn này gắn vào cùng phạm vi với models-src.js (sau các helper
+   h/fmt/stats/slider/seg/notice/btnRow/mkBtn/barsView/chipsView/player/range
+   và đối tượng M, trước window.ALG_MODELS = M).
+   Mọi mô hình chạy thuật toán thật trên dữ liệu thật, đếm bước từ chính quá
+   trình chạy, và mặc định khớp dữ liệu bài mẫu A → Z của từng nút. */
+
+/* 4.1 Đệ quy là gì — chồng lời gọi giai thừa đi xuống rồi trả kết quả đi lên */
+M.recursionBase=function(el,ctx){
+  var s=slider("Số bạn xếp hàng n",1,8,5,1,"bạn");
+  var box=h("div");
+  var note=notice("");
+  function build(n){
+    var ev=[],calls=0,mults=0,stack=[];
+    function snap(msg,hi){
+      var items=stack.slice();
+      ev.push({msg:msg+"<br><b>Lời gọi: "+calls+" · Phép nhân đã làm: "+mults+"</b>",
+        render:function(st){ st.appendChild(chipsView(items,hi||[],[])); }});
+    }
+    function rec(k){
+      calls++;
+      stack.push("giai_thua("+k+") chờ");
+      if(k===0){
+        stack[stack.length-1]="giai_thua(0) = 1 (cơ sở)";
+        snap("Chạm trường hợp cơ sở: giai_thua(0) trả về 1 ngay, không gọi thêm nữa. Chồng lời gọi sâu nhất có "+calls+" tầng.",[stack.length-1]);
+        stack.pop();
+        return 1;
+      }
+      snap("giai_thua("+k+") chưa nhân được vì chưa biết giai_thua("+(k-1)+") → gọi bài toán nhỏ hơn và chờ.",[stack.length-1]);
+      var r=rec(k-1);
+      mults++;
+      stack[stack.length-1]="giai_thua("+k+") = "+k+" × "+fmt(r)+" = "+fmt(k*r);
+      snap("Kết quả trả lên: giai_thua("+k+") = "+k+" × "+fmt(r)+" = <b>"+fmt(k*r)+"</b>.",[stack.length-1]);
+      stack.pop();
+      return k*r;
+    }
+    var result=rec(n);
+    box.innerHTML="";
+    box.appendChild(player(ev,ctx));
+    note.className="notice good";
+    note.innerHTML="<b>"+n+"! = "+fmt(result)+"</b> với "+calls+" lời gọi và "+mults+
+      " phép nhân. Kéo n lên: mỗi bạn thêm vào chỉ thêm đúng một tầng chờ trong chồng lời gọi. Thiếu trường hợp cơ sở n = 0, chồng này không bao giờ dừng.";
+  }
+  s.input.addEventListener("input",function(){ build(+s.input.value); });
+  el.appendChild(s.wrap); el.appendChild(box); el.appendChild(note);
+  build(5);
+};
+
+/* 4.2 Tháp Hà Nội — chuyển tháp thật, đếm nước thật */
+M.hanoi=function(el,ctx){
+  var box=h("div");
+  var note=notice("");
+  function build(n){
+    var pegs=[[],[],[]],ev=[],moves=0;
+    for(var d=n;d>=1;d--)pegs[0].push(d);
+    function snap(msg,hiPeg){
+      var state=pegs.map(function(p){ return p.slice(); });
+      ev.push({msg:msg,render:function(st){
+        var row=h("div","alg-groups");
+        state.forEach(function(p,pi){
+          var g=h("div","alg-group"+(pi===hiPeg?" hi":""));
+          g.appendChild(h("span","alg-chip pat","Cọc "+"ABC"[pi]));
+          if(p.length===0)g.appendChild(h("span","alg-chip ghost","trống"));
+          p.forEach(function(disk){ g.appendChild(h("span","alg-chip","Đĩa "+disk)); });
+          row.appendChild(g);
+        });
+        st.appendChild(row);
+        st.appendChild(h("p",null,"Đĩa ghi từ đáy cọc lên đỉnh cọc."));
+      }});
+    }
+    snap("Hình A — tháp "+n+" đĩa ở cọc A, cần chuyển sang cọc C. Chiến lược: chuyển tháp "+(n-1)+
+      " đĩa sang cọc phụ, chuyển đĩa lớn nhất, rồi chuyển tháp "+(n-1)+" đĩa lên trên.",0);
+    function thap(k,tu,den,qua){
+      if(k===0)return;
+      thap(k-1,tu,qua,den);
+      var disk=pegs[tu].pop();
+      if(disk!==k)throw new Error("Tháp Hà Nội: đĩa trên cùng không khớp");
+      if(pegs[den].length&&pegs[den][pegs[den].length-1]<disk)
+        throw new Error("Tháp Hà Nội: đĩa lớn đặt lên đĩa nhỏ");
+      pegs[den].push(disk); moves++;
+      snap("Nước "+moves+": chuyển đĩa "+k+" từ cọc "+"ABC"[tu]+" sang cọc "+"ABC"[den]+
+        (k===n?". Đây là lần chuyển duy nhất của đĩa lớn nhất, nằm đúng giữa quá trình.":"."),den);
+      thap(k-1,qua,den,tu);
+    }
+    thap(n,0,2,1);
+    snap("Hình Z — cả tháp đã sang cọc C trong <b>"+moves+" nước</b> = 2<sup>"+n+"</sup> − 1. Không cách nào ít nước hơn.",2);
+    box.innerHTML="";
+    box.appendChild(player(ev,ctx));
+    note.className="notice";
+    note.innerHTML="Tháp "+n+" đĩa cần <b>"+moves+" nước</b>: T("+n+") = 2 × T("+(n-1)+") + 1 = 2<sup>"+n+
+      "</sup> − 1. Thêm một đĩa là số nước gần gấp đôi — thử tháp 5 đĩa để thấy 31 nước.";
+  }
+  var picker=seg(["4 đĩa (bài mẫu)","3 đĩa","5 đĩa"],function(i){ build([4,3,5][i]); });
+  el.appendChild(picker); el.appendChild(box); el.appendChild(note);
+  build(4);
+};
+
+/* 4.3 Dãy Fibonacci — đệ quy ngây thơ và cây lời gọi tính lại */
+M.fibonacci=function(el,ctx){
+  var stage=h("div","stage");
+  var s=slider("Số hạng cần tính n",2,15,10,1,"");
+  var st=stats([["—","F(n)"],["—","Lời gọi đệ quy"],["—","Phép cộng"]]);
+  var note=notice("");
+  function render(){
+    var n=+s.input.value,calls=0,adds=0,visits={};
+    function fib(k){
+      calls++; visits[k]=(visits[k]||0)+1;
+      if(k<2)return k;
+      adds++;
+      return fib(k-1)+fib(k-2);
+    }
+    var result=fib(n);
+    var seq=[0,1];
+    for(var i=2;i<=n;i++)seq.push(seq[i-1]+seq[i-2]);
+    stage.innerHTML="";
+    stage.appendChild(h("p",null,"<b>Dãy F(0) tới F("+n+"):</b> "+seq.map(fmt).join(", ")));
+    stage.appendChild(barsView(seq,[n],range(0,n)));
+    var items=[],hi=[];
+    for(var k=n;k>=0;k--){
+      if(visits[k]>1)hi.push(items.length);
+      items.push("F("+k+") tính "+fmt(visits[k]||0)+" lần");
+    }
+    stage.appendChild(h("p",null,"<b>Trong cây lời gọi fib("+n+"), mỗi bài toán con bị tính lại bao nhiêu lần:</b>"));
+    stage.appendChild(chipsView(items,hi,[]));
+    st.set(0,fmt(result)); st.set(1,fmt(calls)); st.set(2,fmt(adds));
+    note.className="notice warn";
+    note.innerHTML="Code đệ quy chỉ vài dòng nhưng fib("+n+") cần <b>"+fmt(calls)+" lời gọi</b> và "+fmt(adds)+
+      " phép cộng, vì các bài toán con nhỏ bị tính lại ở nhiều nhánh. Kéo n lên 15 để thấy số lời gọi phình to — nút 4.6 sẽ chữa bằng sổ ghi nhớ.";
+    if(ctx&&ctx.onDone)ctx.onDone();
+  }
+  s.input.addEventListener("input",render);
+  el.appendChild(stage); el.appendChild(s.wrap); el.appendChild(st.el); el.appendChild(note);
+  render();
+};
+
+/* 4.4 Chia để trị — tìm số lớn nhất bằng chia đôi rồi ghép */
+M.divideConquer=function(el,ctx){
+  var box=h("div");
+  var note=notice("");
+  function build(arr){
+    var ev=[],cmp=0,levels=0;
+    function snap(msg,groups,hi){
+      var g=groups.map(function(x){ return x.slice(); });
+      ev.push({msg:msg,render:function(st){
+        var row=h("div","alg-groups");
+        g.forEach(function(gr,gi){
+          var c=h("div","alg-group"+(hi&&hi.indexOf(gi)>=0?" hi":""));
+          gr.forEach(function(v){ c.appendChild(h("span","alg-chip",String(v))); });
+          row.appendChild(c);
+        });
+        st.appendChild(row);
+      }});
+    }
+    snap("Hình A — dãy "+arr.length+" số: ["+arr.join(", ")+"]. Chia đôi liên tục, mỗi nhóm một số tự nó là số lớn nhất của nhóm.",[arr],[]);
+    var groups=[arr.slice()];
+    while(groups.some(function(g){ return g.length>1; })){
+      var next=[];
+      groups.forEach(function(g){
+        if(g.length<=1){ next.push(g); return; }
+        var m=g.length>>1;
+        next.push(g.slice(0,m)); next.push(g.slice(m));
+      });
+      groups=next; levels++;
+      snap("Tầng chia "+levels+": còn "+groups.length+" nhóm, nhóm lớn nhất có "+
+        Math.max.apply(null,groups.map(function(g){ return g.length; }))+" số.",groups,range(0,groups.length));
+    }
+    while(groups.length>1){
+      var merged=[],pairs=[];
+      for(var i=0;i<groups.length;i+=2){
+        if(i+1>=groups.length){ merged.push(groups[i]); break; }
+        var a=groups[i][0],b=groups[i+1][0];
+        cmp++;
+        pairs.push(Math.max(a,b)+" thắng "+Math.min(a,b));
+        merged.push([Math.max(a,b)]);
+      }
+      groups=merged;
+      snap("Ghép: "+pairs.join("; ")+". Đã so sánh lũy kế <b>"+cmp+" lần</b>.",groups,range(0,groups.length));
+    }
+    snap("Hình Z — số lớn nhất là <b>"+groups[0][0]+"</b> sau <b>"+cmp+" lần so sánh</b> và "+levels+
+      " tầng chia. Mỗi số trừ số thắng phải thua đúng một lần nên "+(arr.length-1)+" lần so sánh là tối thiểu.",groups,[0]);
+    box.innerHTML="";
+    box.appendChild(player(ev,ctx));
+    note.className="notice";
+    note.innerHTML="Dãy "+arr.length+" số: <b>"+cmp+" lần so sánh</b> (bằng quét thẳng, vì mỗi số thua phải bị loại một lần) nhưng chỉ <b>"+
+      levels+" tầng chia</b> = log<sub>2</sub>("+arr.length+"). Hai nửa làm song song được, và khung chia – trị – ghép này dùng lại cho sắp xếp trộn và tìm kiếm nhị phân.";
+  }
+  var picker=seg(["8 số (bài mẫu)","16 số"],function(i){
+    build(i===0?[7,2,9,4,8,3,6,5]:[7,2,9,4,8,3,6,5,11,1,14,10,13,12,15,16]);
+  });
+  el.appendChild(picker); el.appendChild(box); el.appendChild(note);
+  build([7,2,9,4,8,3,6,5]);
+};
+
+/* 4.5 Quay lui — xếp hậu thật, cắt nhánh xung đột, gỡ lựa chọn khi ngõ cụt */
+M.backtracking=function(el,ctx){
+  var box=h("div");
+  var note=notice("");
+  function build(n){
+    var ev=[],tried=0,placed=0,dead=0,sols=0,prevRow=-1;
+    var col=[];
+    for(var i=0;i<n;i++)col.push(-1);
+    function snap(msg,board,hiRow,hiCol,isSol){
+      var b=board.slice();
+      ev.push({msg:msg+"<br><b>Đã thử "+tried+" ô · Đặt hậu "+placed+" lần · Ngõ cụt "+dead+" · Lời giải "+sols+"</b>",
+        render:function(st){
+          var grid=h("div");
+          grid.style.display="grid";
+          grid.style.gridTemplateColumns="repeat("+n+",48px)";
+          grid.style.gap="6px";
+          grid.style.justifyContent="center";
+          for(var r=0;r<n;r++)for(var c=0;c<n;c++){
+            var queen=b[r]===c;
+            var cls="alg-chip"+(queen&&isSol?" done":queen&&r===hiRow&&c===hiCol?" hi":
+              r===hiRow&&hiCol===-2?" clash":"");
+            grid.appendChild(h("span",cls,queen?"♛":"·"));
+          }
+          st.appendChild(grid);
+        }});
+    }
+    snap("Hình A — bàn cờ "+n+" × "+n+" trống. Đặt hậu từng hàng từ trên xuống, thử cột từ trái sang phải; cột xung đột bị loại ngay.",col,-1,-1,false);
+    function safe(r,c){
+      for(var hRow=0;hRow<r;hRow++)
+        if(col[hRow]===c||Math.abs(col[hRow]-c)===r-hRow)return false;
+      return true;
+    }
+    function bt(r){
+      if(r===n){
+        sols++;
+        snap("Đủ "+n+" hậu không ăn nhau — lời giải "+sols+": cột ["+
+          col.map(function(c){ return c+1; }).join(", ")+"] theo từng hàng. Gỡ hậu hàng cuối để tìm tiếp.",col,-1,-1,true);
+        prevRow=r;
+        return;
+      }
+      var any=false;
+      for(var c=0;c<n;c++){
+        tried++;
+        if(!safe(r,c))continue;
+        any=true; placed++;
+        col[r]=c;
+        var back=prevRow>=r?"Quay lui: gỡ lựa chọn cũ, thử lựa chọn khác. ":"";
+        snap(back+"Đặt hậu ở hàng "+(r+1)+" cột "+(c+1)+" (không xung đột với các hàng trên), đi xuống hàng tiếp theo.",col,r,c,false);
+        prevRow=r;
+        bt(r+1);
+        col[r]=-1;
+      }
+      if(!any){
+        dead++;
+        snap("Ngõ cụt: hàng "+(r+1)+" mọi cột đều bị các hậu phía trên ăn. Lùi lại hàng "+r+" và đổi lựa chọn ở đó.",col,r,-2,false);
+        prevRow=r;
+      }
+    }
+    bt(0);
+    snap("Hình Z — tìm hết cây lựa chọn: <b>"+sols+" lời giải</b>, thử "+tried+" ô, đặt hậu "+placed+
+      " lần, gặp "+dead+" ngõ cụt. Liệt kê mù mọi cách chọn cột là "+fmt(Math.pow(n,n))+" tổ hợp.",col,-1,-1,false);
+    box.innerHTML="";
+    box.appendChild(player(ev,ctx));
+    note.className="notice";
+    note.innerHTML="Bàn cờ "+n+" × "+n+" có <b>"+sols+" lời giải</b>. Quay lui không thử ngẫu nhiên: thứ tự cố định, nhánh xung đột cắt ngay, ngõ cụt chỉ loại lựa chọn vừa dẫn tới nó.";
+  }
+  var picker=seg(["4 hậu (bài mẫu)","5 hậu"],function(i){ build(i===0?4:5); });
+  el.appendChild(picker); el.appendChild(box); el.appendChild(note);
+  build(4);
+};
+
+/* 4.6 Memoization — đệ quy thường đấu đệ quy có sổ ghi nhớ, đếm lời gọi thật */
+M.memoization=function(el,ctx){
+  var stage=h("div","stage");
+  var s=slider("Số hạng cần tính n",5,25,20,1,"");
+  var st=stats([["—","F(n)"],["—","Đệ quy thường: lời gọi"],["—","Có ghi nhớ: lời gọi"]]);
+  var note=notice("");
+  function render(){
+    var n=+s.input.value;
+    var naiveCalls=0;
+    function fibNaive(k){
+      naiveCalls++;
+      if(k<2)return k;
+      return fibNaive(k-1)+fibNaive(k-2);
+    }
+    var result=fibNaive(n);
+    var cache={0:0,1:1},memoCalls=0,hits=0,misses=0;
+    function fibMemo(k){
+      memoCalls++;
+      if(Object.prototype.hasOwnProperty.call(cache,k)){ hits++; return cache[k]; }
+      misses++;
+      cache[k]=fibMemo(k-1)+fibMemo(k-2);
+      return cache[k];
+    }
+    var memoResult=fibMemo(n);
+    if(memoResult!==result)throw new Error("Memoization: hai cách cho kết quả khác nhau");
+    stage.innerHTML="";
+    stage.appendChild(h("p",null,"Cùng tính F("+n+") = <b>"+fmt(result)+"</b>, hai cách chạy thật và đếm lời gọi (thanh vẽ theo thang logarit vì chênh lệch quá lớn):"));
+    var maxLog=Math.log10(Math.max(naiveCalls,memoCalls));
+    [["Đệ quy thường",naiveCalls,"#e11d48"],["Có ghi nhớ",memoCalls,"#0e9f6e"]].forEach(function(r){
+      var row=h("div","alg-race");
+      row.appendChild(h("span",null,r[0]));
+      var track=h("div","alg-track"); var fill=h("i");
+      fill.style.width=Math.max(3,Math.round(Math.log10(r[1])/maxLog*100))+"%";
+      fill.style.background=r[2];
+      track.appendChild(fill); row.appendChild(track);
+      row.appendChild(h("b",null,fmt(r[1])+" lời gọi"));
+      stage.appendChild(row);
+    });
+    var items=[];
+    for(var k=0;k<=n;k++)items.push("F("+k+") = "+fmt(cache[k]));
+    stage.appendChild(h("p",null,"<b>Sổ ghi nhớ sau khi tính xong</b> ("+(n+1)+" giá trị, mỗi giá trị tính đúng một lần):"));
+    stage.appendChild(chipsView(items,[n],range(0,n)));
+    st.set(0,fmt(result)); st.set(1,fmt(naiveCalls)); st.set(2,fmt(memoCalls));
+    note.className="notice good";
+    note.innerHTML="Có ghi nhớ chỉ cần <b>"+fmt(memoCalls)+" lời gọi</b> (2n − 1, kể cả "+fmt(hits)+
+      " lần tra sổ) và "+misses+" phép cộng mới, đổi lấy sổ "+(n+1)+" giá trị. Kéo n lên 25: đệ quy thường phình tới hàng trăm nghìn lời gọi, sổ ghi nhớ vẫn chỉ vài chục.";
+    if(ctx&&ctx.onDone)ctx.onDone();
+  }
+  s.input.addEventListener("input",render);
+  el.appendChild(stage); el.appendChild(s.wrap); el.appendChild(st.el); el.appendChild(note);
+  render();
+};
+
+/* ALGOVERSE — mô hình tương tác miền 5 Đồ thị & đường đi (5.1–5.6)
+   Đoạn mã này gắn vào cùng IIFE của models-src.js, đặt sau các helper
+   h/fmt/stats/slider/seg/notice/btnRow/mkBtn/chipsView/player và sau
+   "var M={};", trước "window.ALG_MODELS=M;". Không fetch, chạy file://.
+   Mọi mô hình chạy thuật toán thật trên đúng dữ liệu của thẻ A → Z trong
+   data-parts/mien-5.json, đếm bước từ chính quá trình chạy; tọa độ nút
+   giữ nguyên giữa khung hình mẫu và mô hình để mắt thấy đường đi đổi ra sao.
+   Khung hình mẫu dùng type "graph" (nodes{id,name,x,y} + edges + path +
+   done/hi) và type "maze" (grid + visited[r,c,dist] + path); bộ dựng khung
+   hình cần vẽ hai loại này bằng cùng tọa độ dưới đây. */
+
+/* ===== Dữ liệu dùng chung: bản đồ trường 5.1/5.2/5.3 ===== */
+var G5_NODES=[
+  {id:"A",name:"Cổng trường",x:60,y:170},
+  {id:"B",name:"Dãy lớp học",x:190,y:65},
+  {id:"C",name:"Sân trường",x:190,y:275},
+  {id:"D",name:"Phòng Tin học",x:335,y:55},
+  {id:"E",name:"Thư viện",x:335,y:170},
+  {id:"F",name:"Căng tin",x:335,y:285},
+  {id:"G",name:"Nhà thi đấu",x:495,y:170},
+  {id:"H",name:"Phòng thiết bị",x:475,y:55}
+];
+var G5_EDGES=[["A","B"],["A","C"],["B","D"],["B","E"],["C","E"],
+  ["C","F"],["D","H"],["D","G"],["E","G"],["F","G"]];
+
+/* ===== Bản đồ có trọng số (phút) 5.4/5.5 ===== */
+var G5_WNODES=[
+  {id:"A",name:"Nhà",x:60,y:170},
+  {id:"B",name:"Chợ",x:200,y:60},
+  {id:"C",name:"Công viên",x:200,y:280},
+  {id:"D",name:"Trường học",x:360,y:60},
+  {id:"E",name:"Thư viện",x:360,y:280},
+  {id:"F",name:"Sân bóng",x:515,y:170}
+];
+function g5WeightedEdges(wDE){
+  return [["A","B",2],["A","C",5],["B","D",3],["C","E",2],
+    ["D","E",wDE],["D","F",6],["E","F",3]];
+}
+var G5_H={A:7,B:6,C:4,D:3,E:2,F:0};
+
+var G5_MAZE=["S.###..","#.#...#","#...#.#","###...#","#####.G"];
+
+function g5Adj(nodes,edges){
+  var adj={};
+  nodes.forEach(function(n){ adj[n.id]=[]; });
+  edges.forEach(function(e){
+    adj[e[0]].push(e.length>2?[e[1],e[2]]:e[1]);
+    adj[e[1]].push(e.length>2?[e[0],e[2]]:e[0]);
+  });
+  return adj;
+}
+function g5Path(parent,target){
+  var path=[],cur=target;
+  while(cur){ path.push(cur); cur=parent[cur]; }
+  return path.reverse();
+}
+/* Vẽ đồ thị SVG: opt{hi,done,dim,path,sub:{id:chữ nhỏ trong nút},clickable} */
+function g5Svg(nodes,edges,opt){
+  opt=opt||{};
+  var pos={};
+  nodes.forEach(function(n){ pos[n.id]=n; });
+  var pathEdge={};
+  if(opt.path)for(var i=0;i<opt.path.length-1;i++){
+    pathEdge[opt.path[i]+"|"+opt.path[i+1]]=1;
+    pathEdge[opt.path[i+1]+"|"+opt.path[i]]=1;
+  }
+  var s="<svg viewBox='15 10 545 330' class='alg-tree' role='img' aria-label='Đồ thị'>";
+  edges.forEach(function(e){
+    var a=pos[e[0]],b=pos[e[1]],on=pathEdge[e[0]+"|"+e[1]];
+    s+="<line x1='"+a.x+"' y1='"+a.y+"' x2='"+b.x+"' y2='"+b.y+
+      "' style='stroke:"+(on?"#059669":"var(--muted)")+";stroke-width:"+(on?6:2.5)+
+      ";stroke-linecap:round'/>";
+    if(e.length>2){
+      var mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+      s+="<circle cx='"+mx+"' cy='"+my+"' r='13' style='fill:var(--surface);stroke:var(--border);stroke-width:1.5'/>"+
+        "<text x='"+mx+"' y='"+(my+5)+"' text-anchor='middle' style='font-size:16px'>"+e[2]+"</text>";
+    }
+  });
+  nodes.forEach(function(n){
+    var hi=opt.hi&&opt.hi.indexOf(n.id)>=0;
+    var done=opt.done&&opt.done.indexOf(n.id)>=0;
+    var dim=opt.dim&&opt.dim.indexOf(n.id)>=0;
+    var fill=hi?"#f59e0b":done?"#059669":"var(--surface2)";
+    var stroke=hi?"#b45309":done?"#047857":"var(--accent)";
+    var sub=opt.sub&&opt.sub[n.id]!=null?String(opt.sub[n.id]):null;
+    s+="<g"+(opt.clickable?" data-node='"+n.id+"' style='cursor:pointer'":"")+
+      (dim?" opacity='0.35'":"")+">"+
+      "<circle cx='"+n.x+"' cy='"+n.y+"' r='24' style='fill:"+fill+";stroke:"+stroke+";stroke-width:3'/>"+
+      "<text x='"+n.x+"' y='"+(n.y+(sub?-1:6))+"' text-anchor='middle'"+
+      ((hi||done)?" style='fill:#fff'":"")+">"+n.id+"</text>"+
+      (sub?"<text x='"+n.x+"' y='"+(n.y+15)+"' text-anchor='middle' style='font-size:14px;fill:"+
+        ((hi||done)?"#fff":"var(--muted)")+"'>"+sub+"</text>":"")+
+      "<text x='"+n.x+"' y='"+(n.y+40)+"' text-anchor='middle' style='font-size:14px;fill:var(--muted)'>"+
+      n.name+"</text></g>";
+  });
+  return s+"</svg>";
+}
+function g5GraphStage(nodes,edges,opt,extra){
+  var wrap=h("div");
+  wrap.innerHTML=g5Svg(nodes,edges,opt);
+  if(extra)wrap.appendChild(extra);
+  return wrap;
+}
+/* BFS thật: dừng khi đích rời hàng đợi (target=null thì lan hết) */
+function g5Bfs(adj,start,target){
+  var dist={},parent={},order=[],queue=[start],checks=0,snaps=[];
+  dist[start]=0; parent[start]=null;
+  while(queue.length){
+    var u=queue.shift(); order.push(u);
+    var found=[];
+    adj[u].forEach(function(v){
+      checks++;
+      if(dist[v]==null){ dist[v]=dist[u]+1; parent[v]=u; queue.push(v); found.push(v); }
+    });
+    snaps.push({u:u,queue:queue.slice(),dist:Object.assign({},dist),
+      order:order.slice(),found:found});
+    if(u===target)break;
+  }
+  return {order:order,dist:dist,parent:parent,checks:checks,snaps:snaps};
+}
+
+/* 5.1 Đỉnh và cạnh — bấm hai đỉnh để thêm/bớt đường, đếm bậc thật */
+M.graphBasics=function(el,ctx){
+  var edges=G5_EDGES.map(function(e){ return e.slice(); });
+  var selected=null,path=null;
+  var stage=h("div","stage");
+  var st=stats([["8","Đỉnh"],["10","Cạnh"],["20","Tổng bậc = 2 × cạnh"]]);
+  var note=notice("","Bấm một địa điểm để xem hàng xóm và bậc của nó. Bấm tiếp địa điểm thứ hai để <b>thêm hoặc gỡ</b> con đường giữa hai nơi, rồi quan sát bậc và tổng bậc thay đổi.");
+  function render(){
+    var adj=g5Adj(G5_NODES,edges);
+    var hi=selected?[selected].concat(adj[selected]):[];
+    stage.innerHTML="";
+    var wrap=h("div");
+    wrap.innerHTML=g5Svg(G5_NODES,edges,{hi:hi,path:path,clickable:true,
+      sub:Object.keys(adj).reduce(function(o,id){ o[id]="bậc "+adj[id].length; return o; },{})});
+    stage.appendChild(wrap);
+    stage.appendChild(chipsView(G5_NODES.map(function(n){
+      return n.id+" · bậc "+adj[n.id].length;
+    }),selected?[G5_NODES.map(function(n){return n.id;}).indexOf(selected)]:[],[]));
+    var sum=0; Object.keys(adj).forEach(function(id){ sum+=adj[id].length; });
+    st.set(0,String(G5_NODES.length)); st.set(1,String(edges.length));
+    st.set(2,sum+" = 2 × "+edges.length);
+    wrap.querySelectorAll("[data-node]").forEach(function(g){
+      g.addEventListener("click",function(){
+        var id=g.getAttribute("data-node");
+        if(!selected){ selected=id;
+          note.className="notice";
+          note.innerHTML="<b>"+id+"</b> kề với <b>"+(adj[id].join(", ")||"không nơi nào")+
+            "</b> nên bậc của "+id+" là "+adj[id].length+". Bấm một địa điểm khác để thêm/gỡ đường nối với "+id+".";
+        }else if(selected===id){ selected=null; }
+        else{
+          var a=selected,b=id,idx=-1;
+          edges.forEach(function(e,i){
+            if((e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a))idx=i;
+          });
+          if(idx>=0){ edges.splice(idx,1);
+            note.innerHTML="Đã gỡ đường <b>"+a+"–"+b+"</b>: bậc của "+a+" và "+b+" cùng giảm 1, tổng bậc giảm 2.";
+          }else{ edges.push([a,b]);
+            note.innerHTML="Đã thêm đường <b>"+a+"–"+b+"</b>: bậc của "+a+" và "+b+" cùng tăng 1, tổng bậc tăng 2.";
+          }
+          note.className="notice"; selected=null; path=null;
+        }
+        render();
+      });
+    });
+  }
+  var find=mkBtn("Tìm đường A → G bằng BFS","primary",function(){
+    selected=null;
+    var adj=g5Adj(G5_NODES,edges);
+    var r=g5Bfs(adj,"A","G");
+    if(r.dist.G==null){ path=null; note.className="notice bad";
+      note.innerHTML="<b>Không còn đường từ A tới G.</b> Sóng BFS phủ hết vùng tới được mà không chạm G — đồ thị đã bị cắt thành hai phần rời nhau.";
+    }else{ path=g5Path(r.parent,"G"); note.className="notice good";
+      note.innerHTML="<b>Đường ngắn nhất A → G: "+path.join(" → ")+"</b> ("+r.dist.G+
+        " cạnh). BFS thăm "+r.order.length+" đỉnh, xét "+r.checks+" lần cạnh kề.";
+      if(ctx.onDone)ctx.onDone();
+    }
+    render();
+  });
+  var reset=mkBtn("↺ Bản đồ mẫu (8 đỉnh, 10 cạnh)","",function(){
+    edges=G5_EDGES.map(function(e){ return e.slice(); });
+    selected=null; path=null; note.className="notice";
+    note.textContent="Đã về bản đồ mẫu của thẻ A → Z: 8 đỉnh, 10 cạnh, tổng bậc 20.";
+    render();
+  });
+  render();
+  el.appendChild(stage); el.appendChild(st.el);
+  el.appendChild(btnRow([find,reset])); el.appendChild(note);
+};
+
+/* 5.2 Lan sóng BFS — hàng đợi và lớp khoảng cách */
+M.bfsWave=function(el,ctx){
+  var adj=g5Adj(G5_NODES,G5_EDGES);
+  var mount=h("div");
+  function build(target){
+    var r=g5Bfs(adj,"A",target);
+    var events=[{msg:"Hình A — viên đá rơi tại <b>A</b>: hàng đợi [A], dist[A] = 0. Chọn đích ở trên rồi bấm Bước tiếp để xem sóng lan từng lớp.",
+      render:function(st){ st.appendChild(g5GraphStage(G5_NODES,G5_EDGES,{hi:["A"],sub:{A:0}})); }}];
+    r.snaps.forEach(function(sn){
+      var sub={}; Object.keys(sn.dist).forEach(function(id){ sub[id]=sn.dist[id]; });
+      events.push({
+        msg:"Lấy <b>"+sn.u+"</b> ra khỏi hàng đợi (dist = "+sn.dist[sn.u]+")"+
+          (sn.found.length?": phát hiện "+sn.found.map(function(v){
+            return "<b>"+v+"</b> ở lớp "+sn.dist[v]; }).join(", ")+", xếp vào cuối hàng đợi."
+            :": mọi hàng xóm đã thăm, không có đỉnh mới.")+
+          "<br>Hàng đợi: ["+(sn.queue.join(", ")||"rỗng")+"] · Đã thăm: "+sn.order.join(", "),
+        render:function(st){
+          st.appendChild(g5GraphStage(G5_NODES,G5_EDGES,
+            {hi:sn.queue,done:sn.order,sub:sub},
+            chipsView(["Hàng đợi: "+(sn.queue.join(" → ")||"rỗng")],[0],[])));
+        }});
+    });
+    var path=g5Path(r.parent,target);
+    events.push({
+      msg:"Hình Z — sóng chạm <b>"+target+"</b> ở lớp "+r.dist[target]+
+        ": đường ngắn nhất <b>"+path.join(" → ")+"</b> dài "+r.dist[target]+
+        " cạnh. BFS thăm "+r.order.length+" đỉnh, xét "+r.checks+" lần cạnh kề.",
+      render:function(st){
+        var sub={}; Object.keys(r.dist).forEach(function(id){ sub[id]=r.dist[id]; });
+        st.appendChild(g5GraphStage(G5_NODES,G5_EDGES,
+          {done:r.order,path:path,sub:sub},
+          chipsView(["Đường ngắn nhất: "+path.join(" → ")+" · "+r.dist[target]+" cạnh"],[0],[0])));
+      }});
+    mount.innerHTML=""; mount.appendChild(player(events,ctx));
+  }
+  el.appendChild(seg(["Đích G · Nhà thi đấu","Đích F · Căng tin","Đích H · Phòng thiết bị"],
+    function(i){ build(["G","F","H"][i]); }));
+  el.appendChild(mount);
+  el.appendChild(notice("","Sóng lan theo lớp: mọi đỉnh cách A <b>k</b> cạnh bị chạm trước mọi đỉnh cách <b>k + 1</b> cạnh, vì hàng đợi ai đến trước phục vụ trước. Lần đầu sóng chạm đích là đường ít cạnh nhất — so với đi sâu DFS ở nút 5.3 trên cùng bản đồ này."));
+  build("G");
+};
+
+/* 5.3 Đi sâu DFS — ngăn xếp đệ quy và quay lui */
+M.dfsDeep=function(el,ctx){
+  var adj=g5Adj(G5_NODES,G5_EDGES);
+  var mount=h("div");
+  function build(target){
+    var visited=[],stack=[],events=[],backs=0,found=false;
+    function snap(msg,hi){
+      var st2=stack.slice(),vis=visited.slice();
+      events.push({msg:msg,render:function(st){
+        st.appendChild(g5GraphStage(G5_NODES,G5_EDGES,
+          {hi:hi||[],done:vis,path:st2},
+          chipsView(["Ngăn xếp: "+(st2.join(" → ")||"rỗng")],[0],[])));
+      }});
+    }
+    function dfs(u){
+      visited.push(u); stack.push(u);
+      if(u===target){ found=true; return; }
+      snap("Thăm <b>"+u+"</b>, đi sâu theo hàng xóm đầu tiên chưa thăm. Ngăn xếp giữ đúng đường từ A tới "+u+".",[u]);
+      for(var i=0;i<adj[u].length;i++){
+        var v=adj[u][i];
+        if(visited.indexOf(v)<0){
+          dfs(v);
+          if(found)return;
+        }
+      }
+      stack.pop(); backs++;
+      snap("<b>"+u+"</b> hết hàng xóm chưa thăm: <b>quay lui</b> về "+
+        (stack.length?stack[stack.length-1]:"điểm xuất phát")+".",
+        stack.length?[stack[stack.length-1]]:[]);
+    }
+    dfs("A");
+    var bfs=g5Bfs(adj,"A",target);
+    var bfsPath=g5Path(bfs.parent,target);
+    var dfsPath=stack.slice();
+    events.push({
+      msg:"Hình Z — DFS chạm <b>"+target+"</b>: thứ tự thăm "+visited.join(", ")+
+        ", quay lui "+backs+" lần. Đường trong ngăn xếp <b>"+dfsPath.join(" → ")+
+        "</b> dài "+(dfsPath.length-1)+" cạnh; đường ngắn nhất của BFS là <b>"+
+        bfsPath.join(" → ")+"</b> dài "+bfs.dist[target]+" cạnh."+
+        (dfsPath.length-1>bfs.dist[target]
+          ?" DFS tìm thấy đường nhưng <b>không phải đường ngắn nhất</b>."
+          :" Lần này DFS may mắn trùng đường ngắn nhất, nhưng không bao giờ hứa trước."),
+      render:function(st){
+        st.appendChild(g5GraphStage(G5_NODES,G5_EDGES,
+          {done:visited.slice(),path:dfsPath},
+          chipsView(["DFS: "+dfsPath.join(" → ")+" ("+(dfsPath.length-1)+" cạnh)",
+            "BFS ngắn nhất: "+bfsPath.join(" → ")+" ("+bfs.dist[target]+" cạnh)"],[0],[1])));
+      }});
+    mount.innerHTML=""; mount.appendChild(player(events,ctx));
+  }
+  el.appendChild(seg(["Đích F · Căng tin","Đích G · Nhà thi đấu","Đích H · Phòng thiết bị"],
+    function(i){ build(["F","G","H"][i]); }));
+  el.appendChild(mount);
+  el.appendChild(notice("warn","Cùng bản đồ, cùng điểm xuất phát A: BFS lan sóng theo lớp, DFS lao sâu một đường rồi quay lui ở ngõ cụt <b>H</b>. Đổi đích để thấy đường DFS dài ngắn thất thường ra sao."));
+  build("F");
+};
+
+/* Chạy Dijkstra (h=0) hoặc A* (h la bàn) thật, ghi lại từng lần chốt/mở đỉnh */
+function g5WeightedRun(wDE,hMap){
+  var edges=g5WeightedEdges(wDE);
+  var adj=g5Adj(G5_WNODES,edges);
+  var g={A:0},parent={A:null},done=[],checks=0,updates=0,snaps=[];
+  while(true){
+    var cand=Object.keys(g).filter(function(id){ return done.indexOf(id)<0; });
+    if(!cand.length)break;
+    cand.sort(function(a,b){
+      var fa=g[a]+hMap[a],fb=g[b]+hMap[b];
+      if(fa!==fb)return fa-fb;
+      if(g[a]!==g[b])return g[b]-g[a]; /* hòa f: ưu tiên đã đi xa hơn */
+      return a<b?-1:1;
+    });
+    var u=cand[0]; done.push(u);
+    var snap={u:u,g:Object.assign({},g),done:done.slice(),relaxed:[]};
+    snaps.push(snap);
+    if(u==="F")break;
+    adj[u].forEach(function(pair){
+      var v=pair[0],w=pair[1]; checks++;
+      if(done.indexOf(v)>=0)return;
+      if(g[v]==null||g[u]+w<g[v]){
+        snap.relaxed.push(v+": "+(g[v]==null?"∞":g[v])+" → "+(g[u]+w));
+        g[v]=g[u]+w; parent[v]=u; updates++;
+      }
+    });
+    snap.gAfter=Object.assign({},g);
+  }
+  return {edges:edges,g:g,parent:parent,done:done,checks:checks,
+    updates:updates,snaps:snaps,path:g5Path(parent,"F")};
+}
+function g5WeightedEvents(r,hMap,verb){
+  var events=[{msg:"Hình A — chỉ biết chắc g[A] = 0, mọi nơi khác là ∞."+
+      (hMap.A?" La bàn h ghi trong từng nút là ước lượng phút còn lại tới F.":""),
+    render:function(st){
+      var sub={}; G5_WNODES.forEach(function(n){
+        sub[n.id]=hMap[n.id]?"h"+hMap[n.id]:(n.id==="A"?"0":"∞"); });
+      st.appendChild(g5GraphStage(G5_WNODES,r.edges,{hi:["A"],sub:sub}));
+    }}];
+  r.snaps.forEach(function(sn){
+    var gNow=sn.gAfter||sn.g;
+    var frontier=Object.keys(gNow).filter(function(id){
+      return sn.done.indexOf(id)<0; });
+    events.push({
+      msg:verb+" <b>"+sn.u+"</b> với g = "+sn.g[sn.u]+
+        (hMap[sn.u]!=null&&hMap.A?", h = "+hMap[sn.u]+", f = "+(sn.g[sn.u]+hMap[sn.u]):"")+
+        (sn.u==="F"?": đích đã chắc chắn, dừng."
+          :sn.relaxed.length?". Nới lỏng: "+sn.relaxed.join(" · ")+"."
+          :". Không cạnh nào cải thiện được khoảng cách tạm.")+
+        "<br>Đã "+verb.toLowerCase()+": "+sn.done.join(", ")+
+        (frontier.length?" · Đang chờ: "+frontier.map(function(id){
+          return id+" (g="+gNow[id]+(hMap.A?", f="+(gNow[id]+hMap[id]):"")+")";
+        }).join(", "):""),
+      render:function(st){
+        var sub={};
+        G5_WNODES.forEach(function(n){
+          sub[n.id]=gNow[n.id]==null?"∞":gNow[n.id];
+        });
+        st.appendChild(g5GraphStage(G5_WNODES,r.edges,
+          {hi:frontier,done:sn.done,sub:sub},
+          chipsView(G5_WNODES.map(function(n){
+            return n.id+" · g="+(gNow[n.id]==null?"∞":gNow[n.id])+
+              (hMap.A?" · f="+(gNow[n.id]==null?"∞":gNow[n.id]+hMap[n.id]):"");
+          }),[],sn.done.map(function(id){
+            return G5_WNODES.map(function(n){return n.id;}).indexOf(id); }))));
+      }});
+  });
+  events.push({
+    msg:"Hình Z — đường nhanh nhất <b>"+r.path.join(" → ")+"</b> tốn <b>"+r.g.F+
+      " phút</b>. Đã "+verb.toLowerCase()+" "+r.done.length+" đỉnh ("+r.done.join(", ")+
+      "), xét "+r.checks+" lần cạnh kề, cập nhật khoảng cách "+r.updates+" lần.",
+    render:function(st){
+      var sub={}; G5_WNODES.forEach(function(n){ sub[n.id]=r.g[n.id]; });
+      st.appendChild(g5GraphStage(G5_WNODES,r.edges,
+        {done:r.done,path:r.path,sub:sub},
+        chipsView(["Đường nhanh nhất: "+r.path.join(" → ")+" · "+r.g.F+" phút"],[0],[0])));
+    }});
+  return events;
+}
+
+/* 5.4 Dijkstra — kéo trọng số D–E để thấy đường tối ưu đổi hướng */
+M.dijkstra=function(el,ctx){
+  var zero={A:0,B:0,C:0,D:0,E:0,F:0};
+  var s=slider("Đoạn D–E tốn (phút)",1,8,1,1,"phút");
+  var st=stats([["9 phút","Đường nhanh nhất A → F"],["6","Đỉnh đã chốt"],
+    ["12","Lần xét cạnh kề"],["7","Lần cập nhật khoảng cách"]]);
+  var mount=h("div");
+  var note=notice("","");
+  function build(){
+    var wDE=+s.input.value;
+    var r=g5WeightedRun(wDE,zero);
+    mount.innerHTML="";
+    mount.appendChild(player(g5WeightedEvents(r,zero,"Chốt"),ctx));
+    st.set(0,r.g.F+" phút"); st.set(1,String(r.done.length));
+    st.set(2,String(r.checks)); st.set(3,String(r.updates));
+    note.className="notice"+(wDE===1?" good":"");
+    note.innerHTML=wDE===1
+      ?"Đúng dữ liệu thẻ A → Z: đường <b>A → B → D → E → F</b> tốn 9 phút, thắng đường ít đoạn hơn A → C → E → F (10 phút). Kéo đoạn D–E dài ra để xem ngưỡng đổi đường."
+      :wDE===2
+      ?"D–E tốn 2 phút: hai đường <b>hòa nhau ở 10 phút</b> (A → B → D → E → F và A → C → E → F). Dijkstra giữ đường qua C vì E được cập nhật từ C trước và lần nới lỏng sau chỉ bằng, không nhỏ hơn."
+      :"D–E tốn "+wDE+" phút: đường qua D thành "+(8+wDE)+" phút nên đường nhanh nhất chuyển sang <b>A → C → E → F</b> với 10 phút. Dijkstra tự phát hiện qua nới lỏng, không cần thử mọi đường.";
+  }
+  s.input.addEventListener("input",build);
+  el.appendChild(s.wrap); el.appendChild(mount); el.appendChild(st.el);
+  el.appendChild(note);
+  build();
+};
+
+/* 5.5 A* — bật/tắt/phóng đại la bàn h */
+M.aStar=function(el,ctx){
+  var st=stats([["5","Đỉnh đã mở"],["9 phút","Đường A → F"],
+    ["10","Lần xét cạnh kề"],["6","Lần cập nhật khoảng cách"]]);
+  var mount=h("div");
+  var note=notice("","");
+  var modes=[
+    {h:G5_H,text:"La bàn đúng: h không vượt quá khoảng cách thật còn lại nên A* mở <b>5 đỉnh</b>, bỏ qua Công viên C, đường vẫn tối ưu <b>9 phút</b>."},
+    {h:{A:0,B:0,C:0,D:0,E:0,F:0},text:"Tắt la bàn (h = 0): A* trở thành <b>Dijkstra</b>, mở đủ <b>6 đỉnh</b> kể cả C, đường vẫn 9 phút nhưng tốn công hơn."},
+    {h:{A:14,B:12,C:8,D:6,E:4,F:0},text:"Phóng đại la bàn gấp đôi: chỉ mở <b>4 đỉnh</b> nhưng trả đường A → C → E → F tốn <b>10 phút</b> — nhanh hơn mà sai tối ưu, vì h(B) = 12 vượt quá khoảng cách thật 7 phút từ B tới F."}
+  ];
+  function build(i){
+    var r=g5WeightedRun(1,modes[i].h);
+    mount.innerHTML="";
+    mount.appendChild(player(g5WeightedEvents(r,modes[i].h,"Mở"),ctx));
+    st.set(0,String(r.done.length)); st.set(1,r.g.F+" phút");
+    st.set(2,String(r.checks)); st.set(3,String(r.updates));
+    note.className="notice"+(i===0?" good":i===2?" warn":"");
+    note.innerHTML=modes[i].text;
+  }
+  el.appendChild(seg(["La bàn h đúng","Tắt la bàn h = 0","Phóng đại h × 2"],build));
+  el.appendChild(mount); el.appendChild(st.el); el.appendChild(note);
+  build(0);
+};
+
+/* ===== Mê cung 5.6 ===== */
+function g5MazeBfs(grid){
+  var start=[0,0],goal=[4,6],dirs=[[0,1],[1,0],[0,-1],[-1,0]];
+  var dist={},parent={},queue=[start],dequeued=0;
+  dist["0,0"]=0; parent["0,0"]=null;
+  var found=false;
+  while(queue.length&&!found){
+    var u=queue.shift(); dequeued++;
+    for(var i=0;i<dirs.length;i++){
+      var nr=u[0]+dirs[i][0],nc=u[1]+dirs[i][1];
+      if(nr<0||nr>=grid.length||nc<0||nc>=grid[0].length)continue;
+      if(grid[nr][nc]==="#"||dist[nr+","+nc]!=null)continue;
+      dist[nr+","+nc]=dist[u[0]+","+u[1]]+1;
+      parent[nr+","+nc]=u;
+      queue.push([nr,nc]);
+      if(nr===goal[0]&&nc===goal[1]){ found=true; break; }
+    }
+  }
+  var path=null;
+  if(found){
+    path=[]; var cur=goal;
+    while(cur){ path.push(cur); cur=parent[cur[0]+","+cur[1]]; }
+    path.reverse();
+  }
+  return {dist:dist,parent:parent,path:path,dequeued:dequeued,
+    discovered:Object.keys(dist).length,found:found};
+}
+function g5MazeSvg(grid,dist,path,clickable){
+  var cell=64,pathSet={};
+  if(path)path.forEach(function(p){ pathSet[p[0]+","+p[1]]=1; });
+  var s="<svg viewBox='0 0 "+(grid[0].length*cell)+" "+(grid.length*cell)+
+    "' class='alg-tree' role='img' aria-label='Mê cung 7 cột 5 hàng' style='max-width:560px;margin:0 auto;display:block'>";
+  grid.forEach(function(row,r){
+    row.split("").forEach(function(ch,c){
+      var key=r+","+c,x=c*cell,y=r*cell;
+      var fill=ch==="#"?"#475569":pathSet[key]?"#059669":
+        dist&&dist[key]!=null?"rgba(245,158,11,.38)":"var(--surface2)";
+      var label=ch==="S"?"S":ch==="G"?"G":
+        dist&&dist[key]!=null?String(dist[key]):"";
+      s+="<g"+(clickable&&ch!=="S"&&ch!=="G"?" data-cell='"+key+"' style='cursor:pointer'":"")+">"+
+        "<rect x='"+(x+2)+"' y='"+(y+2)+"' width='"+(cell-4)+"' height='"+(cell-4)+
+        "' rx='10' style='fill:"+fill+";stroke:var(--border);stroke-width:1.5'/>"+
+        (label?"<text x='"+(x+cell/2)+"' y='"+(y+cell/2+7)+"' text-anchor='middle'"+
+          (pathSet[key]?" style='fill:#fff'":ch==="S"||ch==="G"?" style='fill:var(--accent-deep)'":"")+">"+label+"</text>":"")+
+        "</g>";
+    });
+  });
+  return s+"</svg>";
+}
+
+/* 5.6 Mê cung thoát hiểm — bịt/mở ô, sóng BFS tính lại thật */
+M.mazeEscape=function(el,ctx){
+  var grid=G5_MAZE.slice();
+  var revealed=false;
+  var stage=h("div","stage");
+  var st=stats([["—","Bước đường ngắn nhất"],["—","Ô đã lấy ra khỏi hàng đợi"],
+    ["—","Ô đã phát hiện"],["17","Ô trống"]]);
+  var note=notice("","Dự đoán đường thoát trước, rồi bấm <b>Hiện đường ngắn nhất</b>. Sau đó bấm vào từng ô để <b>bịt thành tường hoặc mở lại</b>: sóng BFS tính lại ngay, kể cả khi mê cung hết đường thoát.");
+  var waveMount=h("div");
+  function render(){
+    var r=g5MazeBfs(grid);
+    var open=0;
+    grid.forEach(function(row){ row.split("").forEach(function(ch){
+      if(ch!=="#")open++; }); });
+    stage.innerHTML="";
+    var wrap=h("div");
+    wrap.innerHTML=g5MazeSvg(grid,revealed?r.dist:null,revealed?r.path:null,true);
+    stage.appendChild(wrap);
+    st.set(0,revealed?(r.found?String(r.dist["4,6"]):"không có đường"):"chưa hiện");
+    st.set(1,revealed?String(r.dequeued):"—");
+    st.set(2,revealed?String(r.discovered):"—");
+    st.set(3,String(open));
+    wrap.querySelectorAll("[data-cell]").forEach(function(g){
+      g.addEventListener("click",function(){
+        var p=g.getAttribute("data-cell").split(",");
+        var row=grid[+p[0]].split("");
+        row[+p[1]]=row[+p[1]]==="#"?".":"#";
+        grid[+p[0]]=row.join("");
+        waveMount.innerHTML="";
+        if(revealed){
+          var r2=g5MazeBfs(grid);
+          if(r2.found){ note.className="notice good";
+            note.innerHTML="Sóng BFS tính lại: đường thoát ngắn nhất nay dài <b>"+
+              r2.dist["4,6"]+" bước</b> ("+r2.dequeued+" ô đã lấy ra khỏi hàng đợi, "+
+              r2.discovered+" ô đã phát hiện).";
+          }else{ note.className="notice bad";
+            note.innerHTML="<b>Không còn đường thoát.</b> Sóng BFS phủ hết "+
+              r2.discovered+" ô tới được mà không chạm G: đích đã bị tường tách riêng. Mở lại một ô để nối hai vùng.";
+          }
+        }
+        render();
+      });
+    });
+    return r;
+  }
+  var reveal=mkBtn("Hiện đường ngắn nhất (BFS)","primary",function(){
+    revealed=true;
+    var r=render();
+    if(r.found){ note.className="notice good";
+      note.innerHTML="<b>Đường thoát ngắn nhất dài "+r.dist["4,6"]+" bước</b>: "+
+        r.path.map(function(p){ return "("+p[0]+","+p[1]+")"; }).join(" → ")+
+        ". Số trong mỗi ô là lớp sóng khoảng cách từ S. Thử bịt ô (3,4) để thấy đường vòng 12 bước.";
+      if(ctx.onDone)ctx.onDone();
+    }else{ note.className="notice bad";
+      note.innerHTML="<b>Không có đường thoát</b> trong mê cung hiện tại: sóng phủ "+
+        r.discovered+" ô mà không chạm G.";
+    }
+  });
+  var wave=mkBtn("Chạy sóng BFS từng lớp","",function(){
+    revealed=true; render();
+    var r=g5MazeBfs(grid);
+    var maxLayer=r.found?r.dist["4,6"]:Math.max.apply(null,
+      Object.keys(r.dist).map(function(k){ return r.dist[k]; }));
+    var events=[];
+    for(var layer=0;layer<=maxLayer;layer++){
+      (function(layer){
+        var subDist={};
+        Object.keys(r.dist).forEach(function(k){
+          if(r.dist[k]<=layer)subDist[k]=r.dist[k]; });
+        var cells=Object.keys(r.dist).filter(function(k){
+          return r.dist[k]===layer; });
+        events.push({
+          msg:"Lớp sóng <b>"+layer+"</b>: chạm "+cells.map(function(k){
+            var p=k.split(","); return "("+p[0]+","+p[1]+")"; }).join(", ")+
+            (layer===maxLayer&&r.found?". Sóng chạm đích G: đường ngắn nhất dài "+layer+" bước.":""),
+          render:function(st){
+            var wrap=h("div");
+            wrap.innerHTML=g5MazeSvg(grid,subDist,
+              layer===maxLayer?r.path:null,false);
+            st.appendChild(wrap);
+          }});
+      })(layer);
+    }
+    if(!r.found)events.push({
+      msg:"Sóng đã phủ hết "+r.discovered+" ô tới được mà không chạm G: <b>chắc chắn không có đường thoát</b>.",
+      render:function(st){
+        var wrap=h("div");
+        wrap.innerHTML=g5MazeSvg(grid,r.dist,null,false);
+        st.appendChild(wrap);
+      }});
+    waveMount.innerHTML="";
+    waveMount.appendChild(player(events,ctx));
+  });
+  var reset=mkBtn("↺ Mê cung mẫu 7×5","",function(){
+    grid=G5_MAZE.slice(); revealed=false; waveMount.innerHTML="";
+    note.className="notice";
+    note.textContent="Đã về mê cung mẫu của thẻ A → Z. Dự đoán lại rồi bấm Hiện đường ngắn nhất.";
+    render();
+  });
+  render();
+  el.appendChild(stage); el.appendChild(st.el);
+  el.appendChild(btnRow([reveal,wave,reset]));
+  el.appendChild(waveMount); el.appendChild(note);
+};
+
+/* ALGOVERSE — mô hình miền 6 Tối ưu & tham lam (6.1–6.6)
+   Đoạn mã này gắn vào M và dùng helper sẵn có (h, fmt, stats, slider, seg,
+   notice, btnRow, mkBtn, barsView, chipsView, range) trong cùng phạm vi của
+   models-src.js: chèn toàn bộ tệp này ngay trước dòng window.ALG_MODELS=M;
+   Mọi mô hình chạy thuật toán thật, so tham lam với tối ưu thật bằng
+   brute force/DP trên chính dữ liệu mẫu của mien-6.json và đếm bước thật. */
+function m6Done(ctx){ if(ctx&&ctx.onDone)ctx.onDone(); }
+function m6Race(label,value,max,color,suffix){
+  var row=h("div","alg-race");
+  row.appendChild(h("span",null,label));
+  var track=h("div","alg-track"); var fill=h("i");
+  fill.style.width=Math.max(3,Math.round(value/Math.max(1,max)*100))+"%";
+  fill.style.background=color; track.appendChild(fill); row.appendChild(track);
+  row.appendChild(h("b",null,fmt(value)+(suffix||"")));
+  return row;
+}
+
+/* 6.1 Tham lam từng bước — cây ngã rẽ nhặt sao, tham lam thua tối ưu */
+M.greedySteps=function(el,ctx){
+  var tang1=[8,6],tang2=[[1,2],[9,7]];
+  var chosen=[],ranGreedy=false,ranBrute=false;
+  var stage=h("div","stage");
+  var st=stats([["—","Tổng của em (sao)"],["—","Tham lam (sao)"],["—","Tối ưu thật (sao)"]]);
+  var note=notice("","Tự chọn đường trước: bấm một nhánh ở tầng 1, rồi một lựa chọn ở tầng 2. Sau đó chạy <b>tham lam</b> và <b>liệt kê tối ưu</b> để so sánh.");
+  function greedy(){
+    var i=tang1[0]>=tang1[1]?0:1;
+    var j=tang2[i][0]>=tang2[i][1]?0:1;
+    return {path:[tang1[i],tang2[i][j]],total:tang1[i]+tang2[i][j],cmp:2};
+  }
+  function brute(){
+    var best=null,paths=0,cmp=0,totals=[];
+    for(var i=0;i<2;i++)for(var j=0;j<2;j++){
+      paths++; var tong=tang1[i]+tang2[i][j]; totals.push(tong);
+      if(best!==null)cmp++;
+      if(best===null||tong>best.total)best={path:[tang1[i],tang2[i][j]],total:tong};
+    }
+    best.paths=paths; best.cmp=cmp; best.totals=totals; return best;
+  }
+  function maybeDone(){ if(ranGreedy&&ranBrute)m6Done(ctx); }
+  function render(){
+    stage.innerHTML="";
+    stage.appendChild(h("p",null,"<b>Tầng 1</b> — chọn một nhánh (chọn xong không quay lui được):"));
+    var row1=h("div","alg-chips");
+    tang1.forEach(function(v,i){
+      if(chosen.length===0){
+        var b=h("button","alg-chip pick",(i===0?"Trái: ":"Phải: ")+v+" sao");
+        b.addEventListener("click",function(){ chosen=[i]; render(); });
+        row1.appendChild(b);
+      } else {
+        row1.appendChild(h("span","alg-chip"+(chosen[0]===i?" done":" dim"),
+          (i===0?"Trái: ":"Phải: ")+v+" sao"));
+      }
+    });
+    stage.appendChild(row1);
+    if(chosen.length>=1){
+      stage.appendChild(h("p",null,"<b>Tầng 2</b> — phía sau nhánh "+(chosen[0]===0?"trái":"phải")+" còn:"));
+      var row2=h("div","alg-chips");
+      tang2[chosen[0]].forEach(function(v,j){
+        if(chosen.length===1){
+          var b=h("button","alg-chip pick",v+" sao");
+          b.addEventListener("click",function(){
+            chosen.push(j); render();
+            var tong=tang1[chosen[0]]+tang2[chosen[0]][chosen[1]];
+            var opt=brute();
+            st.set(0,String(tong));
+            note.className="notice"+(tong===opt.total?" good":" warn");
+            note.innerHTML="Đường của em: <b>"+tang1[chosen[0]]+" + "+tang2[chosen[0]][chosen[1]]+" = "+tong+" sao</b>."+
+              (tong===opt.total?" Đây chính là đường tối ưu!":" Đường tối ưu được "+opt.total+" sao — lựa chọn tầng 1 đã khóa mất phần sao phía sau nhánh còn lại.");
+          });
+          row2.appendChild(b);
+        } else {
+          row2.appendChild(h("span","alg-chip"+(chosen[1]===j?" done":" dim"),v+" sao"));
+        }
+      });
+      stage.appendChild(row2);
+    }
+  }
+  var btnGreedy=mkBtn("Chạy tham lam","primary",function(){
+    var g=greedy(); ranGreedy=true; st.set(1,String(g.total));
+    note.className="notice warn";
+    note.innerHTML="<b>Tham lam:</b> "+g.path.join(" + ")+" = <b>"+g.total+" sao</b>, chỉ tốn "+g.cmp+
+      " lần so sánh (mỗi tầng một lần) nhưng không nhìn phía sau nhánh đã chốt.";
+    maybeDone();
+  });
+  var btnBrute=mkBtn("Liệt kê tối ưu (brute force)","",function(){
+    var o=brute(); ranBrute=true; st.set(2,String(o.total));
+    note.className="notice good";
+    note.innerHTML="<b>Tối ưu thật:</b> xét cả "+o.paths+" đường ("+o.totals.join(", ")+" sao), đường tốt nhất là "+
+      o.path.join(" + ")+" = <b>"+o.total+" sao</b> với "+o.cmp+" lần so sánh. Hi sinh 2 sao ở tầng 1 để nhận thêm 7 sao ở tầng 2.";
+    maybeDone();
+  });
+  var btnReset=mkBtn("↺ Chơi lại","",function(){
+    chosen=[]; ranGreedy=false; ranBrute=false;
+    st.set(0,"—"); st.set(1,"—"); st.set(2,"—");
+    note.className="notice";
+    note.innerHTML="Tự chọn đường trước, rồi chạy tham lam và liệt kê tối ưu để so sánh.";
+    render();
+  });
+  render();
+  el.appendChild(stage); el.appendChild(st.el);
+  el.appendChild(btnRow([btnGreedy,btnBrute,btnReset]));
+  el.appendChild(note);
+};
+
+/* 6.2 Đổi tiền ít xu nhất — tham lam đối đầu quy hoạch động */
+M.coinChange=function(el,ctx){
+  var sets=[[1,3,4],[1,2,5,10]],setIdx=0;
+  var stage=h("div","stage");
+  var s=slider("Số tiền cần đổi",1,20,6,1,"đồng");
+  var st=stats([["—","Tham lam (xu)"],["—","Tối ưu DP (xu)"],["—","DP xét chuyển đổi"]]);
+  var note=notice("");
+  function solve(coins,amount){
+    var con=amount,tham=[];
+    coins.slice().sort(function(a,b){return b-a;}).forEach(function(c){
+      while(con>=c){ tham.push(c); con-=c; }
+    });
+    var dp=[0],chon=[null],trans=0,x,c;
+    for(x=1;x<=amount;x++){ dp.push(999); chon.push(null); }
+    for(x=1;x<=amount;x++){
+      for(var k=0;k<coins.length;k++){ c=coins[k];
+        if(c<=x){ trans++;
+          if(dp[x-c]+1<dp[x]){ dp[x]=dp[x-c]+1; chon[x]=c; } }
+      }
+    }
+    var toi=[],y=amount;
+    while(y>0){ toi.push(chon[y]); y-=chon[y]; }
+    return {tham:tham,toi:toi,dp:dp,trans:trans};
+  }
+  function render(interacted){
+    var amount=+s.input.value,coins=sets[setIdx],r=solve(coins,amount);
+    stage.innerHTML="";
+    stage.appendChild(h("p",null,"Đổi <b>"+amount+" đồng</b> bằng xu "+coins.join(", ")+
+      " (mỗi loại không giới hạn). Cột dưới là bảng dp[x] = số xu ít nhất đổi x đồng:"));
+    stage.appendChild(barsView(r.dp,[amount],[]));
+    stage.appendChild(chipsView(
+      ["Tham lam: "+r.tham.join(" + ")+" ("+r.tham.length+" xu)",
+       "Tối ưu: "+r.toi.join(" + ")+" ("+r.toi.length+" xu)"],
+      r.tham.length>r.toi.length?[1]:[0,1],[]));
+    st.set(0,String(r.tham.length)); st.set(1,String(r.toi.length)); st.set(2,String(r.trans));
+    if(r.tham.length>r.toi.length){
+      note.className="notice warn";
+      note.innerHTML="<b>Tham lam thua!</b> Lấy xu lớn nhất trước cần "+r.tham.length+" xu, tối ưu thật chỉ "+
+        r.toi.length+" xu. Với hệ xu "+coins.join(", ")+", tham lam không đáng tin ở số tiền này.";
+    } else {
+      note.className="notice good";
+      note.innerHTML="<b>Tham lam trùng tối ưu</b> ở số tiền này ("+r.toi.length+
+        " xu). Đừng vội kết luận tham lam luôn đúng: kéo số tiền hoặc đổi hệ xu để kiểm chứng tiếp.";
+    }
+    if(interacted)m6Done(ctx);
+  }
+  var segEl=seg(["Xu 1 · 3 · 4","Xu 1 · 2 · 5 · 10"],function(i){ setIdx=i; render(true); });
+  s.input.addEventListener("input",function(){ render(true); });
+  el.appendChild(stage); el.appendChild(segEl); el.appendChild(s.wrap);
+  el.appendChild(st.el); el.appendChild(note);
+  render(false);
+};
+
+/* 6.3 Ba lô chọn đồ — tự chọn, tham lam tỉ lệ, brute force 16 tập con */
+M.knapsack=function(el,ctx){
+  var items=[
+    {ten:"Đèn pin",kg:3,diem:7},{ten:"Sách",kg:4,diem:9},
+    {ten:"Bình nước",kg:5,diem:10},{ten:"Máy tính bảng",kg:6,diem:13}];
+  var selected=[false,false,false,false];
+  var ranGreedy=false,ranBrute=false;
+  var stage=h("div","stage");
+  var s=slider("Sức chứa ba lô",5,14,10,1,"kg");
+  var st=stats([["0 / 10 kg","Khối lượng đã chọn"],["0","Điểm"],["—","Tham lam / Tối ưu (điểm)"]]);
+  var note=notice("","Bấm vào từng món để tự xếp ba lô, hoặc chạy <b>tham lam theo tỉ lệ điểm/kg</b> rồi <b>brute force</b> để biết đáp án tối ưu thật.");
+  function totals(){
+    var kg=0,diem=0;
+    items.forEach(function(it,i){ if(selected[i]){ kg+=it.kg; diem+=it.diem; } });
+    return {kg:kg,diem:diem};
+  }
+  function greedy(cap){
+    var order=items.map(function(it,i){ return i; }).sort(function(a,b){
+      return items[b].diem/items[b].kg-items[a].diem/items[a].kg; });
+    var sel=[false,false,false,false],kg=0,diem=0;
+    order.forEach(function(i){
+      if(kg+items[i].kg<=cap){ sel[i]=true; kg+=items[i].kg; diem+=items[i].diem; } });
+    return {sel:sel,kg:kg,diem:diem,order:order};
+  }
+  function brute(cap){
+    var best={sel:[false,false,false,false],kg:0,diem:0},feasible=0;
+    for(var mask=0;mask<16;mask++){
+      var kg=0,diem=0,sel=[false,false,false,false];
+      items.forEach(function(it,i){
+        if(mask&(1<<i)){ sel[i]=true; kg+=it.kg; diem+=it.diem; } });
+      if(kg<=cap){ feasible++;
+        if(diem>best.diem)best={sel:sel,kg:kg,diem:diem}; }
+    }
+    best.feasible=feasible; return best;
+  }
+  function names(sel){
+    var out=[]; items.forEach(function(it,i){ if(sel[i])out.push(it.ten); });
+    return out.length?out.join(" + "):"(không chọn món nào)";
+  }
+  function render(){
+    var cap=+s.input.value,t=totals();
+    stage.innerHTML="";
+    var row=h("div","alg-chips");
+    items.forEach(function(it,i){
+      var b=h("button","alg-chip "+(selected[i]?"done":"pick"),
+        it.ten+" · "+it.kg+"kg · "+it.diem+"đ");
+      b.addEventListener("click",function(){
+        selected[i]=!selected[i]; render();
+        var t2=totals();
+        if(t2.kg>cap){ note.className="notice bad";
+          note.innerHTML="<b>Quá nặng!</b> Đã chọn "+t2.kg+" kg, vượt sức chứa "+cap+" kg. Bỏ bớt một món nhé."; }
+        else { note.className="notice";
+          note.innerHTML="Đang chọn <b>"+names(selected)+"</b>: "+t2.kg+" kg, "+t2.diem+
+            " điểm, còn thừa "+(cap-t2.kg)+" kg. Chạy brute force để biết đã tối ưu chưa."; }
+      });
+      row.appendChild(b);
+    });
+    stage.appendChild(row);
+    var barRow=h("div","alg-race");
+    barRow.appendChild(h("span",null,"Ba lô"));
+    var track=h("div","alg-track"); var fill=h("i");
+    fill.style.width=Math.min(100,Math.round(t.kg/cap*100))+"%";
+    fill.style.background=t.kg>cap?"#e11d48":"#0e9f6e";
+    track.appendChild(fill); barRow.appendChild(track);
+    barRow.appendChild(h("b",null,t.kg+" / "+cap+" kg"));
+    stage.appendChild(barRow);
+    st.set(0,t.kg+" / "+cap+" kg"); st.set(1,String(t.diem));
+  }
+  function compare(cap){
+    var g=greedy(cap),o=brute(cap);
+    st.set(2,g.diem+" / "+o.diem);
+    return {g:g,o:o};
+  }
+  var btnGreedy=mkBtn("Tham lam theo tỉ lệ","primary",function(){
+    var cap=+s.input.value,r=compare(cap);
+    selected=r.g.sel.slice(); ranGreedy=true; render();
+    note.className="notice"+(r.g.diem<r.o.diem?" warn":" good");
+    note.innerHTML="<b>Tham lam theo tỉ lệ điểm/kg:</b> "+names(r.g.sel)+" — "+r.g.kg+" kg, "+r.g.diem+
+      " điểm, thừa "+(cap-r.g.kg)+" kg không món nào còn vừa."+
+      (r.g.diem<r.o.diem?" Tối ưu thật là "+r.o.diem+" điểm: phần sức chứa thừa bị bỏ phí làm tham lam thua."
+                          :" Lần này tham lam trùng tối ưu.");
+    if(ranBrute)m6Done(ctx);
+  });
+  var btnBrute=mkBtn("Tối ưu brute force (16 tập con)","",function(){
+    var cap=+s.input.value,r=compare(cap);
+    selected=r.o.sel.slice(); ranBrute=true; render();
+    note.className="notice good";
+    note.innerHTML="<b>Tối ưu thật:</b> xét cả 16 tập con ("+r.o.feasible+
+      " tập không vượt sức chứa, kể cả tập rỗng), tốt nhất là "+names(r.o.sel)+" — "+r.o.kg+" kg, <b>"+
+      r.o.diem+" điểm</b>. Tham lam theo tỉ lệ được "+r.g.diem+" điểm.";
+    if(ranGreedy)m6Done(ctx);
+  });
+  var btnClear=mkBtn("↺ Xóa chọn","",function(){
+    selected=[false,false,false,false]; render();
+    note.className="notice";
+    note.innerHTML="Bấm vào từng món để tự xếp ba lô, hoặc chạy tham lam rồi brute force để so sánh.";
+  });
+  s.input.addEventListener("input",function(){
+    ranGreedy=false; ranBrute=false; st.set(2,"—"); render();
+    note.className="notice";
+    note.innerHTML="Sức chứa đổi thành <b>"+s.input.value+" kg</b>. Chạy lại tham lam và brute force: kết luận đúng/sai của tham lam phải kiểm chứng lại theo dữ liệu mới.";
+  });
+  render();
+  el.appendChild(stage); el.appendChild(s.wrap); el.appendChild(st.el);
+  el.appendChild(btnRow([btnGreedy,btnBrute,btnClear]));
+  el.appendChild(note);
+};
+
+/* 6.4 Xếp lịch không trùng — bốn tiêu chí chọn buổi */
+M.intervalSchedule=function(el,ctx){
+  var acts=[
+    {ma:"A",ten:"Triển lãm",bd:8,kt:12},{ma:"B",ten:"Đọc sách",bd:9,kt:10},
+    {ma:"C",ten:"Kể chuyện",bd:10,kt:11},{ma:"D",ten:"Cờ vua",bd:11,kt:12},
+    {ma:"E",ten:"Robot",bd:12,kt:14},{ma:"F",ten:"Âm nhạc",bd:13,kt:15},
+    {ma:"G",ten:"Khoa học",bd:14,kt:16}];
+  var stage=h("div","stage");
+  var st=stats([["—","Số buổi xếp được"],["—","Số buổi/tập đã xét"],["5","Tối ưu thật (brute force)"]]);
+  var note=notice("");
+  function overlap(a,b){ return a.bd<b.kt&&b.bd<a.kt; }
+  function greedyScan(key){
+    var sel=[],trong=0;
+    acts.slice().sort(key).forEach(function(a){
+      if(a.bd>=trong){ sel.push(a); trong=a.kt; } });
+    return {sel:sel,examined:acts.length};
+  }
+  function longest(){
+    var sel=[],examined=0,conLai=acts.slice();
+    while(true){
+      var best=null;
+      conLai.forEach(function(a){
+        examined++;
+        var trung=sel.some(function(x){ return overlap(a,x); });
+        if(!trung&&(!best||(a.kt-a.bd)>(best.kt-best.bd)||
+           ((a.kt-a.bd)===(best.kt-best.bd)&&a.kt<best.kt)))best=a;
+      });
+      if(!best)break;
+      sel.push(best);
+      conLai=conLai.filter(function(a){ return a!==best; });
+    }
+    sel.sort(function(a,b){ return a.bd-b.bd; });
+    return {sel:sel,examined:examined};
+  }
+  function brute(){
+    var best=[],feasible=0;
+    for(var mask=0;mask<128;mask++){
+      var sel=acts.filter(function(a,i){ return mask&(1<<i); });
+      var ok=true;
+      for(var i=0;i<sel.length&&ok;i++)
+        for(var j=i+1;j<sel.length;j++)
+          if(overlap(sel[i],sel[j]))ok=false;
+      if(ok){ feasible++; if(sel.length>best.length)best=sel; }
+    }
+    return {sel:best,examined:128,feasible:feasible};
+  }
+  var strategies=[
+    {ten:"Kết thúc sớm nhất",run:function(){ return greedyScan(function(a,b){ return a.kt-b.kt||a.bd-b.bd; }); },
+     giai:"Buổi xong sớm nhất để lại nhiều thời gian nhất cho các buổi còn lại — đây là tiêu chí tham lam <b>luôn tối ưu</b> cho bài toán này."},
+    {ten:"Bắt đầu sớm nhất",run:function(){ return greedyScan(function(a,b){ return a.bd-b.bd||a.kt-b.kt; }); },
+     giai:"Buổi A bắt đầu sớm nhất nhưng chiếm phòng 8–12 giờ, chặn mất B, C, D. Bắt đầu sớm không có nghĩa là xong sớm."},
+    {ten:"Dài nhất trước",run:longest,
+     giai:"Buổi dài nhất A (4 giờ) được chọn đầu tiên và chặn ba buổi ngắn. Dài không đồng nghĩa với đáng xếp."},
+    {ten:"Tối ưu brute force",run:brute,
+     giai:"Liệt kê cả 128 tập con để kiểm chứng: lịch nhiều buổi nhất có 5 buổi, đúng bằng kết quả của tiêu chí kết thúc sớm nhất."}
+  ];
+  function render(idx,interacted){
+    var r=strategies[idx].run();
+    var chosen={}; r.sel.forEach(function(a){ chosen[a.ma]=true; });
+    stage.innerHTML="";
+    acts.forEach(function(a){
+      var row=h("div","alg-race");
+      row.appendChild(h("span",null,a.ma+" "+a.ten));
+      var track=h("div","alg-track"); track.style.position="relative";
+      var fill=h("i");
+      fill.style.position="absolute"; fill.style.top="0"; fill.style.bottom="0";
+      fill.style.left=((a.bd-8)/8*100)+"%";
+      fill.style.width=((a.kt-a.bd)/8*100)+"%";
+      fill.style.background=chosen[a.ma]?"#0e9f6e":"#94a3b8";
+      fill.style.opacity=chosen[a.ma]?"1":"0.4";
+      track.appendChild(fill); row.appendChild(track);
+      row.appendChild(h("b",null,a.bd+"–"+a.kt+" giờ"+(chosen[a.ma]?" ✓":"")));
+      stage.appendChild(row);
+    });
+    st.set(0,String(r.sel.length)); st.set(1,String(r.examined));
+    note.className="notice"+(r.sel.length===5?" good":" warn");
+    note.innerHTML="<b>"+strategies[idx].ten+":</b> "+r.sel.map(function(a){return a.ma;}).join(", ")+
+      " — "+r.sel.length+" buổi. "+strategies[idx].giai;
+    if(interacted)m6Done(ctx);
+  }
+  st.set(2,String(brute().sel.length));
+  var segEl=seg(strategies.map(function(x){ return x.ten; }),
+    function(i){ render(i,true); });
+  el.appendChild(stage); el.appendChild(segEl); el.appendChild(st.el); el.appendChild(note);
+  render(0,false);
+};
+
+/* 6.5 Quy hoạch động — leo cầu thang chi phí nhỏ nhất */
+M.dynamicProgramming=function(el,ctx){
+  var c=[2,3,4,3,5,4,6,5,7,6,8,7];
+  var stage=h("div","stage");
+  var s=slider("Leo tới bậc",4,12,8,1,"");
+  var st=stats([["—","Tham lam (năng lượng)"],["—","Quy hoạch động (năng lượng)"],["—","Đường hợp lệ (brute force)"]]);
+  var note=notice("");
+  function solve(n){
+    var vi=0,gPath=[0],gCost=0;
+    while(vi<n){
+      var opts=[vi+1]; if(vi+2<=n)opts.push(vi+2);
+      var buoc=opts[0];
+      opts.forEach(function(b){ if(c[b-1]<c[buoc-1])buoc=b; });
+      gCost+=c[buoc-1]; gPath.push(buoc); vi=buoc;
+    }
+    var dp=[0],denTu=[null],i;
+    for(i=1;i<=n;i++){ dp.push(0); denTu.push(null); }
+    dp[1]=c[0]; denTu[1]=0;
+    for(i=2;i<=n;i++){
+      if(dp[i-1]<=dp[i-2]){ dp[i]=c[i-1]+dp[i-1]; denTu[i]=i-1; }
+      else { dp[i]=c[i-1]+dp[i-2]; denTu[i]=i-2; }
+    }
+    var path=[],x=n;
+    while(x!==null){ path.push(x); x=denTu[x]; }
+    path.reverse();
+    var paths=0,reNhat=Infinity;
+    for(var mask=0;mask<(1<<n);mask++){
+      var thu=[0];
+      for(i=0;i<n;i++)if(mask&(1<<i))thu.push(i+1);
+      if(thu[thu.length-1]!==n)continue;
+      var ok=true,cost=0;
+      for(var k=0;k<thu.length-1;k++){
+        var gap=thu[k+1]-thu[k];
+        if(gap!==1&&gap!==2)ok=false;
+      }
+      if(ok){ paths++;
+        thu.slice(1).forEach(function(b){ cost+=c[b-1]; });
+        if(cost<reNhat)reNhat=cost; }
+    }
+    return {gPath:gPath,gCost:gCost,dp:dp,path:path,paths:paths,reNhat:reNhat};
+  }
+  function render(interacted){
+    var n=+s.input.value,r=solve(n);
+    s.out.textContent="bậc "+n;
+    stage.innerHTML="";
+    stage.appendChild(h("p",null,"Chi phí đặt chân lên từng bậc 1–"+n+" (mỗi bước leo 1 hoặc 2 bậc):"));
+    stage.appendChild(barsView(c.slice(0,n),r.path.slice(1).map(function(b){ return b-1; }),[]));
+    stage.appendChild(h("p",null,"Bảng quy hoạch động dp[i] = chi phí rẻ nhất tới bậc i:"));
+    stage.appendChild(chipsView(
+      r.dp.map(function(v,i){ return "dp["+i+"]="+v; }),
+      r.path,[]));
+    st.set(0,String(r.gCost)); st.set(1,String(r.dp[n])); st.set(2,fmt(r.paths));
+    note.className="notice good";
+    note.innerHTML="<b>Tham lam</b> chọn bậc rẻ hơn trước mắt: "+r.gPath.join(" → ")+" tốn "+r.gCost+
+      ". <b>Quy hoạch động</b>: "+r.path.join(" → ")+" tốn <b>"+r.dp[n]+"</b>, tiết kiệm "+(r.gCost-r.dp[n])+
+      ". Bảng DP chỉ có "+(n+1)+" ô, trong khi brute force phải xét "+fmt(r.paths)+
+      " đường hợp lệ và xác nhận chi phí nhỏ nhất là "+r.reNhat+".";
+    if(interacted)m6Done(ctx);
+  }
+  s.input.addEventListener("input",function(){ render(true); });
+  el.appendChild(stage); el.appendChild(s.wrap); el.appendChild(st.el); el.appendChild(note);
+  render(false);
+};
+
+/* 6.6 Đánh đổi thời gian – bộ nhớ — bảng tổng tiền tố và điểm hòa vốn */
+M.timeMemoryTradeoff=function(el,ctx){
+  var stage=h("div","stage");
+  var sN=slider("Bảng dựng tới n =",20,200,100,10,"");
+  var sQ=slider("Số lần hỏi",1,50,10,1,"lần");
+  var st=stats([["—","Đáp án tổng"],["—","Bảng đầy đủ thắng từ lần hỏi"],["—","Bộ nhớ bảng đầy đủ / mốc"]]);
+  var note=notice("");
+  function render(interacted){
+    var N=+sN.input.value,q=+sQ.input.value,nHoi=N-1;
+    var bang=[0,1],buocDung=0,k;
+    for(k=2;k<=N;k++){ bang.push(bang[k-1]+k); buocDung++; }
+    var dapAn=bang[nHoi];
+    var moiLanKhongBang=nHoi-1;
+    var tongKhongBang=q*moiLanKhongBang;
+    var tongDayDu=buocDung+q;
+    var soMoc=Math.floor(N/10)+1;
+    var buocMocMoiLan=1+(nHoi%10);
+    var tongMoc=buocDung+q*buocMocMoiLan;
+    var hoaVon=1;
+    while(buocDung+hoaVon>=hoaVon*moiLanKhongBang)hoaVon++;
+    var max=Math.max(tongKhongBang,tongDayDu,tongMoc);
+    stage.innerHTML="";
+    stage.appendChild(h("p",null,"Hỏi <b>"+q+" lần</b> cùng một câu: tổng 1 + 2 + ... + "+nHoi+
+      " = <b>"+fmt(dapAn)+"</b>. Mỗi phép cộng hoặc lần tra bảng tính là một bước:"));
+    stage.appendChild(m6Race("Không bảng",tongKhongBang,max,"#e11d48"," bước · 0 ô"));
+    stage.appendChild(m6Race("Bảng đầy đủ",tongDayDu,max,"#0e9f6e"," bước · "+(N+1)+" ô"));
+    stage.appendChild(m6Race("Mốc mỗi 10",tongMoc,max,"#d97706"," bước · "+soMoc+" ô"));
+    st.set(0,fmt(dapAn)); st.set(1,"lần "+hoaVon);
+    st.set(2,(N+1)+" ô / "+soMoc+" ô");
+    var thang=Math.min(tongKhongBang,tongDayDu,tongMoc);
+    note.className="notice"+(thang===tongKhongBang?" warn":" good");
+    if(q<hoaVon){
+      note.innerHTML="<b>Hỏi ít thì đừng dựng bảng:</b> tính thẳng tốn "+fmt(tongKhongBang)+
+        " bước, dựng bảng đầy đủ rồi tra tốn "+fmt(tongDayDu)+" bước. Bảng chỉ thắng từ lần hỏi thứ "+
+        hoaVon+" trở đi, khi công dựng "+buocDung+" phép cộng được bù lại.";
+    } else {
+      note.innerHTML="<b>Bảng đầy đủ thắng</b> với "+fmt(tongDayDu)+" bước so với "+fmt(tongKhongBang)+
+        " bước tính lại, đổi lại phải chứa "+(N+1)+" ô nhớ. Bảng mốc chỉ cần "+soMoc+" ô và tốn "+
+        fmt(tongMoc)+" bước — lựa chọn cân bằng khi bộ nhớ ít. Điểm hòa vốn: lần hỏi thứ "+hoaVon+".";
+    }
+    if(interacted)m6Done(ctx);
+  }
+  sN.input.addEventListener("input",function(){ render(true); });
+  sQ.input.addEventListener("input",function(){ render(true); });
+  el.appendChild(stage); el.appendChild(sN.wrap); el.appendChild(sQ.wrap);
+  el.appendChild(st.el); el.appendChild(note);
+  render(false);
+};
+
+/* ALGOVERSE — mô hình miền 7 Cấu trúc dữ liệu (7.1–7.6)
+   Đoạn này gắn vào M trong models-src.js: chèn ngay trước dòng
+   window.ALG_MODELS=M; để dùng chung helper h/fmt/stats/slider/seg/
+   notice/btnRow/mkBtn/barsView/chipsView/player/range.
+   Mọi mô hình thao tác thật trên cấu trúc thật, đếm bước từ chính
+   quá trình chạy và khớp số liệu bài mẫu trong data-parts/mien-7.json. */
+
+/* 7.1 Mảng và danh sách — lấy theo vị trí, chèn dịch phần tử, thêm cuối */
+M.arrayList=function(el,ctx){
+  var a,step,shifts,hi,note,stage,st;
+  function reset(){ a=[14,27,8,35,19]; step=0; shifts=0; hi=[3]; }
+  stage=h("div","stage");
+  st=stats([["5","Độ dài danh sách"],["0","Tổng phần tử đã dịch"],["0 / 3","Thao tác bài mẫu"]]);
+  note=notice("","Bài mẫu: lấy <b>a[3]</b>, chèn <b>99</b> vào vị trí 2, thêm <b>42</b> vào cuối. Bấm đúng thứ tự và xem thao tác nào phải dịch phần tử.");
+  function render(){
+    stage.innerHTML="";
+    stage.appendChild(h("p",null,"<b>a</b> — mỗi ô ghi <i>vị trí: giá trị</i>, vị trí đếm từ 0:"));
+    stage.appendChild(chipsView(a.map(function(v,i){return i+": "+v;}),hi,[]));
+    st.set(0,String(a.length)); st.set(1,String(shifts));
+    st.set(2,Math.min(step,3)+" / 3");
+  }
+  var ops=[
+    ["1. Lấy a[3]",function(){
+      hi=[3];
+      note.className="notice";
+      note.innerHTML="Địa chỉ ô 3 = địa chỉ đầu + 3 × cỡ ô → tới thẳng, <b>a[3] = "+a[3]+"</b>, dịch <b>0</b> phần tử. Lấy theo vị trí là O(1).";
+    }],
+    ["2. Chèn 99 vào vị trí 2",function(){
+      var d=a.length-2; shifts+=d; a.splice(2,0,99); hi=[2,3,4,5];
+      note.className="notice";
+      note.innerHTML="Chèn không ghi đè: <b>"+d+" phần tử</b> (8, 35, 19) xích sang phải một ô, đúng công thức n − p = 5 − 2 = 3. Danh sách: ["+a.join(", ")+"].";
+    }],
+    ["3. Thêm 42 vào cuối",function(){
+      a.push(42); hi=[a.length-1];
+      note.className="notice good";
+      note.innerHTML="Thêm vào cuối dịch <b>0</b> phần tử: ["+a.join(", ")+"], độ dài "+a.length+". Tổng dịch cả bài mẫu là "+shifts+" — khớp bảng đếm bước.";
+      if(ctx&&ctx.onDone)ctx.onDone();
+    }],
+    ["Thử thêm: xóa phần tử đầu",function(){
+      var d=a.length-1,removed=a.shift(); shifts+=d; hi=range(0,a.length);
+      note.className="notice warn";
+      note.innerHTML="Xóa "+removed+" ở đầu buộc <b>"+d+" phần tử</b> còn lại dịch sang trái — vị trí xóa đắt nhất. Muốn lấy ở đầu thường xuyên, hãy dùng hàng đợi (7.3).";
+    }]
+  ];
+  var btns=ops.map(function(op,i){
+    return mkBtn(op[0],i===0?"primary":"",function(){
+      if(i!==step){ note.className="notice warn";
+        note.innerHTML="Chưa tới thao tác này — làm đúng thứ tự bài mẫu để số lần dịch khớp bảng đếm bước."; return; }
+      op[1](); step++; render();
+    });
+  });
+  var resetBtn=mkBtn("↺ Từ đầu","",function(){ reset(); render();
+    note.className="notice";
+    note.innerHTML="Bài mẫu: lấy <b>a[3]</b>, chèn <b>99</b> vào vị trí 2, thêm <b>42</b> vào cuối."; });
+  reset(); render();
+  el.appendChild(stage); el.appendChild(btnRow(btns.concat([resetBtn])));
+  el.appendChild(st.el); el.appendChild(note);
+};
+
+/* 7.2 Ngăn xếp — push/pop thật, Undo/Redo hai ngăn xếp */
+M.stackUndo=function(el,ctx){
+  var pool=["Vẽ nhà","Tô màu","Thêm chữ","Dán ngôi sao","Đổi nền trời"];
+  var stack=[],redo=[],next=0,pushes=0,pops=0;
+  var stage=h("div","stage");
+  var st=stats([["0","Hành động trong ngăn xếp"],["0","Lần push"],["0","Lần pop (Hoàn tác)"]]);
+  var note=notice("","Làm theo bài mẫu: <b>push 3 hành động</b> (Vẽ nhà, Tô màu, Thêm chữ) rồi <b>Hoàn tác</b> một lần. Sau đó cứ push/pop tự do để thử Redo.");
+  function render(){
+    stage.innerHTML="";
+    stage.appendChild(h("p",null,"<b>Ngăn xếp hành động</b> (đáy → đỉnh, chỉ chạm được đỉnh):"));
+    if(!stack.length)stage.appendChild(chipsView(["đỉnh → (trống)"],[],[]));
+    else stage.appendChild(chipsView(stack.map(function(v,i){
+      return (i===stack.length-1?"đỉnh: ":"")+v;
+    }),[stack.length-1],[]));
+    stage.appendChild(h("p",null,"<b>Ngăn xếp Làm lại (Redo):</b> "+
+      (redo.length?redo.join(" → "):"(trống)")));
+    st.set(0,String(stack.length)); st.set(1,String(pushes)); st.set(2,String(pops));
+  }
+  var pushBtn=mkBtn("Push hành động mới","primary",function(){
+    var act=pool[next%pool.length]; next++;
+    stack.push(act); pushes++;
+    var cleared=redo.length; redo=[];
+    note.className="notice";
+    note.innerHTML="Push <b>"+act+"</b> lên đỉnh. Ngăn xếp: ["+stack.join(", ")+"]."+
+      (cleared?" Hành động mới làm ngăn xếp Redo cũ hết hiệu lực nên đã xóa "+cleared+" mục.":"");
+    render();
+  });
+  var popBtn=mkBtn("Hoàn tác (pop đỉnh)","",function(){
+    if(!stack.length){ note.className="notice warn";
+      note.innerHTML="Ngăn xếp trống — không còn hành động nào để hoàn tác."; return; }
+    var act=stack.pop(); redo.push(act); pops++;
+    note.className="notice"+(act==="Thêm chữ"&&pushes>=3?" good":"");
+    note.innerHTML="Pop lấy đúng đỉnh <b>"+act+"</b> ra (vào sau ra trước — LIFO)."+
+      (stack.length?" Đỉnh mới là <b>"+stack[stack.length-1]+"</b>.":" Ngăn xếp đã trống.");
+    if(pushes>=3&&pops>=1&&ctx&&ctx.onDone)ctx.onDone();
+    render();
+  });
+  var redoBtn=mkBtn("Làm lại (Redo)","",function(){
+    if(!redo.length){ note.className="notice warn";
+      note.innerHTML="Chưa có gì để làm lại — hãy Hoàn tác trước đã."; return; }
+    var act=redo.pop(); stack.push(act);
+    note.className="notice";
+    note.innerHTML="Redo pop <b>"+act+"</b> khỏi ngăn xếp Redo và push ngược lại lên đỉnh.";
+    render();
+  });
+  var resetBtn=mkBtn("↺ Từ đầu","",function(){
+    stack=[]; redo=[]; next=0; pushes=0; pops=0; render();
+    note.className="notice";
+    note.innerHTML="Làm theo bài mẫu: <b>push 3 hành động</b> rồi <b>Hoàn tác</b> một lần.";
+  });
+  render();
+  el.appendChild(stage);
+  el.appendChild(btnRow([pushBtn,popBtn,redoBtn,resetBtn]));
+  el.appendChild(st.el); el.appendChild(note);
+};
+
+/* 7.3 Hàng đợi — enqueue/dequeue thật, FIFO */
+M.queueLine=function(el,ctx){
+  var pool=["An","Bình","Chi","Dũng","Hà","Lan","Mai","Tuấn"];
+  var queue=[],served=[],next=0,enq=0,deq=0;
+  var stage=h("div","stage");
+  var st=stats([["0","Bạn đang chờ"],["0","Lần enqueue"],["0","Lần dequeue"]]);
+  var note=notice("","Làm theo bài mẫu: cho <b>An, Bình, Chi, Dũng</b> vào hàng, phục vụ 1 bạn, cho <b>Hà</b> vào hàng, phục vụ tiếp 1 bạn. Hàng còn lại phải là [Chi, Dũng, Hà].");
+  function render(){
+    stage.innerHTML="";
+    stage.appendChild(h("p",null,"<b>Hàng đợi</b> (đầu hàng → cuối hàng):"));
+    if(!queue.length)stage.appendChild(chipsView(["(hàng trống)"],[],[]));
+    else stage.appendChild(chipsView(queue.map(function(v,i){
+      return (i===0?"đầu: ":i===queue.length-1?"cuối: ":"")+v;
+    }),[0,queue.length-1],[]));
+    stage.appendChild(h("p",null,"<b>Đã phục vụ theo thứ tự:</b> "+
+      (served.length?served.join(" → "):"(chưa ai)")));
+    st.set(0,String(queue.length)); st.set(1,String(enq)); st.set(2,String(deq));
+  }
+  var enqBtn=mkBtn("Cho bạn tiếp theo vào hàng (enqueue)","primary",function(){
+    var name=pool[next%pool.length]; next++;
+    queue.push(name); enq++;
+    note.className="notice";
+    note.innerHTML="<b>"+name+"</b> vào cuối hàng. Hàng: ["+queue.join(", ")+"] — người mới không chen lên trước người chờ lâu hơn.";
+    render();
+  });
+  var deqBtn=mkBtn("Phục vụ bạn đầu hàng (dequeue)","",function(){
+    if(!queue.length){ note.className="notice warn";
+      note.innerHTML="Hàng trống — chưa có ai để phục vụ."; return; }
+    var name=queue.shift(); served.push(name); deq++;
+    var sampleDone=(enq===5&&deq===2&&queue.join(",")==="Chi,Dũng,Hà");
+    note.className="notice"+(sampleDone?" good":"");
+    note.innerHTML="Dequeue lấy <b>"+name+"</b> ở đầu hàng (vào trước ra trước — FIFO)."+
+      (sampleDone?" Hàng còn [Chi, Dũng, Hà] — khớp đúng bài mẫu!":
+        queue.length?" Đầu hàng mới là <b>"+queue[0]+"</b>.":" Hàng đã trống.");
+    if(sampleDone&&ctx&&ctx.onDone)ctx.onDone();
+    render();
+  });
+  var resetBtn=mkBtn("↺ Từ đầu","",function(){
+    queue=[]; served=[]; next=0; enq=0; deq=0; render();
+    note.className="notice";
+    note.innerHTML="Làm theo bài mẫu: cho <b>An, Bình, Chi, Dũng</b> vào hàng, phục vụ 1 bạn, cho <b>Hà</b> vào hàng, phục vụ tiếp 1 bạn.";
+  });
+  render();
+  el.appendChild(stage);
+  el.appendChild(btnRow([enqBtn,deqBtn,resetBtn]));
+  el.appendChild(st.el); el.appendChild(note);
+};
+
+/* 7.4 Cây — duyệt DFS thật trên cây thư mục, tìm đường dẫn, thêm tệp */
+M.treeFolders=function(el,ctx){
+  function freshTree(){
+    return {name:"Trường",children:[
+      {name:"Tin học",children:[{name:"bai1.txt"},{name:"bai2.txt"}]},
+      {name:"Toán",children:[{name:"hinh.png"}]},
+      {name:"anh-lop.jpg"}]};
+  }
+  var tree=freshTree(),visited=[],pathHi=[],added=0;
+  var stage=h("div","stage");
+  var st=stats([["0 / 7","Nút đã thăm (DFS)"],["4","Tệp (lá)"],["6","Cạnh (= nút − 1)"]]);
+  var note=notice("","Bấm <b>Duyệt nút tiếp</b> để đi sâu hết một nhánh rồi quay lại (DFS): thứ tự phải là Trường, Tin học, bai1.txt, bai2.txt, Toán, hinh.png, anh-lop.jpg.");
+  function flatten(node,depth,path,out){
+    var nodePath=path?path+"/"+node.name:node.name;
+    out.push({name:node.name,depth:depth,path:nodePath,leaf:!node.children});
+    (node.children||[]).forEach(function(c){ flatten(c,depth+1,nodePath,out); });
+    return out;
+  }
+  function nodes(){ return flatten(tree,0,"",[]); }
+  function render(){
+    var ns=nodes();
+    stage.innerHTML="";
+    ns.forEach(function(n,i){
+      var row=h("div"); row.style.paddingLeft=(n.depth*26)+"px"; row.style.margin="4px 0";
+      var cls="alg-chip"+(pathHi.indexOf(n.path)>=0?" hi":
+        visited.indexOf(i)>=0?" done":"");
+      row.appendChild(h("span",cls,(n.leaf?"Tệp: ":"Thư mục: ")+n.name));
+      stage.appendChild(row);
+    });
+    var leaves=ns.filter(function(n){return n.leaf;}).length;
+    st.set(0,visited.length+" / "+ns.length);
+    st.set(1,String(leaves)); st.set(2,String(ns.length-1));
+  }
+  var stepBtn=mkBtn("Duyệt nút tiếp (DFS) →","primary",function(){
+    var ns=nodes();
+    if(visited.length>=ns.length){ note.className="notice warn";
+      note.innerHTML="Đã thăm đủ "+ns.length+" nút, mỗi nút đúng một lần — duyệt cây tốn O(n). Bấm Từ đầu để duyệt lại."; return; }
+    var i=visited.length; visited.push(i); pathHi=[];
+    var n=ns[i];
+    note.className="notice"+(visited.length===ns.length?" good":"");
+    note.innerHTML="Thăm nút thứ "+(i+1)+": <b>"+n.path+"</b>"+
+      (n.leaf?" (lá — một tệp).":" (thư mục — đi sâu vào các nút con trước).")+
+      (visited.length===ns.length?" Duyệt xong: "+ns.length+" nút, "+
+        ns.filter(function(x){return x.leaf;}).length+" tệp, khớp bài mẫu.":"");
+    if(visited.length===ns.length&&ctx&&ctx.onDone)ctx.onDone();
+    render();
+  });
+  var findBtn=mkBtn("Tìm tệp bai2.txt","",function(){
+    var ns=nodes(),target=null;
+    ns.forEach(function(n){ if(n.name==="bai2.txt")target=n; });
+    if(!target)return;
+    var parts=target.path.split("/"),acc="";
+    pathHi=parts.map(function(p){ acc=acc?acc+"/"+p:p; return acc; });
+    note.className="notice good";
+    note.innerHTML="Đường dẫn duy nhất tới tệp: <b>"+target.path+"</b> — trong cây, từ gốc tới mỗi nút chỉ có một đường, dài bằng độ sâu của nút (2 cạnh).";
+    render();
+  });
+  var addBtn=mkBtn("Thêm tệp mới vào Tin học","",function(){
+    added++;
+    tree.children[0].children.push({name:"bai"+(2+added)+".txt"});
+    visited=[]; pathHi=[];
+    var ns=nodes();
+    note.className="notice";
+    note.innerHTML="Đã thêm <b>bai"+(2+added)+".txt</b>: cây thành "+ns.length+
+      " nút, "+(ns.length-1)+" cạnh. Thuật toán duyệt không đổi, chỉ thăm thêm một lá — bấm Duyệt để đếm lại.";
+    render();
+  });
+  var resetBtn=mkBtn("↺ Từ đầu","",function(){
+    tree=freshTree(); visited=[]; pathHi=[]; added=0; render();
+    note.className="notice";
+    note.innerHTML="Bấm <b>Duyệt nút tiếp</b> để đi sâu hết một nhánh rồi quay lại (DFS).";
+  });
+  render();
+  el.appendChild(stage);
+  el.appendChild(btnRow([stepBtn,findBtn,addBtn,resetBtn]));
+  el.appendChild(st.el); el.appendChild(note);
+};
+
+/* 7.5 Đồ thị lưu trữ — danh sách kề và ma trận kề dựng thật từ cạnh */
+M.graphStorage=function(el,ctx){
+  var V=["A","B","C","D","E"];
+  var label={A:"A cổng",B:"B thư viện",C:"C sân",D:"D phòng Tin",E:"E căng tin"};
+  var E=[["A","B"],["A","C"],["B","D"],["C","E"],["D","E"],["B","E"]];
+  var pos={A:[90,60],B:[300,40],C:[90,220],D:[510,60],E:[330,230]};
+  var adj={},matrix=[];
+  V.forEach(function(v){ adj[v]=[]; });
+  E.forEach(function(e){ adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); });
+  V.forEach(function(){ matrix.push([0,0,0,0,0]); });
+  E.forEach(function(e){
+    matrix[V.indexOf(e[0])][V.indexOf(e[1])]=1;
+    matrix[V.indexOf(e[1])][V.indexOf(e[0])]=1;
+  });
+  var mode=0,selected="B",seenMode={0:true},pickedB=false;
+  var stage=h("div","stage");
+  var st=stats([["12","Mục danh sách kề (2E)"],["25","Ô ma trận kề (V²)"],["3","Bậc của đỉnh đang chọn"]]);
+  var note=notice("","Đồ thị 5 đỉnh, 6 cạnh. Bấm từng đỉnh để xem hàng xóm, chuyển qua lại <b>danh sách kề</b> và <b>ma trận kề</b> để so bộ nhớ: 12 mục so với 25 ô.");
+  function maybeDone(){
+    if(seenMode[0]&&seenMode[1]&&pickedB&&ctx&&ctx.onDone)ctx.onDone();
+  }
+  function render(){
+    stage.innerHTML="";
+    var svg="<svg viewBox='0 0 600 290' class='alg-tree' role='img' aria-label='Sơ đồ trường 5 đỉnh 6 cạnh'>";
+    E.forEach(function(e){
+      var hot=(e[0]===selected||e[1]===selected);
+      svg+="<line x1='"+pos[e[0]][0]+"' y1='"+pos[e[0]][1]+"' x2='"+pos[e[1]][0]+
+        "' y2='"+pos[e[1]][1]+"'"+(hot?" style='stroke:#f59e0b;stroke-width:5'":"")+ "/>";
+    });
+    V.forEach(function(v){
+      var on=(v===selected||adj[selected].indexOf(v)>=0);
+      svg+="<circle cx='"+pos[v][0]+"' cy='"+pos[v][1]+"' r='24' class='"+(on?"on":"")+"'/>"+
+        "<text x='"+pos[v][0]+"' y='"+(pos[v][1]+6)+"' text-anchor='middle'>"+v+"</text>";
+    });
+    var box=h("div"); box.innerHTML=svg+"</svg>"; stage.appendChild(box);
+    stage.appendChild(h("p",null,"Đỉnh đang chọn: <b>"+label[selected]+
+      "</b> · Hàng xóm: <b>"+adj[selected].join(", ")+"</b> · Bậc "+adj[selected].length));
+    if(mode===0){
+      stage.appendChild(h("p",null,"<b>Danh sách kề</b> — mỗi cạnh ghi ở cả hai đầu, tổng "+
+        V.reduce(function(s,v){return s+adj[v].length;},0)+" mục = 2 × "+E.length+" cạnh:"));
+      stage.appendChild(chipsView(V.map(function(v){return v+": "+adj[v].join(", ");}),
+        [V.indexOf(selected)],[]));
+    }else{
+      stage.appendChild(h("p",null,"<b>Ma trận kề 5 × 5</b> — 25 ô, trong đó 12 ô bằng 1 và 13 ô bằng 0 (cất cả 'không có cạnh'):"));
+      stage.appendChild(chipsView(V.map(function(v,i){
+        return "hàng "+v+": "+matrix[i].join(" ");
+      }),[V.indexOf(selected)],[]));
+    }
+    var entries=V.reduce(function(s,v){return s+adj[v].length;},0);
+    st.set(0,String(entries)); st.set(1,String(V.length*V.length));
+    st.set(2,String(adj[selected].length));
+  }
+  var modeSeg=seg(["Danh sách kề","Ma trận kề"],function(i){
+    mode=i; seenMode[i]=true; render(); maybeDone();
+    note.className="notice";
+    note.innerHTML=i===0?
+      "Danh sách kề liệt kê hàng xóm của "+selected+" chỉ đọc <b>"+adj[selected].length+" mục</b> — đúng bậc của đỉnh.":
+      "Ma trận kề tra một cạnh cụ thể chỉ nhìn <b>1 ô</b>, nhưng liệt kê hàng xóm phải quét cả hàng <b>5 ô</b> và tốn 25 ô bộ nhớ.";
+  });
+  var pickRow=btnRow(V.map(function(v){
+    return mkBtn(label[v],"",function(){
+      selected=v; if(v==="B")pickedB=true; render(); maybeDone();
+      note.className="notice";
+      note.innerHTML="Hàng xóm của <b>"+label[v]+"</b>: "+adj[v].join(", ")+
+        " (bậc "+adj[v].length+"). Cạnh nối với "+v+" được tô đậm trên sơ đồ.";
+    });
+  }));
+  var checkBtn=mkBtn("Hỏi: C có nối thẳng D không?","",function(){
+    var scans=0,found=false;
+    for(var i=0;i<adj.C.length;i++){ scans++; if(adj.C[i]==="D"){found=true;break;} }
+    var cell=matrix[V.indexOf("C")][V.indexOf("D")];
+    note.className="notice good";
+    note.innerHTML="Danh sách kề phải rà <b>"+scans+" mục</b> của C ("+adj.C.join(", ")+
+      ") mới kết luận <b>"+(found?"có":"không")+" nối thẳng</b>. Ma trận kề nhìn đúng <b>1 ô</b> hàng C cột D = "+cell+
+      " là biết ngay. Mỗi cách lưu thắng một loại câu hỏi!";
+    if(ctx&&ctx.onDone)ctx.onDone();
+  });
+  render();
+  el.appendChild(stage); el.appendChild(modeSeg);
+  el.appendChild(pickRow); el.appendChild(btnRow([checkBtn]));
+  el.appendChild(st.el); el.appendChild(note);
+};
+
+/* 7.6 Bộ nhớ đệm — cache LRU thật, hit/miss và thời gian đếm thật */
+M.cacheMemory=function(el,ctx){
+  var cap=3,cache=[],hit=0,miss=0,last=null,lastHit=null,sampleAt=0;
+  var sampleSeq=["A","B","C","A","D","A"];
+  var stage=h("div","stage");
+  var capSlider=slider("Dung lượng đệm",2,4,3,1,"món");
+  var st=stats([["0","Hit (trúng đệm)"],["0","Miss (trượt đệm)"],["0","Tổng thời gian (hit 1, miss 10)"]]);
+  var note=notice("","Bấm <b>Chạy yêu cầu tiếp theo của dãy mẫu</b> sáu lần (A, B, C, A, D, A) với đệm 3 món: kết quả phải là 2 hit, 4 miss, đệm cuối [C, D, A], tổng thời gian 42. Hoặc tự bấm yêu cầu A–E bất kì.");
+  function render(){
+    stage.innerHTML="";
+    stage.appendChild(h("p",null,"<b>Bộ nhớ đệm</b> (lâu không dùng nhất → mới dùng nhất, tối đa "+cap+" món):"));
+    if(!cache.length)stage.appendChild(chipsView(["(đệm trống)"],[],[]));
+    else stage.appendChild(chipsView(cache.map(function(v,i){
+      return (i===0&&cache.length===cap?"sắp bị đuổi: ":"")+v;
+    }),last?[cache.indexOf(last)]:[],[]));
+    var total=hit+miss;
+    stage.appendChild(h("p",null,total?
+      "Đã có "+total+" yêu cầu · Tỉ lệ trúng: <b>"+hit+"/"+total+" = "+
+        Math.round(hit/total*100)+"%</b> · Không có đệm sẽ tốn "+(total*10)+
+        ", có đệm tốn "+(hit*1+miss*10)+".":
+      "Chưa có yêu cầu nào."));
+    st.set(0,String(hit)); st.set(1,String(miss));
+    st.set(2,String(hit*1+miss*10));
+  }
+  function request(item){
+    last=item;
+    var idx=cache.indexOf(item);
+    if(idx>=0){
+      hit++; lastHit=true;
+      cache.splice(idx,1); cache.push(item);
+      note.className="notice good";
+      note.innerHTML="<b>Hit!</b> "+item+" đã có trong đệm, lấy trong 1 đơn vị thời gian. "+
+        item+" vừa được dùng nên chuyển lên vị trí mới nhất: ["+cache.join(", ")+"].";
+    }else{
+      miss++; lastHit=false;
+      var evicted=null;
+      if(cache.length>=cap)evicted=cache.shift();
+      cache.push(item);
+      note.className="notice warn";
+      note.innerHTML="<b>Miss.</b> "+item+" chưa có trong đệm, phải tải từ nguồn tốn 10 đơn vị."+
+        (evicted?" Đệm đầy nên đuổi <b>"+evicted+"</b> (lâu không dùng nhất — LRU).":"")+
+        " Đệm: ["+cache.join(", ")+"].";
+    }
+    if(hit+miss>=6&&ctx&&ctx.onDone)ctx.onDone();
+    render();
+  }
+  var sampleBtn=mkBtn("Chạy yêu cầu tiếp theo của dãy mẫu →","primary",function(){
+    if(sampleAt>=sampleSeq.length){ note.className="notice warn";
+      note.innerHTML="Dãy mẫu đã chạy hết 6 yêu cầu. Bấm Từ đầu để chạy lại, hoặc tự bấm yêu cầu A–E."; return; }
+    request(sampleSeq[sampleAt]); sampleAt++;
+    if(sampleAt===sampleSeq.length){
+      var ok=(cap===3&&hit===2&&miss===4&&cache.join(",")==="C,D,A");
+      note.innerHTML+="<br><b>Tổng kết dãy mẫu:</b> "+hit+" hit, "+miss+
+        " miss, đệm cuối ["+cache.join(", ")+"], tổng thời gian "+(hit+miss*10)+
+        (ok?" — khớp đúng bài mẫu (42 thay vì 60 khi không có đệm).":
+            " (dung lượng đang là "+cap+" nên khác bài mẫu đệm 3 món).");
+      if(ctx&&ctx.onDone)ctx.onDone();
+    }
+  });
+  var reqRow=btnRow(["A","B","C","D","E"].map(function(item){
+    return mkBtn("Yêu cầu "+item,"",function(){ request(item); });
+  }));
+  var resetBtn=mkBtn("↺ Từ đầu","",function(){
+    cache=[]; hit=0; miss=0; last=null; lastHit=null; sampleAt=0; render();
+    note.className="notice";
+    note.innerHTML="Bấm <b>Chạy yêu cầu tiếp theo của dãy mẫu</b> sáu lần (A, B, C, A, D, A), hoặc tự bấm yêu cầu A–E bất kì.";
+  });
+  capSlider.input.addEventListener("input",function(){
+    cap=+capSlider.input.value;
+    cache=[]; hit=0; miss=0; last=null; sampleAt=0; render();
+    note.className="notice";
+    note.innerHTML="Dung lượng đệm đổi thành <b>"+cap+" món</b> và đệm đã làm trống để đếm lại từ đầu. "+
+      (cap===3?"Đây là dung lượng của bài mẫu.":"So sánh số hit với đệm 3 món của bài mẫu xem đệm to hơn có luôn trúng nhiều hơn không.");
+  });
+  render();
+  el.appendChild(stage); el.appendChild(capSlider.wrap);
+  el.appendChild(btnRow([sampleBtn,resetBtn])); el.appendChild(reqRow);
+  el.appendChild(st.el); el.appendChild(note);
+};
+
+/* ALGOVERSE — mô hình tương tác miền 8: Thuật toán quanh ta (8.1–8.6)
+   Gắn vào M, dùng helper sẵn có của models-src.js (h, fmt, stats, slider, seg,
+   notice, btnRow, mkBtn, barsView, chipsView, player).
+   Hai cách nạp đều chạy:
+   (a) chèn nội dung này vào trong IIFE của models-src.js (trước window.ALG_MODELS=M),
+       khi đó M và các helper lấy trực tiếp từ phạm vi sẵn có;
+   (b) nạp như script riêng SAU models-src.js, khi đó M lấy từ window.ALG_MODELS
+       và chỉ khi helper không có trong phạm vi mới dùng bản dự phòng tối thiểu
+       cùng tên lớp CSS ở cuối khối đầu file.
+   Mọi mô hình chạy thuật toán thật trên dữ liệu mẫu nhỏ, đếm bước từ chính quá
+   trình chạy; dữ liệu mặc định khớp bài mẫu A → Z của mien-8.json. */
+(function(){
+"use strict";
+var M8=(typeof M!=="undefined"&&M)?M:((typeof window!=="undefined")?(window.ALG_MODELS=window.ALG_MODELS||{}):{});
+var h8=(typeof h!=="undefined")?h:null;
+var fmt8=(typeof fmt!=="undefined")?fmt:null;
+var stats8=(typeof stats!=="undefined")?stats:null;
+var slider8=(typeof slider!=="undefined")?slider:null;
+var seg8=(typeof seg!=="undefined")?seg:null;
+var notice8=(typeof notice!=="undefined")?notice:null;
+var btnRow8=(typeof btnRow!=="undefined")?btnRow:null;
+var mkBtn8=(typeof mkBtn!=="undefined")?mkBtn:null;
+var barsView8=(typeof barsView!=="undefined")?barsView:null;
+var chipsView8=(typeof chipsView!=="undefined")?chipsView:null;
+var player8=(typeof player!=="undefined")?player:null;
+
+/* Bản dự phòng tối thiểu — chỉ dùng khi nạp script riêng mà helper chưa lộ ra.
+   Cùng tên lớp CSS với models-src.js để giao diện không đổi. */
+if(!h8){
+  h8=function(tag,cls,html){ var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; };
+  fmt8=function(n){ return Number(n).toLocaleString("vi-VN"); };
+  stats8=function(items){ var el=h8("div","readout"); var vals=[];
+    items.forEach(function(it){ var s=h8("div","stat"); var b=h8("b",null,it[0]); var sp=h8("span",null,it[1]);
+      s.appendChild(b); s.appendChild(sp); el.appendChild(s); vals.push(b); });
+    return {el:el,set:function(i,v){ vals[i].textContent=v; }}; };
+  slider8=function(label,min,max,val,step,unit){ var wrap=h8("div","ctl"); var lab=h8("label",null,label);
+    var inp=h8("input"); inp.type="range"; inp.min=min; inp.max=max; inp.value=val; inp.step=step||1;
+    var out=h8("output",null,val+(unit?" "+unit:""));
+    inp.addEventListener("input",function(){ out.textContent=inp.value+(unit?" "+unit:""); });
+    wrap.appendChild(lab); wrap.appendChild(inp); wrap.appendChild(out);
+    return {wrap:wrap,input:inp,out:out}; };
+  seg8=function(options,onPick){ var el=h8("div","seg"); var btns=[];
+    options.forEach(function(o,i){ var b=h8("button",i===0?"on":"",o);
+      b.addEventListener("click",function(){ btns.forEach(function(x){x.className="";}); b.className="on"; onPick(i); });
+      btns.push(b); el.appendChild(b); });
+    return el; };
+  notice8=function(cls,html){ return h8("div","notice "+(cls||""),html); };
+  btnRow8=function(list){ var r=h8("div","btnrow"); list.forEach(function(b){ r.appendChild(b); }); return r; };
+  mkBtn8=function(label,cls,fn){ var b=h8("button","btn "+(cls||""),label); b.addEventListener("click",fn); return b; };
+  barsView8=function(arr,hi,done){ var max=Math.max.apply(null,arr.concat([1])); var wrap=h8("div","alg-bars");
+    arr.forEach(function(v,i){ var col=h8("div","alg-col"+(hi&&hi.indexOf(i)>=0?" hi":"")+(done&&done.indexOf(i)>=0?" done":""));
+      var bar=h8("div","alg-bar"); bar.style.height=Math.max(12,Math.round(v/max*150))+"px";
+      col.appendChild(h8("span","alg-val",String(v))); col.appendChild(bar);
+      col.appendChild(h8("span","alg-idx",String(i))); wrap.appendChild(col); });
+    return wrap; };
+  chipsView8=function(items,hi,done,dim){ var wrap=h8("div","alg-chips");
+    items.forEach(function(v,i){ wrap.appendChild(h8("span","alg-chip"+(hi&&hi.indexOf(i)>=0?" hi":"")+
+      (done&&done.indexOf(i)>=0?" done":"")+(dim&&dim.indexOf(i)>=0?" dim":""),String(v))); });
+    return wrap; };
+  player8=function(events,ctx){ var stage=h8("div","stage"); var msg=h8("p","alg-msg"); var counter=h8("span","pill");
+    var i=0,timer=null;
+    function show(){ stage.innerHTML=""; events[i].render(stage); msg.innerHTML=events[i].msg;
+      counter.textContent="Bước "+(i+1)+" / "+events.length;
+      if(i===events.length-1&&ctx&&ctx.onDone)ctx.onDone(); }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; playBtn.textContent="▶ Chạy tự động"; } }
+    var prev=mkBtn8("← Bước trước","",function(){ stop(); if(i>0){i--;show();} });
+    var next=mkBtn8("Bước tiếp →","primary",function(){ stop(); if(i<events.length-1){i++;show();} });
+    var playBtn=mkBtn8("▶ Chạy tự động","",function(){ if(timer){ stop(); return; }
+      if(i>=events.length-1)i=0; playBtn.textContent="⏸ Dừng";
+      timer=setInterval(function(){ if(i<events.length-1){i++;show();} else stop(); },900); });
+    var reset=mkBtn8("↺ Từ đầu","",function(){ stop(); i=0; show(); });
+    var wrap=h8("div"); wrap.appendChild(stage); wrap.appendChild(msg);
+    var row=btnRow8([prev,next,playBtn,reset]); row.appendChild(counter);
+    wrap.appendChild(row); show(); return wrap; };
+}
+function done(ctx){ if(ctx&&ctx.onDone)ctx.onDone(); }
+
+/* 8.1 Gợi ý nội dung — chấm điểm theo hồ sơ sở thích, sắp xếp giảm dần.
+   Mặc định khớp bài mẫu: robot 3, vẽ 2, khoa học 1, thiên nhiên 1, còn lại 0
+   → Robot vẽ tranh 5, Khám phá robot 4, Robot đá bóng 3. */
+M8.recommender=function(el,ctx){
+  var topics=[
+    {key:"robot",label:"robot",on:3,off:0,active:true},
+    {key:"ve",label:"vẽ",on:2,off:0,active:true},
+    {key:"khoa hoc",label:"khoa học",on:1,off:0,active:true},
+    {key:"the thao",label:"thể thao",on:2,off:0,active:false}
+  ];
+  var fixed={"thien nhien":1,"nau an":0,"gia dinh":0};
+  var fixedLabel={"thien nhien":"thiên nhiên: 1","nau an":"nấu ăn: 0","gia dinh":"gia đình: 0"};
+  var items=[
+    {ten:"Robot vẽ tranh",tags:["robot","ve"]},
+    {ten:"Robot đá bóng",tags:["robot","the thao"]},
+    {ten:"Bếp vui",tags:["nau an","gia dinh"]},
+    {ten:"Vẽ thiên nhiên",tags:["ve","thien nhien"]},
+    {ten:"Khám phá robot",tags:["robot","khoa hoc"]}
+  ];
+  var stage=h8("div","stage");
+  var st=stats8([["5","Mục đã xét"],["10","Phép cộng trọng số"],["—","Gợi ý đầu tiên"]]);
+  var note=notice8("","Bấm bật/tắt một sở thích để xem điểm và thứ tự gợi ý đổi theo. Mặc định khớp bài mẫu: <b>Robot vẽ tranh 5 · Khám phá robot 4 · Robot đá bóng 3</b>.");
+  function weight(key){
+    for(var i=0;i<topics.length;i++)if(topics[i].key===key)return topics[i].active?topics[i].on:topics[i].off;
+    return fixed[key]||0;
+  }
+  function render(){
+    var scored=items.map(function(it,idx){
+      var d=weight(it.tags[0])+weight(it.tags[1]);
+      return {ten:it.ten,diem:d,idx:idx};
+    });
+    var ranked=scored.slice().sort(function(a,b){ return b.diem-a.diem||a.idx-b.idx; });
+    stage.innerHTML="";
+    stage.appendChild(h8("p",null,"<b>Hồ sơ sở thích</b> (bấm để bật/tắt):"));
+    var pool=h8("div","alg-chips");
+    topics.forEach(function(t){
+      var b=h8("button","alg-chip pick"+(t.active?" hi":" dim"),
+        t.label+": "+(t.active?t.on:t.off)+(t.active?" ✓":""));
+      b.addEventListener("click",function(){ t.active=!t.active; render(); });
+      pool.appendChild(b);
+    });
+    Object.keys(fixed).forEach(function(k){ pool.appendChild(h8("span","alg-chip",fixedLabel[k])); });
+    stage.appendChild(pool);
+    stage.appendChild(h8("p",null,"<b>Điểm từng mục</b> (thứ tự gốc): "+scored.map(function(s){return s.ten+" "+s.diem;}).join(" · ")));
+    stage.appendChild(barsView8(scored.map(function(s){return s.diem;}),
+      [scored.indexOf(ranked[0])],[]));
+    stage.appendChild(h8("p",null,"<b>Ba gợi ý đầu tiên:</b>"));
+    stage.appendChild(chipsView8(ranked.slice(0,3).map(function(s,i){
+      return (i+1)+". "+s.ten+": "+s.diem; }),[0],[0,1,2]));
+    st.set(2,ranked[0].ten+" ("+ranked[0].diem+")");
+    done(ctx);
+  }
+  el.appendChild(stage); el.appendChild(st.el); el.appendChild(note);
+  render();
+};
+
+/* 8.2 Nén dữ liệu RLE — quét chuỗi, đếm lượt kí tự giống nhau liên tiếp.
+   Mặc định khớp bài mẫu: AAAAABBBBCCCDDDAA (17) → 5A4B3C3D2A (10). */
+M8.compressionRle=function(el,ctx){
+  var strings=["AAAAABBBBCCCDDDAA","ABABABAB","AAAAAAABBBBBBBBBB"];
+  var labels=["Nhiều lặp (bài mẫu)","Xen kẽ ABAB…","Lượt dài 7A 10B"];
+  var holder=h8("div");
+  function build(s){
+    var runs=[],cmp=0;
+    for(var i=0;i<s.length;i++){
+      if(i>0)cmp++;
+      if(runs.length&&runs[runs.length-1].ch===s[i])runs[runs.length-1].n++;
+      else runs.push({ch:s[i],n:1,end:i});
+      runs[runs.length-1].end=i;
+    }
+    var encoded=runs.map(function(r){return r.n+r.ch;}).join("");
+    var ev=[];
+    ev.push({msg:"Hình A — chuỗi gốc <b>"+s+"</b> dài "+s.length+" kí tự. Quét từ trái sang phải, đếm mỗi lượt kí tự giống nhau liên tiếp.",
+      render:function(st){ st.appendChild(chipsView8(s.split(""),[0],[])); }});
+    runs.forEach(function(r,ri){
+      var soFar=runs.slice(0,ri+1).map(function(x){return x.n+x.ch;}).join("");
+      var rest=s.slice(r.end+1);
+      ev.push({msg:"Lượt "+(ri+1)+": "+r.n+" kí tự “"+r.ch+"” liên tiếp → ghi <b>"+r.n+r.ch+"</b>. Đã nén được: <b>"+soFar+"</b>"+
+          (rest?" · còn lại: "+rest:" · hết chuỗi."),
+        render:function(st){
+          st.appendChild(chipsView8(s.split(""),[],range8(0,r.end+1),range8(r.end+1,s.length)));
+          st.appendChild(chipsView8([soFar],[0],[0]));
+        }});
+    });
+    var diff=s.length-encoded.length;
+    ev.push({msg:"Hình Z — bản nén <b>"+encoded+"</b> dài "+encoded.length+" kí tự, "+
+        (diff>0?"ngắn hơn gốc <b>"+diff+"</b> kí tự":diff<0?"dài hơn gốc <b>"+(-diff)+"</b> kí tự — dữ liệu xen kẽ làm RLE phình ra":"bằng đúng gốc")+
+        ". Đã quét "+s.length+" kí tự, so sánh "+cmp+" cặp kề nhau, gặp "+runs.length+" lượt. Giải nén viết lại từng kí tự đủ số lần sẽ khôi phục đúng chuỗi gốc.",
+      render:function(st){ st.appendChild(chipsView8([encoded,s.length+" → "+encoded.length+" kí tự"],[0],[0,1])); }});
+    return ev;
+  }
+  function range8(a,b){ var r=[]; for(var i=a;i<b;i++)r.push(i); return r; }
+  function show(i){ holder.innerHTML=""; holder.appendChild(player8(build(strings[i]),ctx)); }
+  el.appendChild(seg8(labels,show));
+  el.appendChild(holder);
+  el.appendChild(notice8("","RLE là nén <b>không mất dữ liệu</b>: giải nén ra đúng từng kí tự. Nhưng chuỗi xen kẽ không có lượt lặp dài nên bản nén còn dài hơn gốc — thử thẻ “Xen kẽ ABAB…” để thấy."));
+  show(0);
+};
+
+/* 8.3 Mã hóa và khóa — Caesar dịch vòng modulo 26.
+   Mặc định khớp bài mẫu: khóa 3, HOC TOT → KRF WRW. */
+M8.cipherKey=function(el,ctx){
+  var mode=0; /* 0 mã hóa, 1 giải mã */
+  var stage=h8("div","stage");
+  var s=slider8("Khóa k",0,25,3,1,"");
+  var st=stats8([["3","Khóa đang dùng"],["—","Kết quả"],["26","Khóa có thể thử hết"]]);
+  function shiftText(text,k){
+    return text.split("").map(function(ch){
+      if(ch===" ")return " ";
+      return String.fromCharCode((ch.charCodeAt(0)-65+k)%26+65);
+    }).join("");
+  }
+  function render(){
+    var k=+s.input.value;
+    var src=mode===0?"HOC TOT":"KRF WRW";
+    var out=shiftText(src,mode===0?k:26-k);
+    stage.innerHTML="";
+    stage.appendChild(h8("p",null,mode===0?
+      "Mã hóa: mỗi chữ cái dịch <b>tiến "+k+" bước</b> vòng quanh bảng 26 chữ cái (cộng modulo 26), dấu cách giữ nguyên.":
+      "Giải mã: mỗi chữ cái dịch <b>lùi "+k+" bước</b> (trừ modulo 26) để trở về thông điệp gốc."));
+    var pairs=src.split("").map(function(ch,i){
+      return ch===" "?"␣":ch+"→"+out[i];
+    });
+    stage.appendChild(chipsView8(pairs,rangeAll(pairs.length),[]));
+    stage.appendChild(chipsView8([(mode===0?"Bản mã: ":"Thông điệp: ")+out],[0],[0]));
+    st.set(0,String(k)); st.set(1,out);
+    done(ctx);
+  }
+  function rangeAll(n){ var r=[]; for(var i=0;i<n;i++)r.push(i); return r; }
+  s.input.addEventListener("input",render);
+  el.appendChild(seg8(["Mã hóa HOC TOT","Giải mã KRF WRW"],function(i){ mode=i; render(); }));
+  el.appendChild(stage); el.appendChild(s.wrap); el.appendChild(st.el);
+  el.appendChild(notice8("warn","Caesar chỉ có <b>26 khóa</b>: thử hết 26 khóa là phá được, nên chỉ dùng để học nguyên lí, không giấu mật khẩu hay tin riêng tư. Mã hóa thật dùng khóa rất dài; điều giữ bí mật là <b>khóa</b>, và không bao giờ chia sẻ mật khẩu, mã xác thực với bất kì ai."));
+  render();
+};
+
+/* 8.4 Lịch trình và bản đồ — Dijkstra thật trên bản đồ bài mẫu.
+   Mặc định khớp bài mẫu: Nhà → Công viên → Thư viện → Trường, 11 phút.
+   Thẻ tắc đường khớp biến thể: Công viên–Thư viện 3→9, lộ trình qua Chợ 12 phút. */
+M8.routePlanner=function(el,ctx){
+  var nodes=["Nhà","Công viên","Chợ","Thư viện","Trường"];
+  var holder=h8("div");
+  function graph(tac){
+    return {
+      "Nhà":[["Công viên",4],["Chợ",7],["Thư viện",10]],
+      "Công viên":[["Nhà",4],["Chợ",2],["Thư viện",tac?9:3]],
+      "Chợ":[["Nhà",7],["Công viên",2],["Trường",6]],
+      "Thư viện":[["Nhà",10],["Công viên",tac?9:3],["Trường",4]],
+      "Trường":[["Chợ",6],["Thư viện",4]]
+    };
+  }
+  function build(tac){
+    var g=graph(tac),dist={},prev={},settled=[],examined=0,ev=[];
+    nodes.forEach(function(n){ dist[n]=Infinity; });
+    dist["Nhà"]=0;
+    function snapshot(hiNode){
+      var d={}; nodes.forEach(function(n){ d[n]=dist[n]; });
+      var doneList=settled.slice();
+      return function(st){
+        st.appendChild(chipsView8(nodes.map(function(n){
+          return n+": "+(d[n]===Infinity?"chưa biết":d[n])+(doneList.indexOf(n)>=0?" ✓":"");
+        }),hiNode?[nodes.indexOf(hiNode)]:[],doneList.map(function(n){return nodes.indexOf(n);})));
+      };
+    }
+    ev.push({msg:"Hình A — bản đồ 5 địa điểm"+(tac?", đoạn <b>Công viên–Thư viện đang tắc (9 phút)</b>":"")+
+        ". Bắt đầu ở Nhà (0 phút), các nơi khác chưa biết khoảng cách. Dijkstra luôn chốt địa điểm chưa chốt có khoảng cách nhỏ nhất.",
+      render:snapshot("Nhà")});
+    while(settled.length<nodes.length){
+      var u=null;
+      nodes.forEach(function(n){
+        if(settled.indexOf(n)<0&&(u===null||dist[n]<dist[u]))u=n;
+      });
+      settled.push(u);
+      var updates=[];
+      g[u].forEach(function(edge){
+        examined++;
+        var v=edge[0],t=edge[1];
+        if(settled.indexOf(v)<0&&dist[u]+t<dist[v]){
+          updates.push(v+" "+(dist[v]===Infinity?"chưa biết":dist[v])+" → "+(dist[u]+t));
+          dist[v]=dist[u]+t; prev[v]=u;
+        }
+      });
+      ev.push({msg:"Chốt <b>"+u+"</b> với "+dist[u]+" phút (nhỏ nhất trong số chưa chốt, không còn đường nào ngắn hơn)."+
+          (updates.length?" Cập nhật: "+updates.join("; ")+".":" Không cập nhật thêm nơi nào."),
+        render:snapshot(u)});
+    }
+    var route=["Trường"];
+    while(route[route.length-1]!=="Nhà")route.push(prev[route[route.length-1]]);
+    route.reverse();
+    ev.push({msg:"Hình Z — lộ trình nhanh nhất: <b>"+route.join(" → ")+"</b>, tổng <b>"+dist["Trường"]+" phút</b>. "+
+        "Đã chốt "+settled.length+" địa điểm theo thứ tự "+settled.join(", ")+", xét "+examined+" đoạn đường. Truy vết tiền nhiệm từ Trường về Nhà cho ra lộ trình.",
+      render:function(st){
+        st.appendChild(chipsView8(route.concat([dist["Trường"]+" phút"]),[route.length],rangeAll(route.length)));
+      }});
+    return ev;
+  }
+  function rangeAll(n){ var r=[]; for(var i=0;i<n;i++)r.push(i); return r; }
+  function show(i){ holder.innerHTML=""; holder.appendChild(player8(build(i===1),ctx)); }
+  el.appendChild(seg8(["Đường thông thoáng (bài mẫu)","Tắc Công viên–Thư viện"],show));
+  el.appendChild(holder);
+  el.appendChild(notice8("","Chọn đoạn ngắn nhất ở mỗi ngã rẽ (tham lam) chưa chắc cho tổng nhanh nhất. Dijkstra xét toàn cục: chốt dần khoảng cách chắc chắn nhất, dữ liệu giao thông đổi thì chạy lại từ đầu."));
+  show(0);
+};
+
+/* 8.5 Xếp hạng tìm kiếm — chấm điểm có trọng số rồi sắp xếp giảm dần.
+   Mặc định khớp bài mẫu: trọng số (3,2,1) → A 14, C 13, D 10, B 8. */
+M8.searchRanking=function(el,ctx){
+  var docs=[
+    {ten:"A · Robot học tập cho lớp 5",khop:3,uy:2,moi:1},
+    {ten:"B · Robot đồ chơi mới",khop:1,uy:1,moi:3},
+    {ten:"C · Học tập hiệu quả",khop:2,uy:3,moi:1},
+    {ten:"D · Tin robot hôm nay",khop:1,uy:2,moi:3}
+  ];
+  var weights=[
+    {label:"Cân bằng (3, 2, 1) — bài mẫu",w:[3,2,1]},
+    {label:"Ưu tiên mới nhất (1, 1, 4)",w:[1,1,4]},
+    {label:"Ưu tiên uy tín (2, 4, 0)",w:[2,4,0]}
+  ];
+  var stage=h8("div","stage");
+  var st=stats8([["—","Trang đứng đầu"],["—","Điểm cao nhất"],["4","Trang đã chấm điểm"]]);
+  function render(wi){
+    var w=weights[wi].w;
+    var scored=docs.map(function(d,idx){
+      return {ten:d.ten,idx:idx,diem:w[0]*d.khop+w[1]*d.uy+w[2]*d.moi,
+        detail:w[0]+"×"+d.khop+" + "+w[1]+"×"+d.uy+" + "+w[2]+"×"+d.moi};
+    });
+    var ranked=scored.slice().sort(function(a,b){ return b.diem-a.diem||a.idx-b.idx; });
+    stage.innerHTML="";
+    stage.appendChild(h8("p",null,"Tìm “robot học tập” · điểm = <b>"+w[0]+"×khớp + "+w[1]+"×uy tín + "+w[2]+"×mới</b>. Điểm từng trang (thứ tự gốc): "+
+      scored.map(function(s){return s.ten.split(" ·")[0]+" "+s.diem;}).join(" · ")));
+    stage.appendChild(barsView8(scored.map(function(s){return s.diem;}),
+      [scored.indexOf(ranked[0])],[]));
+    stage.appendChild(h8("p",null,"<b>Thứ tự hiển thị:</b>"));
+    stage.appendChild(chipsView8(ranked.map(function(s,i){
+      return (i+1)+". "+s.ten+": "+s.diem+" ("+s.detail+")";
+    }),[0],[0]));
+    st.set(0,ranked[0].ten.split(" ·")[0]); st.set(1,String(ranked[0].diem));
+    done(ctx);
+  }
+  el.appendChild(seg8(weights.map(function(x){return x.label;}),render));
+  el.appendChild(stage); el.appendChild(st.el);
+  el.appendChild(notice8("warn","Cùng 4 trang, đổi trọng số là đổi trang đứng đầu: xếp hạng là <b>lựa chọn thiết kế</b>, không phải phán quyết đúng nhất. Kết quả quảng cáo phải có nhãn riêng; trước khi tin, hãy kiểm tra nguồn, đối chiếu vài trang và hỏi thầy cô khi chưa chắc."));
+  render(0);
+};
+
+/* 8.6 Thuật toán có thể sai lệch — độ chính xác theo từng nhóm.
+   Mặc định khớp bài mẫu: dữ liệu lệch → chung 70%, in 100%, nghiêng 40%;
+   dữ liệu cân bằng → chung 90%, in 100%, nghiêng 80%. */
+M8.biasAlgorithm=function(el,ctx){
+  var cases=[
+    {label:"Dữ liệu luyện lệch (8 in, 2 nghiêng)",
+     inDung:[1,1,1,1,1],nghiengDung:[1,1,0,0,0]},
+    {label:"Dữ liệu luyện cân bằng (5 in, 5 nghiêng)",
+     inDung:[1,1,1,1,1],nghiengDung:[1,1,1,1,0]}
+  ];
+  var stage=h8("div","stage");
+  var st=stats8([["—","Độ chính xác chung"],["—","Chênh lệch hai nhóm"],["—","Nhóm bị thiệt hơn"]]);
+  function pct(arr){
+    var sum=arr.reduce(function(a,b){return a+b;},0);
+    return {dung:sum,tong:arr.length,phanTram:Math.round(sum*100/arr.length)};
+  }
+  function render(ci){
+    var c=cases[ci];
+    var a=pct(c.inDung),b=pct(c.nghiengDung);
+    var chung=Math.round((a.dung+b.dung)*100/(a.tong+b.tong));
+    var chenh=Math.abs(a.phanTram-b.phanTram);
+    stage.innerHTML="";
+    stage.appendChild(h8("p",null,"Kiểm tra trên 10 bài <b>viết đúng nội dung</b> (5 chữ in, 5 chữ nghiêng) — nhận sai là lỗi của phần mềm, không phải lỗi người viết."));
+    stage.appendChild(chipsView8([
+      "Chữ in: đúng "+a.dung+"/"+a.tong+" = "+a.phanTram+"%",
+      "Chữ nghiêng: đúng "+b.dung+"/"+b.tong+" = "+b.phanTram+"%",
+      "Chung: "+chung+"%"
+    ],[1],[0]));
+    stage.appendChild(barsView8([a.phanTram,b.phanTram,chung],[1],[0]));
+    stage.appendChild(h8("p",null,"Cột theo thứ tự: chữ in "+a.phanTram+"% · chữ nghiêng "+b.phanTram+"% · chung "+chung+
+      "%. Con số chung "+chung+"% "+(chenh>=40?"<b>che mất</b> khoảng cách "+chenh+" điểm phần trăm giữa hai nhóm.":
+      "vẫn còn khoảng cách "+chenh+" điểm phần trăm cần theo dõi.")));
+    st.set(0,chung+"%"); st.set(1,chenh+" điểm %");
+    st.set(2,a.phanTram===b.phanTram?"Không nhóm nào":(a.phanTram<b.phanTram?"Chữ in":"Chữ nghiêng"));
+    done(ctx);
+  }
+  el.appendChild(seg8(cases.map(function(c){return c.label;}),render));
+  el.appendChild(stage); el.appendChild(st.el);
+  el.appendChild(notice8("warn","<b>Giới hạn đạo đức:</b> thuật toán học từ dữ liệu con người đưa vào nên dữ liệu lệch sẽ cho quyết định lệch, dù máy không có ý định thiên vị. Không dùng thuật toán một mình để quyết định việc quan trọng như điểm số, tuyển chọn hay kỉ luật; phải đo kết quả theo từng nhóm, bổ sung dữ liệu còn thiếu, công khai tiêu chí, bảo vệ riêng tư (chỉ thu thập dữ liệu thật cần), cho phép phản hồi, khiếu nại và luôn có <b>con người xem lại</b>. Thấy máy chấm không công bằng, em báo thầy cô thay vì tự kết luận về bạn mình."));
+  render(0);
+};
+})();
+
 window.ALG_MODELS=M;
 })();

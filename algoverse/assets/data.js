@@ -1,4 +1,4 @@
-/* ALGOVERSE — dữ liệu 8 miền/48 nút (giai đoạn 1: sâu 18 nút miền 1-3) */
+/* ALGOVERSE — dữ liệu 8 miền/48 nút sâu trọn vẹn */
 window.ALG_DATA = {
  "domains": [
   {
@@ -3472,77 +3472,1056 @@ window.ALG_DATA = {
    "tag": "Bài lớn tự thu nhỏ",
    "color": "#7c3aed",
    "desc": "Đệ quy, tháp Hà Nội, Fibonacci, chia để trị, quay lui và memo: thuật toán tự gọi chính mình trên bài toán nhỏ hơn.",
-   "status": "khung",
+   "status": "sau",
    "nodes": [
     {
      "code": "4.1",
-     "title": "Đệ quy là gì",
+     "exercises": [
+      {
+       "hint": "Bốn bạn có 4! = 24 cách; chồng lời gọi sâu nhất gồm 5 lời gọi từ n = 4 tới n = 0.",
+       "level": "Dễ",
+       "task": "Lần theo từng lời gọi của giai_thua(4) như bảng bài mẫu: ghi chồng lời gọi đi xuống và kết quả trả về ở từng tầng."
+      },
+      {
+       "hint": "tong(n) = n + tong(n − 1); tong(10) gọi xuống tới tong(0) nên có 11 lời gọi và 10 phép cộng.",
+       "level": "Trung bình",
+       "task": "Viết hàm đệ quy tong(n) tính 1 + 2 + ... + n với trường hợp cơ sở tong(0) = 0. Kiểm tra tong(10) = 55 và đếm số lời gọi."
+      },
+      {
+       "hint": "Hàm (1) gọi xuống n = −1, −2, ... không bao giờ chạm cơ sở. Hàm (2) đi xa dần khỏi cơ sở. Đệ quy đúng cần cả hai: cơ sở và thu nhỏ về phía cơ sở.",
+       "level": "Nâng cao",
+       "task": "Hai hàm sau đều hỏng: (1) giai_thua(n) trả về n × giai_thua(n − 1) mà không có trường hợp cơ sở; (2) trả về n × giai_thua(n + 1) với cơ sở n = 0. Giải thích mỗi hàm hỏng vì sao và sửa lại."
+      },
+      {
+       "hint": "Cơ sở n = 0: 0 = 0. Giả sử đúng ở n − 1, cộng thêm n và rút gọn. Vòng lặp dùng một biến tổng, đệ quy giữ n tầng chờ trong chồng lời gọi.",
+       "level": "Chuyên sâu",
+       "task": "Chứng minh bằng quy nạp tong(n) = n × (n + 1) / 2, rồi so sánh đệ quy với vòng lặp tính tổng: số bước, bộ nhớ phụ (chồng lời gọi) và trường hợp nào nên chọn cách nào."
+      }
+     ],
+     "goal": "Hiểu đệ quy gồm trường hợp cơ sở và bước đệ quy thu nhỏ bài toán; lần theo chồng lời gọi đi xuống rồi trả kết quả đi lên, và giải thích vì sao thiếu trường hợp cơ sở thì chương trình không dừng.",
      "grades": [
-      4,
       5
      ],
-     "status": "khung",
-     "goal": "Một hàm tự gọi chính mình thì bao giờ dừng, và vì sao không chạy mãi mãi?",
-     "big": "Một hàm tự gọi chính mình thì bao giờ dừng, và vì sao không chạy mãi mãi?",
-     "stage": 2
+     "links": [
+      "1.5",
+      "4.2",
+      "4.3",
+      "7.2"
+     ],
+     "misconception": {
+      "right": "Mỗi lời gọi phải đưa bài toán nhỏ dần về trường hợp cơ sở (ở đây n giảm 1 mỗi lần, tới n = 0 thì trả về 1 ngay). Thiếu trường hợp cơ sở hoặc không thu nhỏ được thì lời gọi chồng chất vô hạn và chương trình không bao giờ kết thúc.",
+      "wrong": "Đệ quy là hàm gọi chính nó mãi mãi, máy tự biết lúc nào phải dừng."
+     },
+     "predict": {
+      "answer": 0,
+      "explain": "Phép nhân 3 × giai_thua(2) chưa làm được vì chưa biết giai_thua(2). Máy gọi bài toán nhỏ hơn trước, ghi nhớ việc nhân còn đang chờ, và chỉ nhân khi kết quả trả về.",
+      "options": [
+       "Gọi giai_thua(2) và chờ kết quả của nó rồi mới nhân với 3",
+       "Gọi giai_thua(4) để bài toán lớn dần lên",
+       "Trả về ngay 6 vì 3 × 2 = 6"
+      ],
+      "q": "Hàm giai_thua(n): nếu n = 0 thì trả về 1, còn lại trả về n × giai_thua(n − 1). Khi tính giai_thua(3), điều gì xảy ra đầu tiên?"
+     },
+     "sample": {
+      "formula": "giai_thua(0) = 1; giai_thua(n) = n × giai_thua(n − 1) với n ≥ 1. Vậy 5! = 5 × 4 × 3 × 2 × 1 × 1 = 120. Số lời gọi là 6 (n = 5, 4, 3, 2, 1, 0), số phép nhân là 5.",
+      "frames": [
+       {
+        "caption": "Chọn bạn đứng đầu có 5 cách; phần còn lại là bài toán 4 bạn. Phép nhân phải chờ kết quả của 4!.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "5! = 5 × 4!",
+         "4! chưa biết"
+        ],
+        "label": "Hình A — Bài toán gốc",
+        "type": "chips"
+       },
+       {
+        "caption": "Sáu lời gọi chồng lên nhau. Tới n = 0, trường hợp cơ sở trả về 1 ngay, không gọi thêm nữa.",
+        "hi": [
+         5
+        ],
+        "items": [
+         "giai_thua(5) chờ",
+         "giai_thua(4) chờ",
+         "giai_thua(3) chờ",
+         "giai_thua(2) chờ",
+         "giai_thua(1) chờ",
+         "giai_thua(0) = 1"
+        ],
+        "label": "Hình B — Đi xuống tới cơ sở",
+        "type": "chips"
+       },
+       {
+        "caption": "Kết quả trả ngược lên từng tầng: mỗi tầng làm nốt phép nhân đang chờ của mình.",
+        "hi": [
+         3
+        ],
+        "items": [
+         "1! = 1 × 1 = 1",
+         "2! = 2 × 1 = 2",
+         "3! = 3 × 2 = 6",
+         "4! = 4 × 6 = 24"
+        ],
+        "label": "Hình C — Trả kết quả đi lên",
+        "type": "chips"
+       },
+       {
+        "caption": "Tầng ngoài cùng nhân xong: 120 cách xếp hàng. Tổng cộng 6 lời gọi và 5 phép nhân.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "5! = 5 × 24 = 120"
+        ],
+        "label": "Hình Z — Kết quả",
+        "type": "chips"
+       }
+      ],
+      "input": "n = 5",
+      "output": "120",
+      "problem": "Năm bạn xếp thành một hàng chụp ảnh. Dùng đệ quy tính số cách xếp hàng, tức 5! = 5 × 4 × 3 × 2 × 1, và in kết quả.",
+      "proof": "Đếm cách xếp: vị trí đầu có 5 lựa chọn, bốn vị trí còn lại có 4! cách, nên 5! = 5 × 4!. Lặp lại lập luận, mỗi lần bài toán nhỏ đi một bạn. Trường hợp cơ sở 0! = 1 vì xếp hàng rỗng có đúng một cách (không xếp ai). Mỗi lời gọi giảm n đi 1 nên sau đúng 5 bước phải tới n = 0: chương trình chắc chắn dừng, và các phép nhân chờ được thực hiện ngược lên cho đúng tích 5 × 4 × 3 × 2 × 1 = 120.",
+      "pseudo": "HÀM giai_thua(n):\n    NẾU n = 0 THÌ TRẢ VỀ 1\n    TRẢ VỀ n × giai_thua(n − 1)\nIN giai_thua(5)",
+      "python": "def giai_thua(n):\n    if n == 0:\n        return 1\n    return n * giai_thua(n - 1)\n\nprint(giai_thua(5))",
+      "scratch": "Tạo khối lệnh [giai_thua] với đầu vào (n) và danh sách [cho]: nếu <(n) = (0)> thì đặt [ket_qua] thành (1); nếu không thì thêm (n) vào danh sách [cho], gọi khối giai_thua với (n − 1), rồi đặt [ket_qua] thành ((phần tử cuối của [cho]) * (ket_qua)) và xóa phần tử cuối. Chương trình chính gọi giai_thua với (5) rồi nói (ket_qua). (Scratch không trả về giá trị trực tiếp và biến dùng chung cho mọi lời gọi, nên danh sách [cho] đóng vai chồng lời gọi để nhớ phép nhân đang chờ của từng tầng.)",
+      "table": {
+       "head": [
+        "Lời gọi",
+        "Việc làm",
+        "Kết quả khi trả về"
+       ],
+       "rows": [
+        [
+         "giai_thua(5)",
+         "Gọi giai_thua(4), chờ nhân 5",
+         "5 × 24 = 120"
+        ],
+        [
+         "giai_thua(4)",
+         "Gọi giai_thua(3), chờ nhân 4",
+         "4 × 6 = 24"
+        ],
+        [
+         "giai_thua(3)",
+         "Gọi giai_thua(2), chờ nhân 3",
+         "3 × 2 = 6"
+        ],
+        [
+         "giai_thua(2)",
+         "Gọi giai_thua(1), chờ nhân 2",
+         "2 × 1 = 2"
+        ],
+        [
+         "giai_thua(1)",
+         "Gọi giai_thua(0), chờ nhân 1",
+         "1 × 1 = 1"
+        ],
+        [
+         "giai_thua(0)",
+         "Trường hợp cơ sở, không gọi thêm",
+         "1"
+        ]
+       ]
+      },
+      "variant": "Sáu bạn xếp hàng: 6! = 6 × 5! = 6 × 120 = 720 cách, chỉ thêm một lời gọi và một phép nhân. Đổi bài toán: tổng 1 + 2 + ... + n cũng đệ quy được, tong(0) = 0 và tong(n) = n + tong(n − 1)."
+     },
+     "scenario": "Năm bạn xếp thành một hàng chụp ảnh. Chọn bạn đứng đầu có 5 cách, bốn bạn còn lại xếp hàng theo mọi cách của chính bài toán 4 bạn. Bài toán 5 bạn chứa bài toán 4 bạn giống hệt nhưng nhỏ hơn — đó là đệ quy.",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A hay gặp bài toán con giống hệt bài toán gốc nhưng nhỏ hơn; nhận ra cấu trúc đó giúp viết lời giải gọn bằng đệ quy hoặc vòng lặp tương đương."
+      },
+      {
+       "bang": "M1",
+       "why": "Định nghĩa truy hồi và chứng minh bằng quy nạp (đúng ở n = 0, đúng ở n − 1 thì đúng ở n) là tư duy toán – logic của bảng M1."
+      },
+      {
+       "bang": "D1",
+       "why": "Trong Scratch, khối lệnh tự tạo có thể gọi chính nó để vẽ cây, bông tuyết và hình lặp lại nhỏ dần trong trò chơi."
+      }
+     ],
+     "title": "Đệ quy là gì — bài toán tự gọi chính mình nhỏ hơn",
+     "model": "recursionBase",
+     "status": "sau"
     },
     {
      "code": "4.2",
-     "title": "Tháp Hà Nội",
+     "exercises": [
+      {
+       "hint": "Đĩa lớn nhất chuyển ở nước giữa: nước thứ 4 trong 7 nước.",
+       "level": "Dễ",
+       "task": "Chuyển tháp 3 đĩa từ A sang C bằng tay hoặc trên mô hình, ghi lại 7 nước đi và kiểm tra đĩa 3 chuyển ở nước thứ mấy."
+      },
+      {
+       "hint": "2^6 − 1 = 63 nước. Đếm bằng biến dem như bài mẫu nhưng bỏ lệnh in từng nước.",
+       "level": "Trung bình",
+       "task": "Dự đoán số nước cho tháp 6 đĩa bằng công thức 2^n − 1, rồi sửa chương trình bài mẫu thành chỉ đếm (không in từng nước) để kiểm chứng."
+      },
+      {
+       "hint": "Trước khi đĩa 4 chuyển, tháp 3 đĩa phải gom ở một cọc: ít nhất 7 nước. Sau khi đĩa 4 tới đích cũng cần ít nhất 7 nước nữa, cộng 1 nước của đĩa 4.",
+       "level": "Nâng cao",
+       "task": "Chứng minh không có cách chuyển tháp 4 đĩa nào ít hơn 15 nước, dùng lập luận về vị trí ba đĩa nhỏ ngay trước và ngay sau khi đĩa 4 chuyển."
+      },
+      {
+       "hint": "Quy nạp: 2(2^(n−1) − 1) + 1 = 2^n − 1. Tháp 64 đĩa cần khoảng 584 tỉ năm, hơn 100 lần tuổi Trái Đất.",
+       "level": "Chuyên sâu",
+       "task": "Chứng minh bằng quy nạp T(n) = 2^n − 1 với mọi n, rồi tính thời gian chuyển tháp 64 đĩa nếu mỗi giây chuyển một nước và so sánh với tuổi của Trái Đất (khoảng 4,5 tỉ năm)."
+      }
+     ],
+     "goal": "Dùng chiến lược đệ quy ba bước để chuyển tháp đĩa đúng luật, lập công thức truy hồi số nước đi T(n) = 2T(n − 1) + 1 và chứng minh không thể ít hơn 2^n − 1 nước.",
      "grades": [
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Chuyển 64 đĩa cần bao nhiêu bước, và công thức 2^n − 1 sinh ra từ đâu?",
-     "big": "Chuyển 64 đĩa cần bao nhiêu bước, và công thức 2^n − 1 sinh ra từ đâu?",
-     "stage": 2
+     "links": [
+      "4.1",
+      "4.3",
+      "1.3"
+     ],
+     "misconception": {
+      "right": "Đĩa lớn nhất chuyển đúng một lần ở giữa quá trình. Trước đó phải chuyển tháp 3 đĩa sang cọc phụ (7 nước), sau đó chuyển tháp 3 đĩa lên trên nó (7 nước nữa): tổng 15 nước, tức 2^4 − 1 chứ không phải 2 × 4.",
+      "wrong": "Bốn đĩa thì cần khoảng 8 nước, cứ chuyển đĩa lớn nhất trước rồi xếp các đĩa nhỏ theo sau."
+     },
+     "predict": {
+      "answer": 0,
+      "explain": "Đĩa lớn nhất chỉ chuyển được khi không có đĩa nào đè lên nó (cọc A trống phía trên) và cọc đích C không có đĩa nhỏ nào chờ sẵn, vì đĩa lớn không đặt lên đĩa nhỏ được. Vậy ba đĩa nhỏ bắt buộc gom ở cọc B.",
+      "options": [
+       "Gom thành tháp ở cọc B, cọc còn lại",
+       "Gom thành tháp ở cọc C để chờ sẵn",
+       "Vẫn nằm trên đĩa lớn nhất ở cọc A"
+      ],
+      "q": "Tháp 4 đĩa ở cọc A, cần chuyển sang cọc C. Ngay trước khi chuyển đĩa lớn nhất từ A sang C, ba đĩa nhỏ phải ở đâu?"
+     },
+     "sample": {
+      "formula": "Gọi T(n) là số nước ít nhất cho tháp n đĩa: T(0) = 0 và T(n) = 2T(n − 1) + 1 (chuyển tháp n − 1 đĩa sang cọc phụ, chuyển đĩa lớn nhất, chuyển tháp n − 1 đĩa lên trên). Vậy T(4) = 2 × 7 + 1 = 15 = 2^4 − 1.",
+      "frames": [
+       {
+        "caption": "Bốn đĩa xếp ở cọc A, đĩa lớn nhất ở dưới cùng (ghi từ đáy lên đỉnh).",
+        "hi": [
+         0
+        ],
+        "items": [
+         "A: 4-3-2-1",
+         "B: trống",
+         "C: trống"
+        ],
+        "label": "Hình A — Tháp ban đầu",
+        "type": "chips"
+       },
+       {
+        "caption": "Tháp 3 đĩa nhỏ đã gom sang cọc B bằng đúng bài toán 3 đĩa (7 nước). Đĩa 4 lộ ra, cọc C trống.",
+        "hi": [
+         1
+        ],
+        "items": [
+         "A: 4",
+         "B: 3-2-1",
+         "C: trống"
+        ],
+        "label": "Hình B — Sau 7 nước",
+        "type": "chips"
+       },
+       {
+        "caption": "Đĩa lớn nhất chuyển từ A sang C — lần chuyển duy nhất của nó, nằm đúng giữa 15 nước.",
+        "hi": [
+         2
+        ],
+        "items": [
+         "A: trống",
+         "B: 3-2-1",
+         "C: 4"
+        ],
+        "label": "Hình C — Nước thứ 8",
+        "type": "chips"
+       },
+       {
+        "caption": "Chuyển tháp 3 đĩa từ B lên trên đĩa 4 thêm 7 nước nữa. Tổng 7 + 1 + 7 = 15 nước.",
+        "hi": [
+         2
+        ],
+        "items": [
+         "A: trống",
+         "B: trống",
+         "C: 4-3-2-1"
+        ],
+        "label": "Hình Z — Tháp hoàn thành",
+        "type": "chips"
+       }
+      ],
+      "input": "n = 4 đĩa, từ cọc A sang cọc C, cọc phụ B",
+      "output": "Chuyển đĩa 1: A → B\nChuyển đĩa 2: A → C\nChuyển đĩa 1: B → C\nChuyển đĩa 3: A → B\nChuyển đĩa 1: C → A\nChuyển đĩa 2: C → B\nChuyển đĩa 1: A → B\nChuyển đĩa 4: A → C\nChuyển đĩa 1: B → C\nChuyển đĩa 2: B → A\nChuyển đĩa 1: C → A\nChuyển đĩa 3: B → C\nChuyển đĩa 1: A → B\nChuyển đĩa 2: A → C\nChuyển đĩa 1: B → C\nTổng số lần chuyển: 15",
+      "problem": "Tháp gồm 4 đĩa (đĩa 1 nhỏ nhất, đĩa 4 lớn nhất) ở cọc A. Chuyển cả tháp sang cọc C, dùng cọc B làm trung gian, mỗi nước chuyển một đĩa trên cùng và không đặt đĩa lớn lên đĩa nhỏ. In từng nước đi và tổng số nước.",
+      "proof": "Chiến lược đệ quy chuyển được tháp trong 2T(n − 1) + 1 nước và không vi phạm luật vì đĩa lớn nhất luôn nằm dưới cùng. Không thể ít hơn: đĩa lớn nhất phải chuyển ít nhất một lần; ngay trước lần chuyển đầu tiên của nó, tháp n − 1 đĩa nhỏ phải gom ở một cọc duy nhất (cọc không phải nguồn cũng không phải đích), việc đó cần ít nhất T(n − 1) nước; sau lần chuyển cuối cùng của đĩa lớn nhất cũng cần ít nhất T(n − 1) nước để xếp tháp nhỏ lên trên. Vậy mọi cách đều cần ít nhất 2T(n − 1) + 1 nước, và quy nạp cho T(n) = 2^n − 1.",
+      "pseudo": "HÀM thap(n, tu, den, qua):\n    NẾU n = 0 THÌ DỪNG\n    thap(n − 1, tu, qua, den)\n    IN \"Chuyển đĩa\", n, \":\", tu, \"→\", den\n    thap(n − 1, qua, den, tu)\nthap(4, \"A\", \"C\", \"B\")",
+      "python": "dem = 0\n\ndef thap(n, tu, den, qua):\n    global dem\n    if n == 0:\n        return\n    thap(n - 1, tu, qua, den)\n    dem += 1\n    print(f\"Chuyển đĩa {n}: {tu} → {den}\")\n    thap(n - 1, qua, den, tu)\n\nthap(4, \"A\", \"C\", \"B\")\nprint(f\"Tổng số lần chuyển: {dem}\")",
+      "scratch": "Tạo khối lệnh [thap] với bốn đầu vào (n) (tu) (den) (qua): nếu <(n) > (0)> thì gọi thap với (n − 1) (tu) (qua) (den); thêm dòng (kết hợp (Chuyển đĩa ) (n) (kết hợp (: ) (tu) ( → ) (den))) vào danh sách [nuoc_di]; gọi thap với (n − 1) (qua) (den) (tu). Chương trình chính xóa danh sách [nuoc_di], gọi thap với (4) (A) (C) (B), rồi nói (độ dài của [nuoc_di]). Khối tự gọi chính nó hai lần với vai trò các cọc hoán đổi cho nhau.",
+      "table": {
+       "head": [
+        "Số đĩa n",
+        "T(n − 1)",
+        "Công thức T(n) = 2T(n − 1) + 1",
+        "T(n) = 2^n − 1"
+       ],
+       "rows": [
+        [
+         "1",
+         "0",
+         "2 × 0 + 1",
+         "1"
+        ],
+        [
+         "2",
+         "1",
+         "2 × 1 + 1",
+         "3"
+        ],
+        [
+         "3",
+         "3",
+         "2 × 3 + 1",
+         "7"
+        ],
+        [
+         "4",
+         "7",
+         "2 × 7 + 1",
+         "15"
+        ]
+       ]
+      },
+      "variant": "Thêm một đĩa: tháp 5 đĩa cần 2 × 15 + 1 = 31 nước, tháp 10 đĩa cần 1 023 nước. Truyền thuyết tháp 64 đĩa cần 2^64 − 1 = 18 446 744 073 709 551 615 nước; chuyển một nước mỗi giây cũng mất khoảng 584 tỉ năm."
+     },
+     "scenario": "Trò chơi Tháp Hà Nội có ba cọc và các đĩa kích thước khác nhau xếp thành tháp. Mỗi nước chỉ chuyển một đĩa trên cùng, và không bao giờ đặt đĩa lớn lên đĩa nhỏ. Muốn đưa cả tháp sang cọc khác, em buộc phải giải bài toán tháp nhỏ hơn hai lần.",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Mô phỏng quá trình chuyển đĩa và đếm số nước theo quy luật truy hồi là dạng bài đọc đề, lập công thức và kiểm chứng bằng chương trình của bảng A."
+      },
+      {
+       "bang": "M1",
+       "why": "Chứng minh T(n) = 2^n − 1 bằng quy nạp và lập luận tối ưu (không thể ít nước hơn) là tư duy chứng minh của bảng M1."
+      },
+      {
+       "bang": "D1",
+       "why": "Tháp Hà Nội là trò chơi Scratch kinh điển: nhân vật đĩa chỉ được đặt lên đĩa lớn hơn, luật chơi chính là điều kiện kiểm tra trong khối lệnh."
+      }
+     ],
+     "title": "Tháp Hà Nội — chuyển tháp bằng bài toán nhỏ hơn",
+     "model": "hanoi",
+     "status": "sau"
     },
     {
      "code": "4.3",
-     "title": "Dãy Fibonacci",
+     "exercises": [
+      {
+       "hint": "F(11) = 55 + 34 = 89 và F(12) = 89 + 55 = 144.",
+       "level": "Dễ",
+       "task": "Viết tiếp dãy Fibonacci tới F(12) và ghi rõ mỗi số là tổng của hai số nào."
+      },
+      {
+       "hint": "Vòng lặp cộng 14 lần cho F(2) tới F(15), kết quả 610. Đệ quy ngây thơ cộng 986 lần vì tính lại.",
+       "level": "Trung bình",
+       "task": "Viết chương trình tính F(15) bằng vòng lặp giữ hai số gần nhất, đếm số phép cộng và so sánh với đệ quy ngây thơ (986 phép cộng)."
+      },
+      {
+       "hint": "F(13) = 233 nên C(12) = 2 × 233 − 1 = 465 lời gọi.",
+       "level": "Nâng cao",
+       "task": "Trong cây lời gọi fib(10), F(5) bị tính 8 lần và F(2) bị tính 34 lần. Dự đoán số lời gọi của fib(12) bằng công thức C(n) = 2 × F(n + 1) − 1 rồi kiểm chứng bằng chương trình đếm."
+      },
+      {
+       "hint": "Cơ sở n = 0, 1 đúng. Bước quy nạp dùng C(n) = 1 + C(n − 1) + C(n − 2) và F(n + 1) = F(n) + F(n − 1).",
+       "level": "Chuyên sâu",
+       "task": "Chứng minh bằng quy nạp số lời gọi của đệ quy ngây thơ là C(n) = 2 × F(n + 1) − 1, và giải thích vì sao số lời gọi tăng gần gấp đôi mỗi khi n tăng 2."
+      }
+     ],
+     "goal": "Nắm định nghĩa truy hồi của dãy Fibonacci, tính số hạng bằng đệ quy, và phát hiện đệ quy ngây thơ tính lại cùng một bài toán con rất nhiều lần.",
      "grades": [
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Vì sao tính Fibonacci bằng đệ quy thẳng lại chậm khủng khiếp?",
-     "big": "Vì sao tính Fibonacci bằng đệ quy thẳng lại chậm khủng khiếp?",
-     "stage": 2
+     "links": [
+      "4.1",
+      "4.6",
+      "1.3"
+     ],
+     "misconception": {
+      "right": "Code ngắn nhưng cây lời gọi phình to: tính F(10) theo đệ quy ngây thơ cần tới 177 lời gọi và 88 phép cộng, vì F(5) bị tính lại 8 lần, F(2) bị tính lại 34 lần. Ngắn về dòng lệnh không có nghĩa ít việc.",
+      "wrong": "Code đệ quy Fibonacci rất ngắn nên chắc chắn chạy nhanh."
+     },
+     "predict": {
+      "answer": 2,
+      "explain": "Số tiếp theo bằng tổng hai số trước: 5 + 8 = 13. Dãy không cộng một hằng số cố định như 2, 3, 5 mà cộng hai số hạng liền trước.",
+      "options": [
+       "10",
+       "11",
+       "13"
+      ],
+      "q": "Dãy Fibonacci bắt đầu 0, 1, 1, 2, 3, 5, 8. Số tiếp theo là bao nhiêu?"
+     },
+     "sample": {
+      "formula": "F(0) = 0, F(1) = 1, F(n) = F(n − 1) + F(n − 2). Vậy F(10) = 34 + 21 = 55. Số lời gọi C(n) thỏa C(0) = C(1) = 1 và C(n) = 1 + C(n − 1) + C(n − 2), cho C(10) = 177 = 2 × F(11) − 1; số phép cộng là 88.",
+      "frames": [
+       {
+        "caption": "F(0) tới F(5): 0, 1, 1, 2, 3, 5. Mỗi cột bằng tổng hai cột ngay trước nó.",
+        "hi": [
+         5
+        ],
+        "items": [
+         0,
+         1,
+         1,
+         2,
+         3,
+         5
+        ],
+        "label": "Hình A — Sáu số đầu",
+        "type": "bars"
+       },
+       {
+        "caption": "F(6) = 3 + 5 = 8 và F(7) = 5 + 8 = 13. Cột sau cao dần nhanh hơn cột trước.",
+        "hi": [
+         6,
+         7
+        ],
+        "items": [
+         0,
+         1,
+         1,
+         2,
+         3,
+         5,
+         8,
+         13
+        ],
+        "label": "Hình B — Cộng tiếp",
+        "type": "bars"
+       },
+       {
+        "caption": "F(8) = 8 + 13 = 21 và F(9) = 13 + 21 = 34, hai số cần để tính F(10).",
+        "hi": [
+         8,
+         9
+        ],
+        "items": [
+         0,
+         1,
+         1,
+         2,
+         3,
+         5,
+         8,
+         13,
+         21,
+         34
+        ],
+        "label": "Hình C — Gần đích",
+        "type": "bars"
+       },
+       {
+        "caption": "F(10) = F(9) + F(8) = 34 + 21 = 55. Nhưng đệ quy ngây thơ đã gọi hàm 177 lần để ra kết quả này.",
+        "hi": [
+         10
+        ],
+        "items": [
+         0,
+         1,
+         1,
+         2,
+         3,
+         5,
+         8,
+         13,
+         21,
+         34,
+         55
+        ],
+        "label": "Hình Z — F(10)",
+        "type": "bars"
+       }
+      ],
+      "input": "n = 10",
+      "output": "F(10) = 55\nSố lời gọi: 177\nSố phép cộng: 88",
+      "problem": "Dãy Fibonacci định nghĩa F(0) = 0, F(1) = 1 và F(n) = F(n − 1) + F(n − 2) với n ≥ 2. Dùng đệ quy tính F(10), in kết quả kèm số lời gọi và số phép cộng đã dùng.",
+      "proof": "Bảng giá trị cộng trực tiếp cho F(10) = 55. Vì sao 177 lời gọi: fib(10) gọi fib(9) và fib(8); fib(9) lại gọi fib(8) một lần nữa, nên cùng một bài toán con xuất hiện ở nhiều nhánh của cây lời gọi. Đếm theo công thức C(n) = 1 + C(n − 1) + C(n − 2) từ C(0) = C(1) = 1 cho C(2) = 3, C(3) = 5, C(4) = 9, ..., C(10) = 177. Riêng F(5) bị tính 8 lần và F(2) bị tính 34 lần trong cây đó — lãng phí này là lí do cần nút 4.6.",
+      "pseudo": "HÀM fib(n):\n    NẾU n < 2 THÌ TRẢ VỀ n\n    TRẢ VỀ fib(n − 1) + fib(n − 2)\nIN fib(10)",
+      "python": "loi_goi = 0\nphep_cong = 0\n\ndef fib(n):\n    global loi_goi, phep_cong\n    loi_goi += 1\n    if n < 2:\n        return n\n    phep_cong += 1\n    return fib(n - 1) + fib(n - 2)\n\nprint(f\"F(10) = {fib(10)}\")\nprint(f\"Số lời gọi: {loi_goi}\")\nprint(f\"Số phép cộng: {phep_cong}\")",
+      "scratch": "Scratch không trả về giá trị trực tiếp nên tính bằng danh sách: xóa danh sách [F], thêm (0) rồi thêm (1); lặp lại (9) lần: thêm ((phần tử cuối của [F]) + (phần tử áp cuối của [F])) vào [F]. Sau vòng lặp, phần tử thứ 11 của [F] là F(10) = 55 (danh sách Scratch đánh số từ 1, phần tử thứ k + 1 chứa F(k)). Cách này chỉ cần 9 phép cộng vì mỗi số tính đúng một lần.",
+      "table": {
+       "head": [
+        "n",
+        "F(n)",
+        "Cách tính"
+       ],
+       "rows": [
+        [
+         "0",
+         "0",
+         "Định nghĩa"
+        ],
+        [
+         "1",
+         "1",
+         "Định nghĩa"
+        ],
+        [
+         "2",
+         "1",
+         "1 + 0"
+        ],
+        [
+         "3",
+         "2",
+         "1 + 1"
+        ],
+        [
+         "4",
+         "3",
+         "2 + 1"
+        ],
+        [
+         "5",
+         "5",
+         "3 + 2"
+        ],
+        [
+         "6",
+         "8",
+         "5 + 3"
+        ],
+        [
+         "7",
+         "13",
+         "8 + 5"
+        ],
+        [
+         "8",
+         "21",
+         "13 + 8"
+        ],
+        [
+         "9",
+         "34",
+         "21 + 13"
+        ],
+        [
+         "10",
+         "55",
+         "34 + 21"
+        ]
+       ]
+      },
+      "variant": "F(11) = 55 + 34 = 89 nhưng đệ quy ngây thơ cần 287 lời gọi; F(20) = 6 765 cần tới 21 891 lời gọi. Đổi bối cảnh: số cách leo cầu thang n bậc (mỗi bước 1 hoặc 2 bậc) bằng F(n + 1), vì bậc cuối đến từ bậc n − 1 hoặc n − 2."
+     },
+     "scenario": "Dãy số 0, 1, 1, 2, 3, 5, 8, 13, ... xuất hiện khi đếm cách leo cầu thang bước 1 hoặc 2 bậc, trong vòng xoắn hạt hoa hướng dương và vỏ ốc. Quy luật chỉ một câu: mỗi số bằng tổng hai số đứng ngay trước nó.",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bài bảng A thường yêu cầu tính số hạng của dãy có quy luật truy hồi và đếm số bước; Fibonacci là mẫu chuẩn để luyện cả hai."
+      },
+      {
+       "bang": "M1",
+       "why": "Nhận ra quy luật dãy số, lập công thức truy hồi và đếm số lời gọi theo công thức là tư duy toán – logic của bảng M1."
+      }
+     ],
+     "title": "Dãy Fibonacci — mỗi số là tổng hai số trước",
+     "model": "fibonacci",
+     "status": "sau"
     },
     {
      "code": "4.4",
-     "title": "Chia để trị",
+     "exercises": [
+      {
+       "hint": "Ghép tầng 1: 9 thắng 4, 7 thắng 1. Chung kết 9 thắng 7. Tổng 3 lần so sánh, 2 tầng chia.",
+       "level": "Dễ",
+       "task": "Tìm số lớn nhất của [4, 9, 1, 7] bằng chia để trị: vẽ các nhóm khi chia và các cặp khi ghép, đếm số lần so sánh."
+      },
+      {
+       "hint": "Các số chẵn là 8, 12, 10, 2 nên đáp án là 4. Phép ghép là cộng, khác phép so sánh ở bài mẫu.",
+       "level": "Trung bình",
+       "task": "Đếm số chẵn trong [3, 8, 5, 12, 7, 10, 2, 9] bằng chia để trị: nhóm một số trả về 1 nếu chẵn, 0 nếu lẻ; ghép hai nửa bằng phép cộng. Viết chương trình kiểm chứng."
+      },
+      {
+       "hint": "Lợi ở độ sâu 3 tầng và hai nửa làm song song được. Giảm tổng số việc khi phép ghép rẻ và bài toán con nhỏ đi nhanh, như tìm kiếm nhị phân bỏ hẳn một nửa mỗi bước.",
+       "level": "Nâng cao",
+       "task": "Quét thẳng tìm số lớn nhất của 8 số cũng cần 7 lần so sánh. Vậy chia để trị lợi ở điểm nào trong bài này, và khi nào chia để trị thật sự giảm tổng số việc? Cho ví dụ từ sắp xếp trộn hoặc tìm kiếm nhị phân."
+      },
+      {
+       "hint": "16 → 8 → 4 → 2 → 1 → 0 cho 5 lần bình phương, cộng 1 phép nhân ở n = 1 thành 6 phép nhân. Gọi hai lần sẽ tính lại cùng một nửa, mất hết lợi thế.",
+       "level": "Chuyên sâu",
+       "task": "Tính 2^16 bằng chia để trị: mu(x, n) gọi mu(x, n/2) một lần rồi bình phương kết quả (n chẵn). Đếm số phép nhân và so sánh với nhân thẳng 15 phép nhân, rồi giải thích vì sao không gọi mu(x, n/2) hai lần."
+      }
+     ],
+     "goal": "Nắm ba pha chia – trị – ghép của chia để trị, đếm số lần so sánh và số tầng chia, và hiểu chia để trị không phải lúc nào cũng giảm tổng số việc.",
      "grades": [
-      4,
       5
      ],
-     "status": "khung",
-     "goal": "Chia bài toán làm đôi giúp tiết kiệm bao nhiêu công việc?",
-     "big": "Chia bài toán làm đôi giúp tiết kiệm bao nhiêu công việc?",
-     "stage": 2
+     "links": [
+      "2.4",
+      "3.2",
+      "4.1",
+      "2.6"
+     ],
+     "misconception": {
+      "right": "Tìm số lớn nhất bằng chia để trị vẫn cần đúng 7 lần so sánh cho 8 số, bằng cách quét thẳng: mỗi số trừ số lớn nhất phải thua ít nhất một lần so sánh. Lợi thế ở đây là độ sâu chỉ 3 tầng (hai nửa làm song song được) và cấu trúc dùng lại cho sắp xếp trộn, tìm kiếm nhị phân — không phải lúc nào cũng ít tổng số việc hơn.",
+      "wrong": "Chia để trị luôn ít việc hơn mọi cách làm thẳng, vì bài toán đã được chia nhỏ."
+     },
+     "predict": {
+      "answer": 1,
+      "explain": "Mỗi tầng chia giảm kích thước nhóm đi một nửa: 8 xuống 4 (tầng 1), 4 xuống 2 (tầng 2), 2 xuống 1 (tầng 3). Số tầng là log2(8) = 3, tăng rất chậm khi dữ liệu lớn lên.",
+      "options": [
+       "2 tầng",
+       "3 tầng",
+       "8 tầng"
+      ],
+      "q": "Dãy 8 số chia đôi liên tục: 8 → 4 → 2 → 1 phần tử. Cần bao nhiêu tầng chia để mỗi nhóm chỉ còn một phần tử?"
+     },
+     "sample": {
+      "formula": "Số lần so sánh S(n) thỏa S(1) = 0 và S(n) = 2S(n/2) + 1, nên S(8) = 7 = 8 − 1. Số tầng chia là log2(8) = 3: kích thước nhóm đi 8 → 4 → 2 → 1.",
+      "frames": [
+       {
+        "caption": "Tám số chưa biết số nào lớn nhất. Chia dãy thành hai nửa [7, 2, 9, 4] và [8, 3, 6, 5].",
+        "hi": [
+         2
+        ],
+        "items": [
+         "7",
+         "2",
+         "9",
+         "4",
+         "8",
+         "3",
+         "6",
+         "5"
+        ],
+        "label": "Hình A — Dãy ban đầu",
+        "type": "chips"
+       },
+       {
+        "caption": "Sau hai tầng chia có bốn nhóm hai số; chia một tầng nữa mỗi nhóm còn một số, tự nó là số lớn nhất của nhóm.",
+        "hi": [
+         1
+        ],
+        "items": [
+         "[7, 2]",
+         "[9, 4]",
+         "[8, 3]",
+         "[6, 5]"
+        ],
+        "label": "Hình B — Chia tới nhóm một số",
+        "type": "chips"
+       },
+       {
+        "caption": "So sánh từng cặp: 7 thắng 2, 9 thắng 4, 8 thắng 3, 6 thắng 5. Bốn lần so sánh, bốn số thắng đi tiếp.",
+        "hi": [
+         1
+        ],
+        "items": [
+         "7",
+         "9",
+         "8",
+         "6"
+        ],
+        "label": "Hình C — Ghép từng cặp",
+        "type": "chips"
+       },
+       {
+        "caption": "Ghép tiếp: 9 thắng 8 và 7 thắng 6 (2 lần so sánh), rồi 9 thắng 7 (1 lần). Tổng 4 + 2 + 1 = 7 lần so sánh.",
+        "hi": [
+         2
+        ],
+        "items": [
+         "9 thắng 8",
+         "9 thắng 7",
+         "Số lớn nhất: 9"
+        ],
+        "label": "Hình Z — Chung kết",
+        "type": "chips"
+       }
+      ],
+      "input": "dãy = [7, 2, 9, 4, 8, 3, 6, 5]",
+      "output": "Số lớn nhất: 9\nSố lần so sánh: 7\nSố tầng chia: 3",
+      "problem": "Cho dãy [7, 2, 9, 4, 8, 3, 6, 5]. Tìm số lớn nhất bằng chia để trị: chia đôi dãy tới khi mỗi nhóm một số, rồi ghép bằng cách so sánh hai số thắng của hai nửa. In số lớn nhất, số lần so sánh và số tầng chia.",
+      "proof": "Số lớn nhất của cả dãy phải là số lớn nhất của nửa trái hoặc nửa phải, nên chỉ cần so sánh hai số thắng của hai nửa — đệ quy đúng vì nhóm một số tự nó là đáp án. Về số lần so sánh: mỗi lần so sánh loại đúng một ứng viên thua, muốn còn lại một số thắng phải loại 7 số còn lại nên cần ít nhất 7 lần so sánh; thuật toán dùng đúng 7 lần nên tối ưu về số lần so sánh. Độ sâu đệ quy chỉ 3 tầng vì mỗi tầng kích thước giảm một nửa.",
+      "pseudo": "HÀM tim_max(day):\n    NẾU day chỉ có 1 số THÌ TRẢ VỀ số đó\n    giua ← độ dài day / 2\n    trai ← tim_max(nửa trái của day)\n    phai ← tim_max(nửa phải của day)\n    TRẢ VỀ số lớn hơn trong trai và phai",
+      "python": "so_sanh = 0\n\ndef tim_max(day):\n    global so_sanh\n    if len(day) == 1:\n        return day[0]\n    giua = len(day) // 2\n    trai = tim_max(day[:giua])\n    phai = tim_max(day[giua:])\n    so_sanh += 1\n    return trai if trai > phai else phai\n\nday = [7, 2, 9, 4, 8, 3, 6, 5]\nprint(f\"Số lớn nhất: {tim_max(day)}\")\nprint(f\"Số lần so sánh: {so_sanh}\")\nprint(\"Số tầng chia: 3\")",
+      "scratch": "Scratch không trả về giá trị trực tiếp nên ghép theo tầng bằng danh sách: chép dãy vào danh sách [vong]; lặp lại cho tới khi [vong] còn 1 phần tử: tạo danh sách [thang] rỗng, xét từng cặp kề nhau trong [vong] và thêm số lớn hơn của cặp vào [thang], rồi chép [thang] trở lại [vong]. Với 8 số cần 3 vòng ghép và 7 lần so sánh, phần tử cuối cùng là 9.",
+      "table": {
+       "head": [
+        "Tầng ghép",
+        "Các cặp so sánh",
+        "Số lần so sánh",
+        "Lũy kế"
+       ],
+       "rows": [
+        [
+         "1",
+         "7–2, 9–4, 8–3, 6–5",
+         "4",
+         "4"
+        ],
+        [
+         "2",
+         "9–8, 7–6",
+         "2",
+         "6"
+        ],
+        [
+         "3",
+         "9–7",
+         "1",
+         "7"
+        ]
+       ]
+      },
+      "variant": "Dãy 16 số: cần 15 lần so sánh và 4 tầng chia, chỉ thêm một tầng khi dữ liệu gấp đôi. Đổi phép ghép: đếm số chẵn thì ghép bằng phép cộng hai nửa, tìm số nhỏ nhất thì so sánh ngược lại — khung chia để trị giữ nguyên."
+     },
+     "scenario": "Tìm bạn cao nhất lớp: chia lớp thành hai nửa, mỗi nửa tìm bạn cao nhất của mình, rồi hai bạn thắng mỗi nửa đấu với nhau. Mỗi nửa lại chia đôi tiếp tới khi còn một bạn. Bài toán lớn được giải bằng các bài toán con giống hệt nhưng nhỏ hơn, rồi ghép đáp án lại.",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Chia dãy thành hai nửa xử lí riêng rồi ghép kết quả xuất hiện trong bài sắp xếp, tìm kiếm và đếm của bảng A; đếm số lần so sánh giúp chọn cách làm."
+      },
+      {
+       "bang": "M1",
+       "why": "Số tầng log2(n), lập luận mỗi phần tử thua đúng một lần và chứng minh tối thiểu n − 1 lần so sánh là tư duy toán – logic của bảng M1."
+      }
+     ],
+     "title": "Chia để trị — chia đôi, giải hai nửa, ghép đáp án",
+     "model": "divideConquer",
+     "status": "sau"
     },
     {
      "code": "4.5",
-     "title": "Quay lui",
+     "exercises": [
+      {
+       "hint": "Các cột 2, 4, 1, 3 đều khác nhau. Kiểm tra từng cặp: hiệu cột không bằng hiệu hàng, ví dụ hàng 1 cột 2 và hàng 2 cột 4 lệch cột 2, lệch hàng 1.",
+       "level": "Dễ",
+       "task": "Kiểm tra lời giải [2, 4, 1, 3] trên bàn cờ vẽ tay: chỉ ra vì sao không hai hậu nào cùng cột hoặc cùng đường chéo."
+      },
+      {
+       "hint": "Mỗi vị trí có 2 lựa chọn, cây sâu 3 tầng cho 2^3 = 8 dãy, từ 000 tới 111.",
+       "level": "Trung bình",
+       "task": "Dùng quay lui sinh mọi dãy nhị phân độ dài 3 (mỗi vị trí chọn 0 hoặc 1). Vẽ cây lựa chọn và đếm số dãy thu được."
+      },
+      {
+       "hint": "Chỉ có một tập: 3 + 5 + 7 = 15. Nhánh chứa 9 và 7 có tổng 16 bị cắt ngay, không cần xét thêm số nào.",
+       "level": "Nâng cao",
+       "task": "Từ các số [3, 5, 7, 9] chọn một tập con có tổng đúng 15. Dùng cây quay lui chọn/không chọn từng số, cắt nhánh khi tổng đã vượt 15, và tìm mọi tập thỏa mãn."
+      },
+      {
+       "hint": "Kết quả đúng: 10 lời giải, thử 220 ô, đặt hậu 53 lần. Cột xung đột bị loại tại hàng của nó, toàn bộ cây con phía dưới không bao giờ được sinh ra.",
+       "level": "Chuyên sâu",
+       "task": "Sửa chương trình bài mẫu cho bàn cờ 5 × 5: đếm số lời giải, số ô đã thử và số lần đặt hậu, rồi giải thích vì sao cắt nhánh xung đột sớm làm cây tìm kiếm nhỏ hơn hẳn liệt kê 5^5 = 3 125 tổ hợp."
+      }
+     ],
+     "goal": "Tìm mọi lời giải bằng cách thử từng lựa chọn có hệ thống, cắt bỏ nhánh vi phạm điều kiện ngay khi phát hiện, và gỡ lựa chọn để khôi phục trạng thái khi gặp ngõ cụt.",
      "grades": [
       5
      ],
-     "status": "khung",
-     "goal": "Thử mọi khả năng một cách thông minh: khi nào nên quay lui sớm?",
-     "big": "Thử mọi khả năng một cách thông minh: khi nào nên quay lui sớm?",
-     "stage": 2
+     "links": [
+      "4.1",
+      "5.6",
+      "1.2"
+     ],
+     "misconception": {
+      "right": "Quay lui thử theo thứ tự cố định và ghi nhớ đã thử tới đâu: mỗi ngõ cụt chỉ loại bỏ lựa chọn vừa dẫn tới nó. Nhánh vi phạm điều kiện bị cắt ngay, nên máy không phải xét các hàng phía dưới của nhánh đó nữa.",
+      "wrong": "Quay lui là thử ngẫu nhiên, và gặp ngõ cụt nghĩa là bài toán không có lời giải."
+     },
+     "predict": {
+      "answer": 0,
+      "explain": "Ngõ cụt ở hàng 3 chỉ chứng tỏ lựa chọn hàng 2 cột 3 là sai, không phải cả bài toán vô nghiệm. Quay lui gỡ lựa chọn gần nhất, thử cột tiếp theo của hàng 2 và tiếp tục tìm.",
+      "options": [
+       "Gỡ hậu ở hàng 2, thử cột 4 cho hàng 2 rồi đi tiếp",
+       "Kết luận bài toán không có lời giải",
+       "Bỏ qua hàng 3, đặt hậu ở hàng 4 trước"
+      ],
+      "q": "Bàn cờ 4 × 4, đã đặt hậu ở hàng 1 cột 1 và hàng 2 cột 3. Hàng 3 mọi cột đều bị hai hậu trên ăn. Thuật toán quay lui làm gì tiếp theo?"
+     },
+     "sample": {
+      "formula": "Không có công thức đóng cho số lời giải; chi phí nằm ở cây tìm kiếm. Liệt kê mọi cách chọn cột cho 4 hàng có 4^4 = 256 tổ hợp, nhưng quay lui chỉ thử 60 ô và đặt hậu 16 lần vì cột xung đột bị loại ngay khi thử, không xét tiếp các hàng dưới của nhánh đó.",
+      "frames": [
+       {
+        "caption": "Bốn hàng, mỗi hàng đặt đúng một hậu. Thử cột từ trái sang phải ở từng hàng.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "· · · ·",
+         "· · · ·",
+         "· · · ·",
+         "· · · ·"
+        ],
+        "label": "Hình A — Bàn cờ trống",
+        "type": "chips"
+       },
+       {
+        "caption": "Hậu ở hàng 1 cột 1 và hàng 2 cột 3 khiến mọi ô hàng 3 đều bị ăn. Gỡ hậu hàng 2, thử cột 4.",
+        "hi": [
+         2
+        ],
+        "items": [
+         "♛ · · ·",
+         "· · ♛ ·",
+         "· · · ·",
+         "· · · ·"
+        ],
+        "label": "Hình B — Ngõ cụt đầu tiên",
+        "type": "chips"
+       },
+       {
+        "caption": "Sau nhiều lần lùi và thử lại, lời giải đầu tiên là cột [2, 4, 1, 3] theo từng hàng.",
+        "hi": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "items": [
+         "· ♛ · ·",
+         "· · · ♛",
+         "♛ · · ·",
+         "· · ♛ ·"
+        ],
+        "label": "Hình C — Lời giải đầu tiên",
+        "type": "chips"
+       },
+       {
+        "caption": "Tìm hết cây lựa chọn được đúng 2 lời giải, đối xứng gương của nhau. Tổng cộng thử 60 ô, đặt hậu 16 lần, gặp 4 ngõ cụt.",
+        "hi": [
+         2
+        ],
+        "items": [
+         "[2, 4, 1, 3]",
+         "[3, 1, 4, 2]",
+         "2 lời giải"
+        ],
+        "label": "Hình Z — Mọi lời giải",
+        "type": "chips"
+       }
+      ],
+      "input": "bàn cờ 4 × 4, đặt hậu lần lượt từ hàng 1 tới hàng 4, thử cột từ trái sang phải",
+      "output": "[2, 4, 1, 3]\n[3, 1, 4, 2]\nSố ô đã thử: 60\nSố lần đặt hậu: 16\nSố ngõ cụt: 4",
+      "problem": "Đặt 4 quân hậu lên bàn cờ 4 × 4, mỗi hàng một hậu, sao cho không hai hậu nào cùng cột hoặc cùng đường chéo. Tìm mọi lời giải bằng quay lui, in cột của hậu ở từng hàng cùng số ô đã thử, số lần đặt hậu và số ngõ cụt.",
+      "proof": "Mọi lời giải đều đặt ở mỗi hàng một cột không xung đột với các hàng trên, và thuật toán thử mọi cột như vậy ở từng hàng nên không bỏ sót lời giải nào. Ngược lại, một cột đã xung đột với hậu phía trên không thể thuộc bất kì lời giải nào, nên cắt nhánh đó là an toàn. Hai lời giải tìm được kiểm tra trực tiếp: [2, 4, 1, 3] và [3, 1, 4, 2] đều khác cột từng đôi và không cặp nào cách nhau đúng khoảng hàng trên đường chéo.",
+      "pseudo": "HÀM dat_hau(hang):\n    NẾU hang > 4 THÌ ghi lại lời giải; DỪNG\n    LẶP cot từ 1 tới 4:\n        NẾU cot không xung đột với các hậu đã đặt THÌ\n            đặt hậu ở (hang, cot)\n            dat_hau(hang + 1)\n            gỡ hậu ở (hang, cot)   ← quay lui",
+      "python": "N = 4\ncot = [-1] * N\no_da_thu = 0\nlan_dat = 0\nngo_cut = 0\n\ndef an_toan(hang, c):\n    for h in range(hang):\n        if cot[h] == c or abs(cot[h] - c) == hang - h:\n            return False\n    return True\n\ndef dat_hau(hang):\n    global o_da_thu, lan_dat, ngo_cut\n    if hang == N:\n        print([c + 1 for c in cot])\n        return\n    dat_duoc = False\n    for c in range(N):\n        o_da_thu += 1\n        if an_toan(hang, c):\n            dat_duoc = True\n            lan_dat += 1\n            cot[hang] = c\n            dat_hau(hang + 1)\n            cot[hang] = -1\n    if not dat_duoc:\n        ngo_cut += 1\n\ndat_hau(0)\nprint(f\"Số ô đã thử: {o_da_thu}\")\nprint(f\"Số lần đặt hậu: {lan_dat}\")\nprint(f\"Số ngõ cụt: {ngo_cut}\")",
+      "scratch": "Dùng danh sách [cot] gồm 4 phần tử, phần tử thứ h là cột của hậu ở hàng h (0 nghĩa là chưa đặt). Tạo khối [dat_hau] với đầu vào (hang): nếu <(hang) > (4)> thì thêm bản sao của [cot] vào danh sách lời giải; nếu không, lặp cột c từ 1 tới 4, kiểm tra xung đột bằng vòng lặp qua các hàng trên, nếu an toàn thì đặt phần tử (hang) của [cot] thành (c), gọi dat_hau với (hang + 1), rồi đặt phần tử (hang) trở lại (0) để quay lui.",
+      "table": {
+       "head": [
+        "Chỉ số",
+        "Giá trị",
+        "Ý nghĩa"
+       ],
+       "rows": [
+        [
+         "Ô đã thử",
+         "60",
+         "Mỗi lần xét một cột ở một hàng, kể cả cột bị loại vì xung đột"
+        ],
+        [
+         "Lần đặt hậu",
+         "16",
+         "Cột không xung đột được đặt thử rồi gỡ ra khi quay lui"
+        ],
+        [
+         "Ngõ cụt",
+         "4",
+         "Hàng mà mọi cột đều bị các hậu phía trên ăn"
+        ],
+        [
+         "Lời giải",
+         "2",
+         "[2, 4, 1, 3] và [3, 1, 4, 2]"
+        ],
+        [
+         "Tổ hợp liệt kê mù",
+         "256",
+         "4^4 cách chọn cột nếu không cắt nhánh xung đột"
+        ]
+       ]
+      },
+      "variant": "Bàn cờ 5 × 5 có 10 lời giải, quay lui thử 220 ô và đặt hậu 53 lần. Bàn cờ 8 × 8 có 92 lời giải — vẫn tìm hết được bằng máy, trong khi liệt kê mù 8^8 = 16 777 216 tổ hợp rồi kiểm tra từng tổ hợp thì chậm hơn nhiều."
+     },
+     "scenario": "Xếp các quân hậu trên bàn cờ sao cho không hậu nào ăn được hậu nào, hoặc tìm đường ra mê cung: em thử một lựa chọn, đi tiếp; gặp ngõ cụt thì lùi lại ngã rẽ gần nhất và thử lựa chọn khác. Quay lui là cách máy tính thử mọi khả năng mà không bỏ sót và không thử lại vô ích.",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bài bảng A dạng tìm mọi cấu hình thỏa điều kiện (chọn số, xếp hàng, chia nhóm) giải bằng thử có hệ thống và cắt nhánh sai sớm."
+      },
+      {
+       "bang": "M1",
+       "why": "Đếm số cấu hình, loại trừ trường hợp xung đột và chứng minh không bỏ sót lời giải là tư duy tổ hợp của bảng M1."
+      },
+      {
+       "bang": "D1",
+       "why": "Nhân vật Scratch đi mê cung thử một lối, gặp tường thì quay lại ngã rẽ và thử lối khác — đúng cơ chế quay lui trong trò chơi."
+      }
+     ],
+     "title": "Quay lui — thử, gặp ngõ cụt thì lùi lại đổi lựa chọn",
+     "model": "backtracking",
+     "status": "sau"
     },
     {
      "code": "4.6",
-     "title": "Memo — ghi nhớ kết quả",
+     "exercises": [
+      {
+       "hint": "Sổ cuối cùng: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144 — 13 giá trị, 11 phép cộng mới.",
+       "level": "Dễ",
+       "task": "Điền sổ ghi nhớ từ F(0) tới F(12) bằng tay, đánh dấu mỗi giá trị được tính mới đúng một lần."
+      },
+      {
+       "hint": "Dùng từ điển so = {0: 0, 1: 1} và biến đếm tăng ở đầu hàm, kể cả khi tra sổ.",
+       "level": "Trung bình",
+       "task": "Viết chương trình fib_memo đếm lời gọi cho n = 25 và kiểm chứng kết quả 75 025 với 49 lời gọi như bảng bài mẫu."
+      },
+      {
+       "hint": "Lời gọi tra sổ vẫn là một lời gọi: fib_memo(5) gọi fib_memo(4) và fib_memo(3) đã có trong sổ. Tổng cộng 9 = 2 × 5 − 1 lời gọi.",
+       "level": "Nâng cao",
+       "task": "Vì sao số lời gọi có ghi nhớ là 2n − 1 chứ không phải n + 1, dù chỉ có n + 1 giá trị khác nhau? Lần theo fib_memo(5) và đếm từng lời gọi."
+      },
+      {
+       "hint": "Cả hai đều O(n) phép cộng; vòng lặp chỉ giữ 2 số, sổ giữ n + 1 số nhưng trả lời được mọi F(k) đã tính. Ghi nhớ gây hại khi kết quả lưu không bao giờ dùng lại hoặc dữ liệu thay đổi làm sổ cũ sai.",
+       "level": "Chuyên sâu",
+       "task": "So sánh memoization (đệ quy từ trên xuống kèm sổ) với vòng lặp giữ hai số gần nhất (từ dưới lên): thời gian, bộ nhớ và trường hợp nào mỗi cách thắng. Nêu một tình huống ghi nhớ gây hại."
+      }
+     ],
+     "goal": "Dùng sổ ghi nhớ (cache) để mỗi bài toán con chỉ tính một lần, đếm số lời gọi trước và sau khi ghi nhớ, và hiểu đánh đổi bộ nhớ lấy thời gian.",
      "grades": [
       5
      ],
-     "status": "khung",
-     "goal": "Ghi lại đáp án đã tính giúp thuật toán nhanh lên bao nhiêu lần?",
-     "big": "Ghi lại đáp án đã tính giúp thuật toán nhanh lên bao nhiêu lần?",
-     "stage": 2
+     "links": [
+      "4.3",
+      "3.3",
+      "6.5",
+      "7.6"
+     ],
+     "misconception": {
+      "right": "Công thức giữ nguyên, kết quả giữ nguyên; chỉ khác là mỗi F(k) tính đúng một lần rồi lưu lại. Sổ chứa 21 giá trị cho F(20), đổi bộ nhớ đó lấy việc giảm từ 21 891 lời gọi xuống 39 lời gọi. Lưu những thứ không bao giờ dùng lại chỉ tốn bộ nhớ.",
+      "wrong": "Ghi nhớ làm thay đổi công thức Fibonacci, và lưu càng nhiều càng nhanh vô hạn."
+     },
+     "predict": {
+      "answer": 0,
+      "explain": "F(20) = F(19) + F(18) và cả hai số đã nằm trong sổ, nên chỉ cần một phép cộng mới. Mọi giá trị nhỏ hơn đã tính xong từ trước và không tính lại.",
+      "options": [
+       "1 phép cộng: 2 584 + 4 181",
+       "18 phép cộng, tính lại từ F(2)",
+       "Không cần phép cộng nào"
+      ],
+      "q": "Sổ ghi nhớ đã có F(18) = 2 584 và F(19) = 4 181. Tính F(20) cần thêm bao nhiêu phép cộng mới?"
+     },
+     "sample": {
+      "formula": "Có ghi nhớ, mỗi F(k) với k = 2..20 tính đúng một lần: 19 phép cộng mới, sổ chứa 21 giá trị F(0)..F(20). Số lời gọi kể cả lần tra sổ là 2n − 1 = 39 với n = 20, so với 21 891 lời gọi của đệ quy ngây thơ.",
+      "frames": [
+       {
+        "caption": "Đệ quy thường tính lại các bài toán con ở mọi nhánh: 21 891 lời gọi cho một kết quả duy nhất.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "F(20) cần F(19) + F(18)",
+         "chưa giá trị nào được lưu"
+        ],
+        "label": "Hình A — Chưa có sổ",
+        "type": "chips"
+       },
+       {
+        "caption": "Mỗi giá trị tính xong được ghi vào sổ. Cần lại F(10) thì tra sổ, không tính lại cây lời gọi của nó.",
+        "hi": [
+         5
+        ],
+        "items": [
+         "F(0) = 0",
+         "F(1) = 1",
+         "F(2) = 1",
+         "F(3) = 2",
+         "...",
+         "F(10) = 55"
+        ],
+        "label": "Hình B — Sổ đầy dần",
+        "type": "chips"
+       },
+       {
+        "caption": "Khi sổ đã có F(18) và F(19), F(20) chỉ cần một phép cộng mới: 2 584 + 4 181 = 6 765.",
+        "hi": [
+         2
+        ],
+        "items": [
+         "F(18) = 2 584",
+         "F(19) = 4 181",
+         "F(20) = 6 765"
+        ],
+        "label": "Hình C — Hai số cuối trong sổ",
+        "type": "chips"
+       },
+       {
+        "caption": "Cùng một kết quả 6 765, nhưng số lời gọi giảm từ 21 891 xuống 39 nhờ lưu 21 giá trị trong sổ.",
+        "hi": [
+         1
+        ],
+        "items": [
+         "Đệ quy thường: 21 891 lời gọi",
+         "Có ghi nhớ: 39 lời gọi",
+         "F(20) = 6 765"
+        ],
+        "label": "Hình Z — So sánh chi phí",
+        "type": "chips"
+       }
+      ],
+      "input": "n = 20, F(0) = 0, F(1) = 1",
+      "output": "F(20) = 6765\nĐệ quy thường: 21891 lời gọi\nCó ghi nhớ: 39 lời gọi",
+      "problem": "Tính F(20) của dãy Fibonacci theo hai cách: đệ quy ngây thơ như nút 4.3 và đệ quy có sổ ghi nhớ. In kết quả cùng số lời gọi của mỗi cách.",
+      "proof": "Khi fib_memo(k) được gọi lần đầu, nó tính F(k) từ hai giá trị nhỏ hơn rồi ghi vào sổ trước khi trả về; mọi lần gọi sau chỉ tra sổ nên giá trị trả về vẫn đúng theo định nghĩa Fibonacci. Các giá trị F(2) tới F(20) mỗi giá trị tính đúng một lần, tức 19 phép cộng. Số lời gọi: mỗi lần tính mới F(k) với k ≥ 3 gọi F(k − 1) (tính mới hoặc đang tính) và F(k − 2) (đã có trong sổ), cộng dồn cho 2n − 1 = 39 lời gọi ở n = 20, trong khi đệ quy ngây thơ cần 2 × F(21) − 1 = 21 891 lời gọi.",
+      "pseudo": "so ← {0: 0, 1: 1}\nHÀM fib_memo(n):\n    NẾU n có trong so THÌ TRẢ VỀ so[n]\n    so[n] ← fib_memo(n − 1) + fib_memo(n − 2)\n    TRẢ VỀ so[n]\nIN fib_memo(20)",
+      "python": "loi_goi_thuong = 0\n\ndef fib_thuong(n):\n    global loi_goi_thuong\n    loi_goi_thuong += 1\n    if n < 2:\n        return n\n    return fib_thuong(n - 1) + fib_thuong(n - 2)\n\nso = {0: 0, 1: 1}\nloi_goi_memo = 0\n\ndef fib_memo(n):\n    global loi_goi_memo\n    loi_goi_memo += 1\n    if n in so:\n        return so[n]\n    so[n] = fib_memo(n - 1) + fib_memo(n - 2)\n    return so[n]\n\nket_qua = fib_thuong(20)\nprint(f\"F(20) = {ket_qua}\")\nprint(f\"Đệ quy thường: {loi_goi_thuong} lời gọi\")\nfib_memo(20)\nprint(f\"Có ghi nhớ: {loi_goi_memo} lời gọi\")",
+      "scratch": "Dùng danh sách [so] làm sổ ghi nhớ: khởi tạo [so] gồm (0), (1) rồi 19 phần tử (−1) nghĩa là chưa tính (phần tử thứ k + 1 giữ F(k) vì danh sách Scratch đánh số từ 1). Khối [fib_memo] với đầu vào (n): nếu phần tử (n + 1) của [so] khác (−1) thì đặt [ket_qua] thành phần tử đó; nếu không, gọi fib_memo với (n − 1) lưu vào biến tạm, gọi fib_memo với (n − 2), cộng hai kết quả, ghi vào phần tử (n + 1) của [so] rồi đặt [ket_qua] thành tổng.",
+      "table": {
+       "head": [
+        "n",
+        "F(n)",
+        "Đệ quy thường: lời gọi",
+        "Có ghi nhớ: lời gọi"
+       ],
+       "rows": [
+        [
+         "10",
+         "55",
+         "177",
+         "19"
+        ],
+        [
+         "15",
+         "610",
+         "1 973",
+         "29"
+        ],
+        [
+         "20",
+         "6 765",
+         "21 891",
+         "39"
+        ],
+        [
+         "25",
+         "75 025",
+         "242 785",
+         "49"
+        ]
+       ]
+      },
+      "variant": "F(30) = 832 040: đệ quy thường cần 2 692 537 lời gọi, có ghi nhớ chỉ cần 59 lời gọi và sổ 31 giá trị. Cùng ý tưởng áp cho đếm cách leo cầu thang và nhiều bài quy hoạch động ở nút 6.5: bài toán con lặp lại thì ghi nhớ, bài toán con không bao giờ lặp lại thì sổ chỉ tốn bộ nhớ."
+     },
+     "scenario": "Tính Fibonacci bằng đệ quy ngây thơ giống như mỗi lần cần một kết quả cũ lại tính lại từ đầu. Nếu ghi mọi kết quả đã tính vào một cuốn sổ, lần sau chỉ việc tra sổ. Đổi một ít bộ nhớ để tiết kiệm rất nhiều thời gian — đó là memoization.",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Lưu kết quả đã tính vào danh sách để tra lại thay vì tính lại là kĩ thuật tăng tốc trực tiếp cho bài dãy số và đếm cách của bảng A."
+      }
+     ],
+     "title": "Ghi nhớ kết quả (Memoization) — tính một lần, dùng lại nhiều lần",
+     "model": "memoization",
+     "status": "sau"
     }
    ]
   },
@@ -3552,7 +4531,7 @@ window.ALG_DATA = {
    "tag": "Bản đồ của mọi kết nối",
    "color": "#d97706",
    "desc": "Đỉnh, cạnh, lan sóng BFS, đi sâu DFS, Dijkstra, A* và mê cung: tìm đường trong thế giới đầy ngã rẽ.",
-   "status": "khung",
+   "status": "sau",
    "nodes": [
     {
      "code": "5.1",
@@ -3562,10 +4541,609 @@ window.ALG_DATA = {
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Bản đồ, mạng bạn bè, sơ đồ trường học có điểm chung gì?",
-     "big": "Bản đồ, mạng bạn bè, sơ đồ trường học có điểm chung gì?",
-     "stage": 2
+     "goal": "Đọc một bản đồ thành đồ thị: đỉnh là nơi chốn, cạnh là đường nối, bậc của đỉnh là số đường chạm vào nó; kiểm tra một đường đi có hợp lệ hay không.",
+     "scenario": "Sơ đồ trường học, bản đồ đường phố, mạng bạn bè trong lớp — tất cả đều gồm những điểm được nối với nhau bằng các đường. Máy tính không nhìn thấy hình vẽ: nó chỉ giữ danh sách đỉnh và danh sách cạnh. Nắm được hai danh sách đó là nắm được toàn bộ bản đồ.",
+     "predict": {
+      "q": "Bản đồ trường có 8 địa điểm và 10 con đường nối. Cộng bậc của cả 8 địa điểm (mỗi địa điểm đếm số đường chạm vào nó) sẽ được bao nhiêu?",
+      "options": [
+       "10, bằng số con đường",
+       "20, gấp đôi số con đường",
+       "8, bằng số địa điểm"
+      ],
+      "answer": 1,
+      "explain": "Mỗi con đường có hai đầu nên đóng góp 1 vào bậc của địa điểm ở đầu này và 1 vào bậc của địa điểm ở đầu kia. 10 cạnh đóng góp 10 × 2 = 20 vào tổng bậc."
+     },
+     "misconception": {
+      "wrong": "Đồ thị là hình vẽ: hai bản đồ vẽ khác nhau thì là hai đồ thị khác nhau, và cạnh dài hơn trên giấy nghĩa là đường đi xa hơn.",
+      "right": "Đồ thị chỉ gồm đỉnh và cạnh nối chúng. Dời vị trí các đỉnh trên giấy mà không đổi cạnh thì vẫn là một đồ thị. Độ dài vẽ trên giấy không có ý nghĩa trừ khi cạnh được ghi trọng số (nút 5.4)."
+     },
+     "links": [
+      "5.2",
+      "5.3",
+      "7.5"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Đọc danh sách cạnh, đếm bậc, kiểm tra đường đi là dạng bài đồ thị cơ bản bằng Python: danh sách kề là một từ điển các danh sách."
+      },
+      {
+       "bang": "M1",
+       "why": "Tổng bậc bằng hai lần số cạnh là một chứng minh đếm hai cách kinh điển; hệ quả: số đỉnh bậc lẻ luôn là số chẵn."
+      },
+      {
+       "bang": "D1",
+       "why": "Vẽ bản đồ trường trong Scratch: mỗi địa điểm là một nhân vật, đường nối là nét vẽ, nhân vật chỉ được đi dọc theo cạnh."
+      }
+     ],
+     "sample": {
+      "problem": "Bản đồ trường gồm 8 địa điểm A–H nối nhau bởi 10 con đường hai chiều (danh sách kề ở dữ liệu vào). Đếm số đỉnh, số cạnh, bậc của từng địa điểm; liệt kê các địa điểm kề với Thư viện E; kiểm tra đường A → B → D → G có đi được không và dài mấy cạnh.",
+      "input": "A: B, C · B: A, D, E · C: A, E, F · D: B, H, G · E: B, C, G · F: C, G · G: D, E, F · H: D",
+      "output": "Số đỉnh: 8\nSố cạnh: 10\nBậc: A=2, B=3, C=3, D=3, E=3, F=2, G=3, H=1\nKề với E: B, C, G\nĐường đi A → B → D → G: 3 cạnh",
+      "frames": [
+       {
+        "label": "Hình A — Tám địa điểm, mười con đường",
+        "type": "graph",
+        "items": [
+         "A Cổng",
+         "B Lớp học",
+         "C Sân",
+         "D Phòng Tin",
+         "E Thư viện",
+         "F Căng tin",
+         "G Nhà thi đấu",
+         "H Thiết bị"
+        ],
+        "hi": [
+         0,
+         7
+        ],
+        "caption": "Đỉnh là địa điểm, cạnh là con đường hai chiều. H (Phòng thiết bị) chỉ có một đường vào duy nhất qua D — đỉnh bậc 1 gọi là lá.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Cổng trường",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Dãy lớp học",
+          "x": 190,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 190,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Phòng Tin học",
+          "x": 335,
+          "y": 55
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 335,
+          "y": 170
+         },
+         {
+          "id": "F",
+          "name": "Căng tin",
+          "x": 335,
+          "y": 285
+         },
+         {
+          "id": "G",
+          "name": "Nhà thi đấu",
+          "x": 495,
+          "y": 170
+         },
+         {
+          "id": "H",
+          "name": "Phòng thiết bị",
+          "x": 475,
+          "y": 55
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ],
+         [
+          "B",
+          "D"
+         ],
+         [
+          "B",
+          "E"
+         ],
+         [
+          "C",
+          "E"
+         ],
+         [
+          "C",
+          "F"
+         ],
+         [
+          "D",
+          "H"
+         ],
+         [
+          "D",
+          "G"
+         ],
+         [
+          "E",
+          "G"
+         ],
+         [
+          "F",
+          "G"
+         ]
+        ]
+       },
+       {
+        "label": "Hình B — Hàng xóm của Thư viện E",
+        "type": "graph",
+        "items": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F",
+         "G",
+         "H"
+        ],
+        "hi": [
+         1,
+         2,
+         4,
+         6
+        ],
+        "caption": "E kề với B, C và G: ba cạnh chạm vào E nên bậc của E là 3. Danh sách kề của một đỉnh chính là danh sách hàng xóm của nó.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Cổng trường",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Dãy lớp học",
+          "x": 190,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 190,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Phòng Tin học",
+          "x": 335,
+          "y": 55
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 335,
+          "y": 170
+         },
+         {
+          "id": "F",
+          "name": "Căng tin",
+          "x": 335,
+          "y": 285
+         },
+         {
+          "id": "G",
+          "name": "Nhà thi đấu",
+          "x": 495,
+          "y": 170
+         },
+         {
+          "id": "H",
+          "name": "Phòng thiết bị",
+          "x": 475,
+          "y": 55
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ],
+         [
+          "B",
+          "D"
+         ],
+         [
+          "B",
+          "E"
+         ],
+         [
+          "C",
+          "E"
+         ],
+         [
+          "C",
+          "F"
+         ],
+         [
+          "D",
+          "H"
+         ],
+         [
+          "D",
+          "G"
+         ],
+         [
+          "E",
+          "G"
+         ],
+         [
+          "F",
+          "G"
+         ]
+        ]
+       },
+       {
+        "label": "Hình C — Bậc của từng đỉnh",
+        "type": "graph",
+        "items": [
+         "A·2",
+         "B·3",
+         "C·3",
+         "D·3",
+         "E·3",
+         "F·2",
+         "G·3",
+         "H·1"
+        ],
+        "hi": [
+         1,
+         2,
+         3,
+         4,
+         6
+        ],
+        "caption": "Năm đỉnh bậc 3 là các ngã ba của trường. Cộng mọi bậc: 2+3+3+3+3+2+3+1 = 20 = 2 × 10 cạnh.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Cổng trường",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Dãy lớp học",
+          "x": 190,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 190,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Phòng Tin học",
+          "x": 335,
+          "y": 55
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 335,
+          "y": 170
+         },
+         {
+          "id": "F",
+          "name": "Căng tin",
+          "x": 335,
+          "y": 285
+         },
+         {
+          "id": "G",
+          "name": "Nhà thi đấu",
+          "x": 495,
+          "y": 170
+         },
+         {
+          "id": "H",
+          "name": "Phòng thiết bị",
+          "x": 475,
+          "y": 55
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ],
+         [
+          "B",
+          "D"
+         ],
+         [
+          "B",
+          "E"
+         ],
+         [
+          "C",
+          "E"
+         ],
+         [
+          "C",
+          "F"
+         ],
+         [
+          "D",
+          "H"
+         ],
+         [
+          "D",
+          "G"
+         ],
+         [
+          "E",
+          "G"
+         ],
+         [
+          "F",
+          "G"
+         ]
+        ]
+       },
+       {
+        "label": "Hình Z — Đường đi A → B → D → G",
+        "type": "graph",
+        "items": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F",
+         "G",
+         "H"
+        ],
+        "hi": [
+         0,
+         1,
+         3,
+         6
+        ],
+        "caption": "Ba cặp liên tiếp A–B, B–D, D–G đều là cạnh thật nên đường đi hợp lệ, dài 3 cạnh. Đường đi là dãy đỉnh mà hai đỉnh liên tiếp luôn kề nhau.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Cổng trường",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Dãy lớp học",
+          "x": 190,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 190,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Phòng Tin học",
+          "x": 335,
+          "y": 55
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 335,
+          "y": 170
+         },
+         {
+          "id": "F",
+          "name": "Căng tin",
+          "x": 335,
+          "y": 285
+         },
+         {
+          "id": "G",
+          "name": "Nhà thi đấu",
+          "x": 495,
+          "y": 170
+         },
+         {
+          "id": "H",
+          "name": "Phòng thiết bị",
+          "x": 475,
+          "y": 55
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ],
+         [
+          "B",
+          "D"
+         ],
+         [
+          "B",
+          "E"
+         ],
+         [
+          "C",
+          "E"
+         ],
+         [
+          "C",
+          "F"
+         ],
+         [
+          "D",
+          "H"
+         ],
+         [
+          "D",
+          "G"
+         ],
+         [
+          "E",
+          "G"
+         ],
+         [
+          "F",
+          "G"
+         ]
+        ],
+        "done": [
+         0,
+         1,
+         3,
+         6
+        ],
+        "path": [
+         "A",
+         "B",
+         "D",
+         "G"
+        ]
+       }
+      ],
+      "formula": "Tổng bậc của mọi đỉnh = 2 × số cạnh. Ở bài mẫu: 20 = 2 × 10. Hệ quả: biết tổng bậc thì suy ra số cạnh, và tổng bậc không bao giờ là số lẻ.",
+      "proof": "Đếm các đầu cạnh theo hai cách. Cách một: mỗi cạnh có đúng hai đầu nên tổng số đầu cạnh là 2 × 10 = 20. Cách hai: tại mỗi đỉnh, số đầu cạnh chạm vào đúng bằng bậc của đỉnh, nên tổng số đầu cạnh cũng bằng tổng bậc 2+3+3+3+3+2+3+1 = 20. Hai cách đếm cùng một thứ nên bằng nhau — đó là toàn bộ chứng minh. Vì tổng bậc là số chẵn mà các đỉnh bậc chẵn đóng góp phần chẵn, số đỉnh bậc lẻ phải là số chẵn: trong bài mẫu các đỉnh bậc lẻ là B, C, D, E, G, H — đúng 6 đỉnh.",
+      "table": {
+       "head": [
+        "Đỉnh",
+        "Địa điểm",
+        "Kề với",
+        "Bậc"
+       ],
+       "rows": [
+        [
+         "A",
+         "Cổng trường",
+         "B, C",
+         2
+        ],
+        [
+         "B",
+         "Dãy lớp học",
+         "A, D, E",
+         3
+        ],
+        [
+         "C",
+         "Sân trường",
+         "A, E, F",
+         3
+        ],
+        [
+         "D",
+         "Phòng Tin học",
+         "B, H, G",
+         3
+        ],
+        [
+         "E",
+         "Thư viện",
+         "B, C, G",
+         3
+        ],
+        [
+         "F",
+         "Căng tin",
+         "C, G",
+         2
+        ],
+        [
+         "G",
+         "Nhà thi đấu",
+         "D, E, F",
+         3
+        ],
+        [
+         "H",
+         "Phòng thiết bị",
+         "D",
+         1
+        ],
+        [
+         "Tổng",
+         "8 đỉnh",
+         "10 cạnh",
+         "20 = 2 × 10"
+        ]
+       ]
+      },
+      "pseudo": "ĐỌC danh sách kề ke[đỉnh] cho mọi đỉnh\ntong_bac ← 0\nVỚI mỗi đỉnh v:\n    bậc[v] ← số phần tử của ke[v]\n    tong_bac ← tong_bac + bậc[v]\nso_canh ← tong_bac / 2\nIN số đỉnh, so_canh, bậc từng đỉnh\nIN ke[E]\nKIỂM TRA đường A → B → D → G:\n    mỗi cặp liên tiếp phải nằm trong danh sách kề của nhau",
+      "scratch": "// Mỗi địa điểm là một nhân vật; danh sách [ke v] chứa các cặp \"A-B\", \"A-C\", ...\nkhi bấm cờ xanh\nđặt [so_canh v] thành ((độ dài của [ke v]) )\nnói (kết hợp [Số cạnh: ] (so_canh)) trong (2) giây\n// Đếm bậc của E: duyệt danh sách cạnh, cạnh nào chứa E thì tăng biến đếm\nđặt [bac_E v] thành (0)\nđặt [i v] thành (1)\nlặp lại (độ dài của [ke v]) lần\n    nếu <(mục (i) của [ke v]) chứa [E]?> thì\n        thay đổi [bac_E v] một lượng (1)\n    thay đổi [i v] một lượng (1)\nnói (kết hợp [Bậc của E: ] (bac_E)) trong (2) giây",
+      "python": "ke = {\n    \"A\": [\"B\", \"C\"],\n    \"B\": [\"A\", \"D\", \"E\"],\n    \"C\": [\"A\", \"E\", \"F\"],\n    \"D\": [\"B\", \"H\", \"G\"],\n    \"E\": [\"B\", \"C\", \"G\"],\n    \"F\": [\"C\", \"G\"],\n    \"G\": [\"D\", \"E\", \"F\"],\n    \"H\": [\"D\"],\n}\n\ntong_bac = 0\nbac = []\nfor dinh in ke:\n    bac.append(dinh + \"=\" + str(len(ke[dinh])))\n    tong_bac = tong_bac + len(ke[dinh])\n\nduong_di = [\"A\", \"B\", \"D\", \"G\"]\nhop_le = True\nfor i in range(len(duong_di) - 1):\n    if duong_di[i + 1] not in ke[duong_di[i]]:\n        hop_le = False\n\nprint(\"Số đỉnh:\", len(ke))\nprint(\"Số cạnh:\", tong_bac // 2)\nprint(\"Bậc:\", \", \".join(bac))\nprint(\"Kề với E:\", \", \".join(ke[\"E\"]))\nprint(\"Đường đi\", \" → \".join(duong_di) + \":\", len(duong_di) - 1, \"cạnh\")",
+      "variant": "Trường mở thêm một con đường nối thẳng Căng tin F với Phòng thiết bị H. Chỉ hai bậc thay đổi: F từ 2 lên 3, H từ 1 lên 2; số cạnh thành 11 và tổng bậc thành 22 — vẫn đúng công thức. H không còn là lá, và từ H tới G nay có đường H → F → G chỉ 2 cạnh thay vì H → D → G cũng 2 cạnh: thêm cạnh không bao giờ làm đường ngắn nhất dài ra."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Trên bản đồ bài mẫu, địa điểm nào chỉ có đúng một con đường vào? Từ Căng tin F có thể đi thẳng tới những đâu?",
+       "hint": "Đỉnh bậc 1 là H (Phòng thiết bị). F kề với C và G."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Thêm cạnh F–H vào bản đồ bài mẫu. Tính lại bậc của F và H, số cạnh và tổng bậc. Đường đi ngắn nhất từ H tới A nay dài mấy cạnh, đi qua đâu?",
+       "hint": "F bậc 3, H bậc 2, 11 cạnh, tổng bậc 22. H → F → C → A dài 3 cạnh, ngắn hơn H → D → B → A cũng 3 cạnh — hai đường cùng ngắn nhất."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "Một bạn khẳng định vẽ được đồ thị 5 đỉnh mà mỗi đỉnh đều có bậc 3. Chứng minh bạn sai mà không cần thử vẽ.",
+       "hint": "Tổng bậc sẽ là 5 × 3 = 15, số lẻ, nhưng tổng bậc luôn bằng 2 × số cạnh nên phải chẵn."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Chứng minh trong mọi đồ thị, số đỉnh có bậc lẻ luôn là số chẵn. Sau đó xét đồ thị có hướng (đường một chiều): công thức tổng bậc đổi thành gì?",
+       "hint": "Tổng bậc chẵn, phần đóng góp của các đỉnh bậc chẵn là chẵn, nên phần của các đỉnh bậc lẻ phải chẵn — mà tổng của k số lẻ chẵn khi và chỉ khi k chẵn. Có hướng: tổng bậc ra = tổng bậc vào = số cạnh, vì mỗi cạnh đóng góp 1 bậc ra và 1 bậc vào."
+      }
+     ],
+     "model": "graphBasics",
+     "status": "sau"
     },
     {
      "code": "5.2",
@@ -3574,10 +5152,616 @@ window.ALG_DATA = {
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Sóng lan từng lớp tìm đường ngắn nhất trong mê cung thế nào?",
-     "big": "Sóng lan từng lớp tìm đường ngắn nhất trong mê cung thế nào?",
-     "stage": 2
+     "goal": "Dùng hàng đợi để lan sóng theo từng lớp khoảng cách từ điểm xuất phát, tìm đường đi ít cạnh nhất và chứng minh vì sao sóng chạm đích lần đầu là đường ngắn nhất.",
+     "scenario": "Thả một viên đá xuống ao: sóng lan thành vòng tròn, mọi điểm cách tâm 1 bước bị chạm trước, rồi mới tới các điểm cách 2 bước. BFS (Breadth-First Search — tìm kiếm theo chiều rộng) làm đúng như vậy trên đồ thị: thăm hết lớp gần rồi mới tới lớp xa, nhờ một hàng đợi ai đến trước phục vụ trước.",
+     "predict": {
+      "q": "Từ Cổng A, sóng BFS lan trên bản đồ trường (nút 5.1). Nhà thi đấu G bị sóng chạm tới ở lớp khoảng cách nào, và đường đi ngắn nhất từ A tới G dài mấy cạnh?",
+      "options": [
+       "Lớp 2, đường dài 2 cạnh",
+       "Lớp 3, đường dài 3 cạnh",
+       "Lớp 4, đường dài 4 cạnh"
+      ],
+      "answer": 1,
+      "explain": "Lớp 1 là B, C (kề A). Lớp 2 là D, E, F. G kề với D, E, F nên thuộc lớp 3: đường A → B → D → G dài 3 cạnh, và không có đường nào ngắn hơn vì G không kề A cũng không kề B hay C."
+     },
+     "misconception": {
+      "wrong": "BFS tìm đường ngắn nhất theo độ dài thật của con đường, kể cả khi các con đường dài ngắn khác nhau.",
+      "right": "BFS chỉ đếm số cạnh: nó tối ưu số cạnh, ngầm giả định mọi cạnh dài bằng nhau. Khi cạnh có độ dài khác nhau phải dùng Dijkstra (nút 5.4) — đường ít cạnh nhất có thể là đường tốn thời gian nhất."
+     },
+     "links": [
+      "5.3",
+      "5.6",
+      "7.3"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "BFS trên lưới và đồ thị là dạng bài đường ngắn nhất kinh điển của Bảng A: hàng đợi, mảng khoảng cách, truy vết đường đi bằng đỉnh cha."
+      },
+      {
+       "bang": "M1",
+       "why": "Chứng minh tính tối ưu của BFS bằng lập luận lớp khoảng cách rèn tư duy bất biến và quy nạp."
+      },
+      {
+       "bang": "D1",
+       "why": "Nhân vật Scratch tìm đường trong mê cung bằng sóng lan: tô màu từng lớp ô để thấy sóng chạm đích."
+      }
+     ],
+     "sample": {
+      "problem": "Trên bản đồ trường 8 địa điểm, 10 con đường của nút 5.1, chạy BFS từ Cổng A (xét hàng xóm theo đúng thứ tự trong danh sách kề). Ghi thứ tự thăm, khoảng cách (số cạnh) từ A tới mọi địa điểm, và đường đi ngắn nhất từ A tới Nhà thi đấu G.",
+      "input": "A: B, C · B: A, D, E · C: A, E, F · D: B, H, G · E: B, C, G · F: C, G · G: D, E, F · H: D; xuất phát A, đích G",
+      "output": "Thứ tự thăm: A, B, C, D, E, F, H, G\nKhoảng cách từ A: A=0, B=1, C=1, D=2, E=2, F=2, G=3, H=3\nĐường ngắn nhất A → G: A → B → D → G (3 cạnh)\nSố lần xét cạnh kề: 20",
+      "frames": [
+       {
+        "label": "Hình A — Viên đá rơi tại Cổng A",
+        "type": "graph",
+        "items": [
+         "A·0",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F",
+         "G",
+         "H"
+        ],
+        "hi": [
+         0
+        ],
+        "caption": "Hàng đợi ban đầu chỉ có A với khoảng cách 0. A được đánh dấu đã thăm ngay khi vào hàng đợi để không ai xếp hàng hai lần.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Cổng trường",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Dãy lớp học",
+          "x": 190,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 190,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Phòng Tin học",
+          "x": 335,
+          "y": 55
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 335,
+          "y": 170
+         },
+         {
+          "id": "F",
+          "name": "Căng tin",
+          "x": 335,
+          "y": 285
+         },
+         {
+          "id": "G",
+          "name": "Nhà thi đấu",
+          "x": 495,
+          "y": 170
+         },
+         {
+          "id": "H",
+          "name": "Phòng thiết bị",
+          "x": 475,
+          "y": 55
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ],
+         [
+          "B",
+          "D"
+         ],
+         [
+          "B",
+          "E"
+         ],
+         [
+          "C",
+          "E"
+         ],
+         [
+          "C",
+          "F"
+         ],
+         [
+          "D",
+          "H"
+         ],
+         [
+          "D",
+          "G"
+         ],
+         [
+          "E",
+          "G"
+         ],
+         [
+          "F",
+          "G"
+         ]
+        ],
+        "done": []
+       },
+       {
+        "label": "Hình B — Lớp 1 và lớp 2 hiện ra",
+        "type": "graph",
+        "items": [
+         "A·0",
+         "B·1",
+         "C·1",
+         "D·2",
+         "E·2",
+         "F·2",
+         "G",
+         "H"
+        ],
+        "hi": [
+         3,
+         4,
+         5
+        ],
+        "caption": "Lấy A ra khỏi hàng đợi, B và C vào hàng với khoảng cách 1. Lấy B rồi C ra, D, E, F vào hàng với khoảng cách 2. Hàng đợi lúc này: D, E, F.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Cổng trường",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Dãy lớp học",
+          "x": 190,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 190,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Phòng Tin học",
+          "x": 335,
+          "y": 55
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 335,
+          "y": 170
+         },
+         {
+          "id": "F",
+          "name": "Căng tin",
+          "x": 335,
+          "y": 285
+         },
+         {
+          "id": "G",
+          "name": "Nhà thi đấu",
+          "x": 495,
+          "y": 170
+         },
+         {
+          "id": "H",
+          "name": "Phòng thiết bị",
+          "x": 475,
+          "y": 55
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ],
+         [
+          "B",
+          "D"
+         ],
+         [
+          "B",
+          "E"
+         ],
+         [
+          "C",
+          "E"
+         ],
+         [
+          "C",
+          "F"
+         ],
+         [
+          "D",
+          "H"
+         ],
+         [
+          "D",
+          "G"
+         ],
+         [
+          "E",
+          "G"
+         ],
+         [
+          "F",
+          "G"
+         ]
+        ],
+        "done": [
+         0,
+         1,
+         2
+        ]
+       },
+       {
+        "label": "Hình C — Lớp 3: H và G bị chạm tới",
+        "type": "graph",
+        "items": [
+         "A·0",
+         "B·1",
+         "C·1",
+         "D·2",
+         "E·2",
+         "F·2",
+         "G·3",
+         "H·3"
+        ],
+        "hi": [
+         4,
+         5,
+         6,
+         7
+        ],
+        "caption": "Lấy D ra: hàng xóm H và G chưa thăm nên vào hàng với khoảng cách 3, cha của cả hai là D. Mọi đỉnh đã có khoảng cách; hàng đợi còn E, F, H, G.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Cổng trường",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Dãy lớp học",
+          "x": 190,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 190,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Phòng Tin học",
+          "x": 335,
+          "y": 55
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 335,
+          "y": 170
+         },
+         {
+          "id": "F",
+          "name": "Căng tin",
+          "x": 335,
+          "y": 285
+         },
+         {
+          "id": "G",
+          "name": "Nhà thi đấu",
+          "x": 495,
+          "y": 170
+         },
+         {
+          "id": "H",
+          "name": "Phòng thiết bị",
+          "x": 475,
+          "y": 55
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ],
+         [
+          "B",
+          "D"
+         ],
+         [
+          "B",
+          "E"
+         ],
+         [
+          "C",
+          "E"
+         ],
+         [
+          "C",
+          "F"
+         ],
+         [
+          "D",
+          "H"
+         ],
+         [
+          "D",
+          "G"
+         ],
+         [
+          "E",
+          "G"
+         ],
+         [
+          "F",
+          "G"
+         ]
+        ],
+        "done": [
+         0,
+         1,
+         2,
+         3
+        ]
+       },
+       {
+        "label": "Hình Z — Sóng phủ kín, đường A → B → D → G",
+        "type": "graph",
+        "items": [
+         "A·0",
+         "B·1",
+         "C·1",
+         "D·2",
+         "E·2",
+         "F·2",
+         "G·3",
+         "H·3"
+        ],
+        "hi": [
+         0,
+         1,
+         3,
+         6
+        ],
+        "caption": "Truy vết đỉnh cha từ G: G ← D ← B ← A, đảo ngược được đường ngắn nhất 3 cạnh. Thứ tự thăm A, B, C, D, E, F, H, G đúng theo lớp khoảng cách tăng dần.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Cổng trường",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Dãy lớp học",
+          "x": 190,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 190,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Phòng Tin học",
+          "x": 335,
+          "y": 55
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 335,
+          "y": 170
+         },
+         {
+          "id": "F",
+          "name": "Căng tin",
+          "x": 335,
+          "y": 285
+         },
+         {
+          "id": "G",
+          "name": "Nhà thi đấu",
+          "x": 495,
+          "y": 170
+         },
+         {
+          "id": "H",
+          "name": "Phòng thiết bị",
+          "x": 475,
+          "y": 55
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ],
+         [
+          "B",
+          "D"
+         ],
+         [
+          "B",
+          "E"
+         ],
+         [
+          "C",
+          "E"
+         ],
+         [
+          "C",
+          "F"
+         ],
+         [
+          "D",
+          "H"
+         ],
+         [
+          "D",
+          "G"
+         ],
+         [
+          "E",
+          "G"
+         ],
+         [
+          "F",
+          "G"
+         ]
+        ],
+        "done": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "path": [
+         "A",
+         "B",
+         "D",
+         "G"
+        ]
+       }
+      ],
+      "formula": "Khoảng cách BFS thỏa mãn: dist[v] = dist[cha của v] + 1, và các đỉnh rời hàng đợi theo thứ tự khoảng cách không giảm. Chi phí: mỗi đỉnh vào hàng đợi đúng một lần, mỗi cạnh được xét từ hai đầu, nên tổng công việc tỉ lệ với V + E — viết là O(V + E). Bài mẫu xét 20 lần cạnh kề = 2 × 10 cạnh.",
+      "proof": "Bất biến: hàng đợi luôn chứa các đỉnh có khoảng cách bằng k hoặc k + 1, với mọi đỉnh khoảng cách k đứng trước mọi đỉnh khoảng cách k + 1 — vì đỉnh mới phát hiện từ một đỉnh khoảng cách k nhận khoảng cách k + 1 và xếp vào cuối hàng. Do đó đỉnh rời hàng đợi theo khoảng cách tăng dần, và lần đầu một đỉnh được phát hiện cũng là qua đường ngắn nhất: mọi đường khác tới nó phải đi qua một đỉnh có khoảng cách ít nhất bằng cha của nó, nên không thể ngắn hơn. Áp vào G: G được phát hiện từ D (khoảng cách 2) nên dist[G] = 3 là tối ưu; quả thật G không kề đỉnh nào ở lớp 0 hay lớp 1 nên không có đường 1 hay 2 cạnh.",
+      "table": {
+       "head": [
+        "Bước",
+        "Lấy ra khỏi hàng đợi",
+        "Đỉnh mới vào hàng",
+        "Hàng đợi sau bước"
+       ],
+       "rows": [
+        [
+         1,
+         "A (dist 0)",
+         "B (1), C (1)",
+         "B, C"
+        ],
+        [
+         2,
+         "B (dist 1)",
+         "D (2), E (2)",
+         "C, D, E"
+        ],
+        [
+         3,
+         "C (dist 1)",
+         "F (2) — E đã thăm",
+         "D, E, F"
+        ],
+        [
+         4,
+         "D (dist 2)",
+         "H (3), G (3)",
+         "E, F, H, G"
+        ],
+        [
+         5,
+         "E (dist 2)",
+         "không có — B, C, G đã thăm",
+         "F, H, G"
+        ],
+        [
+         6,
+         "F (dist 2)",
+         "không có — C, G đã thăm",
+         "H, G"
+        ],
+        [
+         7,
+         "H (dist 3)",
+         "không có — D đã thăm",
+         "G"
+        ],
+        [
+         8,
+         "G (dist 3)",
+         "không có — D, E, F đã thăm",
+         "rỗng"
+        ]
+       ]
+      },
+      "pseudo": "hàng_đợi ← [A]; dist[A] ← 0; cha[A] ← trống; đánh dấu A đã thăm\nTRONG KHI hàng_đợi không rỗng:\n    u ← lấy đỉnh đầu hàng_đợi ra\n    VỚI mỗi hàng xóm v của u (theo thứ tự danh sách kề):\n        NẾU v chưa thăm:\n            đánh dấu v đã thăm\n            dist[v] ← dist[u] + 1; cha[v] ← u\n            thêm v vào cuối hàng_đợi\nTRUY VẾT từ G theo cha về A rồi đảo ngược để được đường đi",
+      "scratch": "// Danh sách [hang_doi v] làm hàng đợi, [da_tham v] ghi đỉnh đã thăm\nkhi bấm cờ xanh\nxóa tất cả khỏi [hang_doi v]\nthêm [A] vào [hang_doi v]\nthêm [A] vào [da_tham v]\nlặp lại cho đến khi <(độ dài của [hang_doi v]) = (0)>\n    đặt [u v] thành (mục (1) của [hang_doi v])\n    xóa (1) khỏi [hang_doi v]\n    nói (kết hợp [Thăm ] (u)) trong (1) giây\n    // duyệt các hàng xóm của u trong danh sách kề đã nhập sẵn:\n    // hàng xóm nào chưa có trong [da_tham v] thì thêm vào cả hai danh sách",
+      "python": "ke = {\n    \"A\": [\"B\", \"C\"],\n    \"B\": [\"A\", \"D\", \"E\"],\n    \"C\": [\"A\", \"E\", \"F\"],\n    \"D\": [\"B\", \"H\", \"G\"],\n    \"E\": [\"B\", \"C\", \"G\"],\n    \"F\": [\"C\", \"G\"],\n    \"G\": [\"D\", \"E\", \"F\"],\n    \"H\": [\"D\"],\n}\n\nhang_doi = [\"A\"]\ndist = {\"A\": 0}\ncha = {\"A\": None}\nthu_tu_tham = []\nso_lan_xet = 0\n\nwhile hang_doi:\n    u = hang_doi.pop(0)\n    thu_tu_tham.append(u)\n    for v in ke[u]:\n        so_lan_xet = so_lan_xet + 1\n        if v not in dist:\n            dist[v] = dist[u] + 1\n            cha[v] = u\n            hang_doi.append(v)\n\nduong_di = []\ndinh = \"G\"\nwhile dinh is not None:\n    duong_di.append(dinh)\n    dinh = cha[dinh]\nduong_di.reverse()\n\nprint(\"Thứ tự thăm:\", \", \".join(thu_tu_tham))\nprint(\"Khoảng cách từ A:\", \", \".join(d + \"=\" + str(dist[d]) for d in ke))\nprint(\"Đường ngắn nhất A → G:\", \" → \".join(duong_di), \"(\" + str(dist[\"G\"]) + \" cạnh)\")\nprint(\"Số lần xét cạnh kề:\", so_lan_xet)",
+      "variant": "Đổi điểm xuất phát sang Sân trường C, giữ nguyên bản đồ và thứ tự danh sách kề: thứ tự thăm thành C, A, E, F, B, G, D, H và khoảng cách tới H là 4 (C → A → B → D → H). Cùng một thuật toán, chỉ đổi viên đá rơi ở đâu. Nếu một cạnh bị đóng (ví dụ D–G sửa chữa), BFS tự tìm đường vòng A → C → F → G vẫn 3 cạnh."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Chạy tay BFS từ Cổng A trên bản đồ bài mẫu nhưng chỉ ghi các lớp khoảng cách: lớp 0, lớp 1, lớp 2, lớp 3 gồm những đỉnh nào?",
+       "hint": "Lớp 0: A. Lớp 1: B, C. Lớp 2: D, E, F. Lớp 3: G, H."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Chạy BFS từ Sân trường C (thứ tự hàng xóm như danh sách kề bài mẫu). Ghi thứ tự thăm, khoảng cách tới mọi đỉnh và đường ngắn nhất từ C tới Phòng thiết bị H.",
+       "hint": "Thứ tự thăm C, A, E, F, B, G, D, H; khoảng cách C=0, A=1, E=1, F=1, B=2, G=2, D=3, H=4; đường C → A → B → D → H."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "Một bạn thay hàng đợi bằng ngăn xếp (lấy đỉnh mới vào nhất ra trước) nhưng vẫn gọi là BFS. Chạy thử từ A trên bản đồ bài mẫu: thứ tự thăm đổi thế nào và vì sao tính chất lớp khoảng cách bị phá vỡ?",
+       "hint": "Ngăn xếp cho thứ tự đi sâu kiểu DFS (nút 5.3): đỉnh xa có thể bị thăm trước đỉnh gần, nên lần đầu chạm đích không còn bảo đảm ngắn nhất."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Chứng minh BFS chạy trong thời gian O(V + E) với danh sách kề, và chỉ ra một đồ thị có trọng số mà đường ít cạnh nhất không phải đường rẻ nhất (dùng bản đồ ở nút 5.4).",
+       "hint": "Mỗi đỉnh vào/ra hàng đợi một lần (V), mỗi cạnh xét từ hai đầu (2E). Ở nút 5.4, A → C → E → F chỉ 3 cạnh nhưng tốn 10 phút, trong khi A → B → D → E → F có 4 cạnh mà chỉ 9 phút."
+      }
+     ],
+     "model": "bfsWave",
+     "status": "sau"
     },
     {
      "code": "5.3",
@@ -3586,10 +5770,623 @@ window.ALG_DATA = {
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Đi sâu một đường tới cùng rồi quay lại khác lan sóng ở đâu?",
-     "big": "Đi sâu một đường tới cùng rồi quay lại khác lan sóng ở đâu?",
-     "stage": 2
+     "goal": "Đi sâu theo một đường tới cùng, quay lui khi gặp ngõ cụt, dùng ngăn xếp đệ quy để nhớ đường về; phân biệt rõ DFS với BFS và vì sao DFS không bảo đảm đường ngắn nhất.",
+     "scenario": "Khám phá một tòa nhà lạ: em chọn một hành lang và đi tới cùng, gặp phòng cụt thì quay lại ngã rẽ gần nhất chưa thử hết. Đó là DFS (Depth-First Search — tìm kiếm theo chiều sâu). Bộ nhớ của em về các ngã rẽ đã qua chính là ngăn xếp: ngã rẽ gần nhất được nhớ trên cùng.",
+     "predict": {
+      "q": "Từ Cổng A, DFS đi sâu trên bản đồ trường (hàng xóm xét theo thứ tự danh sách kề) để tìm Căng tin F. Đường đi mà DFS tìm thấy dài mấy cạnh?",
+      "options": [
+       "2 cạnh, như đường ngắn nhất A → C → F",
+       "3 cạnh",
+       "6 cạnh, vòng qua cả Nhà thi đấu và Thư viện"
+      ],
+      "answer": 2,
+      "explain": "DFS lao theo A → B → D, ghé ngõ cụt H rồi quay lui, đi tiếp D → G → E → C → F. Khi chạm F, ngăn xếp chứa A, B, D, G, E, C, F — đường dài 6 cạnh, trong khi BFS ở nút 5.2 biết đường A → C → F chỉ 2 cạnh. DFS tìm thấy đường, nhưng không hứa đường ngắn nhất."
+     },
+     "misconception": {
+      "wrong": "DFS và BFS chỉ khác nhau ở thứ tự thăm, còn đường đi tìm thấy thì tốt như nhau.",
+      "right": "BFS lan theo lớp nên đường đầu tiên chạm đích là ngắn nhất theo số cạnh. DFS đi sâu nên đường tìm thấy phụ thuộc vào lựa chọn rẽ nhánh và có thể dài hơn nhiều — bài mẫu dài 6 cạnh so với tối ưu 2 cạnh."
+     },
+     "links": [
+      "5.2",
+      "4.5",
+      "4.1"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "DFS đệ quy trên lưới/đồ thị là công cụ đếm vùng liên thông, tô màu bản đồ, kiểm tra tới được đích trong đề Bảng A."
+      },
+      {
+       "bang": "M1",
+       "why": "Lập luận ngăn xếp và quay lui rèn tư duy chứng minh DFS thăm đúng mọi đỉnh tới được, mỗi đỉnh một lần."
+      },
+      {
+       "bang": "D1",
+       "why": "Nhân vật Scratch khám phá mê cung bằng quy tắc đi sâu và quay lui, vẽ lại đường đã đi bằng bút vẽ."
+      }
+     ],
+     "sample": {
+      "problem": "Trên bản đồ trường của nút 5.1, chạy DFS đệ quy từ Cổng A để tìm Căng tin F, xét hàng xóm theo đúng thứ tự danh sách kề và dừng ngay khi chạm F. Ghi thứ tự thăm, các lần quay lui, và đường đi nằm trong ngăn xếp lúc tìm thấy F. So sánh với đường ngắn nhất.",
+      "input": "A: B, C · B: A, D, E · C: A, E, F · D: B, H, G · E: B, C, G · F: C, G · G: D, E, F · H: D; xuất phát A, đích F",
+      "output": "Thứ tự thăm: A, B, D, H, G, E, C, F\nSố lần quay lui: 1 (từ H về D)\nĐường DFS tìm thấy: A → B → D → G → E → C → F (6 cạnh)\nĐường ngắn nhất (BFS): A → C → F (2 cạnh)",
+      "frames": [
+       {
+        "label": "Hình A — Xuất phát ở Cổng A",
+        "type": "graph",
+        "items": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F",
+         "G",
+         "H"
+        ],
+        "hi": [
+         0
+        ],
+        "caption": "Ngăn xếp đệ quy ban đầu chứa A. DFS chọn hàng xóm đầu tiên chưa thăm của A là B và đi sâu ngay, không nhìn sang C.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Cổng trường",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Dãy lớp học",
+          "x": 190,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 190,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Phòng Tin học",
+          "x": 335,
+          "y": 55
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 335,
+          "y": 170
+         },
+         {
+          "id": "F",
+          "name": "Căng tin",
+          "x": 335,
+          "y": 285
+         },
+         {
+          "id": "G",
+          "name": "Nhà thi đấu",
+          "x": 495,
+          "y": 170
+         },
+         {
+          "id": "H",
+          "name": "Phòng thiết bị",
+          "x": 475,
+          "y": 55
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ],
+         [
+          "B",
+          "D"
+         ],
+         [
+          "B",
+          "E"
+         ],
+         [
+          "C",
+          "E"
+         ],
+         [
+          "C",
+          "F"
+         ],
+         [
+          "D",
+          "H"
+         ],
+         [
+          "D",
+          "G"
+         ],
+         [
+          "E",
+          "G"
+         ],
+         [
+          "F",
+          "G"
+         ]
+        ],
+        "done": []
+       },
+       {
+        "label": "Hình B — Lao sâu A → B → D → H, gặp ngõ cụt",
+        "type": "graph",
+        "items": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F",
+         "G",
+         "H"
+        ],
+        "hi": [
+         7
+        ],
+        "caption": "Từ B đi D, từ D hàng xóm đầu tiên chưa thăm là H. H chỉ kề D đã thăm: ngõ cụt. Ngăn xếp lúc này: A, B, D, H.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Cổng trường",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Dãy lớp học",
+          "x": 190,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 190,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Phòng Tin học",
+          "x": 335,
+          "y": 55
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 335,
+          "y": 170
+         },
+         {
+          "id": "F",
+          "name": "Căng tin",
+          "x": 335,
+          "y": 285
+         },
+         {
+          "id": "G",
+          "name": "Nhà thi đấu",
+          "x": 495,
+          "y": 170
+         },
+         {
+          "id": "H",
+          "name": "Phòng thiết bị",
+          "x": 475,
+          "y": 55
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ],
+         [
+          "B",
+          "D"
+         ],
+         [
+          "B",
+          "E"
+         ],
+         [
+          "C",
+          "E"
+         ],
+         [
+          "C",
+          "F"
+         ],
+         [
+          "D",
+          "H"
+         ],
+         [
+          "D",
+          "G"
+         ],
+         [
+          "E",
+          "G"
+         ],
+         [
+          "F",
+          "G"
+         ]
+        ],
+        "done": [
+         0,
+         1,
+         3,
+         7
+        ],
+        "path": [
+         "A",
+         "B",
+         "D",
+         "H"
+        ]
+       },
+       {
+        "label": "Hình C — Quay lui về D, rẽ sang G rồi E",
+        "type": "graph",
+        "items": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F",
+         "G",
+         "H"
+        ],
+        "hi": [
+         4
+        ],
+        "caption": "H bị lấy khỏi ngăn xếp (quay lui duy nhất của bài). D còn hàng xóm G chưa thăm nên đi tiếp G → E. Ngăn xếp: A, B, D, G, E.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Cổng trường",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Dãy lớp học",
+          "x": 190,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 190,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Phòng Tin học",
+          "x": 335,
+          "y": 55
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 335,
+          "y": 170
+         },
+         {
+          "id": "F",
+          "name": "Căng tin",
+          "x": 335,
+          "y": 285
+         },
+         {
+          "id": "G",
+          "name": "Nhà thi đấu",
+          "x": 495,
+          "y": 170
+         },
+         {
+          "id": "H",
+          "name": "Phòng thiết bị",
+          "x": 475,
+          "y": 55
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ],
+         [
+          "B",
+          "D"
+         ],
+         [
+          "B",
+          "E"
+         ],
+         [
+          "C",
+          "E"
+         ],
+         [
+          "C",
+          "F"
+         ],
+         [
+          "D",
+          "H"
+         ],
+         [
+          "D",
+          "G"
+         ],
+         [
+          "E",
+          "G"
+         ],
+         [
+          "F",
+          "G"
+         ]
+        ],
+        "done": [
+         0,
+         1,
+         3,
+         4,
+         6,
+         7
+        ],
+        "path": [
+         "A",
+         "B",
+         "D",
+         "G",
+         "E"
+        ]
+       },
+       {
+        "label": "Hình Z — Chạm F sau 6 cạnh",
+        "type": "graph",
+        "items": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F",
+         "G",
+         "H"
+        ],
+        "hi": [
+         5
+        ],
+        "caption": "E dẫn tới C, C dẫn tới F: đích. Ngăn xếp A, B, D, G, E, C, F chính là đường đi DFS tìm thấy, dài 6 cạnh — dài gấp ba đường ngắn nhất A → C → F của BFS.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Cổng trường",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Dãy lớp học",
+          "x": 190,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 190,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Phòng Tin học",
+          "x": 335,
+          "y": 55
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 335,
+          "y": 170
+         },
+         {
+          "id": "F",
+          "name": "Căng tin",
+          "x": 335,
+          "y": 285
+         },
+         {
+          "id": "G",
+          "name": "Nhà thi đấu",
+          "x": 495,
+          "y": 170
+         },
+         {
+          "id": "H",
+          "name": "Phòng thiết bị",
+          "x": 475,
+          "y": 55
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ],
+         [
+          "B",
+          "D"
+         ],
+         [
+          "B",
+          "E"
+         ],
+         [
+          "C",
+          "E"
+         ],
+         [
+          "C",
+          "F"
+         ],
+         [
+          "D",
+          "H"
+         ],
+         [
+          "D",
+          "G"
+         ],
+         [
+          "E",
+          "G"
+         ],
+         [
+          "F",
+          "G"
+         ]
+        ],
+        "done": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "path": [
+         "A",
+         "B",
+         "D",
+         "G",
+         "E",
+         "C",
+         "F"
+        ]
+       }
+      ],
+      "formula": "Ngăn xếp đệ quy luôn chứa đúng đường đi từ điểm xuất phát tới đỉnh hiện tại. Mỗi đỉnh được thăm một lần, mỗi cạnh xét tối đa hai lần nên chi phí là O(V + E) như BFS — khác nhau ở bộ nhớ chờ: hàng đợi (BFS) giữ cả một lớp, ngăn xếp (DFS) giữ một đường đi.",
+      "proof": "Vì đỉnh được đánh dấu đã thăm ngay khi bước vào, không đỉnh nào bị thăm hai lần; vì DFS chỉ dừng rẽ nhánh khi mọi hàng xóm đã thăm, mọi đỉnh tới được từ A đều cuối cùng được thăm — nếu còn đỉnh chưa thăm mà tới được, xét đỉnh chưa thăm đầu tiên trên một đường đi từ A tới nó, đỉnh trước nó đã thăm nên DFS đã phải rẽ sang nó. Nhưng tính tối ưu thì không có: bài mẫu là phản ví dụ sống, DFS chạm F qua đường 6 cạnh trong khi tồn tại đường 2 cạnh. Thứ tự rẽ nhánh quyết định đường tìm thấy, không phải độ ngắn của đường.",
+      "table": {
+       "head": [
+        "Sự kiện",
+        "Ngăn xếp sau sự kiện",
+        "Đã thăm"
+       ],
+       "rows": [
+        [
+         "Thăm A",
+         "A",
+         "A"
+        ],
+        [
+         "Đi sâu A → B",
+         "A, B",
+         "A, B"
+        ],
+        [
+         "Đi sâu B → D",
+         "A, B, D",
+         "A, B, D"
+        ],
+        [
+         "Đi sâu D → H (ngõ cụt)",
+         "A, B, D, H",
+         "A, B, D, H"
+        ],
+        [
+         "Quay lui H → D",
+         "A, B, D",
+         "A, B, D, H"
+        ],
+        [
+         "Đi sâu D → G",
+         "A, B, D, G",
+         "A, B, D, H, G"
+        ],
+        [
+         "Đi sâu G → E",
+         "A, B, D, G, E",
+         "A, B, D, H, G, E"
+        ],
+        [
+         "Đi sâu E → C",
+         "A, B, D, G, E, C",
+         "A, B, D, H, G, E, C"
+        ],
+        [
+         "Đi sâu C → F: tìm thấy đích",
+         "A, B, D, G, E, C, F",
+         "cả 8 đỉnh"
+        ]
+       ]
+      },
+      "pseudo": "HÀM dfs(u):\n    đánh dấu u đã thăm; thêm u vào ngăn xếp; ghi thứ tự thăm\n    NẾU u là đích: DỪNG, ngăn xếp là đường đi\n    VỚI mỗi hàng xóm v của u (theo thứ tự danh sách kề):\n        NẾU v chưa thăm: dfs(v)\n    lấy u khỏi ngăn xếp   // quay lui\nGỌI dfs(A)",
+      "scratch": "// Scratch không có đệ quy trực tiếp cho nhân vật; mô phỏng ngăn xếp bằng danh sách\nkhi bấm cờ xanh\nxóa tất cả khỏi [ngan_xep v]\nxóa tất cả khỏi [da_tham v]\nthêm [A] vào [ngan_xep v]\nthêm [A] vào [da_tham v]\nlặp lại cho đến khi <<(độ dài của [ngan_xep v]) = (0)> hoặc <(mục cuối của [ngan_xep v]) = [F]>>\n    đặt [u v] thành (mục cuối của [ngan_xep v])\n    // tìm hàng xóm đầu tiên của u chưa có trong [da_tham v]:\n    // có thì thêm hàng xóm đó vào cả hai danh sách (đi sâu),\n    // không có thì xóa mục cuối của [ngan_xep v] (quay lui)",
+      "python": "ke = {\n    \"A\": [\"B\", \"C\"],\n    \"B\": [\"A\", \"D\", \"E\"],\n    \"C\": [\"A\", \"E\", \"F\"],\n    \"D\": [\"B\", \"H\", \"G\"],\n    \"E\": [\"B\", \"C\", \"G\"],\n    \"F\": [\"C\", \"G\"],\n    \"G\": [\"D\", \"E\", \"F\"],\n    \"H\": [\"D\"],\n}\n\nthu_tu_tham = []\nngan_xep = []\nso_lan_quay_lui = 0\ntim_thay = False\n\ndef dfs(u):\n    global so_lan_quay_lui, tim_thay\n    thu_tu_tham.append(u)\n    ngan_xep.append(u)\n    if u == \"F\":\n        tim_thay = True\n        return\n    for v in ke[u]:\n        if v not in thu_tu_tham:\n            dfs(v)\n            if tim_thay:\n                return\n    ngan_xep.pop()\n    so_lan_quay_lui = so_lan_quay_lui + 1\n\ndfs(\"A\")\n\nprint(\"Thứ tự thăm:\", \", \".join(thu_tu_tham))\nprint(\"Số lần quay lui:\", so_lan_quay_lui, \"(từ H về D)\")\nprint(\"Đường DFS tìm thấy:\", \" → \".join(ngan_xep), \"(\" + str(len(ngan_xep) - 1) + \" cạnh)\")\nprint(\"Đường ngắn nhất (BFS): A → C → F (2 cạnh)\")",
+      "variant": "Đổi đích thành Nhà thi đấu G: DFS vẫn ghé ngõ cụt H, quay lui một lần, rồi chạm G với ngăn xếp A, B, D, G — lần này đường DFS dài 3 cạnh, trùng đường ngắn nhất của BFS. DFS đôi khi may mắn tối ưu, nhưng không bao giờ hứa trước. Đổi thứ tự hàng xóm của A thành C trước B thì DFS tìm F qua A → C → E → B → D → H, quay lui, rồi D → G → F: vẫn vòng vèo."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Trên bản đồ bài mẫu, DFS từ A chọn hàng xóm đầu tiên chưa thăm. Ba đỉnh đầu tiên được thăm là những đỉnh nào, và đỉnh nào là ngõ cụt đầu tiên?",
+       "hint": "A, B, D rồi H; H là ngõ cụt vì chỉ kề D đã thăm."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Chạy DFS từ Sân trường C, thăm toàn bộ đồ thị (không dừng ở đích nào), hàng xóm theo thứ tự danh sách kề. Ghi thứ tự thăm.",
+       "hint": "C, A, B, D, H, G, E, F — từ C đi A trước vì A đứng đầu danh sách kề của C."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "Một bạn đánh dấu đỉnh đã thăm khi lấy ra khỏi ngăn xếp thay vì khi bước vào. Chỉ ra một tình huống trên bản đồ bài mẫu khiến một đỉnh bị xếp vào ngăn xếp hai lần, và cách sửa.",
+       "hint": "E kề cả B và C: nếu chưa đánh dấu khi vào, E có thể được thêm từ B rồi lại từ C. Đánh dấu ngay khi bước vào (khi thêm vào ngăn xếp) để mỗi đỉnh vào đúng một lần."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Thiết kế một đồ thị mà đường DFS tìm thấy dài gấp ít nhất 5 lần đường ngắn nhất, và chứng minh DFS vẫn thăm mọi đỉnh tới được trong thời gian O(V + E).",
+       "hint": "Một chuỗi dài từ A vòng qua nhiều đỉnh rồi mới tới đích, cộng một cạnh tắt A–đích mà DFS xét sau cùng. Chứng minh: mỗi đỉnh thăm một lần, mỗi cạnh xét tối đa hai lần; đỉnh tới được mà chưa thăm sẽ mâu thuẫn với việc đỉnh trước nó trên đường đi đã được xét hết hàng xóm."
+      }
+     ],
+     "model": "dfsDeep",
+     "status": "sau"
     },
     {
      "code": "5.4",
@@ -3597,10 +6394,520 @@ window.ALG_DATA = {
      "grades": [
       5
      ],
-     "status": "khung",
-     "goal": "Khi mỗi con đường có độ dài khác nhau, tìm đường ngắn nhất ra sao?",
-     "big": "Khi mỗi con đường có độ dài khác nhau, tìm đường ngắn nhất ra sao?",
-     "stage": 2
+     "goal": "Tìm đường tốn ít thời gian nhất khi mỗi con đường có độ dài khác nhau: luôn chốt đỉnh có khoảng cách tạm nhỏ nhất, nới lỏng các cạnh kề, và hiểu vì sao trọng số âm phá vỡ thuật toán.",
+     "scenario": "Ứng dụng chỉ đường không đếm số ngã rẽ: nó cộng số phút của từng đoạn đường. Đường qua ít ngã rẽ nhất chưa chắc nhanh nhất. Thuật toán Dijkstra (đọc là đai-xtra) giữ cho mỗi nơi một con số: thời gian nhanh nhất đã biết từ nhà tới đó, và lần lượt chốt con số nhỏ nhất còn chưa chắc chắn thành chắc chắn.",
+     "predict": {
+      "q": "Từ Nhà A tới Sân bóng F: đường A → C → E → F qua 3 đoạn tốn 5 + 2 + 3 = 10 phút; đường A → B → D → E → F qua 4 đoạn tốn 2 + 3 + 1 + 3 = 9 phút. BFS đếm cạnh sẽ chọn đường nào, và đường nào thật sự nhanh hơn?",
+      "options": [
+       "BFS chọn đường 4 đoạn, và đó cũng là đường nhanh hơn",
+       "BFS chọn đường 3 đoạn, nhưng đường 4 đoạn mới nhanh hơn",
+       "Hai đường nhanh bằng nhau"
+      ],
+      "answer": 1,
+      "explain": "BFS chỉ đếm cạnh nên chọn đường 3 đoạn (10 phút). Cộng phút thật thì đường 4 đoạn chỉ 9 phút. Khi cạnh có trọng số khác nhau, đếm cạnh là đếm sai thứ cần tối ưu — đó là lúc cần Dijkstra."
+     },
+     "misconception": {
+      "wrong": "Dijkstra là BFS cộng thêm trọng số, và nó đúng với mọi loại trọng số, kể cả đường đi cho điểm thưởng (trọng số âm).",
+      "right": "Dijkstra chốt đỉnh có khoảng cách tạm nhỏ nhất và không bao giờ sửa lại. Việc chốt chỉ an toàn khi mọi trọng số không âm: một cạnh âm phía sau có thể làm đường qua đỉnh đã chốt rẻ hơn sau khi đã chốt, và thuật toán không quay lại sửa."
+     },
+     "links": [
+      "5.2",
+      "5.5",
+      "8.4"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Dijkstra trên đồ thị và lưới có chi phí là dạng bài tối ưu đường đi nâng cao của Bảng A: khoảng cách tạm, đỉnh đã chốt, truy vết cha."
+      },
+      {
+       "bang": "M1",
+       "why": "Bất biến chốt đỉnh của Dijkstra là một chứng minh tham lam mẫu mực: lựa chọn nhỏ nhất hiện tại là tối ưu toàn cục khi trọng số không âm."
+      }
+     ],
+     "sample": {
+      "problem": "Bản đồ 6 địa điểm A–F, mỗi con đường ghi số phút đi bộ hai chiều: A–B 2, A–C 5, B–D 3, C–E 2, D–E 1, D–F 6, E–F 3. Dùng Dijkstra từ Nhà A, tìm thời gian nhanh nhất tới Sân bóng F và đường đi đạt thời gian đó. Khi hai đỉnh cùng khoảng cách tạm, chốt đỉnh đứng trước theo thứ tự chữ cái.",
+      "input": "A: B(2), C(5) · B: A(2), D(3) · C: A(5), E(2) · D: B(3), E(1), F(6) · E: C(2), D(1), F(3) · F: D(6), E(3); xuất phát A, đích F",
+      "output": "Thứ tự chốt đỉnh: A, B, C, D, E, F\nKhoảng cách từ A: A=0, B=2, C=5, D=5, E=6, F=9\nĐường nhanh nhất A → F: A → B → D → E → F (9 phút)\nSố lần xét cạnh kề: 12 · Số lần cập nhật khoảng cách: 7",
+      "frames": [
+       {
+        "label": "Hình A — Chỉ biết chắc khoảng cách tại Nhà A",
+        "type": "graph",
+        "items": [
+         "A·0",
+         "B·∞",
+         "C·∞",
+         "D·∞",
+         "E·∞",
+         "F·∞"
+        ],
+        "hi": [
+         0
+        ],
+        "caption": "Khoảng cách tạm của A là 0, mọi nơi khác là vô cực (chưa biết đường). Chốt A, nới lỏng hai cạnh kề: B nhận 2, C nhận 5.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Nhà",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Chợ",
+          "x": 200,
+          "y": 60
+         },
+         {
+          "id": "C",
+          "name": "Công viên",
+          "x": 200,
+          "y": 280
+         },
+         {
+          "id": "D",
+          "name": "Trường học",
+          "x": 360,
+          "y": 60
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 360,
+          "y": 280
+         },
+         {
+          "id": "F",
+          "name": "Sân bóng",
+          "x": 515,
+          "y": 170
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B",
+          2
+         ],
+         [
+          "A",
+          "C",
+          5
+         ],
+         [
+          "B",
+          "D",
+          3
+         ],
+         [
+          "C",
+          "E",
+          2
+         ],
+         [
+          "D",
+          "E",
+          1
+         ],
+         [
+          "D",
+          "F",
+          6
+         ],
+         [
+          "E",
+          "F",
+          3
+         ]
+        ],
+        "done": []
+       },
+       {
+        "label": "Hình B — Chốt B (2 phút), D xuất hiện với 5",
+        "type": "graph",
+        "items": [
+         "A·0",
+         "B·2",
+         "C·5",
+         "D·5",
+         "E·∞",
+         "F·∞"
+        ],
+        "hi": [
+         2,
+         3
+        ],
+        "caption": "Đỉnh chưa chốt có khoảng cách tạm nhỏ nhất là B (2) nên B được chốt vĩnh viễn. Qua B, D nhận 2 + 3 = 5. C và D cùng bằng 5: chốt C trước theo thứ tự chữ cái.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Nhà",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Chợ",
+          "x": 200,
+          "y": 60
+         },
+         {
+          "id": "C",
+          "name": "Công viên",
+          "x": 200,
+          "y": 280
+         },
+         {
+          "id": "D",
+          "name": "Trường học",
+          "x": 360,
+          "y": 60
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 360,
+          "y": 280
+         },
+         {
+          "id": "F",
+          "name": "Sân bóng",
+          "x": 515,
+          "y": 170
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B",
+          2
+         ],
+         [
+          "A",
+          "C",
+          5
+         ],
+         [
+          "B",
+          "D",
+          3
+         ],
+         [
+          "C",
+          "E",
+          2
+         ],
+         [
+          "D",
+          "E",
+          1
+         ],
+         [
+          "D",
+          "F",
+          6
+         ],
+         [
+          "E",
+          "F",
+          3
+         ]
+        ],
+        "done": [
+         0,
+         1
+        ]
+       },
+       {
+        "label": "Hình C — E được cải thiện từ 7 xuống 6 qua D",
+        "type": "graph",
+        "items": [
+         "A·0",
+         "B·2",
+         "C·5",
+         "D·5",
+         "E·6",
+         "F·11"
+        ],
+        "hi": [
+         4,
+         5
+        ],
+        "caption": "Chốt C cho E khoảng cách tạm 5 + 2 = 7. Chốt D (5) nới lỏng D–E: 5 + 1 = 6 nhỏ hơn 7 nên E cập nhật thành 6, cha của E đổi từ C sang D; F nhận tạm 5 + 6 = 11.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Nhà",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Chợ",
+          "x": 200,
+          "y": 60
+         },
+         {
+          "id": "C",
+          "name": "Công viên",
+          "x": 200,
+          "y": 280
+         },
+         {
+          "id": "D",
+          "name": "Trường học",
+          "x": 360,
+          "y": 60
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 360,
+          "y": 280
+         },
+         {
+          "id": "F",
+          "name": "Sân bóng",
+          "x": 515,
+          "y": 170
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B",
+          2
+         ],
+         [
+          "A",
+          "C",
+          5
+         ],
+         [
+          "B",
+          "D",
+          3
+         ],
+         [
+          "C",
+          "E",
+          2
+         ],
+         [
+          "D",
+          "E",
+          1
+         ],
+         [
+          "D",
+          "F",
+          6
+         ],
+         [
+          "E",
+          "F",
+          3
+         ]
+        ],
+        "done": [
+         0,
+         1,
+         2,
+         3
+        ]
+       },
+       {
+        "label": "Hình Z — Chốt E rồi F: 9 phút qua B, D, E",
+        "type": "graph",
+        "items": [
+         "A·0",
+         "B·2",
+         "C·5",
+         "D·5",
+         "E·6",
+         "F·9"
+        ],
+        "hi": [
+         0,
+         1,
+         3,
+         4,
+         5
+        ],
+        "caption": "Chốt E (6) nới lỏng E–F: 6 + 3 = 9, tốt hơn 11 qua D. Chốt F (9) và dừng. Truy vết cha F ← E ← D ← B ← A cho đường nhanh nhất 9 phút.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Nhà",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Chợ",
+          "x": 200,
+          "y": 60
+         },
+         {
+          "id": "C",
+          "name": "Công viên",
+          "x": 200,
+          "y": 280
+         },
+         {
+          "id": "D",
+          "name": "Trường học",
+          "x": 360,
+          "y": 60
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 360,
+          "y": 280
+         },
+         {
+          "id": "F",
+          "name": "Sân bóng",
+          "x": 515,
+          "y": 170
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B",
+          2
+         ],
+         [
+          "A",
+          "C",
+          5
+         ],
+         [
+          "B",
+          "D",
+          3
+         ],
+         [
+          "C",
+          "E",
+          2
+         ],
+         [
+          "D",
+          "E",
+          1
+         ],
+         [
+          "D",
+          "F",
+          6
+         ],
+         [
+          "E",
+          "F",
+          3
+         ]
+        ],
+        "done": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "path": [
+         "A",
+         "B",
+         "D",
+         "E",
+         "F"
+        ]
+       }
+      ],
+      "formula": "Nới lỏng cạnh (u, v) trọng số w: nếu dist[u] + w < dist[v] thì dist[v] ← dist[u] + w và cha[v] ← u. Mỗi vòng chốt đỉnh chưa chốt có dist nhỏ nhất. Bài mẫu: 6 lần chốt, 12 lần xét cạnh kề, 7 lần cập nhật khoảng cách.",
+      "proof": "Bất biến: khi một đỉnh u được chốt, dist[u] là khoảng cách thật ngắn nhất từ A. Giả sử ngược lại còn đường khác rẻ hơn tới u; đường đó phải rời khỏi tập đỉnh đã chốt tại một đỉnh x chưa chốt nào đó, với chi phí tới x ít nhất dist[x] ≥ dist[u] (vì u được chọn nhỏ nhất trong các đỉnh chưa chốt). Phần đường còn lại từ x tới u có chi phí không âm nên tổng đường thay thế ít nhất dist[u] — không rẻ hơn. Lập luận gãy ngay khi có cạnh âm, vì phần còn lại có thể kéo tổng xuống dưới dist[u]. Áp vào bài mẫu, F được chốt với 9 và mọi đường khác tới F đều tốn ít nhất 9: đường qua C tốn 10, đường thẳng D–F tốn 11.",
+      "table": {
+       "head": [
+        "Chốt đỉnh",
+        "dist khi chốt",
+        "Nới lỏng được gì",
+        "Khoảng cách tạm còn lại"
+       ],
+       "rows": [
+        [
+         "A",
+         0,
+         "B ← 2, C ← 5",
+         "B=2, C=5"
+        ],
+        [
+         "B",
+         2,
+         "D ← 5",
+         "C=5, D=5"
+        ],
+        [
+         "C",
+         5,
+         "E ← 7",
+         "D=5, E=7"
+        ],
+        [
+         "D",
+         5,
+         "E ← 6 (tốt hơn 7), F ← 11",
+         "E=6, F=11"
+        ],
+        [
+         "E",
+         6,
+         "F ← 9 (tốt hơn 11)",
+         "F=9"
+        ],
+        [
+         "F",
+         9,
+         "đích đã chốt, dừng",
+         "—"
+        ]
+       ]
+      },
+      "pseudo": "dist[A] ← 0; dist[mọi đỉnh khác] ← vô cực; đã_chốt ← rỗng\nLẶP:\n    u ← đỉnh chưa chốt có dist nhỏ nhất (hòa thì theo thứ tự chữ cái)\n    NẾU không còn đỉnh như vậy hoặc u là đích: DỪNG sau khi chốt u\n    chốt u\n    VỚI mỗi cạnh (u, v) trọng số w:\n        NẾU v chưa chốt và dist[u] + w < dist[v]:\n            dist[v] ← dist[u] + w; cha[v] ← u\nTRUY VẾT từ đích theo cha về A",
+      "scratch": "// Danh sách [dist v] song song với danh sách đỉnh A, B, C, D, E, F\nkhi bấm cờ xanh\nđặt [dist v] thành [0, 999, 999, 999, 999, 999]  // nhập sẵn từng mục\nlặp lại (6) lần\n    // quét danh sách tìm đỉnh chưa chốt có dist nhỏ nhất, ghi vào [u v]\n    // đánh dấu u đã chốt trong danh sách [da_chot v]\n    // với mỗi cạnh (u, v, w) trong danh sách cạnh đã nhập:\n    // nếu dist[u] + w nhỏ hơn dist[v] thì cập nhật mục của v trong [dist v]\nnói (kết hợp [Tới F nhanh nhất: ] (mục (6) của [dist v])) trong (2) giây",
+      "python": "ke = {\n    \"A\": [(\"B\", 2), (\"C\", 5)],\n    \"B\": [(\"A\", 2), (\"D\", 3)],\n    \"C\": [(\"A\", 5), (\"E\", 2)],\n    \"D\": [(\"B\", 3), (\"E\", 1), (\"F\", 6)],\n    \"E\": [(\"C\", 2), (\"D\", 1), (\"F\", 3)],\n    \"F\": [(\"D\", 6), (\"E\", 3)],\n}\n\ndist = {\"A\": 0}\ncha = {\"A\": None}\nda_chot = []\nso_lan_xet = 0\nso_lan_cap_nhat = 0\n\nwhile True:\n    ung_vien = [(dist[d], d) for d in dist if d not in da_chot]\n    if not ung_vien:\n        break\n    khoang_cach, u = min(ung_vien)\n    da_chot.append(u)\n    if u == \"F\":\n        break\n    for v, w in ke[u]:\n        so_lan_xet = so_lan_xet + 1\n        if v in da_chot:\n            continue\n        if v not in dist or dist[u] + w < dist[v]:\n            dist[v] = dist[u] + w\n            cha[v] = u\n            so_lan_cap_nhat = so_lan_cap_nhat + 1\n\nduong_di = []\ndinh = \"F\"\nwhile dinh is not None:\n    duong_di.append(dinh)\n    dinh = cha[dinh]\nduong_di.reverse()\n\nprint(\"Thứ tự chốt đỉnh:\", \", \".join(da_chot))\nprint(\"Khoảng cách từ A:\", \", \".join(d + \"=\" + str(dist[d]) for d in ke))\nprint(\"Đường nhanh nhất A → F:\", \" → \".join(duong_di), \"(\" + str(dist[\"F\"]) + \" phút)\")\nprint(\"Số lần xét cạnh kề:\", so_lan_xet, \"· Số lần cập nhật khoảng cách:\", so_lan_cap_nhat)",
+      "variant": "Đoạn D–E sửa chữa nên đi mất 4 phút thay vì 1: đường A → B → D → E → F thành 2 + 3 + 4 + 3 = 12 phút, và đường nhanh nhất chuyển sang A → C → E → F với 10 phút. Chỉ cần D–E tăng lên 2 phút là hai đường hòa nhau ở 10 phút; từ 3 phút trở lên đường qua Công viên C thắng. Dijkstra tự phát hiện điều này qua các lần nới lỏng, không cần thử mọi đường."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Trong bài mẫu, sau khi chốt A và B, khoảng cách tạm của C và D đều bằng 5. Vì sao chốt đỉnh nào trước cũng không đổi kết quả cuối cùng?",
+       "hint": "Cả hai đều đã đạt khoảng cách thật 5; thứ tự chốt giữa các đỉnh hòa nhau chỉ đổi thứ tự xét, không đổi khoảng cách tối ưu."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Chạy lại Dijkstra trên bản đồ bài mẫu với đoạn D–E tốn 4 phút. Ghi thứ tự chốt, khoảng cách tới F và đường nhanh nhất.",
+       "hint": "Thứ tự chốt vẫn A, B, C, D, E, F nhưng E chốt ở 7 qua C; đường nhanh nhất A → C → E → F tốn 10 phút."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "Xây một đồ thị 3 đỉnh có một cạnh âm mà Dijkstra cho đáp án sai. Chỉ rõ đỉnh nào bị chốt quá sớm.",
+       "hint": "Ví dụ A → B tốn 2, A → C tốn 3, C → B tốn −2 (có hướng): Dijkstra chốt B ở 2 trước khi thấy đường A → C → B chỉ tốn 1. Đỉnh B bị chốt quá sớm vì cạnh âm nằm phía sau."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Chứng minh bất biến chốt đỉnh của Dijkstra và giải thích vì sao dùng hàng đợi ưu tiên (heap) giúp chi phí từ O(V²) xuống khoảng O((V + E) log V).",
+       "hint": "Chứng minh bằng đường thay thế rời tập đã chốt tại đỉnh chưa chốt đầu tiên, như phần chứng minh của bài mẫu. Heap lấy đỉnh dist nhỏ nhất trong O(log V) thay vì quét toàn bộ V đỉnh mỗi vòng."
+      }
+     ],
+     "model": "dijkstra",
+     "status": "sau"
     },
     {
      "code": "5.5",
@@ -3608,10 +6915,518 @@ window.ALG_DATA = {
      "grades": [
       5
      ],
-     "status": "khung",
-     "goal": "Bản đồ chỉ đường đoán hướng đích để tìm nhanh hơn thế nào?",
-     "big": "Bản đồ chỉ đường đoán hướng đích để tìm nhanh hơn thế nào?",
-     "stage": 2
+     "goal": "Cộng thêm ước lượng khoảng cách còn lại tới đích vào chi phí đã đi để tìm đường tối ưu mà mở ít đỉnh hơn Dijkstra; hiểu điều kiện ước lượng không được phóng đại.",
+     "scenario": "Người dẫn đường giỏi không chỉ nhớ đã đi bao xa, mà còn ước lượng còn bao xa nữa mới tới đích, rồi ưu tiên hướng trông hứa hẹn nhất. A* (đọc là a-sao) là Dijkstra cộng một chiếc la bàn: mỗi đỉnh được chấm điểm f = g + h, trong đó g là phút đã đi thật, h là phút ước lượng còn lại.",
+     "predict": {
+      "q": "Trên bản đồ bài mẫu của Dijkstra, thêm ước lượng h tới Sân bóng F: h(A)=7, h(B)=6, h(C)=4, h(D)=3, h(E)=2, h(F)=0. A* sẽ mở (chốt) bao nhiêu đỉnh trước khi tới F, so với 6 đỉnh của Dijkstra?",
+      "options": [
+       "Vẫn 6 đỉnh, la bàn không giúp gì",
+       "5 đỉnh: Công viên C không cần mở",
+       "3 đỉnh: đi thẳng A → B → F"
+      ],
+      "answer": 1,
+      "explain": "Điểm f của C là g + h = 5 + 4 = 9, bằng f của F khi F được tìm thấy qua E (9 + 0). Hòa điểm thì ưu tiên đỉnh đã đi xa hơn (g lớn hơn) nên F được mở trước C và thuật toán dừng: chỉ mở A, B, D, E, F. Đường vẫn tối ưu 9 phút."
+     },
+     "misconception": {
+      "wrong": "Ước lượng h càng lớn càng tốt vì càng thúc thuật toán lao về đích, và A* luôn cho đường tối ưu bất kể h.",
+      "right": "h chỉ được phép ước lượng thấp hơn hoặc bằng khoảng cách thật còn lại (ước lượng chấp nhận được). Phóng đại h khiến A* bỏ qua đường tốt thật: nhân đôi h trong bài mẫu cho đường 10 phút thay vì 9 phút tối ưu."
+     },
+     "links": [
+      "5.4",
+      "5.6",
+      "8.4"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "A* trên lưới với ước lượng Manhattan là kỹ thuật tìm đường nâng cao cho bài toán nhân vật di chuyển có đích trong đề Bảng A."
+      },
+      {
+       "bang": "M1",
+       "why": "Điều kiện h không phóng đại và chứng minh tối ưu của A* rèn tư duy chặn dưới: ước lượng là một cận dưới của đáp án thật."
+      }
+     ],
+     "sample": {
+      "problem": "Dùng lại bản đồ 6 địa điểm của nút 5.4 (A–B 2, A–C 5, B–D 3, C–E 2, D–E 1, D–F 6, E–F 3 phút) và thêm ước lượng phút còn lại tới Sân bóng F theo đường chim bay: h(A)=7, h(B)=6, h(C)=4, h(D)=3, h(E)=2, h(F)=0. Chạy A* từ A: mỗi vòng mở đỉnh chưa mở có f = g + h nhỏ nhất, hòa f thì ưu tiên g lớn hơn. Ghi thứ tự mở đỉnh, đường đi và so sánh với Dijkstra.",
+      "input": "cạnh như nút 5.4; h = {A:7, B:6, C:4, D:3, E:2, F:0}; xuất phát A, đích F",
+      "output": "Thứ tự mở đỉnh: A, B, D, E, F\nĐường nhanh nhất A → F: A → B → D → E → F (9 phút)\nSố đỉnh đã mở: 5 (Dijkstra mở 6)\nSố lần xét cạnh kề: 10 · Số lần cập nhật khoảng cách: 6",
+      "frames": [
+       {
+        "label": "Hình A — La bàn h chỉ về Sân bóng F",
+        "type": "graph",
+        "items": [
+         "A·h7",
+         "B·h6",
+         "C·h4",
+         "D·h3",
+         "E·h2",
+         "F·h0"
+        ],
+        "hi": [
+         0
+        ],
+        "caption": "Mỗi đỉnh mang ước lượng phút còn lại tới F. Mọi h đều không vượt quá khoảng cách thật còn lại (thật: A=9, B=7, C=5, D=4, E=3, F=0) nên ước lượng chấp nhận được.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Nhà",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Chợ",
+          "x": 200,
+          "y": 60
+         },
+         {
+          "id": "C",
+          "name": "Công viên",
+          "x": 200,
+          "y": 280
+         },
+         {
+          "id": "D",
+          "name": "Trường học",
+          "x": 360,
+          "y": 60
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 360,
+          "y": 280
+         },
+         {
+          "id": "F",
+          "name": "Sân bóng",
+          "x": 515,
+          "y": 170
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B",
+          2
+         ],
+         [
+          "A",
+          "C",
+          5
+         ],
+         [
+          "B",
+          "D",
+          3
+         ],
+         [
+          "C",
+          "E",
+          2
+         ],
+         [
+          "D",
+          "E",
+          1
+         ],
+         [
+          "D",
+          "F",
+          6
+         ],
+         [
+          "E",
+          "F",
+          3
+         ]
+        ],
+        "done": []
+       },
+       {
+        "label": "Hình B — Mở A rồi B: D hứa hẹn hơn C",
+        "type": "graph",
+        "items": [
+         "A·g0",
+         "B·g2",
+         "C·f9",
+         "D·f8",
+         "E",
+         "F"
+        ],
+        "hi": [
+         3
+        ],
+        "caption": "Mở A (f = 0 + 7 = 7): B có f = 2 + 6 = 8, C có f = 5 + 4 = 9. Mở B: D nhận g = 5, f = 5 + 3 = 8, nhỏ hơn f của C nên D được mở trước C — Dijkstra thì mở C trước D vì chỉ nhìn g.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Nhà",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Chợ",
+          "x": 200,
+          "y": 60
+         },
+         {
+          "id": "C",
+          "name": "Công viên",
+          "x": 200,
+          "y": 280
+         },
+         {
+          "id": "D",
+          "name": "Trường học",
+          "x": 360,
+          "y": 60
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 360,
+          "y": 280
+         },
+         {
+          "id": "F",
+          "name": "Sân bóng",
+          "x": 515,
+          "y": 170
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B",
+          2
+         ],
+         [
+          "A",
+          "C",
+          5
+         ],
+         [
+          "B",
+          "D",
+          3
+         ],
+         [
+          "C",
+          "E",
+          2
+         ],
+         [
+          "D",
+          "E",
+          1
+         ],
+         [
+          "D",
+          "F",
+          6
+         ],
+         [
+          "E",
+          "F",
+          3
+         ]
+        ],
+        "done": [
+         0,
+         1
+        ]
+       },
+       {
+        "label": "Hình C — Mở D rồi E: F xuất hiện với f = 9",
+        "type": "graph",
+        "items": [
+         "A·g0",
+         "B·g2",
+         "C·f9",
+         "D·g5",
+         "E·g6",
+         "F·f9"
+        ],
+        "hi": [
+         2,
+         5
+        ],
+        "caption": "Mở D: E nhận g = 6 (f = 8), F nhận tạm g = 11 (f = 11). Mở E: F cải thiện thành g = 9, f = 9. Lúc này C và F cùng f = 9; hòa thì ưu tiên g lớn hơn nên F (g = 9) thắng C (g = 5).",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Nhà",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Chợ",
+          "x": 200,
+          "y": 60
+         },
+         {
+          "id": "C",
+          "name": "Công viên",
+          "x": 200,
+          "y": 280
+         },
+         {
+          "id": "D",
+          "name": "Trường học",
+          "x": 360,
+          "y": 60
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 360,
+          "y": 280
+         },
+         {
+          "id": "F",
+          "name": "Sân bóng",
+          "x": 515,
+          "y": 170
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B",
+          2
+         ],
+         [
+          "A",
+          "C",
+          5
+         ],
+         [
+          "B",
+          "D",
+          3
+         ],
+         [
+          "C",
+          "E",
+          2
+         ],
+         [
+          "D",
+          "E",
+          1
+         ],
+         [
+          "D",
+          "F",
+          6
+         ],
+         [
+          "E",
+          "F",
+          3
+         ]
+        ],
+        "done": [
+         0,
+         1,
+         3,
+         4
+        ]
+       },
+       {
+        "label": "Hình Z — Tới F mà không cần mở C",
+        "type": "graph",
+        "items": [
+         "A·g0",
+         "B·g2",
+         "C·chưa mở",
+         "D·g5",
+         "E·g6",
+         "F·g9"
+        ],
+        "hi": [
+         0,
+         1,
+         3,
+         4,
+         5
+        ],
+        "caption": "Đường A → B → D → E → F tốn 9 phút, tối ưu như Dijkstra, nhưng chỉ mở 5 đỉnh thay vì 6: la bàn giúp bỏ qua Công viên C, hướng trông lệch đích. Bản đồ càng lớn, số đỉnh bỏ qua được càng nhiều.",
+        "viewBox": "15 10 545 330",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Nhà",
+          "x": 60,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Chợ",
+          "x": 200,
+          "y": 60
+         },
+         {
+          "id": "C",
+          "name": "Công viên",
+          "x": 200,
+          "y": 280
+         },
+         {
+          "id": "D",
+          "name": "Trường học",
+          "x": 360,
+          "y": 60
+         },
+         {
+          "id": "E",
+          "name": "Thư viện",
+          "x": 360,
+          "y": 280
+         },
+         {
+          "id": "F",
+          "name": "Sân bóng",
+          "x": 515,
+          "y": 170
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B",
+          2
+         ],
+         [
+          "A",
+          "C",
+          5
+         ],
+         [
+          "B",
+          "D",
+          3
+         ],
+         [
+          "C",
+          "E",
+          2
+         ],
+         [
+          "D",
+          "E",
+          1
+         ],
+         [
+          "D",
+          "F",
+          6
+         ],
+         [
+          "E",
+          "F",
+          3
+         ]
+        ],
+        "done": [
+         0,
+         1,
+         3,
+         4,
+         5
+        ],
+        "path": [
+         "A",
+         "B",
+         "D",
+         "E",
+         "F"
+        ]
+       }
+      ],
+      "formula": "f(v) = g(v) + h(v): g là chi phí thật đã đi từ A tới v, h là ước lượng chi phí còn lại từ v tới đích. Điều kiện tối ưu: h(v) ≤ khoảng cách thật từ v tới đích với mọi v, và h(đích) = 0. Khi h = 0 ở mọi đỉnh, A* trở thành Dijkstra.",
+      "proof": "Vì h không phóng đại, f(v) = g(v) + h(v) không bao giờ vượt quá chi phí của đường tối ưu đi qua v; nói cách khác f là cận dưới của mọi đường hoàn chỉnh qua v. Khi đích F được mở, f(F) = g(F) + 0 là chi phí thật của đường đã tìm, và mọi đỉnh chưa mở đều có f ít nhất bằng f(F) (F được chọn nhỏ nhất, hòa thì g lớn hơn), nên không đường nào qua các đỉnh đó rẻ hơn g(F). Vậy đường của A* tối ưu. Nếu h phóng đại, f không còn là cận dưới và lập luận sụp đổ: nhân đôi h trong bài mẫu, A* mở A, C, E, F và trả đường 10 phút, bỏ mất đường 9 phút qua B và D.",
+      "table": {
+       "head": [
+        "Mở đỉnh",
+        "g",
+        "h",
+        "f = g + h",
+        "Cập nhật sau khi mở"
+       ],
+       "rows": [
+        [
+         "A",
+         0,
+         7,
+         7,
+         "B: g=2, f=8 · C: g=5, f=9"
+        ],
+        [
+         "B",
+         2,
+         6,
+         8,
+         "D: g=5, f=8"
+        ],
+        [
+         "D",
+         5,
+         3,
+         8,
+         "E: g=6, f=8 · F: g=11, f=11"
+        ],
+        [
+         "E",
+         6,
+         2,
+         8,
+         "F: g=9, f=9 (tốt hơn 11)"
+        ],
+        [
+         "F",
+         9,
+         0,
+         9,
+         "đích: dừng. C (f=9, g=5) không cần mở"
+        ]
+       ]
+      },
+      "pseudo": "g[A] ← 0; đã_mở ← rỗng\nLẶP:\n    u ← đỉnh chưa mở có f = g + h nhỏ nhất (hòa f thì g lớn hơn)\n    mở u; NẾU u là đích: DỪNG\n    VỚI mỗi cạnh (u, v) trọng số w:\n        NẾU v chưa mở và g[u] + w < g[v]:\n            g[v] ← g[u] + w; cha[v] ← u\nTRUY VẾT từ đích theo cha về A",
+      "scratch": "// Như Dijkstra nhưng thứ tự mở đỉnh theo f = g + h thay vì chỉ g\nkhi bấm cờ xanh\nđặt [g v] thành [0, 999, 999, 999, 999, 999]  // nhập sẵn từng mục\nđặt [h v] thành [7, 6, 4, 3, 2, 0]            // la bàn nhập sẵn\nlặp lại cho đến khi <mục (6) của [da_mo v] = [1]>\n    // quét tìm đỉnh chưa mở có (g + h) nhỏ nhất, hòa thì g lớn hơn\n    // đánh dấu đỉnh đó đã mở, nới lỏng các cạnh kề như Dijkstra\nnói (kết hợp [Tới F nhanh nhất: ] (mục (6) của [g v])) trong (2) giây",
+      "python": "ke = {\n    \"A\": [(\"B\", 2), (\"C\", 5)],\n    \"B\": [(\"A\", 2), (\"D\", 3)],\n    \"C\": [(\"A\", 5), (\"E\", 2)],\n    \"D\": [(\"B\", 3), (\"E\", 1), (\"F\", 6)],\n    \"E\": [(\"C\", 2), (\"D\", 1), (\"F\", 3)],\n    \"F\": [(\"D\", 6), (\"E\", 3)],\n}\nh = {\"A\": 7, \"B\": 6, \"C\": 4, \"D\": 3, \"E\": 2, \"F\": 0}\n\ng = {\"A\": 0}\ncha = {\"A\": None}\nda_mo = []\nso_lan_xet = 0\nso_lan_cap_nhat = 0\n\nwhile True:\n    ung_vien = [(g[d] + h[d], -g[d], d) for d in g if d not in da_mo]\n    if not ung_vien:\n        break\n    f, am_g, u = min(ung_vien)\n    da_mo.append(u)\n    if u == \"F\":\n        break\n    for v, w in ke[u]:\n        so_lan_xet = so_lan_xet + 1\n        if v in da_mo:\n            continue\n        if v not in g or g[u] + w < g[v]:\n            g[v] = g[u] + w\n            cha[v] = u\n            so_lan_cap_nhat = so_lan_cap_nhat + 1\n\nduong_di = []\ndinh = \"F\"\nwhile dinh is not None:\n    duong_di.append(dinh)\n    dinh = cha[dinh]\nduong_di.reverse()\n\nprint(\"Thứ tự mở đỉnh:\", \", \".join(da_mo))\nprint(\"Đường nhanh nhất A → F:\", \" → \".join(duong_di), \"(\" + str(g[\"F\"]) + \" phút)\")\nprint(\"Số đỉnh đã mở:\", len(da_mo), \"(Dijkstra mở 6)\")\nprint(\"Số lần xét cạnh kề:\", so_lan_xet, \"· Số lần cập nhật khoảng cách:\", so_lan_cap_nhat)",
+      "variant": "Tắt la bàn (h = 0 mọi đỉnh): A* mở cả 6 đỉnh đúng như Dijkstra. Nhân đôi la bàn (h gấp đôi): A* chỉ mở 4 đỉnh A, C, E, F nhưng trả đường A → C → E → F tốn 10 phút — nhanh hơn mà sai đáp án tối ưu, vì h(B) = 12 đã phóng đại quá khoảng cách thật 7. La bàn tốt là la bàn không bao giờ hứa quá sự thật."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Trong bài mẫu, tính f của B, C, D tại thời điểm vừa mở xong A và B. Đỉnh nào được mở tiếp theo, vì sao?",
+       "hint": "f(B) = 2 + 6 = 8, f(C) = 5 + 4 = 9, f(D) = 5 + 3 = 8. Sau A, mở B; sau B, D có f = 8 nhỏ hơn C nên mở D."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Chạy A* trên bản đồ bài mẫu với h = 0 ở mọi đỉnh. Thứ tự mở đỉnh và số đỉnh đã mở thay đổi thế nào so với bài mẫu?",
+       "hint": "Thành Dijkstra: mở A, B, C, D, E, F — đủ 6 đỉnh, đường vẫn 9 phút nhưng phải mở cả C."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "Nhân đôi mọi h trong bài mẫu rồi chạy tay A*. Đường tìm được tốn mấy phút? Chỉ ra đỉnh mà h đã phóng đại quá khoảng cách thật.",
+       "hint": "A* mở A, C, E, F và trả đường 10 phút qua C. h(B) = 12 trong khi khoảng cách thật B → F chỉ 7 phút, nên hướng qua B bị phạt oan."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Trên lưới ô vuông chỉ đi 4 hướng, mỗi bước tốn 1, chứng minh ước lượng Manhattan h = |x − x_đích| + |y − y_đích| không bao giờ phóng đại. Vì sao ước lượng này tốt hơn h = 0?",
+       "hint": "Mỗi bước đi đổi h tối đa 1, mà cần đưa h về 0 nên cần ít nhất h bước: h là cận dưới. h càng gần khoảng cách thật, A* càng ít mở đỉnh lệch hướng; h = 0 là cận dưới yếu nhất, tức Dijkstra."
+      }
+     ],
+     "model": "aStar",
+     "status": "sau"
     },
     {
      "code": "5.6",
@@ -3621,10 +7436,453 @@ window.ALG_DATA = {
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Chiến lược nào chắc chắn thoát mọi mê cung?",
-     "big": "Chiến lược nào chắc chắn thoát mọi mê cung?",
-     "stage": 2
+     "goal": "Biến mê cung thành đồ thị (ô trống là đỉnh, ô kề nhau là cạnh) và dùng sóng BFS để tìm đường thoát ngắn nhất, kể cả khi mê cung có ngõ cụt và đường vòng.",
+     "scenario": "Mê cung trông như trò chơi, nhưng với máy tính nó là một đồ thị trá hình: mỗi ô trống là một đỉnh, hai ô trống kề nhau nối bằng một cạnh. Thả sóng BFS từ ô xuất phát, sóng chạm ô đích ở lớp nào thì đường thoát ngắn nhất dài đúng lớp đó — không cần thử mò từng ngõ cụt.",
+     "predict": {
+      "q": "Mê cung 7 cột × 5 hàng trong bài mẫu: ô xuất phát S ở góc trên-trái, ô đích G ở góc dưới-phải. Đường thoát ngắn nhất dài bao nhiêu bước?",
+      "options": [
+       "8 bước",
+       "10 bước",
+       "12 bước"
+      ],
+      "answer": 1,
+      "explain": "Chỉ riêng việc đi từ cột 0 tới cột 6 cần 6 bước sang phải và từ hàng 0 xuống hàng 4 cần 4 bước xuống: ít nhất 10 bước. Sóng BFS tìm được đường đúng 10 bước nên đó là tối ưu — không đường nào ngắn hơn giới hạn dưới này."
+     },
+     "misconception": {
+      "wrong": "Cứ bám theo một bức tường (quy tắc bàn tay phải) là luôn thoát mê cung bằng đường ngắn nhất.",
+      "right": "Bám tường có thể thoát được một số mê cung nhưng đường đi thường vòng vèo qua nhiều ngõ cụt và có mê cung khiến nó quay vòng mãi. Sóng BFS xét mọi khả năng theo lớp khoảng cách nên luôn tìm đường ngắn nhất nếu có đường, và kết luận chắc chắn không có đường nếu sóng phủ hết mà không chạm đích."
+     },
+     "links": [
+      "5.2",
+      "5.3",
+      "4.5"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "BFS trên lưới mê cung là dạng bài kinh điển nhất của Bảng A: đọc lưới, hàng đợi tọa độ, mảng khoảng cách và truy vết đường đi."
+      },
+      {
+       "bang": "M1",
+       "why": "Giới hạn dưới Manhattan và lập luận lớp sóng rèn chứng minh tối ưu: đường tìm được bằng giới hạn dưới thì không cần chứng minh thêm."
+      },
+      {
+       "bang": "D1",
+       "why": "Trò chơi mê cung Scratch: nhân vật tự tìm đường bằng sóng lan tô màu từng lớp ô, thay vì người chơi điều khiển mò."
+      }
+     ],
+     "sample": {
+      "problem": "Mê cung 7 cột × 5 hàng dưới đây: S là ô xuất phát (hàng 0, cột 0), G là ô đích (hàng 4, cột 6), # là tường, dấu chấm là ô trống. Chỉ đi 4 hướng phải, xuống, trái, lên (xét theo đúng thứ tự này), mỗi bước sang ô kề tốn 1. Dùng BFS tìm đường thoát ngắn nhất và số bước của nó.",
+      "input": "S.###..\n#.#...#\n#...#.#\n###...#\n#####.G",
+      "output": "Đường thoát ngắn nhất: (0,0) → (0,1) → (1,1) → (2,1) → (2,2) → (2,3) → (3,3) → (3,4) → (3,5) → (4,5) → (4,6)\nSố bước: 10\nSố ô đã lấy ra khỏi hàng đợi: 13 · Số ô đã phát hiện: 16",
+      "frames": [
+       {
+        "label": "Hình A — Mê cung 7×5, xuất phát ở góc trên-trái",
+        "type": "maze",
+        "items": [
+         "S.###..",
+         "#.#...#",
+         "#...#.#",
+         "###...#",
+         "#####.G"
+        ],
+        "hi": [],
+        "caption": "17 ô trống (kể cả S và G), 18 ô tường. Mỗi ô trống là một đỉnh; cạnh nối hai ô trống kề nhau theo 4 hướng. Sóng bắt đầu tại S với khoảng cách 0.",
+        "grid": [
+         "S.###..",
+         "#.#...#",
+         "#...#.#",
+         "###...#",
+         "#####.G"
+        ],
+        "start": [
+         0,
+         0
+        ],
+        "goal": [
+         4,
+         6
+        ],
+        "visited": [
+         [
+          0,
+          0,
+          0
+         ]
+        ]
+       },
+       {
+        "label": "Hình B — Sóng lan tới lớp 3",
+        "type": "maze",
+        "items": [
+         "S.###..",
+         "#.#...#",
+         "#...#.#",
+         "###...#",
+         "#####.G"
+        ],
+        "hi": [],
+        "caption": "Lớp 1: (0,1). Lớp 2: (1,1). Lớp 3: (2,1). Hành lang hẹp ở phía trái buộc sóng đi theo một đường duy nhất lúc đầu; tường chặn mọi lối tắt.",
+        "grid": [
+         "S.###..",
+         "#.#...#",
+         "#...#.#",
+         "###...#",
+         "#####.G"
+        ],
+        "start": [
+         0,
+         0
+        ],
+        "goal": [
+         4,
+         6
+        ],
+        "visited": [
+         [
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          1
+         ],
+         [
+          1,
+          1,
+          2
+         ],
+         [
+          2,
+          1,
+          3
+         ]
+        ]
+       },
+       {
+        "label": "Hình C — Sóng tới lớp 6, rẽ hai nhánh",
+        "type": "maze",
+        "items": [
+         "S.###..",
+         "#.#...#",
+         "#...#.#",
+         "###...#",
+         "#####.G"
+        ],
+        "hi": [],
+        "caption": "Lớp 4: (2,2), lớp 5: (2,3), lớp 6 gồm (3,3) đi xuống và (1,3) đi lên. Nhánh lên là đường vòng dài hơn; sóng vẫn lan cả hai vì chưa biết nhánh nào tới đích trước — nhưng lớp khoảng cách bảo đảm nhánh nào chạm đích trước cũng là ngắn nhất.",
+        "grid": [
+         "S.###..",
+         "#.#...#",
+         "#...#.#",
+         "###...#",
+         "#####.G"
+        ],
+        "start": [
+         0,
+         0
+        ],
+        "goal": [
+         4,
+         6
+        ],
+        "visited": [
+         [
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          1
+         ],
+         [
+          1,
+          1,
+          2
+         ],
+         [
+          2,
+          1,
+          3
+         ],
+         [
+          2,
+          2,
+          4
+         ],
+         [
+          2,
+          3,
+          5
+         ],
+         [
+          3,
+          3,
+          6
+         ],
+         [
+          1,
+          3,
+          6
+         ]
+        ]
+       },
+       {
+        "label": "Hình Z — Sóng chạm đích ở lớp 10",
+        "type": "maze",
+        "items": [
+         "S.###..",
+         "#.#...#",
+         "#...#.#",
+         "###...#",
+         "#####.G"
+        ],
+        "hi": [],
+        "caption": "Lớp 7: (3,4), (1,4). Lớp 8: (3,5), (1,5). Lớp 9: (4,5), (2,5), (0,5). Từ (4,5) sóng chạm G (4,6) ở lớp 10 và dừng ngay: 13 ô đã lấy ra khỏi hàng đợi, 16 ô đã phát hiện. Truy vết cha cho đường thoát 10 bước, bằng đúng giới hạn dưới Manhattan 6 + 4.",
+        "grid": [
+         "S.###..",
+         "#.#...#",
+         "#...#.#",
+         "###...#",
+         "#####.G"
+        ],
+        "start": [
+         0,
+         0
+        ],
+        "goal": [
+         4,
+         6
+        ],
+        "visited": [
+         [
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          1,
+          1
+         ],
+         [
+          1,
+          1,
+          2
+         ],
+         [
+          2,
+          1,
+          3
+         ],
+         [
+          2,
+          2,
+          4
+         ],
+         [
+          2,
+          3,
+          5
+         ],
+         [
+          3,
+          3,
+          6
+         ],
+         [
+          1,
+          3,
+          6
+         ],
+         [
+          3,
+          4,
+          7
+         ],
+         [
+          1,
+          4,
+          7
+         ],
+         [
+          3,
+          5,
+          8
+         ],
+         [
+          1,
+          5,
+          8
+         ],
+         [
+          4,
+          5,
+          9
+         ],
+         [
+          2,
+          5,
+          9
+         ],
+         [
+          0,
+          5,
+          9
+         ],
+         [
+          4,
+          6,
+          10
+         ]
+        ],
+        "path": [
+         [
+          0,
+          0
+         ],
+         [
+          0,
+          1
+         ],
+         [
+          1,
+          1
+         ],
+         [
+          2,
+          1
+         ],
+         [
+          2,
+          2
+         ],
+         [
+          2,
+          3
+         ],
+         [
+          3,
+          3
+         ],
+         [
+          3,
+          4
+         ],
+         [
+          3,
+          5
+         ],
+         [
+          4,
+          5
+         ],
+         [
+          4,
+          6
+         ]
+        ]
+       }
+      ],
+      "formula": "Mỗi ô trống là một đỉnh, hai ô kề nhau là một cạnh tốn 1 bước, nên đường thoát ngắn nhất là khoảng cách BFS từ S tới G. Giới hạn dưới Manhattan: |hàng_G − hàng_S| + |cột_G − cột_S| = 4 + 6 = 10 bước; sóng chạm đích đúng ở lớp 10 nên đường tìm được là tối ưu.",
+      "proof": "BFS lan theo lớp khoảng cách tăng dần (nút 5.2): mọi ô ở lớp k bị chạm trước mọi ô ở lớp k + 1, nên lần đầu sóng chạm G cũng là qua đường ít bước nhất. Độc lập với BFS, mọi đường đi từ (0,0) tới (4,6) cần ít nhất 6 bước sang phải ròng và 4 bước xuống ròng, tức ít nhất 10 bước; đường BFS tìm được dài đúng 10 bước nên không thể cải thiện. Nếu sóng phủ hết mọi ô trống mà không chạm G thì G nằm ở vùng tách biệt bởi tường và chắc chắn không có đường thoát.",
+      "table": {
+       "head": [
+        "Lớp sóng",
+        "Ô bị chạm ở lớp này",
+        "Ghi chú"
+       ],
+       "rows": [
+        [
+         0,
+         "(0,0) S",
+         "xuất phát"
+        ],
+        [
+         1,
+         "(0,1)",
+         ""
+        ],
+        [
+         2,
+         "(1,1)",
+         ""
+        ],
+        [
+         3,
+         "(2,1)",
+         ""
+        ],
+        [
+         4,
+         "(2,2)",
+         ""
+        ],
+        [
+         5,
+         "(2,3)",
+         "ngã rẽ lên/xuống"
+        ],
+        [
+         6,
+         "(3,3), (1,3)",
+         "hai nhánh"
+        ],
+        [
+         7,
+         "(3,4), (1,4)",
+         ""
+        ],
+        [
+         8,
+         "(3,5), (1,5)",
+         ""
+        ],
+        [
+         9,
+         "(4,5), (2,5), (0,5)",
+         "nhánh trên là đường vòng"
+        ],
+        [
+         10,
+         "(4,6) G",
+         "chạm đích, dừng sóng"
+        ]
+       ]
+      },
+      "pseudo": "hàng_đợi ← [(0,0)]; dist[(0,0)] ← 0; cha[(0,0)] ← trống\nTRONG KHI hàng_đợi không rỗng:\n    (r, c) ← lấy ô đầu hàng_đợi ra\n    VỚI mỗi hướng trong [phải, xuống, trái, lên]:\n        ô kề (nr, nc) theo hướng đó\n        NẾU ô kề trong mê cung, không phải tường, chưa có dist:\n            dist[(nr,nc)] ← dist[(r,c)] + 1; cha[(nr,nc)] ← (r,c)\n            thêm (nr,nc) vào cuối hàng_đợi\n            NẾU ô kề là G: DỪNG, truy vết cha về S",
+      "scratch": "// Lưới mê cung lưu trong danh sách [me_cung v], mỗi mục là một hàng chữ\nkhi bấm cờ xanh\nxóa tất cả khỏi [hang_doi v]\nthêm [0,0] vào [hang_doi v]\n// danh sách [dist v] ghi khoảng cách từng ô, ô chưa thăm ghi -1\nlặp lại cho đến khi <[hang_doi v] chứa [4,6]>\n    đặt [o v] thành (mục (1) của [hang_doi v])\n    xóa (1) khỏi [hang_doi v]\n    // xét 4 ô kề của ô hiện tại theo thứ tự phải, xuống, trái, lên:\n    // ô kề không phải tường và chưa có dist thì ghi dist + 1,\n    // ghi ô cha và thêm vào cuối [hang_doi v]\nnói [Đã tìm thấy đường thoát!] trong (2) giây",
+      "python": "me_cung = [\n    \"S.###..\",\n    \"#.#...#\",\n    \"#...#.#\",\n    \"###...#\",\n    \"#####.G\",\n]\nso_hang = len(me_cung)\nso_cot = len(me_cung[0])\nbat_dau = (0, 0)\ndich = (4, 6)\nhuong = [(0, 1), (1, 0), (0, -1), (-1, 0)]  # phải, xuống, trái, lên\n\nhang_doi = [bat_dau]\ndist = {bat_dau: 0}\ncha = {bat_dau: None}\nso_o_da_lay_ra = 0\ntim_thay = False\n\nwhile hang_doi and not tim_thay:\n    r, c = hang_doi.pop(0)\n    so_o_da_lay_ra = so_o_da_lay_ra + 1\n    for dr, dc in huong:\n        nr, nc = r + dr, c + dc\n        if 0 <= nr < so_hang and 0 <= nc < so_cot:\n            if me_cung[nr][nc] != \"#\" and (nr, nc) not in dist:\n                dist[(nr, nc)] = dist[(r, c)] + 1\n                cha[(nr, nc)] = (r, c)\n                hang_doi.append((nr, nc))\n                if (nr, nc) == dich:\n                    tim_thay = True\n                    break\n\nduong_di = []\no = dich\nwhile o is not None:\n    duong_di.append(o)\n    o = cha[o]\nduong_di.reverse()\n\nprint(\"Đường thoát ngắn nhất:\", \" → \".join(\"({},{})\".format(o[0], o[1]) for o in duong_di))\nprint(\"Số bước:\", dist[dich])\nprint(\"Số ô đã lấy ra khỏi hàng đợi:\", so_o_da_lay_ra, \"· Số ô đã phát hiện:\", len(dist))",
+      "variant": "Bịt ô (3,4) thành tường: nhánh dưới bị cắt, sóng buộc đi đường vòng phía trên (2,3) → (1,3) → (1,4) → (1,5) → (2,5) → (3,5) → (4,5) → G và đường thoát dài thành 12 bước. Bịt tiếp ô (2,3) thì sóng không bao giờ qua được nửa phải của mê cung: BFS phủ hết vùng tới được rồi kết luận chắc chắn không có đường thoát, thay vì đi mò mãi."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Trên mê cung bài mẫu, ghi khoảng cách sóng (số bước từ S) của các ô (0,1), (2,1), (2,3) và (3,5).",
+       "hint": "Đọc bảng lớp sóng: (0,1) lớp 1, (2,1) lớp 3, (2,3) lớp 5, (3,5) lớp 8."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Bịt ô (3,4) thành tường rồi chạy lại BFS bằng tay hoặc bằng chương trình bài mẫu đã sửa. Đường thoát ngắn nhất nay dài bao nhiêu bước, đi qua những ô nào ở nửa phải?",
+       "hint": "12 bước; nửa phải đi vòng phía trên: (2,3) → (1,3) → (1,4) → (1,5) → (2,5) → (3,5) → (4,5) → (4,6)."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "So sánh BFS và DFS trên mê cung bài mẫu: DFS đi sâu xét hướng theo thứ tự phải, lên, xuống, trái sẽ chạm G qua đường dài bao nhiêu bước, quay lui mấy lần? Vì sao BFS vẫn là lựa chọn đúng khi cần đường ngắn nhất?",
+       "hint": "DFS chui vào nhánh vòng phía trên (1,3) → (1,4) → (1,5), ghé ngõ cụt (0,5) → (0,6), quay lui 2 lần rồi mới xuống (2,5) → (3,5) → (4,5) → G: đường trong ngăn xếp dài 12 bước. BFS lan theo lớp nên lần đầu chạm G là tối ưu 10 bước; DFS chỉ bảo đảm tìm thấy đường nếu có."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Thiết kế một mê cung 7×5 mà đường thoát ngắn nhất dài hơn giới hạn dưới Manhattan ít nhất 6 bước, và chứng minh con số đó bằng bảng lớp sóng BFS.",
+       "hint": "Dựng tường buộc sóng đi vòng xuống rồi quay lên: mỗi lần đi ngược hướng đích cộng 2 bước so với giới hạn dưới. Bảng lớp sóng là chứng minh vì mọi ô được ghi đúng lớp khoảng cách đầu tiên bị chạm."
+      }
+     ],
+     "model": "mazeEscape",
+     "status": "sau"
     }
    ]
   },
@@ -3634,76 +7892,1104 @@ window.ALG_DATA = {
    "tag": "Chọn tốt nhất trong giới hạn",
    "color": "#0891b2",
    "desc": "Tham lam, đổi tiền, ba lô, xếp lịch, quy hoạch động và đánh đổi thời gian – bộ nhớ: nghệ thuật chọn giải pháp tốt nhất.",
-   "status": "khung",
+   "status": "sau",
    "nodes": [
     {
      "code": "6.1",
-     "title": "Tham lam từng bước",
+     "exercises": [
+      {
+       "hint": "Tham lam chọn 7 trước, rồi chọn số lớn hơn trong hai số sau nhánh phải. Liệt kê 4 tổng để kiểm chứng.",
+       "level": "Dễ",
+       "task": "Cây ngã rẽ mới: tầng 1 trái 5, phải 7; sau trái chọn 1 hoặc 4, sau phải chọn 2 hoặc 3. Robot tham lam đi đường nào, được bao nhiêu sao? Đường đó có tối ưu không?"
+      },
+      {
+       "hint": "Đừng chỉ so 9 với 6: hãy cộng cả đường trọn vẹn của mỗi nhánh rồi mới kết luận.",
+       "level": "Trung bình",
+       "task": "Tầng 1: trái 9, phải 6; sau trái chọn 1 hoặc 2, sau phải chọn 8 hoặc 5. Tính tổng tham lam, tổng tối ưu và chênh lệch. Giải thích vì sao nhánh trông ngon hơn lại thua."
+      },
+      {
+       "hint": "Cho nhánh thắng ở tầng 1 dẫn tới hai số rất nhỏ, nhánh thua dẫn tới một số rất lớn ở tầng 2 — giống bài mẫu nhưng đổi số.",
+       "level": "Nâng cao",
+       "task": "Tự thiết kế một cây ngã rẽ 2 tầng mà tham lam thua tối ưu ít nhất 5 sao, nhưng số sao ở tầng 1 của hai nhánh chênh nhau không quá 2. Trình bày 4 tổng để chứng minh."
+      },
+      {
+       "hint": "Liệt kê 8 đường bằng ba vòng lặp lồng nhau hoặc danh sách các đường; đếm so sánh khi cập nhật đường tốt nhất.",
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình Python nhận cây ngã rẽ 3 tầng (8 đường) do em tự đặt số, chạy cả tham lam lẫn liệt kê toàn bộ, in hai tổng và số lần so sánh của mỗi cách. Nhận xét: thêm một tầng thì chi phí liệt kê và tham lam thay đổi thế nào?"
+      }
+     ],
+     "goal": "Hiểu thuật toán tham lam: mỗi bước chọn phương án tốt nhất ngay lúc đó rồi chốt luôn, không xét lại. Biết tham lam nhanh và đơn giản nhưng chỉ đúng khi lựa chọn trước mắt không phá hỏng tương lai; muốn chắc chắn phải so với đáp án tối ưu thật (liệt kê hết hoặc quy hoạch động).",
      "grades": [
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Luôn chọn tốt nhất trước mắt có luôn cho kết quả tốt nhất cuối cùng?",
-     "big": "Luôn chọn tốt nhất trước mắt có luôn cho kết quả tốt nhất cuối cùng?",
-     "stage": 3
+     "links": [
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5"
+     ],
+     "misconception": {
+      "right": "Lựa chọn ở bước đầu quyết định cả những lựa chọn còn lại phía sau. Nhánh 8 sao dẫn tới tối đa 2 sao nữa (tổng 10), còn nhánh 6 sao mở ra 9 sao (tổng 15). Tham lam chỉ nhìn một bước, nên nó có thể tự khóa mình vào ngõ cụt nghèo sao.",
+      "wrong": "Mỗi bước đều chọn cái lớn nhất thì tổng cuối cùng chắc chắn lớn nhất."
+     },
+     "predict": {
+      "answer": 1,
+      "explain": "Đã chốt nhánh trái 8 sao thì tầng hai chỉ còn 1 hoặc 2 sao, tổng cao nhất là 8 + 2 = 10. Số 9 nằm ở nhánh phải đã bị bỏ qua, không quay lại lấy được. Đường tối ưu 6 + 9 = 15 phải hi sinh 2 sao ở bước đầu.",
+      "options": [
+       "17 sao, vì 8 + 9 là hai số lớn nhất",
+       "10 sao, vì sau nhánh 8 chỉ còn chọn được tối đa 2",
+       "15 sao, bằng đường tối ưu"
+      ],
+      "q": "Robot tham lam chọn nhánh 8 sao ở tầng đầu. Tổng số sao cuối cùng của robot là bao nhiêu?"
+     },
+     "sample": {
+      "formula": "Tham lam: chọn max ở từng tầng riêng lẻ → 8 rồi 2, tổng 10. Tối ưu: max trên mọi đường trọn vẹn → max{9, 10, 15, 13} = 15. Hai phép max này khác nhau vì lựa chọn tầng 1 làm thay đổi tập lựa chọn tầng 2.",
+      "frames": [
+       {
+        "caption": "Bốn đường đi có thể: 8+1, 8+2, 6+9, 6+7. Chọn tầng 1 xong là khóa luôn hai lựa chọn của tầng 2.",
+        "hi": [
+         0,
+         1
+        ],
+        "items": [
+         "Trái: 8 → rồi 1 hoặc 2",
+         "Phải: 6 → rồi 9 hoặc 7"
+        ],
+        "label": "Hình A — Hai tầng ngã rẽ",
+        "type": "chips"
+       },
+       {
+        "caption": "Tham lam so 8 với 6 và chốt 8 ngay, không nhìn xem phía sau mỗi nhánh còn gì.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "8 sao (đã chốt)",
+         "6 sao (bỏ qua)",
+         "9 sao phía sau nhánh phải: không tới được nữa"
+        ],
+        "label": "Hình B — Tham lam chốt nhánh 8",
+        "type": "chips"
+       },
+       {
+        "caption": "Sau nhánh trái chỉ còn 1 hoặc 2: tham lam lấy 2, tổng 8 + 2 = 10 sao. Chỉ tốn 2 lần so sánh.",
+        "hi": [
+         2
+        ],
+        "items": [
+         8,
+         2,
+         10
+        ],
+        "label": "Hình C — Tham lam ở tầng hai",
+        "type": "bars"
+       },
+       {
+        "caption": "Liệt kê hết 4 đường cho thấy đường phải thắng: hi sinh 2 sao ở bước đầu để nhận thêm 7 sao ở bước sau.",
+        "hi": [
+         2
+        ],
+        "items": [
+         6,
+         9,
+         15
+        ],
+        "label": "Hình Z — Tối ưu thật: 6 + 9 = 15",
+        "type": "bars"
+       }
+      ],
+      "input": "tang1 = [8, 6]; tang2 = [[1, 2], [9, 7]] (tang2[0] là hai lựa chọn sau nhánh trái, tang2[1] sau nhánh phải)",
+      "output": "Tham lam: 8 + 2 = 10 sao (2 lần so sánh)\nTối ưu: 6 + 9 = 15 sao (4 đường, 3 lần so sánh)\nChênh lệch: 5 sao",
+      "problem": "Robot đi qua 2 tầng ngã rẽ, mỗi tầng chọn trái hoặc phải và không quay lui được. Tầng 1: trái 8 sao, phải 6 sao. Nếu đã đi trái, tầng 2 chọn 1 hoặc 2 sao; nếu đã đi phải, tầng 2 chọn 9 hoặc 7 sao. So sánh cách tham lam (mỗi tầng chọn số lớn hơn) với cách tối ưu thật.",
+      "proof": "Liệt kê toàn bộ 4 đường: 8+1=9, 8+2=10, 6+9=15, 6+7=13. Đường lớn nhất là 6+9=15, nên đáp án tối ưu thật là 15 sao và tham lam thua đúng 5 sao. Đây là phản ví dụ chứng minh tham lam không luôn đúng: chỉ cần một trường hợp sai là đủ bác bỏ khẳng định 'tham lam luôn tối ưu'. Ngược lại, tham lam chỉ cần 2 lần so sánh (mỗi tầng một lần), trong khi liệt kê 4 đường cần 3 lần so sánh để tìm đường lớn nhất — tham lam nhanh hơn nhưng mạo hiểm hơn.",
+      "pseudo": "THAM LAM:\n  nhánh ← nhánh có số sao lớn hơn ở tầng 1\n  chọn số lớn hơn trong hai lựa chọn của nhánh đó\n  tổng ← sao tầng 1 + sao tầng 2\nLIỆT KÊ (kiểm chứng):\n  tính tổng của cả 4 đường\n  đáp án tối ưu ← tổng lớn nhất",
+      "python": "tang1 = [8, 6]\ntang2 = [[1, 2], [9, 7]]\n# Tham lam: moi tang chon so lon hon\nnhanh = 0 if tang1[0] >= tang1[1] else 1\nsao2 = max(tang2[nhanh])\ntham_lam = tang1[nhanh] + sao2\n# Toi uu that: liet ke ca 4 duong\ntot_nhat = 0\nduong_tot = None\nso_sanh = 0\nfor i in range(2):\n    for j in range(2):\n        tong = tang1[i] + tang2[i][j]\n        if duong_tot is not None:\n            so_sanh += 1\n        if tong > tot_nhat:\n            tot_nhat = tong\n            duong_tot = (tang1[i], tang2[i][j])\nprint(f\"Tham lam: {tang1[nhanh]} + {sao2} = {tham_lam} sao (2 lần so sánh)\")\nprint(f\"Tối ưu: {duong_tot[0]} + {duong_tot[1]} = {tot_nhat} sao (4 đường, {so_sanh} lần so sánh)\")\nprint(f\"Chênh lệch: {tot_nhat - tham_lam} sao\")",
+      "scratch": "Tạo hai danh sách: «tang1» chứa 8, 6 và «tang2» chứa 1, 2, 9, 7 (hai mục đầu thuộc nhánh trái, hai mục sau thuộc nhánh phải). Khi bấm cờ xanh: nếu mục 1 của tang1 > mục 2 của tang1 thì đặt [nhanh] thành 1, nếu không đặt [nhanh] thành 2; nếu nhanh = 1 thì so sánh mục 1 và mục 2 của tang2, nếu nhanh = 2 thì so sánh mục 3 và mục 4; cộng hai số đã chọn vào biến [tong] rồi nói tong. Muốn kiểm chứng, cho nhân vật nói lần lượt 4 tổng 9, 10, 15, 13.",
+      "table": {
+       "head": [
+        "Đường đi",
+        "Tổng sao",
+        "Ghi chú"
+       ],
+       "rows": [
+        [
+         "8 + 1",
+         "9",
+         ""
+        ],
+        [
+         "8 + 2",
+         "10",
+         "Đường tham lam chọn"
+        ],
+        [
+         "6 + 9",
+         "15",
+         "Tối ưu thật"
+        ],
+        [
+         "6 + 7",
+         "13",
+         ""
+        ],
+        [
+         "Chi phí",
+         "Tham lam 2 so sánh",
+         "Liệt kê 4 đường, 3 so sánh"
+        ]
+       ]
+      },
+      "variant": "Thêm tầng thứ ba: mỗi đường lại rẽ đôi, số đường tăng từ 4 lên 8, còn tham lam chỉ thêm đúng 1 lần so sánh. Với 10 tầng, liệt kê phải xét 2^10 = 1 024 đường trong khi tham lam chỉ so sánh 10 lần. Đó là lí do người ta vẫn dùng tham lam khi bài toán lớn — nhưng phải chứng minh được lựa chọn trước mắt không phá tương lai, như ở nút xếp lịch 6.4, hoặc chấp nhận đáp án gần đúng."
+     },
+     "scenario": "Robot nhặt sao phải đi qua hai tầng ngã rẽ và không được quay lui. Tầng đầu, nhánh trái có 8 sao, nhánh phải có 6 sao: chọn trái trông ngon hơn. Nhưng sau nhánh trái chỉ còn 1 hoặc 2 sao, còn sau nhánh phải có tới 9 sao. Chọn tốt nhất ngay trước mắt có chắc cho tổng tốt nhất không?",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A có dạng bài chọn phương án tốt nhất: phải phân biệt được khi nào tham lam đúng, khi nào cần liệt kê hoặc quy hoạch động, và biết tự dựng phản ví dụ để kiểm tra ý tưởng."
+      },
+      {
+       "bang": "M1",
+       "why": "Một phản ví dụ duy nhất bác bỏ một khẳng định 'luôn đúng' là tư duy chứng minh cốt lõi của toán: muốn nói tham lam luôn tối ưu thì phải chứng minh, muốn bác bỏ chỉ cần một trường hợp sai."
+      },
+      {
+       "bang": "D1",
+       "why": "Trong trò chơi Scratch, nhân vật chọn đường nhiều sao nhất ngay trước mắt có thể tự vào ngõ cụt; thiết kế màn chơi công bằng phải tính cả đường đi trọn vẹn."
+      }
+     ],
+     "title": "Tham lam từng bước",
+     "model": "greedySteps",
+     "status": "sau"
     },
     {
      "code": "6.2",
-     "title": "Đổi tiền ít xu nhất",
+     "exercises": [
+      {
+       "hint": "5 = 4 + 1 và 8 = 4 + 4. Thử tìm cách 2 xu cho 5 đồng: hai xu lớn nhất cộng lại được bao nhiêu?",
+       "level": "Dễ",
+       "task": "Với xu 1, 3, 4, đổi 5 đồng và 8 đồng bằng tham lam. Mỗi trường hợp cần bao nhiêu xu, và có cách nào ít xu hơn không?"
+      },
+      {
+       "hint": "Tính lần lượt từ x nhỏ tới lớn, mỗi ô chỉ dùng các ô đã tính. Đáp án tối ưu cho 10 đồng là 3 xu.",
+       "level": "Trung bình",
+       "task": "Điền bảng dp[0..10] cho xu 1, 3, 4 bằng tay theo công thức dp[x] = 1 + min(dp[x−1], dp[x−3], dp[x−4]). Đổi 10 đồng tối ưu cần mấy xu, gồm những xu nào? Tham lam cần mấy xu?"
+      },
+      {
+       "hint": "Thử số tiền 8: tham lam lấy 6 trước rồi phải vá bằng hai xu 1. Kiểm tra các số tiền nhỏ hơn 8 trước khi kết luận 'nhỏ nhất'.",
+       "level": "Nâng cao",
+       "task": "Hệ xu 1, 4, 6: tìm một số tiền mà tham lam thua tối ưu, chứng minh bằng bảng dp hoặc liệt kê. Số tiền đó có phải là số tiền nhỏ nhất làm tham lam sai không?"
+      },
+      {
+       "hint": "Dùng lại khung code bài mẫu, thay số tiền và danh sách xu; truy vết bằng mảng chon. Với 14 đồng, tham lam cần 5 xu còn tối ưu 4 xu.",
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình Python: với hệ xu và số tiền do người dùng nhập, in cách đổi tham lam, cách đổi tối ưu bằng DP và số chuyển đổi DP đã xét. Chạy thử với xu 1, 3, 4 số tiền 14 và xu 1, 2, 5, 10 số tiền 27, nhận xét khi nào tham lam trùng tối ưu."
+      }
+     ],
+     "goal": "Hiểu bài toán đổi tiền ít xu nhất, thấy tham lam đúng hay sai phụ thuộc vào hệ mệnh giá, và biết dùng quy hoạch động dp[x] = 1 + min(dp[x − c]) để luôn tìm được đáp án tối ưu thật, kèm cách truy vết ra các xu đã dùng.",
      "grades": [
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Đổi tiền với ít xu nhất: tham lam đúng với mệnh giá nào, sai với mệnh giá nào?",
-     "big": "Đổi tiền với ít xu nhất: tham lam đúng với mệnh giá nào, sai với mệnh giá nào?",
-     "stage": 3
+     "links": [
+      "6.1",
+      "6.5",
+      "1.3"
+     ],
+     "misconception": {
+      "right": "Với xu 1, 3, 4 và số tiền 6, tham lam cho 4 + 1 + 1 = 3 xu, trong khi 3 + 3 chỉ 2 xu. Tham lam chỉ đúng với một số hệ mệnh giá đặc biệt (như tiền thật 1, 2, 5, 10 rút gọn); muốn chắc chắn phải tính tối ưu bằng quy hoạch động.",
+      "wrong": "Cứ lấy xu mệnh giá lớn nhất trước thì số xu luôn ít nhất, với mọi hệ mệnh giá."
+     },
+     "predict": {
+      "answer": 1,
+      "explain": "Tham lam lấy 4 trước, còn 2 đồng chỉ lấy được 1 + 1, tổng 3 xu. Đáp án tối ưu là 3 + 3 = 2 xu: bỏ qua xu 4 trông 'ngon' nhất lại thắng.",
+      "options": [
+       "2 xu",
+       "3 xu",
+       "4 xu"
+      ],
+      "q": "Đổi 6 đồng bằng xu 1, 3, 4 theo cách tham lam (lấy xu lớn nhất còn vừa trước) cần bao nhiêu xu?"
+     },
+     "sample": {
+      "formula": "dp[0] = 0; dp[x] = 1 + min{ dp[x − c] : c là mệnh giá, c ≤ x }. Với x = 6: dp[6] = 1 + min(dp[5], dp[3], dp[2]) = 1 + min(2, 1, 2) = 2, và xu cuối cùng tốt nhất là 3 vì dp[3] = 1 nhỏ nhất.",
+      "frames": [
+       {
+        "caption": "Mỗi mệnh giá dùng bao nhiêu xu cũng được. Mục tiêu: tổng đúng 6 với số xu ít nhất.",
+        "hi": [
+         3
+        ],
+        "items": [
+         "Xu 1",
+         "Xu 3",
+         "Xu 4",
+         "Cần đổi: 6 đồng"
+        ],
+        "label": "Hình A — Xu và số tiền cần đổi",
+        "type": "chips"
+       },
+       {
+        "caption": "Xu lớn nhất vừa 6 là 4. Lấy xong còn 2 đồng, mà không có xu 2.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "Đã lấy: 4",
+         "Còn lại: 2"
+        ],
+        "label": "Hình B — Tham lam lấy xu 4",
+        "type": "chips"
+       },
+       {
+        "caption": "Phần còn lại 2 buộc phải trả bằng 1 + 1. Tham lam xong với 3 xu và không quay lui sửa được.",
+        "hi": [
+         3
+        ],
+        "items": [
+         "4",
+         "1",
+         "1",
+         "Tổng 3 xu"
+        ],
+        "label": "Hình C — Tham lam vá bằng xu 1",
+        "type": "chips"
+       },
+       {
+        "caption": "Quy hoạch động xét mọi xu cuối cùng có thể và kết luận 2 xu là ít nhất, đạt được bằng 3 + 3.",
+        "hi": [
+         2,
+         3
+        ],
+        "items": [
+         "3",
+         "3",
+         "Tổng 2 xu",
+         "dp[6] = 2"
+        ],
+        "label": "Hình Z — Tối ưu: 3 + 3",
+        "type": "chips"
+       }
+      ],
+      "input": "xu = [1, 3, 4], so_tien = 6",
+      "output": "Tham lam: [4, 1, 1] — 3 xu\nTối ưu (DP): [3, 3] — 2 xu\nBảng dp: [0, 1, 2, 1, 1, 2, 2]\nDP xét 13 chuyển đổi",
+      "problem": "Có các xu mệnh giá 1, 3, 4 (mỗi loại không giới hạn số lượng). Đổi đúng 6 đồng sao cho số xu ít nhất. So sánh cách tham lam lấy xu lớn nhất trước với đáp án tối ưu tính bằng quy hoạch động.",
+      "proof": "Bảng dp tính từ nhỏ tới lớn: dp[0]=0, dp[1]=1 (xu 1), dp[2]=2 (1+1), dp[3]=1 (xu 3), dp[4]=1 (xu 4), dp[5]=2 (1+min(dp[4],dp[2],dp[1])=1+1=2, chẳng hạn 4+1), dp[6]=2. Vì dp[x] xét mọi lựa chọn cho xu cuối cùng và dùng đáp án tối ưu của phần tiền còn lại, dp[6]=2 là tối ưu thật; truy vết: 6 dùng xu 3, còn 3 dùng xu 3. Kiểm chứng độc lập: 1 xu tối đa được 4 < 6 nên cần ít nhất 2 xu, và 3 + 3 đạt đúng 2 xu. Tham lam dùng 3 xu nên thua. DP xét 13 chuyển đổi (mỗi số tiền x từ 1 tới 6 thử các xu không vượt x: 1+1+2+3+3+3 = 13).",
+      "pseudo": "dp[0] ← 0\nLặp x từ 1 tới so_tien:\n  dp[x] ← vô cùng\n  Lặp qua từng mệnh giá c ≤ x:\n    nếu dp[x − c] + 1 < dp[x] thì dp[x] ← dp[x − c] + 1, ghi nhớ xu c\nTruy vết từ so_tien ngược về 0 để lấy các xu đã dùng",
+      "python": "xu = [1, 3, 4]\nso_tien = 6\n# Tham lam: lay xu lon nhat con vua truoc\ncon_lai = so_tien\ntham_lam = []\nfor c in sorted(xu, reverse=True):\n    while con_lai >= c:\n        tham_lam.append(c)\n        con_lai -= c\n# Quy hoach dong: dp[x] = so xu it nhat doi x dong\ndp = [0] + [999] * so_tien\nchon = [None] * (so_tien + 1)\nchuyen_doi = 0\nfor x in range(1, so_tien + 1):\n    for c in xu:\n        if c <= x:\n            chuyen_doi += 1\n            if dp[x - c] + 1 < dp[x]:\n                dp[x] = dp[x - c] + 1\n                chon[x] = c\n# Truy vet cac xu da dung\ntoi_uu = []\nx = so_tien\nwhile x > 0:\n    toi_uu.append(chon[x])\n    x -= chon[x]\nprint(f\"Tham lam: {tham_lam} — {len(tham_lam)} xu\")\nprint(f\"Tối ưu (DP): {toi_uu} — {len(toi_uu)} xu\")\nprint(f\"Bảng dp: {dp}\")\nprint(f\"DP xét {chuyen_doi} chuyển đổi\")",
+      "scratch": "Tạo danh sách «dp» có 7 mục (Scratch đếm từ 1 nên mục 1 ứng với số tiền 0, mục x+1 ứng với số tiền x) và danh sách «xu» chứa 1, 3, 4. Đặt mục 1 của dp thành 0. Lặp x từ 1 tới 6: đặt [tot] thành 99; lặp qua từng mệnh giá c trong xu, nếu c ≤ x và mục (x−c+1) của dp + 1 < tot thì đặt tot thành giá trị đó; thay thế mục (x+1) của dp bằng tot. Cuối cùng nói mục 7 của dp (đáp án 2). Chú ý lệch chỉ số +1 là chỗ dễ sai nhất khi chuyển từ Python sang Scratch.",
+      "table": {
+       "head": [
+        "Số tiền x",
+        "dp[x] (ít xu nhất)",
+        "Một cách đạt được"
+       ],
+       "rows": [
+        [
+         "0",
+         "0",
+         "—"
+        ],
+        [
+         "1",
+         "1",
+         "1"
+        ],
+        [
+         "2",
+         "2",
+         "1 + 1"
+        ],
+        [
+         "3",
+         "1",
+         "3"
+        ],
+        [
+         "4",
+         "1",
+         "4"
+        ],
+        [
+         "5",
+         "2",
+         "4 + 1"
+        ],
+        [
+         "6",
+         "2",
+         "3 + 3 (tham lam: 4 + 1 + 1 = 3 xu)"
+        ]
+       ]
+      },
+      "variant": "Đổi 10 đồng với cùng xu 1, 3, 4: tham lam cho 4 + 4 + 1 + 1 = 4 xu, tối ưu là 4 + 3 + 3 = 3 xu. Nhưng với mệnh giá kiểu tiền thật rút gọn 1, 2, 5, 10, đổi 27 đồng tham lam cho 10 + 10 + 5 + 2 = 4 xu và đó cũng là tối ưu. Bài học: không kết luận tham lam đúng hay sai chỉ từ một hệ mệnh giá — hãy kiểm chứng bằng DP trên nhiều số tiền."
+     },
+     "scenario": "Máy bán hàng tự động ở một nước lạ chỉ có xu 1, 3 và 4. Cần trả lại 6 đồng: nhân viên tham lam lấy xu lớn nhất trước — 4, còn 2 lấy 1, còn 1 lấy 1 — tổng 3 xu. Một bạn nhỏ chỉ cần 2 xu 3 + 3. Cùng một bài toán, vì sao cách lấy xu lớn nhất trước lại thua?",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Đổi tiền ít xu nhất là dạng bài quy hoạch động kinh điển của bảng A: lập bảng dp, truy vết đáp án và phân biệt được trường hợp tham lam đúng/sai theo dữ liệu."
+      },
+      {
+       "bang": "M1",
+       "why": "Chứng minh 'ít nhất 2 xu' bằng chặn dưới (một xu tối đa 4 < 6) rồi chỉ ra cách đạt đúng chặn đó là tư duy tối ưu của toán: chặn dưới + xây dựng đạt chặn = tối ưu."
+      }
+     ],
+     "title": "Đổi tiền ít xu nhất",
+     "model": "coinChange",
+     "status": "sau"
     },
     {
      "code": "6.3",
-     "title": "Ba lô chọn đồ",
+     "exercises": [
+      {
+       "hint": "Tỉ lệ lần lượt khoảng 2,33; 2,25; 2,00; 2,17. Với 7 kg, hai món đầu tiên trong thứ tự vừa khít ba lô.",
+       "level": "Dễ",
+       "task": "Tính tỉ lệ điểm/kg của bốn món đồ trong bài mẫu và xếp thứ tự tham lam xét các món. Nếu ba lô chỉ chịu 7 kg, tham lam lấy món nào, được mấy điểm?"
+      },
+      {
+       "hint": "Ứng viên mạnh là đèn pin + máy tính bảng = 9 kg. Tham lam vẫn dừng ở đèn pin + sách.",
+       "level": "Trung bình",
+       "task": "Ba lô chịu 9 kg, bốn món đồ như bài mẫu. Liệt kê các cách chọn vừa ba lô và tìm cách tối ưu. Tham lam theo tỉ lệ được bao nhiêu điểm, thua tối ưu mấy điểm?"
+      },
+      {
+       "hint": "Khi cắt được, phần sức chứa thừa 3 kg lấy đúng nửa máy tính bảng. Khi không cắt được, phần thừa đó bị bỏ phí.",
+       "level": "Nâng cao",
+       "task": "Giải thích vì sao tham lam theo tỉ lệ là tối ưu nếu đồ vật cắt nhỏ được (lấy một phần của món), nhưng không còn đúng khi mỗi món phải lấy nguyên. Dùng số liệu bài mẫu: chặn trên phân số 22,5 và đáp án nguyên 22 nói lên điều gì?"
+      },
+      {
+       "hint": "5 món có 32 tập con, tối ưu 23 điểm. 30 món có 2^30 ≈ 1 tỉ tập con — cần quy hoạch động thay cho liệt kê.",
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình Python liệt kê toàn bộ tập con cho n món đồ bất kì bằng mặt nạ bit, in cách chọn tối ưu. Thử với 5 món (thêm máy ảnh 2 kg — 6 điểm, sức chứa 10 kg) và cho biết chương trình xét bao nhiêu tập con. Nếu có 30 món thì liệt kê toàn bộ còn khả thi không, vì sao?"
+      }
+     ],
+     "goal": "Hiểu bài toán ba lô 0/1: mỗi món hoặc lấy nguyên hoặc bỏ, tổng khối lượng không vượt sức chứa, tổng giá trị lớn nhất. Biết tham lam theo tỉ lệ giá trị/khối lượng có thể thua vì phần sức chứa còn thừa bị lãng phí, và biết kiểm chứng tối ưu bằng liệt kê toàn bộ (brute force) khi số món ít, quy hoạch động khi số món nhiều.",
      "grades": [
       5
      ],
-     "status": "khung",
-     "goal": "Ba lô có hạn, chọn đồ nào để giá trị lớn nhất?",
-     "big": "Ba lô có hạn, chọn đồ nào để giá trị lớn nhất?",
-     "stage": 3
+     "links": [
+      "6.1",
+      "6.5",
+      "4.5"
+     ],
+     "misconception": {
+      "right": "Đèn pin (7/3 ≈ 2,33 điểm/kg) và sách (9/4 = 2,25) có tỉ lệ cao nhất, nhưng lấy cả hai chỉ nặng 7 kg, thừa 3 kg không món nào còn vừa, tổng 16 điểm. Sách + máy tính bảng lấp đầy đúng 10 kg được 22 điểm. Tỉ lệ cao mà để thừa chỗ thì vẫn thua — vì đồ vật không cắt nhỏ ra được.",
+      "wrong": "Cứ lấy món có tỉ lệ điểm trên mỗi ki-lô cao nhất trước thì tổng điểm chắc chắn cao nhất."
+     },
+     "predict": {
+      "answer": 1,
+      "explain": "Đèn pin + sách = 7 kg, 16 điểm, thừa 3 kg không món nào vừa nữa. Cách tối ưu sách + máy tính bảng = 10 kg, 22 điểm. Tham lam thua 6 điểm vì 3 kg sức chứa bị bỏ phí.",
+      "options": [
+       "16 điểm và đã tối ưu",
+       "16 điểm nhưng chưa tối ưu",
+       "22 điểm và đã tối ưu"
+      ],
+      "q": "Tham lam theo tỉ lệ điểm/kg lấy đèn pin rồi sách, ba lô còn thừa 3 kg. Tổng điểm của cách tham lam là bao nhiêu, và đã tối ưu chưa?"
+     },
+     "sample": {
+      "formula": "Tỉ lệ = điểm / kg: đèn pin 7/3 ≈ 2,33; sách 9/4 = 2,25; máy tính bảng 13/6 ≈ 2,17; bình nước 10/5 = 2,00. Mục tiêu tối ưu: max tổng điểm với ràng buộc tổng kg ≤ 10. Nếu đồ cắt nhỏ được (ba lô phân số), tham lam theo tỉ lệ cho 16 + (3/6)·13 = 22,5 điểm — đó là chặn trên, và đáp án nguyên 22 nằm ngay dưới chặn này.",
+      "frames": [
+       {
+        "caption": "Mỗi món hoặc lấy nguyên hoặc bỏ. Tổng khối lượng các món đã lấy không được vượt 10 kg.",
+        "hi": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "items": [
+         "Đèn pin 3kg·7đ",
+         "Sách 4kg·9đ",
+         "Bình nước 5kg·10đ",
+         "Máy tính bảng 6kg·13đ"
+        ],
+        "label": "Hình A — Bốn món đồ, ba lô 10 kg",
+        "type": "chips"
+       },
+       {
+        "caption": "Tham lam xét món theo thứ tự tỉ lệ giảm dần: đèn pin trước, rồi sách, máy tính bảng, bình nước.",
+        "hi": [
+         0,
+         1
+        ],
+        "items": [
+         "Đèn pin 2,33",
+         "Sách 2,25",
+         "Máy tính bảng 2,17",
+         "Bình nước 2,00"
+        ],
+        "label": "Hình B — Xếp theo tỉ lệ điểm/kg",
+        "type": "chips"
+       },
+       {
+        "caption": "Đã dùng 7 kg được 16 điểm, còn thừa 3 kg: máy tính bảng 6 kg và bình nước 5 kg đều không vừa nữa. Phần thừa bị bỏ phí.",
+        "hi": [
+         1
+        ],
+        "items": [
+         7,
+         3
+        ],
+        "label": "Hình C — Tham lam lấy đèn pin + sách",
+        "type": "bars"
+       },
+       {
+        "caption": "Lấp đầy đúng 10 kg, đạt 22 điểm — hơn tham lam 6 điểm. Liệt kê 16 tập con xác nhận không cách nào hơn.",
+        "hi": [
+         2
+        ],
+        "items": [
+         "Sách 4kg · 9đ",
+         "Máy tính bảng 6kg · 13đ",
+         "Tổng 10kg · 22 điểm"
+        ],
+        "label": "Hình Z — Tối ưu: sách + máy tính bảng",
+        "type": "chips"
+       }
+      ],
+      "input": "suc_chua = 10; do_vat = [(Đèn pin, 3, 7), (Sách, 4, 9), (Bình nước, 5, 10), (Máy tính bảng, 6, 13)] (tên, kg, điểm)",
+      "output": "Tham lam theo tỉ lệ: Đèn pin + Sách — 7 kg, 16 điểm\nTối ưu: Sách + Máy tính bảng — 10 kg, 22 điểm\nBrute force xét 16 tập con, 10 tập không vượt sức chứa (kể cả tập rỗng)",
+      "problem": "Ba lô chịu tối đa 10 kg. Bốn món đồ: đèn pin 3 kg — 7 điểm, sách 4 kg — 9 điểm, bình nước 5 kg — 10 điểm, máy tính bảng 6 kg — 13 điểm. Mỗi món lấy tối đa một lần, không cắt nhỏ. Chọn các món để tổng điểm lớn nhất. So sánh tham lam theo tỉ lệ điểm/kg với tối ưu thật liệt kê toàn bộ 16 tập con.",
+      "proof": "Bốn món có 2^4 = 16 tập con. Liệt kê toàn bộ: 10 tập không vượt 10 kg (kể cả tập rỗng), trong đó tốt nhất là sách + máy tính bảng = 10 kg, 22 điểm; các ứng viên gần nhất là đèn pin + máy tính bảng 20 điểm, sách + bình nước 19 điểm, đèn pin + bình nước 17 điểm, đèn pin + sách 16 điểm. Vì đã xét mọi khả năng, 22 là tối ưu thật và tham lam theo tỉ lệ thua 6 điểm. Kiểm chứng bằng chặn trên phân số: ngay cả khi được cắt máy tính bảng lấy nửa chiếc, tổng cũng chỉ 22,5, nên đáp án nguyên không thể vượt 22 — khớp với liệt kê.",
+      "pseudo": "THAM LAM THEO TỈ LỆ:\n  sắp xếp đồ theo điểm/kg giảm dần\n  duyệt từng món: còn vừa ba lô thì lấy\nLIỆT KÊ TOÀN BỘ (kiểm chứng):\n  với mỗi tập con trong 16 tập con:\n    nếu tổng kg ≤ 10 và tổng điểm > kỉ lục thì ghi nhận kỉ lục",
+      "python": "ten = [\"Đèn pin\", \"Sách\", \"Bình nước\", \"Máy tính bảng\"]\nnang = [3, 4, 5, 6]\ndiem = [7, 9, 10, 13]\nsuc_chua = 10\n# Tham lam theo ti le diem/kg\nti_le = [diem[i] / nang[i] for i in range(4)]\nthu_tu = sorted(range(4), key=lambda i: ti_le[i], reverse=True)\nchon_tham = []\ndung = 0\ntong_tham = 0\nfor i in thu_tu:\n    if dung + nang[i] <= suc_chua:\n        chon_tham.append(ten[i])\n        dung += nang[i]\n        tong_tham += diem[i]\n# Liet ke toan bo 16 tap con bang mat na bit\nki_luc = 0\nchon_tot = []\nnang_tot = 0\nvua = 0\nfor mat_na in range(16):\n    tong_kg = 0\n    tong_diem = 0\n    chon = []\n    for i in range(4):\n        if mat_na & (1 << i):\n            tong_kg += nang[i]\n            tong_diem += diem[i]\n            chon.append(ten[i])\n    if tong_kg <= suc_chua:\n        vua += 1\n        if tong_diem > ki_luc:\n            ki_luc = tong_diem\n            chon_tot = chon\n            nang_tot = tong_kg\nprint(f\"Tham lam theo tỉ lệ: {' + '.join(chon_tham)} — {dung} kg, {tong_tham} điểm\")\nprint(f\"Tối ưu: {' + '.join(chon_tot)} — {nang_tot} kg, {ki_luc} điểm\")\nprint(f\"Brute force xét 16 tập con, {vua} tập không vượt sức chứa (kể cả tập rỗng)\")",
+      "scratch": "Tạo ba danh sách song song: «ten» (Đèn pin, Sách, Bình nước, Máy tính bảng), «nang» (3, 4, 5, 6), «diem» (7, 9, 10, 13). Tham lam: xét các món theo thứ tự đã sắp tỉ lệ (1, 2, 4, 3), nếu [da_dung] + mục tương ứng của nang ≤ 10 thì cộng khối lượng và điểm. Liệt kê: dùng bốn vòng lặp lồng nhau, mỗi biến a, b, c, d chạy 0 rồi 1 (lấy hay không lấy từng món) — 16 tổ hợp; tính tổng kg và điểm của tổ hợp, nếu vừa ba lô và điểm cao hơn biến [ki_luc] thì cập nhật ki_luc. Cuối cùng nói ki_luc (22).",
+      "table": {
+       "head": [
+        "Cách chọn",
+        "Khối lượng",
+        "Điểm",
+        "Ghi chú"
+       ],
+       "rows": [
+        [
+         "Đèn pin + Sách",
+         "7 kg",
+         "16",
+         "Tham lam theo tỉ lệ, thừa 3 kg"
+        ],
+        [
+         "Đèn pin + Bình nước",
+         "8 kg",
+         "17",
+         ""
+        ],
+        [
+         "Sách + Bình nước",
+         "9 kg",
+         "19",
+         ""
+        ],
+        [
+         "Đèn pin + Máy tính bảng",
+         "9 kg",
+         "20",
+         ""
+        ],
+        [
+         "Sách + Máy tính bảng",
+         "10 kg",
+         "22",
+         "Tối ưu thật"
+        ],
+        [
+         "Cả bốn món",
+         "18 kg",
+         "39",
+         "Vượt sức chứa, không hợp lệ"
+        ]
+       ]
+      },
+      "variant": "Đổi sức chứa thành 8 kg: tham lam vẫn lấy đèn pin + sách = 16 điểm, tối ưu là đèn pin + bình nước = 8 kg, 17 điểm — tham lam vẫn thua nhưng chỉ 1 điểm. Tăng sức chứa lên 12 kg thì tham lam lấy đèn pin + sách + bình nước = 12 kg, 26 điểm và lần này trùng tối ưu. Thêm món thứ năm máy ảnh 2 kg — 6 điểm (tỉ lệ 3,00 cao nhất): tham lam đạt 22 điểm, tối ưu thật là đèn pin + bình nước + máy ảnh = 23 điểm. Mỗi lần đổi dữ liệu, kết luận tham lam đúng hay sai phải kiểm chứng lại từ đầu."
+     },
+     "scenario": "Ba lô đi dã ngoại chịu được tối đa 10 kg. Bốn món đồ tranh nhau chỗ: đèn pin 3 kg được 7 điểm hữu ích, sách 4 kg được 9 điểm, bình nước 5 kg được 10 điểm, máy tính bảng 6 kg được 13 điểm. Chọn món nào để tổng điểm cao nhất mà ba lô không quá nặng? Chọn theo cảm tính 'món nào đáng nhất mỗi ki-lô' có chắc thắng không?",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Ba lô 0/1 là bài tối ưu kinh điển của bảng A: liệt kê tập con bằng mặt nạ bit khi n nhỏ, quy hoạch động theo sức chứa khi n lớn, và luôn kiểm chứng tham lam bằng đáp án tối ưu thật."
+      },
+      {
+       "bang": "M1",
+       "why": "Chặn trên phân số 22,5 chứng minh đáp án nguyên không thể vượt 22 là tư duy chặn trên — xây dựng đạt chặn trong tối ưu tổ hợp."
+      },
+      {
+       "bang": "D1",
+       "why": "Túi đồ nhân vật trong trò chơi Scratch cũng có giới hạn sức chứa: chọn vật phẩm nào mang theo là bài toán ba lô ngay trong thiết kế game."
+      }
+     ],
+     "title": "Ba lô chọn đồ",
+     "model": "knapsack",
+     "status": "sau"
     },
     {
      "code": "6.4",
-     "title": "Xếp lịch không trùng",
+     "exercises": [
+      {
+       "hint": "Thứ tự kết thúc: A, C, B, D, E, F (D và E cùng kết thúc 12 giờ). Chọn buổi bắt đầu không sớm hơn giờ phòng trống.",
+       "level": "Dễ",
+       "task": "Sáu buổi đăng kí: A 8–9, B 8–11, C 9–10, D 10–12, E 11–12, F 12–13. Sắp xếp theo giờ kết thúc rồi chạy thuật toán bằng tay: lịch chọn gồm những buổi nào?"
+      },
+      {
+       "hint": "Buổi dài nhất là A 4 giờ. Sau khi chọn A, chỉ còn E và G xếp được.",
+       "level": "Trung bình",
+       "task": "Với dữ liệu bài mẫu, chạy tham lam 'dài nhất trước' (mỗi lần chọn buổi dài nhất còn không trùng với các buổi đã chọn). Được bao nhiêu buổi? Vì sao tiêu chí này thua kết thúc sớm nhất?"
+      },
+      {
+       "hint": "Thử A 8–11, B 10–12 (ngắn nhất, 2 giờ), C 11–14: ngắn nhất trước chọn B rồi không xếp thêm được buổi nào, trong khi A + C được 2 buổi.",
+       "level": "Nâng cao",
+       "task": "Một bạn đề xuất tiêu chí 'ngắn nhất trước'. Hãy tìm dữ liệu mà tiêu chí này thua tối ưu, hoặc chứng minh nó luôn đúng. Gợi ý: một buổi rất ngắn nằm giữa hai buổi dài có thể chặn cả hai."
+      },
+      {
+       "hint": "100 buổi có 2^100 tập con, không máy nào liệt kê nổi; tham lam chỉ sắp xếp rồi duyệt một lượt.",
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình Python đọc danh sách buổi (mã, bắt đầu, kết thúc), in lịch theo thuật toán kết thúc sớm nhất và kiểm chứng bằng liệt kê toàn bộ khi số buổi ≤ 15. Giải thích vì sao khi số buổi lên 100, liệt kê toàn bộ không còn dùng được nhưng thuật toán tham lam vẫn chạy tức thì."
+      }
+     ],
+     "goal": "Hiểu bài toán xếp lịch nhiều hoạt động nhất không trùng nhau và thuật toán tham lam tối ưu của nó: sắp xếp theo giờ kết thúc tăng dần, duyệt và chọn buổi bắt đầu không sớm hơn giờ kết thúc của buổi đã chọn cuối cùng. Biết vì sao tiêu chí 'kết thúc sớm nhất' đúng còn 'bắt đầu sớm nhất' và 'dài nhất trước' thì sai.",
      "grades": [
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Xếp được nhiều buổi học nhất trong một phòng bằng cách nào?",
-     "big": "Xếp được nhiều buổi học nhất trong một phòng bằng cách nào?",
-     "stage": 3
+     "links": [
+      "6.1",
+      "2.6",
+      "6.5"
+     ],
+     "misconception": {
+      "right": "Buổi triển lãm bắt đầu sớm nhất (8 giờ) và dài nhất (4 giờ) nhưng chiếm phòng tới 12 giờ, chặn mất ba buổi ngắn 9–10, 10–11, 11–12. Tiêu chí đúng là kết thúc sớm nhất: buổi xong sớm để lại nhiều thời gian nhất cho các buổi còn lại.",
+      "wrong": "Ưu tiên buổi bắt đầu sớm nhất (hoặc buổi dài nhất) thì xếp được nhiều buổi nhất."
+     },
+     "predict": {
+      "answer": 1,
+      "explain": "Sắp xếp theo giờ kết thúc: B xong lúc 10 giờ là sớm nhất nên được chọn đầu tiên, dù A bắt đầu sớm hơn. Chọn B để lại toàn bộ thời gian từ 10 giờ trở đi cho các buổi sau.",
+      "options": [
+       "A Triển lãm 8–12, vì bắt đầu sớm nhất",
+       "B Đọc sách 9–10, vì kết thúc sớm nhất",
+       "E Robot 12–14, vì bắt đầu đúng giữa buổi"
+      ],
+      "q": "Theo thuật toán kết thúc sớm nhất, buổi đầu tiên được chọn vào lịch là buổi nào?"
+     },
+     "sample": {
+      "formula": "Sắp xếp các buổi theo giờ kết thúc tăng dần; chọn buổi đầu tiên; sau đó chọn buổi tiếp theo có giờ bắt đầu ≥ giờ kết thúc của buổi vừa chọn. Chi phí: sắp xếp O(n log n) + duyệt một lượt O(n). Với 7 buổi, thuật toán xét đúng 7 buổi sau khi sắp xếp.",
+      "frames": [
+       {
+        "caption": "Buổi A dài 4 giờ chồng lên cả B, C, D. Chọn A là mất ba buổi ngắn.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "A 8–12",
+         "B 9–10",
+         "C 10–11",
+         "D 11–12",
+         "E 12–14",
+         "F 13–15",
+         "G 14–16"
+        ],
+        "label": "Hình A — Bảy buổi đăng kí",
+        "type": "chips"
+       },
+       {
+        "caption": "Thứ tự xét: B, C, D, A, E, F, G. Buổi kết thúc sớm nhất được xét và chọn trước.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "B kết thúc 10",
+         "C kết thúc 11",
+         "D kết thúc 12",
+         "A kết thúc 12",
+         "E kết thúc 14",
+         "F kết thúc 15",
+         "G kết thúc 16"
+        ],
+        "label": "Hình B — Sắp xếp theo giờ kết thúc",
+        "type": "chips"
+       },
+       {
+        "caption": "B xong 10 giờ, C bắt đầu đúng 10 giờ nên chọn được; tương tự D. A bắt đầu 8 giờ, sớm hơn giờ phòng trống 12 giờ nên bị loại.",
+        "hi": [
+         0,
+         1,
+         2
+        ],
+        "items": [
+         "B 9–10 ✓",
+         "C 10–11 ✓",
+         "D 11–12 ✓",
+         "A 8–12 ✗ trùng"
+        ],
+        "label": "Hình C — Chọn B, C, D nối tiếp",
+        "type": "chips"
+       },
+       {
+        "caption": "Tiếp tục: E 12–14 chọn được, F 13–15 trùng E nên bỏ, G 14–16 chọn được. Tổng 5 buổi, bằng tối ưu liệt kê toàn bộ.",
+        "hi": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "items": [
+         "B 9–10",
+         "C 10–11",
+         "D 11–12",
+         "E 12–14",
+         "G 14–16"
+        ],
+        "label": "Hình Z — Lịch tối ưu 5 buổi",
+        "type": "chips"
+       }
+      ],
+      "input": "buoi = [(A, 8, 12), (B, 9, 10), (C, 10, 11), (D, 11, 12), (E, 12, 14), (F, 13, 15), (G, 14, 16)] (mã, giờ bắt đầu, giờ kết thúc)",
+      "output": "Kết thúc sớm nhất: B, C, D, E, G — 5 buổi\nBắt đầu sớm nhất: A, E, G — 3 buổi\nBrute force xét 128 tập con, tối ưu 5 buổi",
+      "problem": "Một phòng dùng chung, 7 buổi đăng kí: A Triển lãm 8–12, B Đọc sách 9–10, C Kể chuyện 10–11, D Cờ vua 11–12, E Robot 12–14, F Âm nhạc 13–15, G Khoa học 14–16. Hai buổi được coi là không trùng nếu buổi sau bắt đầu đúng lúc buổi trước kết thúc. Xếp nhiều buổi nhất có thể. So sánh tham lam kết thúc sớm nhất với tham lam bắt đầu sớm nhất và đáp án tối ưu liệt kê toàn bộ.",
+      "proof": "Vì sao kết thúc sớm nhất luôn tối ưu — lập luận trao đổi: gọi buổi đầu tiên thuật toán chọn là B (kết thúc 10 giờ, sớm nhất trong mọi buổi). Bất kì lịch tối ưu nào cũng có buổi đầu tiên kết thúc không sớm hơn 10 giờ, nên thay buổi đầu tiên đó bằng B không làm trùng các buổi còn lại và số buổi giữ nguyên. Lặp lại lập luận cho phần thời gian còn lại sau B, ta biến dần lịch tối ưu thành lịch của thuật toán mà không giảm số buổi. Kiểm chứng bằng liệt kê: 7 buổi có 128 tập con, tập không trùng lớn nhất có 5 buổi, đúng bằng kết quả thuật toán. Trong khi đó bắt đầu sớm nhất chọn A rồi chỉ còn E, G — 3 buổi; dài nhất trước cũng chọn A đầu tiên và được 3 buổi.",
+      "pseudo": "Sắp xếp các buổi theo giờ kết thúc tăng dần\nlich ← rỗng; phong_trong_tu ← 0\nLặp qua từng buổi theo thứ tự đã sắp:\n  nếu giờ bắt đầu của buổi ≥ phong_trong_tu:\n    thêm buổi vào lich; phong_trong_tu ← giờ kết thúc của buổi\nKết quả: lich có nhiều buổi nhất có thể",
+      "python": "buoi = [(\"A\", 8, 12), (\"B\", 9, 10), (\"C\", 10, 11), (\"D\", 11, 12),\n        (\"E\", 12, 14), (\"F\", 13, 15), (\"G\", 14, 16)]\n# Tham lam ket thuc som nhat\nlich = []\nphong_trong = 0\nfor ma, bat_dau, ket_thuc in sorted(buoi, key=lambda b: b[2]):\n    if bat_dau >= phong_trong:\n        lich.append(ma)\n        phong_trong = ket_thuc\n# Tham lam bat dau som nhat de so sanh\nlich_som = []\nphong_trong = 0\nfor ma, bat_dau, ket_thuc in sorted(buoi, key=lambda b: b[1]):\n    if bat_dau >= phong_trong:\n        lich_som.append(ma)\n        phong_trong = ket_thuc\n# Liet ke toan bo 128 tap con de kiem chung toi uu\ntot_nhat = 0\nfor mat_na in range(128):\n    chon = [buoi[i] for i in range(7) if mat_na & (1 << i)]\n    hop_le = True\n    for i in range(len(chon)):\n        for j in range(i + 1, len(chon)):\n            if chon[i][1] < chon[j][2] and chon[j][1] < chon[i][2]:\n                hop_le = False\n    if hop_le and len(chon) > tot_nhat:\n        tot_nhat = len(chon)\nprint(f\"Kết thúc sớm nhất: {', '.join(lich)} — {len(lich)} buổi\")\nprint(f\"Bắt đầu sớm nhất: {', '.join(lich_som)} — {len(lich_som)} buổi\")\nprint(f\"Brute force xét 128 tập con, tối ưu {tot_nhat} buổi\")",
+      "scratch": "Tạo ba danh sách song song «ma», «bat_dau», «ket_thuc» đã sắp xếp sẵn theo giờ kết thúc: B, C, D, A, E, F, G với giờ bắt đầu 9, 10, 11, 8, 12, 13, 14 và giờ kết thúc 10, 11, 12, 12, 14, 15, 16. Đặt [phong_trong] thành 0 và [so_buoi] thành 0. Lặp i từ 1 tới 7: nếu mục i của bat_dau ≥ phong_trong thì tăng so_buoi thêm 1, đặt phong_trong thành mục i của ket_thuc và thêm mục i của ma vào danh sách «lich». Cuối cùng nói so_buoi (5) và lich (B, C, D, E, G).",
+      "table": {
+       "head": [
+        "Buổi xét (theo giờ kết thúc)",
+        "Giờ",
+        "Quyết định",
+        "Phòng trống từ"
+       ],
+       "rows": [
+        [
+         "B Đọc sách",
+         "9–10",
+         "Chọn",
+         "10 giờ"
+        ],
+        [
+         "C Kể chuyện",
+         "10–11",
+         "Chọn",
+         "11 giờ"
+        ],
+        [
+         "D Cờ vua",
+         "11–12",
+         "Chọn",
+         "12 giờ"
+        ],
+        [
+         "A Triển lãm",
+         "8–12",
+         "Bỏ (bắt đầu trước 12 giờ)",
+         "12 giờ"
+        ],
+        [
+         "E Robot",
+         "12–14",
+         "Chọn",
+         "14 giờ"
+        ],
+        [
+         "F Âm nhạc",
+         "13–15",
+         "Bỏ (bắt đầu trước 14 giờ)",
+         "14 giờ"
+        ],
+        [
+         "G Khoa học",
+         "14–16",
+         "Chọn",
+         "16 giờ"
+        ]
+       ]
+      },
+      "variant": "Thêm buổi H Tổng kết 16–17: thuật toán chọn thêm H, lịch tối ưu thành 6 buổi B, C, D, E, G, H. Nếu buổi A rút ngắn thành 8–9, lịch tối ưu là A, B, C, D, E, G — 6 buổi, và lần này bắt đầu sớm nhất cũng đạt tối ưu. Nhưng chỉ cần một dữ liệu như bài mẫu là đủ thấy bắt đầu sớm nhất không đáng tin, còn kết thúc sớm nhất đúng với mọi dữ liệu nhờ lập luận trao đổi."
+     },
+     "scenario": "Một phòng sinh hoạt chung, bảy câu lạc bộ đăng kí giờ trong cùng một buổi sáng: triển lãm 8–12 giờ chiếm phòng rất lâu, trong khi đọc sách 9–10, kể chuyện 10–11, cờ vua 11–12 nối tiếp nhau gọn gàng. Ban tổ chức muốn xếp được nhiều buổi nhất mà không buổi nào trùng giờ. Ưu tiên buổi bắt đầu sớm nhất, buổi dài nhất, hay buổi kết thúc sớm nhất?",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Xếp lịch không trùng là bài tham lam kinh điển của bảng A: sắp xếp theo một tiêu chí rồi duyệt một lượt, kèm yêu cầu giải thích vì sao tiêu chí đó đúng."
+      },
+      {
+       "bang": "M1",
+       "why": "Lập luận trao đổi — thay buổi đầu tiên của lịch tối ưu bằng buổi kết thúc sớm nhất mà không giảm số buổi — là kĩ thuật chứng minh tối ưu quan trọng trong toán tổ hợp."
+      },
+      {
+       "bang": "D1",
+       "why": "Xếp lượt chơi, lịch sự kiện trong trò chơi Scratch cũng cần tránh trùng thời gian; tiêu chí kết thúc sớm nhất giúp xếp được nhiều sự kiện nhất."
+      }
+     ],
+     "title": "Xếp lịch không trùng",
+     "model": "intervalSchedule",
+     "status": "sau"
     },
     {
      "code": "6.5",
-     "title": "Quy hoạch động",
+     "exercises": [
+      {
+       "hint": "dp[0]=0, dp[1]=3, dp[2]=4+min(3,0)=4. Tiếp tục tới dp[4]; đáp án rẻ nhất là 8.",
+       "level": "Dễ",
+       "task": "Cầu thang 4 bậc chi phí c = [3, 4, 5, 4], mỗi bước leo 1 hoặc 2 bậc. Điền bảng dp[0..4] bằng tay và cho biết chi phí rẻ nhất cùng đường leo đạt được nó."
+      },
+      {
+       "hint": "Tham lam nhảy thẳng lên bậc 2 tốn 2 vì rẻ hơn bậc 1 tốn 4. DP cho đáp án 11 và lần này tham lam cũng đạt 11 — tham lam không phải lúc nào cũng sai.",
+       "level": "Trung bình",
+       "task": "Với c = [4, 2, 5, 3, 6] (5 bậc), tính đường leo tham lam chọn bậc rẻ hơn trước mắt và đường tối ưu bằng DP. Hai cách có trùng nhau không?"
+      },
+      {
+       "hint": "Đường tới bậc n đến từ bậc n−1 hoặc n−2, nên số đường cộng lại như Fibonacci: bậc 8 có 34 đường, bậc 20 có 10 946 đường.",
+       "level": "Nâng cao",
+       "task": "Số đường leo hợp lệ tới bậc n (bước 1 hoặc 2) thỏa mãn truy hồi nào? Tính số đường tới bậc 8, 10, 20 và giải thích vì sao liệt kê toàn bộ không dùng được khi n = 50, trong khi DP vẫn dễ dàng."
+      },
+      {
+       "hint": "Phiên bản 3 bước chỉ sửa min thành ba số dp[i−1], dp[i−2], dp[i−3] (bỏ qua chỉ số âm); đáp án bài mẫu giảm từ 15 xuống 13.",
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình Python giải bài leo cầu thang cho chi phí bất kì, in bảng dp, đường tối ưu và so sánh với tham lam. Mở rộng: cho phép leo 1, 2 hoặc 3 bậc. Chạy thử cả hai phiên bản trên dữ liệu bài mẫu và giải thích chỗ sửa trong công thức truy hồi."
+      }
+     ],
+     "goal": "Hiểu quy hoạch động: chia bài toán thành các bài con nhỏ hơn chồng lên nhau, tính đáp án bài con một lần, lưu vào bảng và tái dùng. Nắm công thức truy hồi dp[i] = chi phí bậc i + min(dp[i−1], dp[i−2]), cách truy vết đường đi tối ưu, và vì sao DP cho đáp án tối ưu thật với chi phí tuyến tính.",
      "grades": [
       5
      ],
-     "status": "khung",
-     "goal": "Chia bài toán thành bài con chồng nhau và tái dùng đáp án thế nào?",
-     "big": "Chia bài toán thành bài con chồng nhau và tái dùng đáp án thế nào?",
-     "stage": 3
+     "links": [
+      "6.2",
+      "6.3",
+      "4.6",
+      "6.6"
+     ],
+     "misconception": {
+      "right": "Liệt kê phải xét 34 đường leo hợp lệ tới bậc 8 và số đường tăng gấp đôi theo cấp số nhân khi cầu thang dài ra. Quy hoạch động chỉ tính 9 ô dp[0..8], mỗi ô dùng lại hai ô trước đã tính, nên tổng công việc tăng tuyến tính mà đáp án vẫn tối ưu thật.",
+      "wrong": "Quy hoạch động chỉ là thử mọi đường đi rồi chọn đường rẻ nhất, giống liệt kê toàn bộ."
+     },
+     "predict": {
+      "answer": 1,
+      "explain": "Ghé bậc 1 rồi lên bậc 2 tốn 2 + 3 = 5, trong khi nhảy thẳng từ mặt đất lên bậc 2 chỉ tốn 3. Bậc rẻ trước mắt làm tăng số lần đặt chân. Đường tối ưu 0 → 2 → 4 → 6 → 8 bỏ qua mọi bậc lẻ.",
+      "options": [
+       "Có, vì bậc 1 rẻ nhất nên chắc chắn nên ghé",
+       "Không, nhảy thẳng lên bậc 2 rẻ hơn về tổng thể",
+       "Không biết được nếu chưa thử hết mọi đường"
+      ],
+      "q": "Bậc 1 tốn 2, rẻ hơn bậc 2 tốn 3. Đường leo tối ưu tới bậc 8 có đặt chân lên bậc 1 không?"
+     },
+     "sample": {
+      "formula": "dp[0] = 0, dp[1] = c[1] = 2; với i ≥ 2: dp[i] = c[i] + min(dp[i−1], dp[i−2]). Đáp án là dp[8] = 15. Bảng có 9 ô, mỗi ô một phép so sánh và một phép cộng: chi phí O(n) thời gian, O(n) bộ nhớ cho bảng.",
+      "frames": [
+       {
+        "caption": "Tám bậc với chi phí đặt chân 2, 3, 4, 3, 5, 4, 6, 5. Mỗi bước leo 1 hoặc 2 bậc, bỏ qua bậc nào thì không tốn chi phí của bậc đó.",
+        "hi": [
+         0
+        ],
+        "items": [
+         2,
+         3,
+         4,
+         3,
+         5,
+         4,
+         6,
+         5
+        ],
+        "label": "Hình A — Chi phí từng bậc",
+        "type": "bars"
+       },
+       {
+        "caption": "dp[2] = 3 + min(dp[1], dp[0]) = 3 + 0 = 3: nhảy thẳng rẻ hơn ghé bậc 1. dp[4] = 3 + min(dp[3], dp[2]) = 3 + 3 = 6.",
+        "hi": [
+         2,
+         4
+        ],
+        "items": [
+         "dp[0]=0",
+         "dp[1]=2",
+         "dp[2]=3",
+         "dp[3]=6",
+         "dp[4]=6"
+        ],
+        "label": "Hình B — Điền bảng dp tới bậc 4",
+        "type": "chips"
+       },
+       {
+        "caption": "dp[8] = 5 + min(dp[7], dp[6]) = 5 + min(16, 10) = 15. Mỗi ô chỉ cần hai ô ngay trước đã tính xong.",
+        "hi": [
+         3
+        ],
+        "items": [
+         "dp[5]=11",
+         "dp[6]=10",
+         "dp[7]=16",
+         "dp[8]=15"
+        ],
+        "label": "Hình C — Điền nốt tới bậc 8",
+        "type": "chips"
+       },
+       {
+        "caption": "Đi ngược từ bậc 8 theo lựa chọn đã ghi: 8 ← 6 ← 4 ← 2 ← 0. Tham lam tốn 17, DP tiết kiệm 2 năng lượng.",
+        "hi": [
+         5
+        ],
+        "items": [
+         "0",
+         "→ 2",
+         "→ 4",
+         "→ 6",
+         "→ 8",
+         "Chi phí 3+3+4+5 = 15"
+        ],
+        "label": "Hình Z — Truy vết đường tối ưu",
+        "type": "chips"
+       }
+      ],
+      "input": "c = [2, 3, 4, 3, 5, 4, 6, 5] (chi phí đặt chân lên bậc 1..8); mỗi bước leo 1 hoặc 2 bậc",
+      "output": "Tham lam: 0 → 1 → 2 → 4 → 6 → 8, chi phí 17\nQuy hoạch động: 0 → 2 → 4 → 6 → 8, chi phí 15\nBảng dp: [0, 2, 3, 6, 6, 11, 10, 16, 15]\nBrute force kiểm chứng: 34 đường hợp lệ, chi phí nhỏ nhất 15",
+      "problem": "Leo từ mặt đất (bậc 0) tới bậc 8, mỗi bước leo 1 hoặc 2 bậc. Đặt chân lên bậc i tốn năng lượng c[i] với c = [2, 3, 4, 3, 5, 4, 6, 5] cho các bậc 1 tới 8. Tìm tổng năng lượng nhỏ nhất và đường leo đạt được nó. So sánh với leo tham lam chọn bậc rẻ hơn ngay trước mắt, và kiểm chứng bằng liệt kê toàn bộ đường leo.",
+      "proof": "Tính tối ưu con: đường leo rẻ nhất tới bậc i phải tới từ bậc i−1 hoặc i−2, và đoạn đường tới bậc trước đó cũng phải là rẻ nhất có thể — nếu có đoạn rẻ hơn, thay vào sẽ được đường tới i rẻ hơn, mâu thuẫn. Vậy dp[i] = c[i] + min(dp[i−1], dp[i−2]) là đúng, và điền bảng từ bậc thấp tới cao cho dp[8] = 15 là tối ưu thật. Kiểm chứng độc lập bằng liệt kê: có đúng 34 đường leo hợp lệ (số đường thỏa mãn cùng truy hồi Fibonacci), đường rẻ nhất tốn 15, khớp DP. Tham lam chọn bậc rẻ hơn trước mắt đi 0 → 1 → 2 → 4 → 6 → 8 tốn 2+3+3+4+5 = 17, thua 2 vì ghé bậc 1 rẻ mà thừa.",
+      "pseudo": "dp[0] ← 0; dp[1] ← c[1]\nLặp i từ 2 tới n:\n  nếu dp[i−1] ≤ dp[i−2] thì dp[i] ← c[i] + dp[i−1], ghi nhớ đến từ i−1\n  nếu không dp[i] ← c[i] + dp[i−2], ghi nhớ đến từ i−2\nTruy vết ngược từ bậc n về 0 theo ghi nhớ để lấy đường leo",
+      "python": "c = [2, 3, 4, 3, 5, 4, 6, 5]\nn = len(c)\n# Leo tham lam: chon bac re hon ngay truoc mat\nvi_tri = 0\nduong_tham = [0]\nchi_phi_tham = 0\nwhile vi_tri < n:\n    lua_chon = [vi_tri + 1]\n    if vi_tri + 2 <= n:\n        lua_chon.append(vi_tri + 2)\n    buoc = min(lua_chon, key=lambda b: c[b - 1])\n    chi_phi_tham += c[buoc - 1]\n    duong_tham.append(buoc)\n    vi_tri = buoc\n# Quy hoach dong\ndp = [0] * (n + 1)\ndp[1] = c[0]\nden_tu = [None] * (n + 1)\nden_tu[1] = 0\nfor i in range(2, n + 1):\n    if dp[i - 1] <= dp[i - 2]:\n        dp[i] = c[i - 1] + dp[i - 1]\n        den_tu[i] = i - 1\n    else:\n        dp[i] = c[i - 1] + dp[i - 2]\n        den_tu[i] = i - 2\nduong = []\ni = n\nwhile i is not None:\n    duong.append(i)\n    i = den_tu[i]\nduong.reverse()\n# Liet ke toan bo de kiem chung\nso_duong = 0\nre_nhat = 999\nfor mat_na in range(1 << n):\n    duong_thu = [0] + [i + 1 for i in range(n) if mat_na & (1 << i)]\n    if duong_thu[-1] != n:\n        continue\n    if all(duong_thu[k + 1] - duong_thu[k] in (1, 2) for k in range(len(duong_thu) - 1)):\n        so_duong += 1\n        re_nhat = min(re_nhat, sum(c[b - 1] for b in duong_thu[1:]))\nprint(f\"Tham lam: {' → '.join(map(str, duong_tham))}, chi phí {chi_phi_tham}\")\nprint(f\"Quy hoạch động: {' → '.join(map(str, duong))}, chi phí {dp[n]}\")\nprint(f\"Bảng dp: {dp}\")\nprint(f\"Brute force kiểm chứng: {so_duong} đường hợp lệ, chi phí nhỏ nhất {re_nhat}\")",
+      "scratch": "Tạo danh sách «c» chứa 2, 3, 4, 3, 5, 4, 6, 5 và danh sách «dp» có 9 mục (mục 1 ứng với bậc 0 vì Scratch đếm từ 1). Đặt mục 1 của dp thành 0, mục 2 thành mục 1 của c. Lặp i từ 2 tới 8: so sánh mục i của dp (ứng với dp[i−1]) và mục i−1 của dp (ứng với dp[i−2]), lấy số nhỏ hơn cộng với mục i của c, ghi vào mục i+1 của dp. Cuối cùng nói mục 9 của dp (15). Lệch chỉ số +1 giữa bậc và vị trí trong danh sách là chỗ phải cẩn thận nhất.",
+      "table": {
+       "head": [
+        "Bậc i",
+        "c[i]",
+        "dp[i] = c[i] + min(dp[i−1], dp[i−2])",
+        "Đến từ"
+       ],
+       "rows": [
+        [
+         "0",
+         "—",
+         "0",
+         "Mặt đất"
+        ],
+        [
+         "1",
+         "2",
+         "2",
+         "0"
+        ],
+        [
+         "2",
+         "3",
+         "3 + min(2, 0) = 3",
+         "0 (nhảy thẳng)"
+        ],
+        [
+         "3",
+         "4",
+         "4 + min(3, 2) = 6",
+         "1"
+        ],
+        [
+         "4",
+         "3",
+         "3 + min(6, 3) = 6",
+         "2"
+        ],
+        [
+         "5",
+         "5",
+         "5 + min(6, 6) = 11",
+         "3 hoặc 4"
+        ],
+        [
+         "6",
+         "4",
+         "4 + min(11, 6) = 10",
+         "4"
+        ],
+        [
+         "7",
+         "6",
+         "6 + min(10, 11) = 16",
+         "5"
+        ],
+        [
+         "8",
+         "5",
+         "5 + min(16, 10) = 15",
+         "6"
+        ]
+       ]
+      },
+      "variant": "Cho phép leo cả 3 bậc một bước: công thức thành dp[i] = c[i] + min(dp[i−1], dp[i−2], dp[i−3]), đáp án giảm xuống 13 với đường 0 → 3 → 6 → 8 (4 + 4 + 5). Kéo dài cầu thang lên 30 bậc: số đường liệt kê là hơn 1,3 triệu, còn bảng DP chỉ có 31 ô. Đó là sức mạnh của quy hoạch động: bài con chồng nhau được tính một lần rồi tái dùng, thay vì tính lại trong từng đường đi."
+     },
+     "scenario": "Cầu thang 8 bậc, mỗi bậc đặt chân lên tốn một lượng năng lượng ghi sẵn: bậc 1 tốn 2, bậc 2 tốn 3, bậc 3 tốn 4, bậc 4 tốn 3, bậc 5 tốn 5, bậc 6 tốn 4, bậc 7 tốn 6, bậc 8 tốn 5. Mỗi bước leo 1 hoặc 2 bậc. Leo tham lam cứ chọn bậc rẻ hơn ngay trước mắt tốn 17 năng lượng; cách leo tối ưu chỉ tốn 15. Làm sao máy tính tìm được cách leo rẻ nhất mà không thử hết mọi đường?",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Quy hoạch động một chiều với truy hồi dp[i] từ dp[i−1], dp[i−2] là dạng bài nền tảng của bảng A, cùng họ với đổi tiền và ba lô ở các nút trước."
+      },
+      {
+       "bang": "M1",
+       "why": "Tính tối ưu con và truy hồi Fibonacci của số đường đi nối quy hoạch động với dãy số và chứng minh quy nạp trong toán."
+      }
+     ],
+     "title": "Quy hoạch động",
+     "model": "dynamicProgramming",
+     "status": "sau"
     },
     {
      "code": "6.6",
-     "title": "Đánh đổi thời gian – bộ nhớ",
+     "exercises": [
+      {
+       "hint": "Hỏi q lần: không bảng 98q bước, bảng đầy đủ 99 + q bước. Giải bất phương trình 99 + q < 98q.",
+       "level": "Dễ",
+       "task": "Tính tổng chi phí ba chiến lược trong bài mẫu khi chỉ hỏi 1 lần và khi hỏi 2 lần. Từ lần hỏi thứ mấy bảng đầy đủ bắt đầu thắng cách không bảng?"
+      },
+      {
+       "hint": "Dựng bảng tốn 999 phép cộng; không bảng mỗi lần 998 phép cộng; bảng đầy đủ 1 001 ô; bảng mốc 101 ô, mỗi lần hỏi tối đa 10 bước.",
+       "level": "Trung bình",
+       "task": "Bảng dựng tới n_max = 1000, câu hỏi là tổng 1 + ... + 999, hỏi 10 lần. Tính chi phí và bộ nhớ của ba chiến lược (bảng mốc vẫn mỗi 10). Chiến lược nào thắng, và bộ nhớ phải trả là bao nhiêu?"
+      },
+      {
+       "hint": "Mốc cách nhau d cần khoảng 100/d + 1 ô và mỗi lần hỏi tối đa d bước. Thử d = 5: 21 ô, tối đa 5 bước mỗi lần hỏi.",
+       "level": "Nâng cao",
+       "task": "Bộ nhớ chỉ chứa được 25 ô. Với n_max = 100, nên lưu mốc cách nhau bao nhiêu để vừa bộ nhớ mà mỗi lần hỏi vẫn nhanh? Tính số ô và số bước tối đa mỗi lần hỏi cho khoảng cách mốc em chọn, so với mốc mỗi 10."
+      },
+      {
+       "hint": "Tổng chi phí = dựng + q × mỗi lần hỏi. Điểm hòa vốn là q nhỏ nhất làm chi phí bảng nhỏ hơn chi phí tính lại.",
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình Python nhận n_max, n_hoi, số lần hỏi và khoảng cách mốc, in chi phí cùng bộ nhớ của ba chiến lược và kết luận chiến lược thắng. Chạy thử với vài bộ số, trong đó có trường hợp hỏi đúng 1 lần, và giải thích điểm hòa vốn bằng công thức tổng chi phí."
+      }
+     ],
+     "goal": "Hiểu đánh đổi thời gian – bộ nhớ: tốn thêm bộ nhớ lưu kết quả tính sẵn (bảng tiền tố, chỉ mục, bộ nhớ đệm, bảng DP) để trả lời nhanh hơn, và biết tính điểm hòa vốn theo số lần tra cứu. Biết cả phương án trung gian lưu mốc thưa để cân bằng hai phía.",
      "grades": [
       5
      ],
-     "status": "khung",
-     "goal": "Tốn thêm bộ nhớ để chạy nhanh hơn: khi nào đáng, khi nào không?",
-     "big": "Tốn thêm bộ nhớ để chạy nhanh hơn: khi nào đáng, khi nào không?",
-     "stage": 3
+     "links": [
+      "3.6",
+      "3.3",
+      "6.5",
+      "4.6"
+     ],
+     "misconception": {
+      "right": "Dựng bảng tốn 99 phép cộng và 101 ô nhớ trước khi trả lời được câu đầu tiên. Chỉ hỏi một lần, tính thẳng tốn 98 bước còn dựng bảng rồi tra tốn 100 bước — lưu sẵn thua. Bảng chỉ thắng khi được tra đủ nhiều lần để bù công dựng.",
+      "wrong": "Cứ lưu sẵn thật nhiều kết quả thì chương trình luôn tốt hơn, vì tra cứu nhanh hơn tính lại."
+     },
+     "predict": {
+      "answer": 1,
+      "explain": "Tính thẳng: 98 phép cộng. Bảng đầy đủ: 99 phép cộng dựng bảng + 1 lần tra = 100 bước. Bảng mốc: 99 + 10 = 109 bước. Hỏi một lần thì đừng dựng bảng.",
+      "options": [
+       "Dựng bảng đầy đủ tới 100 rồi tra",
+       "Tính thẳng 98 phép cộng",
+       "Dựng bảng mốc mỗi 10 rồi cộng bù"
+      ],
+      "q": "Chỉ cần trả lời đúng một lần tổng 1 + ... + 99. Cách nào tốn ít bước nhất?"
+     },
+     "sample": {
+      "formula": "Tổng chi phí = chi phí dựng + số lần hỏi × chi phí mỗi lần hỏi. Không bảng: 0 + 10×98 = 980. Bảng đầy đủ: 99 + 10×1 = 109, bộ nhớ 101 ô. Bảng mốc: 99 + 10×10 = 199, bộ nhớ 11 ô. Điểm hòa vốn của bảng đầy đủ: 99 + q < 98q khi q ≥ 2.",
+      "frames": [
+       {
+        "caption": "Đáp án không đổi giữa các lần hỏi. Tính lại từ đầu là lặp lại đúng một công việc 10 lần.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "1 + 2 + ... + 99 = ?",
+         "Hỏi 10 lần"
+        ],
+        "label": "Hình A — Một câu hỏi, hỏi 10 lần",
+        "type": "chips"
+       },
+       {
+        "caption": "Mỗi lần 98 phép cộng (cộng 2..99 vào 1), 10 lần là 980 bước, nhưng không tốn ô nhớ nào để lưu bảng.",
+        "hi": [
+         1
+        ],
+        "items": [
+         98,
+         980
+        ],
+        "label": "Hình B — Không bảng: tính lại mỗi lần",
+        "type": "bars"
+       },
+       {
+        "caption": "S[k] = S[k−1] + k tính một lần cho mọi k. Sau đó mỗi câu hỏi chỉ là một lần tra ô S[99] = 4950.",
+        "hi": [
+         2
+        ],
+        "items": [
+         "Dựng bảng: 99 phép cộng",
+         "Mỗi lần tra: 1 bước",
+         "Tổng 10 lần: 109 bước",
+         "Bộ nhớ: 101 ô"
+        ],
+        "label": "Hình C — Bảng đầy đủ S[0..100]",
+        "type": "chips"
+       },
+       {
+        "caption": "Chỉ 11 ô nhớ thay vì 101, đổi lại mỗi lần hỏi tốn tối đa 10 bước. Chậm hơn bảng đầy đủ, nhanh hơn hẳn tính lại, nhẹ bộ nhớ nhất trong hai cách lưu sẵn.",
+        "hi": [
+         0,
+         3
+        ],
+        "items": [
+         "Lưu 11 mốc S[0], S[10], ..., S[100]",
+         "Tra S[90] = 4095",
+         "Cộng bù 91..99: 9 phép cộng",
+         "Tổng 10 lần: 199 bước"
+        ],
+        "label": "Hình Z — Bảng mốc mỗi 10: cân bằng",
+        "type": "chips"
+       }
+      ],
+      "input": "n_max = 100 (bảng dựng tới 100), cau_hoi = 1 + 2 + ... + 99, so_lan_hoi = 10",
+      "output": "Đáp án 1 + 2 + ... + 99 = 4950\nKhông bảng: 980 bước, 0 ô nhớ thêm\nBảng đầy đủ: 109 bước, 101 ô nhớ\nMốc mỗi 10: 199 bước, 11 ô nhớ",
+      "problem": "Cần trả lời 10 lần cùng một câu hỏi: tổng S = 1 + 2 + ... + 99. So sánh ba chiến lược, đếm mỗi phép cộng hoặc lần tra bảng là một bước: (1) không bảng, tính lại từ đầu mỗi lần; (2) bảng đầy đủ S[0..100] tính sẵn, mỗi lần tra một ô; (3) bảng mốc chỉ lưu S[0], S[10], ..., S[100], mỗi lần tra mốc gần nhất rồi cộng bù các số còn lại.",
+      "proof": "Đáp án kiểm chứng bằng công thức Gauss: 1 + ... + 99 = 99×100/2 = 4 950, khớp ô S[99] trong bảng và khớp mốc S[90] + (91+...+99) = 4 095 + 855 = 4 950. Đếm bước: dựng bảng cần 99 phép cộng vì S[0]=0, S[1]=1 có sẵn, mỗi ô S[2..100] một phép cộng. Hỏi 1 lần: không bảng 98 bước thắng bảng đầy đủ 100 bước. Hỏi 2 lần: không bảng 196, bảng đầy đủ 101 — bảng bắt đầu thắng và càng hỏi nhiều càng thắng đậm (100 lần: 9 800 so với 199). Kết luận không phải 'lưu sẵn luôn tốt' mà là: lưu sẵn đáng giá khi số lần dùng lại đủ lớn để bù chi phí dựng và bộ nhớ bỏ ra.",
+      "pseudo": "KHÔNG BẢNG: mỗi lần hỏi, cộng 2..99 vào 1 (98 phép cộng)\nBẢNG ĐẦY ĐỦ:\n  S[0] ← 0; S[1] ← 1\n  Lặp k từ 2 tới 100: S[k] ← S[k−1] + k\n  Mỗi lần hỏi: trả lời S[99] (1 lần tra)\nBẢNG MỐC: chỉ giữ S[0], S[10], ..., S[100]; mỗi lần hỏi tra mốc gần nhất rồi cộng bù",
+      "python": "n_max = 100\nn_hoi = 99\nso_lan_hoi = 10\n# Dung bang day du S[0..100], dem so phep cong\nbang = [0, 1]\nbuoc_dung = 0\nfor k in range(2, n_max + 1):\n    bang.append(bang[-1] + k)\n    buoc_dung += 1\ndap_an = bang[n_hoi]\n# Khong bang: moi lan tinh lai tu dau\ntong = 1\nbuoc_moi_lan = 0\nfor i in range(2, n_hoi + 1):\n    tong += i\n    buoc_moi_lan += 1\n# Bang moc moi 10: tra moc gan nhat roi cong bu\nmoc = bang[0::10]\nbuoc_moc = 1  # mot lan tra moc S[90]\ntong_moc = moc[n_hoi // 10]\nfor i in range((n_hoi // 10) * 10 + 1, n_hoi + 1):\n    tong_moc += i\n    buoc_moc += 1\nprint(f\"Đáp án 1 + 2 + ... + {n_hoi} = {dap_an}\")\nprint(f\"Không bảng: {so_lan_hoi * buoc_moi_lan} bước, 0 ô nhớ thêm\")\nprint(f\"Bảng đầy đủ: {buoc_dung + so_lan_hoi * 1} bước, {len(bang)} ô nhớ\")\nprint(f\"Mốc mỗi 10: {buoc_dung + so_lan_hoi * buoc_moc} bước, {len(moc)} ô nhớ\")",
+      "scratch": "Tạo danh sách «S» có 101 mục (mục 1 ứng với S[0] vì Scratch đếm từ 1). Đặt mục 1 thành 0, mục 2 thành 1. Lặp k từ 2 tới 100: thêm vào S giá trị (mục cuối của S) + k. Khi được hỏi tổng tới 99, nói mục 100 của S (ứng với S[99] = 4950) — chỉ một lần tra. Nếu muốn tiết kiệm bộ nhớ, tạo danh sách «moc» chỉ chứa các mục 1, 11, 21, ..., 101 của S (11 mốc), rồi cộng bù từ mốc gần nhất.",
+      "table": {
+       "head": [
+        "Chiến lược",
+        "Dựng bảng",
+        "Mỗi lần hỏi",
+        "Tổng 10 lần hỏi",
+        "Bộ nhớ thêm"
+       ],
+       "rows": [
+        [
+         "Không bảng",
+         "0 bước",
+         "98 phép cộng",
+         "980 bước",
+         "0 ô"
+        ],
+        [
+         "Bảng đầy đủ S[0..100]",
+         "99 phép cộng",
+         "1 lần tra",
+         "109 bước",
+         "101 ô"
+        ],
+        [
+         "Bảng mốc mỗi 10",
+         "99 phép cộng",
+         "1 lần tra + 9 phép cộng",
+         "199 bước",
+         "11 ô"
+        ],
+        [
+         "Hỏi 1 lần (so sánh)",
+         "—",
+         "Không bảng: 98",
+         "Bảng đầy đủ: 100",
+         "Bảng mốc: 109"
+        ]
+       ]
+      },
+      "variant": "Hỏi 100 lần: không bảng tốn 9 800 bước, bảng đầy đủ 199 bước, bảng mốc 1 099 bước — bảng đầy đủ thắng áp đảo. Nhưng nếu bộ nhớ chỉ chứa được 20 ô, bảng đầy đủ 101 ô không dùng được, bảng mốc 11 ô là lựa chọn đúng dù chậm hơn. Cùng một đánh đổi xuất hiện khắp nơi: chỉ mục sách (nút 3.6), bảng băm (3.3), ghi nhớ kết quả đệ quy (4.6) và bảng DP (6.5) đều bỏ bộ nhớ ra để mua thời gian."
+     },
+     "scenario": "Cô giáo hỏi đi hỏi lại một câu: tổng 1 + 2 + ... + 99 bằng bao nhiêu? Tính từ đầu mỗi lần tốn 98 phép cộng. Nếu tính sẵn một bảng tổng cho mọi n tới 100 rồi tra, mỗi lần hỏi chỉ tốn một lần tra bảng — nhưng phải tốn công dựng bảng và chỗ chứa 101 con số. Hỏi một lần thì cách nào thắng? Hỏi mười lần, một trăm lần thì sao?",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng tổng tiền tố là kĩ thuật nền của bảng A: tính sẵn một lần để trả lời nhiều truy vấn tổng đoạn trong O(1), và phải biết khi nào công dựng bảng không đáng."
+      },
+      {
+       "bang": "M1",
+       "why": "Điểm hòa vốn 99 + q < 98q là bài toán bất phương trình một ẩn gắn với quyết định thuật toán thật: toán và tin học gặp nhau ở cùng một công thức."
+      }
+     ],
+     "title": "Đánh đổi thời gian – bộ nhớ",
+     "model": "timeMemoryTradeoff",
+     "status": "sau"
     }
    ]
   },
@@ -3713,7 +8999,7 @@ window.ALG_DATA = {
    "tag": "Cách cất giữ quyết định tốc độ",
    "color": "#db2777",
    "desc": "Mảng, ngăn xếp, hàng đợi, cây, đồ thị lưu trữ và bộ nhớ đệm: dữ liệu cất thế nào thì thuật toán chạy thế ấy.",
-   "status": "khung",
+   "status": "sau",
    "nodes": [
     {
      "code": "7.1",
@@ -3723,10 +9009,168 @@ window.ALG_DATA = {
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Vì sao lấy phần tử theo vị trí trong mảng lại tức thì?",
-     "big": "Vì sao lấy phần tử theo vị trí trong mảng lại tức thì?",
-     "stage": 3
+     "goal": "Hiểu mảng/danh sách cất các phần tử trong những ô nhớ liên tiếp có đánh số vị trí từ 0, nên lấy theo vị trí thì tức thì, còn chèn/xóa ở giữa phải dịch các phần tử phía sau.",
+     "scenario": "Kệ sách của lớp có các ô đánh số 0, 1, 2, 3, 4. Muốn lấy cuốn ở ô số 3, em đi thẳng tới ô đó, không cần mở từng ô trước. Nhưng muốn nhét thêm một cuốn vào ô số 2, mọi cuốn từ ô 2 trở đi phải xích sang phải một ô để nhường chỗ.",
+     "predict": {
+      "q": "Danh sách a = [14, 27, 8, 35, 19]. Chèn số 99 vào vị trí 2 thì có bao nhiêu phần tử phải dịch sang phải một ô?",
+      "options": [
+       "0 phần tử, chỉ ghi đè lên số 8",
+       "3 phần tử: 8, 35 và 19",
+       "5 phần tử, cả danh sách"
+      ],
+      "answer": 1,
+      "explain": "Chèn không ghi đè: các phần tử từ vị trí 2 trở đi (8, 35, 19) đều phải xích sang phải một ô để trống ô số 2 cho 99. Số phần tử phải dịch là 5 − 2 = 3."
+     },
+     "misconception": {
+      "wrong": "Vị trí đầu tiên của danh sách là vị trí 1, và chèn vào giữa cũng nhanh như lấy một phần tử ra xem.",
+      "right": "Vị trí đếm từ 0: a[0] là phần tử đầu, a[3] là phần tử thứ tư. Lấy theo vị trí chỉ cần một phép tính địa chỉ nên tức thì O(1), nhưng chèn ở vị trí p phải dịch n − p phần tử phía sau, càng chèn gần đầu càng tốn công."
+     },
+     "links": [
+      "3.1",
+      "2.3",
+      "7.2",
+      "7.3"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A dùng danh sách Python liên tục: đọc dãy số, lấy phần tử theo chỉ số, thêm/chèn/xóa và duyệt bằng vòng lặp."
+      },
+      {
+       "bang": "D1",
+       "why": "Scratch có danh sách (list) để lưu điểm các vòng chơi, tên người chơi; khối 'mục thứ ... của danh sách' cũng đếm từ 1 nên cần phân biệt với Python đếm từ 0."
+      }
+     ],
+     "sample": {
+      "problem": "Cho danh sách a = [14, 27, 8, 35, 19]. Hãy: (1) lấy phần tử ở vị trí 3; (2) chèn số 99 vào vị trí 2; (3) thêm số 42 vào cuối danh sách. Sau mỗi thao tác, in danh sách và đếm số phần tử phải dịch chuyển.",
+      "input": "a = [14, 27, 8, 35, 19]; lấy a[3]; chèn 99 tại vị trí 2; thêm 42 vào cuối",
+      "output": "35\n[14, 27, 99, 8, 35, 19]\n[14, 27, 99, 8, 35, 19, 42]\n7",
+      "frames": [
+       {
+        "label": "Hình A — Năm ô nhớ liên tiếp",
+        "type": "chips",
+        "items": [
+         "0: 14",
+         "1: 27",
+         "2: 8",
+         "3: 35",
+         "4: 19"
+        ],
+        "hi": [
+         3
+        ],
+        "caption": "Mỗi phần tử nằm trong một ô có số vị trí (chỉ số) đếm từ 0. Ô số 3 chứa 35."
+       },
+       {
+        "label": "Hình B — Lấy a[3] tức thì",
+        "type": "chips",
+        "items": [
+         "địa chỉ ô 3 = đầu + 3 × cỡ ô",
+         "a[3] = 35",
+         "dịch chuyển: 0"
+        ],
+        "hi": [
+         1
+        ],
+        "caption": "Máy tính địa chỉ ô số 3 bằng một phép nhân rồi tới thẳng, không xét các ô trước. Chi phí O(1) dù danh sách dài bao nhiêu."
+       },
+       {
+        "label": "Hình C — Chèn 99 vào vị trí 2",
+        "type": "chips",
+        "items": [
+         "0: 14",
+         "1: 27",
+         "2: 99",
+         "3: 8",
+         "4: 35",
+         "5: 19"
+        ],
+        "hi": [
+         2,
+         3,
+         4,
+         5
+        ],
+        "caption": "Ba phần tử 8, 35, 19 phải xích sang phải một ô (5 − 2 = 3 lần dịch) để nhường ô số 2 cho 99."
+       },
+       {
+        "label": "Hình Z — Thêm 42 vào cuối",
+        "type": "chips",
+        "items": [
+         "14",
+         "27",
+         "99",
+         "8",
+         "35",
+         "19",
+         "42"
+        ],
+        "hi": [
+         6
+        ],
+        "caption": "Thêm vào cuối không phải dịch phần tử nào: danh sách dài 7 phần tử. Đây là lí do append rất rẻ, còn chèn đầu danh sách thì đắt."
+       }
+      ],
+      "formula": "Địa chỉ của a[i] = địa chỉ đầu + i × cỡ một ô, nên lấy theo vị trí tốn O(1). Chèn vào vị trí p của danh sách n phần tử phải dịch n − p phần tử: ở bài mẫu 5 − 2 = 3. Thêm vào cuối dịch 0 phần tử.",
+      "proof": "Các ô nhớ liên tiếp và bằng nhau nên vị trí i luôn cách ô đầu đúng i ô: một phép nhân cho ngay địa chỉ, không phụ thuộc danh sách dài 5 hay 5 triệu phần tử. Ngược lại, khi chèn vào vị trí 2, ba phần tử 8, 35, 19 đang chiếm các ô 2, 3, 4; nếu không dịch chúng, số 99 sẽ ghi đè mất số 8. Mỗi phần tử phía sau điểm chèn buộc phải dời đúng một ô, nên số lần dịch đúng bằng n − p = 3, khớp với bảng đếm.",
+      "table": {
+       "head": [
+        "Thao tác",
+        "Phần tử phải dịch",
+        "Danh sách sau thao tác"
+       ],
+       "rows": [
+        [
+         "Lấy a[3]",
+         "0 (tới thẳng ô 3)",
+         "a[3] = 35, danh sách giữ nguyên"
+        ],
+        [
+         "Chèn 99 vào vị trí 2",
+         "3 (8, 35, 19)",
+         "14, 27, 99, 8, 35, 19"
+        ],
+        [
+         "Thêm 42 vào cuối",
+         "0",
+         "14, 27, 99, 8, 35, 19, 42"
+        ],
+        [
+         "Độ dài cuối cùng",
+         "—",
+         "7 phần tử"
+        ]
+       ]
+      },
+      "pseudo": "a ← [14, 27, 8, 35, 19]\nIN a[3]                  (lấy theo vị trí: O(1))\nCHÈN 99 VÀO a TẠI VỊ TRÍ 2   (dịch 3 phần tử sang phải)\nIN a\nTHÊM 42 VÀO CUỐI a       (dịch 0 phần tử)\nIN a\nIN ĐỘ DÀI(a)",
+      "scratch": "Tạo danh sách [a], lần lượt thêm 14, 27, 8, 35, 19 → nói (mục thứ (4) của [a]) trong 2 giây (Scratch đếm từ 1 nên mục thứ 4 chính là a[3] = 35 của Python) → chèn (99) tại vị trí (3) của [a] → thêm (42) vào [a] → nói (độ dài của [a]) trong 2 giây.",
+      "python": "a = [14, 27, 8, 35, 19]\nprint(a[3])\na.insert(2, 99)\nprint(a)\na.append(42)\nprint(a)\nprint(len(a))",
+      "variant": "Xóa phần tử đầu tiên của danh sách cuối cùng [14, 27, 99, 8, 35, 19, 42] phải dịch cả 6 phần tử còn lại sang trái một ô — đắt nhất trong các vị trí xóa. Muốn thường xuyên lấy phần tử ở đầu, hãy dùng hàng đợi (nút 7.3) thay vì danh sách thường."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Cho b = [5, 9, 2, 7]. In phần tử đầu, phần tử cuối và độ dài của b bằng Python.",
+       "hint": "Phần tử đầu là b[0], phần tử cuối là b[-1] hoặc b[len(b) - 1]."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Danh sách điểm [8, 6, 10, 7]: chèn điểm 9 vào vị trí 1 rồi thêm điểm 5 vào cuối. Viết chương trình, in danh sách sau mỗi bước và cho biết bước chèn dịch mấy phần tử.",
+       "hint": "Chèn tại vị trí 1 của danh sách 4 phần tử dịch 4 − 1 = 3 phần tử."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "Một danh sách có 1 000 phần tử. So sánh số phần tử phải dịch khi chèn vào vị trí 0, vị trí 500 và cuối danh sách. Rút ra quy luật chung theo n và p.",
+       "hint": "Áp dụng công thức n − p cho từng vị trí: 1 000, 500 và 0."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình tự chèn một số x vào vị trí p của danh sách mà không dùng insert: thêm một ô trống ở cuối, dịch ngược từ cuối về p, rồi đặt x vào ô p. Đếm và in số lần dịch, kiểm tra với bài mẫu (kết quả phải dịch 3 lần).",
+       "hint": "Dịch từ phần tử cuối xuống để không ghi đè phần tử chưa kịp dời — giống hệt lí do biến tạm ở nút 1.4."
+      }
+     ],
+     "model": "arrayList",
+     "status": "sau"
     },
     {
      "code": "7.2",
@@ -3735,10 +9179,152 @@ window.ALG_DATA = {
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Nút Hoàn tác (Undo) nhớ các bước bằng cơ chế nào?",
-     "big": "Nút Hoàn tác (Undo) nhớ các bước bằng cơ chế nào?",
-     "stage": 3
+     "goal": "Hiểu ngăn xếp là cấu trúc vào sau ra trước (LIFO): chỉ thêm (push) và lấy ra (pop) ở đỉnh, và đó chính là cơ chế của nút Hoàn tác (Undo).",
+     "scenario": "Em vẽ tranh trên máy tính: vẽ ngôi nhà, tô màu, thêm dòng chữ. Bấm Hoàn tác, dòng chữ biến mất trước — hành động làm sau cùng bị gỡ đầu tiên. Bấm Hoàn tác lần nữa mới tới lớp tô màu. Máy nhớ các hành động theo kiểu chồng đĩa: đĩa đặt lên sau cùng nằm trên cùng và được lấy xuống trước.",
+     "predict": {
+      "q": "Ngăn xếp đang trống. Lần lượt push A, push B, push C, pop một lần, rồi push D. Phần tử ở đỉnh ngăn xếp bây giờ là gì?",
+      "options": [
+       "A, vì A vào đầu tiên",
+       "C, vì C từng ở đỉnh",
+       "D, vì D được push sau cùng và pop đã lấy C ra"
+      ],
+      "answer": 2,
+      "explain": "Push A, B, C thì đỉnh là C. Pop lấy đúng C ra, đỉnh còn B. Push D đặt D lên trên cùng nên đỉnh là D. Ngăn xếp luôn chỉ chạm vào đỉnh."
+     },
+     "misconception": {
+      "wrong": "Hoàn tác gỡ hành động đầu tiên, hoặc muốn lấy phần tử ở giữa ngăn xếp ra cũng được như danh sách thường.",
+      "right": "Ngăn xếp chỉ cho chạm vào đỉnh: phần tử vào sau cùng ra trước (LIFO). Muốn lấy phần tử ở giữa phải pop hết các phần tử phía trên nó trước — chính kỉ luật này làm push/pop đều tốn O(1) và Undo luôn gỡ đúng hành động gần nhất."
+     },
+     "links": [
+      "7.1",
+      "7.3",
+      "4.1",
+      "1.4"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A có dạng bài mô phỏng ngăn xếp: dãy thao tác push/pop, kiểm tra dấu ngoặc, đảo ngược dãy — chỉ cần list với append/pop."
+      },
+      {
+       "bang": "D1",
+       "why": "Trong Scratch, chồng lớp hình, lịch sử nước đi của nhân vật hay nút quay lại màn trước đều là ngăn xếp: màn hình mở sau cùng được đóng trước."
+      }
+     ],
+     "sample": {
+      "problem": "Một chương trình vẽ ghi lại hành động vào ngăn xếp. Lần lượt: push 'Vẽ nhà', push 'Tô màu', push 'Thêm chữ', rồi bấm Hoàn tác một lần (pop). In hành động bị hoàn tác, ngăn xếp còn lại và hành động đang ở đỉnh.",
+      "input": "push: Vẽ nhà, Tô màu, Thêm chữ; sau đó pop 1 lần",
+      "output": "Thêm chữ\n['Vẽ nhà', 'Tô màu']\nTô màu",
+      "frames": [
+       {
+        "label": "Hình A — Ngăn xếp trống",
+        "type": "chips",
+        "items": [
+         "đỉnh → (trống)"
+        ],
+        "hi": [],
+        "caption": "Chưa có hành động nào: ngăn xếp trống, chưa hoàn tác được."
+       },
+       {
+        "label": "Hình B — Push hai hành động đầu",
+        "type": "chips",
+        "items": [
+         "đáy: Vẽ nhà",
+         "đỉnh: Tô màu"
+        ],
+        "hi": [
+         1
+        ],
+        "caption": "Mỗi hành động mới chồng lên trên hành động trước. Đỉnh hiện tại là 'Tô màu'."
+       },
+       {
+        "label": "Hình C — Push hành động thứ ba",
+        "type": "chips",
+        "items": [
+         "Vẽ nhà",
+         "Tô màu",
+         "đỉnh: Thêm chữ"
+        ],
+        "hi": [
+         2
+        ],
+        "caption": "'Thêm chữ' làm sau cùng nên nằm trên cùng — nó sẽ là hành động bị hoàn tác đầu tiên."
+       },
+       {
+        "label": "Hình Z — Hoàn tác: pop đỉnh",
+        "type": "chips",
+        "items": [
+         "Vẽ nhà",
+         "đỉnh: Tô màu",
+         "đã gỡ: Thêm chữ"
+        ],
+        "hi": [
+         1,
+         2
+        ],
+        "caption": "Pop lấy đúng 'Thêm chữ' ở đỉnh ra. Ngăn xếp còn 2 hành động, đỉnh mới là 'Tô màu'."
+       }
+      ],
+      "formula": "Ngăn xếp LIFO (Last In, First Out — vào sau ra trước): push và pop đều chỉ chạm đỉnh nên tốn O(1). Sau n lần push và k lần pop (k ≤ n), ngăn xếp còn n − k phần tử; bài mẫu: 3 − 1 = 2.",
+      "proof": "Bất biến của ngăn xếp: đỉnh luôn là hành động gần nhất chưa bị hoàn tác, vì mỗi hành động mới được đặt lên trên mọi hành động cũ và pop chỉ lấy phần tử trên cùng. Sau ba lần push, thứ tự từ đáy lên đỉnh là Vẽ nhà, Tô màu, Thêm chữ nên pop buộc phải trả về 'Thêm chữ' — không thể trả về 'Vẽ nhà' khi hai hành động kia còn chồng phía trên. Vì chỉ chạm đỉnh, push/pop không phải dịch phần tử nào, khác hẳn chèn giữa danh sách ở nút 7.1.",
+      "table": {
+       "head": [
+        "Thao tác",
+        "Đỉnh sau thao tác",
+        "Số phần tử"
+       ],
+       "rows": [
+        [
+         "push 'Vẽ nhà'",
+         "Vẽ nhà",
+         "1"
+        ],
+        [
+         "push 'Tô màu'",
+         "Tô màu",
+         "2"
+        ],
+        [
+         "push 'Thêm chữ'",
+         "Thêm chữ",
+         "3"
+        ],
+        [
+         "pop (Hoàn tác)",
+         "Tô màu",
+         "2"
+        ]
+       ]
+      },
+      "pseudo": "ngan_xep ← []\nPUSH 'Vẽ nhà' VÀO ngan_xep\nPUSH 'Tô màu' VÀO ngan_xep\nPUSH 'Thêm chữ' VÀO ngan_xep\nda_go ← POP ngan_xep\nIN da_go\nIN ngan_xep\nIN ĐỈNH(ngan_xep)",
+      "scratch": "Tạo danh sách [ngan_xep] → thêm (Vẽ nhà), thêm (Tô màu), thêm (Thêm chữ) vào [ngan_xep] → đặt [da_go] thành (mục thứ (độ dài của [ngan_xep]) của [ngan_xep]) → xóa mục thứ (độ dài của [ngan_xep]) của [ngan_xep] → nói (da_go) trong 2 giây. (Push là thêm vào cuối danh sách, pop là lấy rồi xóa mục cuối.)",
+      "python": "ngan_xep = []\nngan_xep.append(\"Vẽ nhà\")\nngan_xep.append(\"Tô màu\")\nngan_xep.append(\"Thêm chữ\")\nda_go = ngan_xep.pop()\nprint(da_go)\nprint(ngan_xep)\nprint(ngan_xep[-1])",
+      "variant": "Thêm nút Làm lại (Redo): hành động vừa pop được push sang một ngăn xếp thứ hai; bấm Redo thì pop từ ngăn xếp Redo và push ngược lại. Nhưng hễ em làm một hành động mới, ngăn xếp Redo phải xóa sạch — tương lai cũ không còn hợp lệ nữa."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Ngăn xếp trống, lần lượt push 10, push 20, push 30, pop, pop. Viết chương trình in hai số bị pop và phần tử còn lại ở đỉnh.",
+       "hint": "Pop lấy phần tử trên cùng: 30 ra trước, rồi tới 20."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Mô phỏng Undo cho 5 hành động tự chọn: push cả 5, hoàn tác 2 lần, in hành động ở đỉnh sau mỗi lần hoàn tác.",
+       "hint": "Dùng một vòng lặp pop 2 lần, sau mỗi lần in ngan_xep[-1] nếu ngăn xếp chưa trống."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "Một bạn nói: 'Ngăn xếp [1, 2, 3] muốn lấy số 2 ra chỉ cần pop một lần.' Chỉ ra bạn sai và mô tả đúng dãy thao tác để lấy được số 2, kèm số lần pop tối thiểu.",
+       "hint": "Pop lần đầu lấy 3, không phải 2; muốn tới 2 phải pop 3 ra trước và cất tạm nếu còn cần."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Dùng ngăn xếp kiểm tra một dãy dấu ngoặc như '(()())' có cân bằng không: gặp '(' thì push, gặp ')' thì pop; cuối cùng ngăn xếp phải trống và không lúc nào pop khi đang trống. Thử với '(()' và ')(' rồi giải thích vì sao cách này đúng.",
+       "hint": "Dấu ')' luôn phải khớp với dấu '(' gần nhất chưa đóng — đúng tính chất LIFO của ngăn xếp."
+      }
+     ],
+     "model": "stackUndo",
+     "status": "sau"
     },
     {
      "code": "7.3",
@@ -3748,10 +9334,163 @@ window.ALG_DATA = {
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Ai đến trước phục vụ trước: máy in và hàng chờ dùng cấu trúc gì?",
-     "big": "Ai đến trước phục vụ trước: máy in và hàng chờ dùng cấu trúc gì?",
-     "stage": 3
+     "goal": "Hiểu hàng đợi là cấu trúc vào trước ra trước (FIFO): thêm vào cuối hàng (enqueue), lấy ra ở đầu hàng (dequeue), như xếp hàng mua vé hay hàng chờ in.",
+     "scenario": "Giờ ra chơi, các bạn xếp hàng mua bánh: ai đến trước được phục vụ trước, bạn mới đến đứng vào cuối hàng. Máy in trong phòng Tin cũng vậy: bài gửi in trước in trước, không ai chen ngang được. Cấu trúc ghi nhớ thứ tự công bằng đó gọi là hàng đợi.",
+     "predict": {
+      "q": "Hàng đợi đang có [An, Bình, Chi] (An ở đầu hàng). Thêm Dũng vào hàng, rồi phục vụ một bạn. Ai được phục vụ và hàng còn lại thế nào?",
+      "options": [
+       "Dũng được phục vụ vì mới đến; hàng còn [An, Bình, Chi]",
+       "An được phục vụ; hàng còn [Bình, Chi, Dũng]",
+       "Chi được phục vụ; hàng còn [An, Bình, Dũng]"
+      ],
+      "answer": 1,
+      "explain": "Hàng đợi FIFO: Dũng vào cuối hàng thành [An, Bình, Chi, Dũng], phục vụ lấy bạn ở đầu hàng là An. Hàng còn [Bình, Chi, Dũng]."
+     },
+     "misconception": {
+      "wrong": "Hàng đợi và ngăn xếp giống nhau, đều lấy phần tử mới nhất ra trước; hoặc lấy phần tử đầu danh sách bằng pop(0) cũng nhanh như pop cuối.",
+      "right": "Ngăn xếp lấy phần tử mới nhất (LIFO), hàng đợi lấy phần tử chờ lâu nhất (FIFO) — hai đầu đối ngược nhau. Lấy đầu một danh sách thường bằng pop(0) buộc mọi phần tử còn lại dịch sang trái; hàng đợi thật (deque) lấy đầu hàng trong O(1) mà không dịch ai cả."
+     },
+     "links": [
+      "7.2",
+      "7.1",
+      "5.2",
+      "7.6"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A có dạng mô phỏng hàng đợi: xếp hàng, phục vụ theo thứ tự, lan sóng BFS (nút 5.2) đều dùng enqueue/dequeue bằng collections.deque."
+      },
+      {
+       "bang": "D1",
+       "why": "Scratch dùng hàng đợi cho lượt chơi luân phiên, hàng chờ nhân vật xuất hiện lần lượt trong trò chơi: ai vào hàng trước ra sân trước."
+      }
+     ],
+     "sample": {
+      "problem": "Hàng chờ mua bánh lần lượt có An, Bình, Chi, Dũng vào hàng (enqueue). Phục vụ bạn đầu hàng, sau đó Hà vào hàng, rồi phục vụ tiếp một bạn nữa. In hai bạn được phục vụ và hàng còn lại.",
+      "input": "enqueue: An, Bình, Chi, Dũng; dequeue; enqueue Hà; dequeue",
+      "output": "An\nBình\n['Chi', 'Dũng', 'Hà']",
+      "frames": [
+       {
+        "label": "Hình A — Bốn bạn vào hàng",
+        "type": "chips",
+        "items": [
+         "đầu: An",
+         "Bình",
+         "Chi",
+         "cuối: Dũng"
+        ],
+        "hi": [
+         0,
+         3
+        ],
+        "caption": "An đến đầu tiên nên đứng đầu hàng; Dũng đến sau cùng đứng cuối hàng."
+       },
+       {
+        "label": "Hình B — Phục vụ bạn đầu hàng",
+        "type": "chips",
+        "items": [
+         "đã phục vụ: An",
+         "đầu: Bình",
+         "Chi",
+         "Dũng"
+        ],
+        "hi": [
+         0,
+         1
+        ],
+        "caption": "Dequeue lấy An ở đầu hàng ra. Bình tiến lên đầu hàng mà không ai phải chen lấn."
+       },
+       {
+        "label": "Hình C — Hà vào cuối hàng",
+        "type": "chips",
+        "items": [
+         "Bình",
+         "Chi",
+         "Dũng",
+         "cuối: Hà"
+        ],
+        "hi": [
+         3
+        ],
+        "caption": "Enqueue luôn thêm vào cuối hàng: Hà đứng sau Dũng dù hàng đang ngắn dần."
+       },
+       {
+        "label": "Hình Z — Phục vụ tiếp, hàng còn ba bạn",
+        "type": "chips",
+        "items": [
+         "đã phục vụ: Bình",
+         "đầu: Chi",
+         "Dũng",
+         "cuối: Hà"
+        ],
+        "hi": [
+         1,
+         3
+        ],
+        "caption": "Bình được phục vụ thứ hai. Hàng còn [Chi, Dũng, Hà] đúng thứ tự đến: Chi chờ lâu nhất nên đứng đầu."
+       }
+      ],
+      "formula": "Hàng đợi FIFO (First In, First Out — vào trước ra trước): enqueue thêm vào cuối, dequeue lấy ở đầu, cả hai tốn O(1) với deque. Sau 5 lần enqueue và 2 lần dequeue, hàng còn 5 − 2 = 3 bạn.",
+      "proof": "Bất biến của hàng đợi: đầu hàng luôn là người chờ lâu nhất, vì người mới chỉ được thêm vào cuối và chỉ đầu hàng mới bị lấy ra. An vào trước Bình nên An ra trước Bình; Hà vào sau Dũng nên Hà không thể vượt lên trước Dũng. Thứ tự ra khỏi hàng vì thế trùng đúng thứ tự vào hàng — đó là tính công bằng mà ngăn xếp (LIFO) không có.",
+      "table": {
+       "head": [
+        "Thao tác",
+        "Ra khỏi hàng",
+        "Hàng sau thao tác (đầu → cuối)"
+       ],
+       "rows": [
+        [
+         "enqueue An, Bình, Chi, Dũng",
+         "—",
+         "An, Bình, Chi, Dũng"
+        ],
+        [
+         "dequeue",
+         "An",
+         "Bình, Chi, Dũng"
+        ],
+        [
+         "enqueue Hà",
+         "—",
+         "Bình, Chi, Dũng, Hà"
+        ],
+        [
+         "dequeue",
+         "Bình",
+         "Chi, Dũng, Hà"
+        ]
+       ]
+      },
+      "pseudo": "hang ← HÀNG ĐỢI RỖNG\nENQUEUE An, Bình, Chi, Dũng VÀO hang\nIN DEQUEUE(hang)      (An)\nENQUEUE Hà VÀO hang\nIN DEQUEUE(hang)      (Bình)\nIN hang",
+      "scratch": "Tạo danh sách [hang] → thêm lần lượt (An), (Bình), (Chi), (Dũng) → đặt [da_phuc_vu] thành (mục thứ (1) của [hang]) rồi xóa mục thứ (1) của [hang] → thêm (Hà) → lấy và xóa mục thứ (1) một lần nữa → nói (hang) trong 2 giây. (Scratch xóa mục đầu phải dịch các mục còn lại, nên hàng rất dài sẽ chậm — đúng bài học pop(0).)",
+      "python": "from collections import deque\n\nhang = deque()\nfor ten in [\"An\", \"Bình\", \"Chi\", \"Dũng\"]:\n    hang.append(ten)\nprint(hang.popleft())\nhang.append(\"Hà\")\nprint(hang.popleft())\nprint(list(hang))",
+      "variant": "Hàng đợi ưu tiên: bạn bị thương được phục vụ trước dù đến sau — mỗi người mang một mức ưu tiên và dequeue lấy mức cao nhất. Đổi lại, cấu trúc phức tạp hơn và người ưu tiên thấp có thể chờ rất lâu nếu người ưu tiên cao cứ đến mãi."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Hàng in có 3 bài: 'Toán', 'Tiếng Việt', 'Tin học' gửi theo thứ tự đó. Viết chương trình in ra bài được in đầu tiên và hàng còn lại sau khi in xong bài đó.",
+       "hint": "Dequeue lấy phần tử đầu hàng: 'Toán'."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Mô phỏng quầy vé: 6 bạn vào hàng, phục vụ 4 bạn, rồi 2 bạn nữa vào hàng. In hàng cuối cùng và tổng số bạn đã được phục vụ.",
+       "hint": "Đếm riêng số lần dequeue; hàng cuối còn 6 − 4 + 2 = 4 bạn."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "So sánh hai cách lấy đầu hàng bằng danh sách thường pop(0) và deque popleft() khi hàng có 10 000 người: cách nào phải dịch bao nhiêu phần tử mỗi lần lấy? Vì sao máy in thật không dùng pop(0)?",
+       "hint": "pop(0) dịch 9 999 phần tử còn lại; popleft() dịch 0 phần tử."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình mô phỏng hai quầy phục vụ chung một hàng đợi: mỗi lượt, quầy trống lấy bạn đầu hàng; in thứ tự các bạn được phục vụ và chứng minh thứ tự đó vẫn đúng FIFO dù có hai quầy.",
+       "hint": "Cả hai quầy đều chỉ dequeue từ đầu hàng, nên thứ tự ra khỏi hàng không đổi."
+      }
+     ],
+     "model": "queueLine",
+     "status": "sau"
     },
     {
      "code": "7.4",
@@ -3760,10 +9499,178 @@ window.ALG_DATA = {
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Thư mục trong máy tính là một cái cây: vì sao tổ chức như vậy?",
-     "big": "Thư mục trong máy tính là một cái cây: vì sao tổ chức như vậy?",
-     "stage": 3
+     "goal": "Hiểu cây là cấu trúc phân cấp gồm nút gốc, nút con và nút lá; thư mục máy tính là một cây, và duyệt cây thăm mỗi nút đúng một lần.",
+     "scenario": "Mở máy tính, em thấy thư mục Trường chứa thư mục Tin học và Toán; trong Tin học có hai tệp bài tập, trong Toán có một bức hình, ngoài cùng còn một ảnh lớp. Mỗi thư mục là một nút, mỗi tệp là một lá. Tổ chức theo cây giúp tìm tệp bằng cách đi theo đường dẫn thay vì lục tung mọi nơi.",
+     "predict": {
+      "q": "Một cái cây có 10 nút. Cây đó có bao nhiêu cạnh nối các nút với nhau?",
+      "options": [
+       "10 cạnh",
+       "9 cạnh",
+       "19 cạnh"
+      ],
+      "answer": 1,
+      "explain": "Trừ nút gốc, mỗi nút có đúng một nút cha nên có đúng một cạnh nối lên cha. 10 nút thì 9 nút không phải gốc, vậy có 9 cạnh: số cạnh luôn bằng số nút trừ 1."
+     },
+     "misconception": {
+      "wrong": "Cây cũng như đồ thị, một nút có thể có nhiều nút cha và đi vòng quanh cây được; duyệt cây sẽ thăm một số nút nhiều lần.",
+      "right": "Trong cây, mỗi nút trừ gốc có đúng một cha và không có vòng: đi từ gốc xuống lá theo một đường duy nhất. Duyệt cây (DFS hay BFS) thăm mỗi nút đúng một lần nên tốn O(n) với n nút; đồ thị tổng quát hơn mới cho phép nhiều cha và vòng (nút 7.5)."
+     },
+     "links": [
+      "3.4",
+      "4.1",
+      "7.5",
+      "7.1"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A gặp cây qua thư mục lồng nhau, cây quyết định và đệ quy duyệt cấu trúc lồng nhau (danh sách trong danh sách, từ điển trong từ điển)."
+      },
+      {
+       "bang": "M1",
+       "why": "Đếm nút, cạnh, lá và chiều cao cây là bài đếm có chứng minh: cạnh = nút − 1 vì mỗi nút trừ gốc có đúng một cha."
+      }
+     ],
+     "sample": {
+      "problem": "Cây thư mục: Trường chứa thư mục Tin học (bai1.txt, bai2.txt), thư mục Toán (hinh.png) và tệp anh-lop.jpg. Hãy duyệt cây theo chiều sâu (DFS), in đường dẫn của từng tệp, rồi in tổng số tệp. Đếm thêm số nút, số cạnh, số lá và chiều cao của cây.",
+      "input": "Trường/{Tin học/{bai1.txt, bai2.txt}, Toán/{hinh.png}, anh-lop.jpg}",
+      "output": "Trường/Tin học/bai1.txt\nTrường/Tin học/bai2.txt\nTrường/Toán/hinh.png\nTrường/anh-lop.jpg\n4",
+      "frames": [
+       {
+        "label": "Hình A — Gốc và hai thư mục con",
+        "type": "chips",
+        "items": [
+         "gốc: Trường",
+         "Tin học",
+         "Toán",
+         "anh-lop.jpg"
+        ],
+        "hi": [
+         0
+        ],
+        "caption": "Nút gốc Trường có ba nút con: hai thư mục và một tệp. Mỗi nút con chỉ có một cha là Trường."
+       },
+       {
+        "label": "Hình B — Đi sâu vào Tin học trước",
+        "type": "chips",
+        "items": [
+         "Trường",
+         "→ Tin học",
+         "bai1.txt",
+         "bai2.txt"
+        ],
+        "hi": [
+         2,
+         3
+        ],
+        "caption": "Duyệt chiều sâu đi hết một nhánh mới quay lại: thăm bai1.txt rồi bai2.txt trong Tin học."
+       },
+       {
+        "label": "Hình C — Quay lại, sang nhánh Toán",
+        "type": "chips",
+        "items": [
+         "Trường",
+         "→ Toán",
+         "hinh.png"
+        ],
+        "hi": [
+         2
+        ],
+        "caption": "Hết nhánh Tin học, thuật toán quay lui lên gốc rồi đi xuống Toán, thăm hinh.png."
+       },
+       {
+        "label": "Hình Z — Tệp cuối và tổng kết",
+        "type": "chips",
+        "items": [
+         "anh-lop.jpg",
+         "7 nút",
+         "6 cạnh",
+         "4 lá",
+         "cao 2 cạnh"
+        ],
+        "hi": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Thăm anh-lop.jpg là đủ 4 tệp. Cây có 7 nút, 6 cạnh (= 7 − 1), 4 lá là 4 tệp, đường dài nhất từ gốc xuống lá là 2 cạnh."
+       }
+      ],
+      "formula": "Cây n nút có đúng n − 1 cạnh (7 nút → 6 cạnh). Duyệt cây thăm mỗi nút một lần nên tốn O(n). Đường dẫn tới một nút dài bằng độ sâu của nút đó; chiều cao cây bài mẫu là 2 cạnh (3 tầng).",
+      "proof": "Mỗi nút trừ gốc có đúng một nút cha, tức đúng một cạnh nối lên cha; gốc không có cạnh nào phía trên. Đếm theo nút con được 7 − 1 = 6 cạnh, và mọi cạnh đều được đếm đúng một lần. Khi duyệt chiều sâu, thuật toán vào một thư mục, xử lí trọn từng nút con rồi mới quay lại, nên mỗi nút được thăm đúng một lần: 7 nút, 7 lần thăm, trong đó 4 lần thăm lá cho ra 4 đường dẫn tệp như kết quả.",
+      "table": {
+       "head": [
+        "Thứ tự thăm (DFS)",
+        "Nút",
+        "Loại"
+       ],
+       "rows": [
+        [
+         "1",
+         "Trường",
+         "gốc (thư mục)"
+        ],
+        [
+         "2",
+         "Tin học",
+         "thư mục"
+        ],
+        [
+         "3",
+         "bai1.txt",
+         "lá (tệp)"
+        ],
+        [
+         "4",
+         "bai2.txt",
+         "lá (tệp)"
+        ],
+        [
+         "5",
+         "Toán",
+         "thư mục"
+        ],
+        [
+         "6",
+         "hinh.png",
+         "lá (tệp)"
+        ],
+        [
+         "7",
+         "anh-lop.jpg",
+         "lá (tệp)"
+        ]
+       ]
+      },
+      "pseudo": "HÀM duyet(thu_muc, duong_dan):\n    so_tep ← 0\n    VỚI MỖI muc TRONG thu_muc:\n        NẾU muc LÀ THƯ MỤC THÌ\n            so_tep ← so_tep + duyet(muc, duong_dan + '/' + tên(muc))\n        CÒN LẠI\n            IN duong_dan + '/' + tên(muc)\n            so_tep ← so_tep + 1\n    TRẢ VỀ so_tep\nIN duyet(Truong, 'Trường')",
+      "scratch": "Scratch không có thư mục lồng nhau thật, nhưng mô phỏng bằng danh sách đường dẫn: tạo danh sách [duong_dan] chứa 4 đường dẫn tệp như kết quả bài mẫu → lặp qua danh sách, nói từng mục trong 1 giây → nói (độ dài của [duong_dan]) trong 2 giây. Cây thật trong máy tính chính là nơi Scratch cất các dự án của em.",
+      "python": "cay = {\n    \"Tin học\": {\"bai1.txt\": None, \"bai2.txt\": None},\n    \"Toán\": {\"hinh.png\": None},\n    \"anh-lop.jpg\": None,\n}\n\ndef duyet(thu_muc, duong_dan):\n    so_tep = 0\n    for ten, con in thu_muc.items():\n        if con is None:\n            print(duong_dan + \"/\" + ten)\n            so_tep += 1\n        else:\n            so_tep += duyet(con, duong_dan + \"/\" + ten)\n    return so_tep\n\nprint(duyet(cay, \"Trường\"))",
+      "variant": "Thêm thư mục 'Ảnh' chứa 3 ảnh vào trong Trường: cây thành 11 nút, 10 cạnh, 7 lá; chương trình duyệt không cần sửa một dòng nào vì đệ quy tự đi vào thư mục mới. Đó là sức mạnh của cấu trúc cây kết hợp đệ quy (nút 4.1)."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Vẽ cây thư mục lớp em gồm thư mục gốc Lớp, hai thư mục con Tổ 1 và Tổ 2, mỗi tổ có 2 tệp. Đếm số nút, số cạnh, số lá.",
+       "hint": "Tổng nút = 1 + 2 + 4 = 7; cạnh = nút − 1; lá là các tệp."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Sửa chương trình bài mẫu để đếm cả số thư mục (không tính gốc) bên cạnh số tệp, in cả hai số.",
+       "hint": "Mỗi lần gặp một từ điển con là một thư mục; cộng dồn như đếm tệp."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "Một cây có 20 lá và mỗi nút trong (không phải lá) đều có đúng 2 con. Cây có bao nhiêu nút trong và bao nhiêu nút tất cả? Chứng minh bằng quan hệ cạnh = nút − 1.",
+       "hint": "Gọi x là số nút trong: tổng nút x + 20, số cạnh 2x (mỗi nút trong sinh 2 cạnh) và cũng bằng x + 19."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Mỗi tệp trong cây bài mẫu có dung lượng: bai1.txt 10 KB, bai2.txt 15 KB, hinh.png 200 KB, anh-lop.jpg 500 KB. Viết hàm đệ quy tính tổng dung lượng của một thư mục bất kì và in dung lượng thư mục Trường cùng từng thư mục con.",
+       "hint": "Dung lượng thư mục = tổng dung lượng mọi nút con; lá trả về dung lượng của chính nó."
+      }
+     ],
+     "model": "treeFolders",
+     "status": "sau"
     },
     {
      "code": "7.5",
@@ -3771,10 +9678,172 @@ window.ALG_DATA = {
      "grades": [
       5
      ],
-     "status": "khung",
-     "goal": "Máy tính cất bản đồ kết nối trong bộ nhớ bằng cách nào?",
-     "big": "Máy tính cất bản đồ kết nối trong bộ nhớ bằng cách nào?",
-     "stage": 3
+     "goal": "Hiểu hai cách máy tính cất đồ thị trong bộ nhớ — danh sách kề và ma trận kề — và chọn cách lưu theo độ thưa/dày của đồ thị.",
+     "scenario": "Sơ đồ trường có 5 điểm: cổng A, thư viện B, sân C, phòng Tin D, căng tin E, nối với nhau bằng 6 lối đi. Máy tính không vẽ được hình trong bộ nhớ; nó phải cất các kết nối thành số liệu. Cất theo danh sách hàng xóm của từng điểm, hay cất thành một bảng vuông 5 × 5? Mỗi cách nhanh chậm khác nhau tùy câu hỏi.",
+     "predict": {
+      "q": "Đồ thị vô hướng có 5 đỉnh và 6 cạnh. Danh sách kề chứa tổng cộng bao nhiêu mục hàng xóm, và ma trận kề có bao nhiêu ô?",
+      "options": [
+       "6 mục và 25 ô",
+       "12 mục và 25 ô",
+       "12 mục và 12 ô"
+      ],
+      "answer": 1,
+      "explain": "Mỗi cạnh vô hướng xuất hiện trong danh sách của cả hai đầu nên danh sách kề có 2 × 6 = 12 mục. Ma trận kề là bảng 5 × 5 = 25 ô, kể cả các ô 0 của cặp đỉnh không nối nhau."
+     },
+     "misconception": {
+      "wrong": "Ma trận kề luôn tốt hơn vì tra cạnh nào cũng một bước, và danh sách kề chỉ cất mỗi cạnh một lần.",
+      "right": "Ma trận tốn V² ô bất kể đồ thị thưa hay dày: 1 000 đỉnh là 1 000 000 ô dù chỉ có 2 000 cạnh. Danh sách kề tốn đúng 2E mục cho đồ thị vô hướng (mỗi cạnh ghi ở cả hai đầu) nên thắng lớn khi đồ thị thưa — như mạng bạn bè, bản đồ đường phố. Ma trận chỉ thắng khi đồ thị dày hoặc cần tra 'hai đỉnh có nối nhau không' liên tục."
+     },
+     "links": [
+      "5.1",
+      "5.2",
+      "7.4",
+      "3.3"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A gặp đồ thị qua bài bản đồ, mạng kết nối: cất bằng danh sách kề (từ điển/danh sách các danh sách) rồi duyệt BFS/DFS từ đó."
+      },
+      {
+       "bang": "M1",
+       "why": "Tổng bậc bằng hai lần số cạnh và so sánh V² với 2E là bài đếm – bất đẳng thức có chứng minh rõ ràng."
+      }
+     ],
+     "sample": {
+      "problem": "Sơ đồ trường gồm 5 đỉnh A (cổng), B (thư viện), C (sân), D (phòng Tin), E (căng tin) và 6 lối đi hai chiều: A–B, A–C, B–D, C–E, D–E, B–E. Hãy cất đồ thị bằng danh sách kề, in các đỉnh kề với B, in tổng số mục trong danh sách kề, rồi in ma trận kề 5 × 5.",
+      "input": "Đỉnh: A, B, C, D, E. Cạnh: A–B, A–C, B–D, C–E, D–E, B–E",
+      "output": "['A', 'D', 'E']\n12\n[0, 1, 1, 0, 0]\n[1, 0, 0, 1, 1]\n[1, 0, 0, 0, 1]\n[0, 1, 0, 0, 1]\n[0, 1, 1, 1, 0]",
+      "frames": [
+       {
+        "label": "Hình A — Năm đỉnh, sáu cạnh",
+        "type": "chips",
+        "items": [
+         "A cổng",
+         "B thư viện",
+         "C sân",
+         "D phòng Tin",
+         "E căng tin"
+        ],
+        "hi": [],
+        "caption": "Đồ thị vô hướng: mỗi lối đi đi được cả hai chiều. B nối với A, D, E — bậc của B là 3."
+       },
+       {
+        "label": "Hình B — Danh sách kề của từng đỉnh",
+        "type": "chips",
+        "items": [
+         "A: B, C",
+         "B: A, D, E",
+         "C: A, E",
+         "D: B, E",
+         "E: C, D, B"
+        ],
+        "hi": [
+         1
+        ],
+        "caption": "Mỗi đỉnh giữ danh sách hàng xóm của mình. Tổng số mục là 2 + 3 + 2 + 2 + 3 = 12 = 2 × 6 cạnh."
+       },
+       {
+        "label": "Hình C — Ma trận kề 5 × 5",
+        "type": "chips",
+        "items": [
+         "hàng A: 0 1 1 0 0",
+         "hàng B: 1 0 0 1 1",
+         "hàng C: 1 0 0 0 1",
+         "hàng D: 0 1 0 0 1",
+         "hàng E: 0 1 1 1 0"
+        ],
+        "hi": [
+         1
+        ],
+        "caption": "Ô (hàng, cột) bằng 1 nếu hai đỉnh có cạnh nối. Ma trận đối xứng qua đường chéo vì cạnh đi hai chiều; 25 ô trong đó 13 ô là số 0."
+       },
+       {
+        "label": "Hình Z — Chọn cách lưu theo câu hỏi",
+        "type": "chips",
+        "items": [
+         "Liệt kê hàng xóm của B: danh sách kề đọc 3 mục",
+         "Hỏi C có nối D không: ma trận nhìn 1 ô",
+         "Bộ nhớ: 12 mục so với 25 ô"
+        ],
+        "hi": [
+         0,
+         1,
+         2
+        ],
+        "caption": "Danh sách kề thắng khi liệt kê hàng xóm và tiết kiệm bộ nhớ với đồ thị thưa; ma trận thắng khi tra một cạnh cụ thể."
+       }
+      ],
+      "formula": "Đồ thị vô hướng V đỉnh, E cạnh: danh sách kề chứa 2E mục (bài mẫu 2 × 6 = 12), ma trận kề chứa V² ô (5² = 25). Tổng bậc mọi đỉnh = 2E. Liệt kê hàng xóm của một đỉnh tốn đúng bậc của đỉnh đó với danh sách kề, nhưng phải quét cả hàng V ô với ma trận.",
+      "proof": "Mỗi cạnh vô hướng có hai đầu, nên nó đóng góp 1 vào bậc của mỗi đầu và xuất hiện trong danh sách kề của cả hai đỉnh. Cộng bậc của 5 đỉnh: 2 + 3 + 2 + 2 + 3 = 12 = 2 × 6, đúng bằng số mục danh sách kề. Ma trận có 5 hàng × 5 cột = 25 ô; số ô 1 cũng là 12 (mỗi cạnh cho hai ô đối xứng), còn lại 13 ô 0 là bộ nhớ cất 'không có cạnh' — lãng phí điển hình của ma trận với đồ thị thưa.",
+      "table": {
+       "head": [
+        "Đỉnh",
+        "Hàng xóm (danh sách kề)",
+        "Bậc"
+       ],
+       "rows": [
+        [
+         "A (cổng)",
+         "B, C",
+         "2"
+        ],
+        [
+         "B (thư viện)",
+         "A, D, E",
+         "3"
+        ],
+        [
+         "C (sân)",
+         "A, E",
+         "2"
+        ],
+        [
+         "D (phòng Tin)",
+         "B, E",
+         "2"
+        ],
+        [
+         "E (căng tin)",
+         "C, D, B",
+         "3"
+        ],
+        [
+         "Tổng",
+         "12 mục = 2 × 6 cạnh",
+         "12"
+        ]
+       ]
+      },
+      "pseudo": "dinh ← [A, B, C, D, E]\ncanh ← [(A,B), (A,C), (B,D), (C,E), (D,E), (B,E)]\nke ← từ điển rỗng, mỗi đỉnh một danh sách trống\nVỚI MỖI (u, v) TRONG canh:\n    THÊM v VÀO ke[u]\n    THÊM u VÀO ke[v]        (cạnh hai chiều ghi cả hai đầu)\nIN ke[B]\nIN tổng độ dài các danh sách trong ke\nma_tran ← bảng 5 × 5 toàn số 0\nVỚI MỖI (u, v) TRONG canh:\n    ma_tran[u][v] ← 1;  ma_tran[v][u] ← 1\nIN từng hàng của ma_tran",
+      "scratch": "Tạo 5 danh sách [ke_A], [ke_B], [ke_C], [ke_D], [ke_E] → với mỗi lối đi, thêm tên đỉnh kia vào cả hai danh sách (ví dụ lối A–B: thêm (B) vào [ke_A] và thêm (A) vào [ke_B]) → nói (ke_B) trong 2 giây để thấy hàng xóm của thư viện. Ma trận trong Scratch mô phỏng bằng một danh sách 25 số 0/1, ô hàng i cột j nằm ở mục thứ i × 5 + j + 1.",
+      "python": "dinh = [\"A\", \"B\", \"C\", \"D\", \"E\"]\ncanh = [(\"A\", \"B\"), (\"A\", \"C\"), (\"B\", \"D\"),\n        (\"C\", \"E\"), (\"D\", \"E\"), (\"B\", \"E\")]\nke = {d: [] for d in dinh}\nfor u, v in canh:\n    ke[u].append(v)\n    ke[v].append(u)\nprint(ke[\"B\"])\nprint(sum(len(ds) for ds in ke.values()))\nvi_tri = {d: i for i, d in enumerate(dinh)}\nma_tran = [[0] * 5 for _ in range(5)]\nfor u, v in canh:\n    ma_tran[vi_tri[u]][vi_tri[v]] = 1\n    ma_tran[vi_tri[v]][vi_tri[u]] = 1\nfor hang in ma_tran:\n    print(hang)",
+      "variant": "Thêm một đỉnh F (nhà xe) chưa nối với ai: danh sách kề chỉ thêm một danh sách trống (vẫn 12 mục), còn ma trận phình từ 25 lên 36 ô. Đồ thị càng nhiều đỉnh thưa, danh sách kề càng thắng đậm — đó là lí do mạng xã hội hàng tỉ người vẫn cất được bằng danh sách kề."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Từ danh sách kề bài mẫu, in bậc của từng đỉnh và đỉnh có bậc lớn nhất.",
+       "hint": "Bậc của một đỉnh là độ dài danh sách hàng xóm của nó."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Thêm lối đi C–D vào sơ đồ trường. Cập nhật danh sách kề và ma trận kề bằng chương trình, in tổng số mục danh sách kề mới.",
+       "hint": "Cạnh mới thêm một mục vào ke[C] và một mục vào ke[D]: tổng thành 14."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "Một đồ thị có 1 000 đỉnh và 2 000 cạnh. So sánh bộ nhớ của danh sách kề và ma trận kề; nếu mỗi ô/mục tốn 1 đơn vị, cách nào tốn gấp bao nhiêu lần cách kia?",
+       "hint": "Danh sách kề: 2E = 4 000 mục. Ma trận: V² = 1 000 000 ô."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Đồ thị có hướng (đường một chiều): mỗi cạnh chỉ ghi vào danh sách của đỉnh xuất phát. Viết chương trình cất đồ thị có hướng của bài mẫu (coi mỗi lối đi là chiều từ đỉnh đứng trước tới đỉnh đứng sau), in danh sách kề và giải thích vì sao tổng số mục lúc này là E chứ không phải 2E, ma trận còn đối xứng không.",
+       "hint": "Cạnh có hướng u → v chỉ đóng góp một mục ở ke[u] và một ô 1 ở hàng u cột v."
+      }
+     ],
+     "model": "graphStorage",
+     "status": "sau"
     },
     {
      "code": "7.6",
@@ -3783,10 +9852,183 @@ window.ALG_DATA = {
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Vì sao mở lại trang web vừa xem thì nhanh hơn hẳn?",
-     "big": "Vì sao mở lại trang web vừa xem thì nhanh hơn hẳn?",
-     "stage": 3
+     "goal": "Hiểu bộ nhớ đệm (cache) giữ lại dữ liệu vừa dùng để lần sau lấy nhanh hơn, phân biệt trúng đệm (hit) và trượt đệm (miss), và cách đuổi dữ liệu cũ nhất theo LRU khi đệm đầy.",
+     "scenario": "Em mở lại trang web vừa xem thì trang hiện gần như tức thì, trong khi trang mới phải chờ tải. Trình duyệt đã giữ bản sao của trang cũ trong bộ nhớ đệm ngay trên máy. Đệm nhỏ nên không giữ được mọi thứ: khi đầy, nó phải đuổi món lâu không dùng nhất để nhường chỗ cho món mới.",
+     "predict": {
+      "q": "Bộ nhớ đệm chứa tối đa 3 món, đang giữ [B, C, A] theo thứ tự từ lâu không dùng nhất tới mới dùng nhất. Yêu cầu món D tới (D chưa có trong đệm). Món nào bị đuổi ra?",
+      "options": [
+       "A, vì A mới dùng nhất",
+       "B, vì B lâu không dùng nhất (LRU)",
+       "Không món nào, đệm tự phình ra"
+      ],
+      "answer": 1,
+      "explain": "Đệm đã đầy 3 món nên phải đuổi một món để chứa D. Theo LRU (Least Recently Used — lâu không dùng nhất), B bị đuổi vì B không được dùng kể từ lâu nhất, còn A vừa được dùng nên được giữ lại."
+     },
+     "misconception": {
+      "wrong": "Bộ nhớ đệm giữ được mọi thứ đã từng tải, và dữ liệu trong đệm là bản duy nhất nên xóa đệm là mất dữ liệu.",
+      "right": "Đệm có dung lượng giới hạn và chỉ giữ bản sao của dữ liệu gốc ở nơi khác (máy chủ, ổ đĩa): xóa đệm chỉ làm lần tải sau chậm lại, không mất dữ liệu. Khi đệm đầy, chính sách đuổi (như LRU) quyết định món nào ra đi, và tỉ lệ trúng đệm quyết định đệm có ích hay không."
+     },
+     "links": [
+      "4.6",
+      "6.6",
+      "3.3",
+      "3.6"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A gặp bộ nhớ đệm qua memo ghi nhớ kết quả (nút 4.6) và từ điển tra cứu nhanh: tính một lần, cất lại, lần sau lấy ngay."
+      },
+      {
+       "bang": "M1",
+       "why": "Tỉ lệ trúng đệm và thời gian trung bình là bài toán tỉ lệ – trung bình có trọng số: h × t_trúng + (1 − h) × t_trượt."
+      }
+     ],
+     "sample": {
+      "problem": "Bộ nhớ đệm chứa tối đa 3 món, đuổi món lâu không dùng nhất (LRU) khi đầy. Lấy từ đệm tốn 1 đơn vị thời gian (hit), tải từ nguồn tốn 10 đơn vị (miss). Dãy yêu cầu lần lượt là A, B, C, A, D, A. In số lần hit, số lần miss, nội dung đệm cuối cùng (từ lâu không dùng nhất tới mới dùng nhất) và tổng thời gian.",
+      "input": "Dung lượng đệm: 3; yêu cầu: A, B, C, A, D, A; hit = 1, miss = 10",
+      "output": "2\n4\n['C', 'D', 'A']\n42",
+      "frames": [
+       {
+        "label": "Hình A — Ba yêu cầu đầu đều trượt",
+        "type": "chips",
+        "items": [
+         "A: miss → [A]",
+         "B: miss → [A, B]",
+         "C: miss → [A, B, C]"
+        ],
+        "hi": [
+         2
+        ],
+        "caption": "Đệm trống nên A, B, C đều phải tải từ nguồn và được cất vào đệm. Đệm đầy 3 món, B là món lâu không dùng thứ hai, A lâu nhất."
+       },
+       {
+        "label": "Hình B — Yêu cầu A lần nữa: trúng đệm",
+        "type": "chips",
+        "items": [
+         "A: hit!",
+         "đệm: [B, C, A]",
+         "thời gian: 1 thay vì 10"
+        ],
+        "hi": [
+         0,
+         1
+        ],
+        "caption": "A đã có trong đệm nên lấy ngay trong 1 đơn vị thời gian. A vừa được dùng nên nhảy lên vị trí mới nhất, B thành món lâu không dùng nhất."
+       },
+       {
+        "label": "Hình C — Yêu cầu D: trượt, đuổi B",
+        "type": "chips",
+        "items": [
+         "D: miss",
+         "đuổi B (LRU)",
+         "đệm: [C, A, D]"
+        ],
+        "hi": [
+         1,
+         2
+        ],
+        "caption": "D chưa có trong đệm và đệm đã đầy: B bị đuổi vì lâu không dùng nhất. D được tải về và cất vào vị trí mới nhất."
+       },
+       {
+        "label": "Hình Z — Yêu cầu A cuối: trúng, tổng kết",
+        "type": "chips",
+        "items": [
+         "A: hit!",
+         "đệm cuối: [C, D, A]",
+         "2 hit, 4 miss",
+         "tổng 42 thay vì 60"
+        ],
+        "hi": [
+         1,
+         3
+        ],
+        "caption": "A trúng đệm lần nữa. Tổng thời gian 2 × 1 + 4 × 10 = 42, tiết kiệm 18 so với không có đệm (6 × 10 = 60)."
+       }
+      ],
+      "formula": "Tỉ lệ trúng h = số hit / tổng yêu cầu = 2/6 = 1/3. Thời gian trung bình mỗi yêu cầu = h × 1 + (1 − h) × 10 = 7, tổng 6 yêu cầu là 42. Đệm càng trúng nhiều, thời gian trung bình càng gần chi phí hit.",
+      "proof": "Lần theo từng yêu cầu: A, B, C trượt và lấp đầy đệm theo thứ tự [A, B, C]. Yêu cầu A trúng, A thành món mới nhất nên thứ tự thành [B, C, A] và B thành món lâu không dùng nhất. Yêu cầu D trượt, đệm đầy nên LRU đuổi đúng B, đệm thành [C, A, D]. Yêu cầu A cuối trúng, đệm thành [C, D, A]. Đếm được 2 hit và 4 miss, tổng thời gian 2 × 1 + 4 × 10 = 42, khớp với chương trình. Bất biến LRU: đệm luôn chứa các món phân biệt được dùng gần đây nhất, tối đa bằng dung lượng.",
+      "table": {
+       "head": [
+        "Yêu cầu",
+        "Hit/Miss",
+        "Đệm sau yêu cầu (cũ → mới)",
+        "Thời gian"
+       ],
+       "rows": [
+        [
+         "A",
+         "miss",
+         "[A]",
+         "10"
+        ],
+        [
+         "B",
+         "miss",
+         "[A, B]",
+         "10"
+        ],
+        [
+         "C",
+         "miss",
+         "[A, B, C]",
+         "10"
+        ],
+        [
+         "A",
+         "hit",
+         "[B, C, A]",
+         "1"
+        ],
+        [
+         "D",
+         "miss (đuổi B)",
+         "[C, A, D]",
+         "10"
+        ],
+        [
+         "A",
+         "hit",
+         "[C, D, A]",
+         "1"
+        ],
+        [
+         "Tổng",
+         "2 hit, 4 miss",
+         "—",
+         "42"
+        ]
+       ]
+      },
+      "pseudo": "dem ← []          (thứ tự: lâu không dùng nhất → mới dùng nhất)\nhit ← 0;  miss ← 0\nVỚI MỖI yeu_cau TRONG [A, B, C, A, D, A]:\n    NẾU yeu_cau CÓ TRONG dem THÌ\n        hit ← hit + 1\n        CHUYỂN yeu_cau LÊN CUỐI dem     (mới dùng nhất)\n    CÒN LẠI\n        miss ← miss + 1\n        NẾU dem ĐÃ CÓ 3 MÓN THÌ XÓA MÓN ĐẦU dem   (đuổi LRU)\n        THÊM yeu_cau VÀO CUỐI dem\nIN hit, miss, dem, hit × 1 + miss × 10",
+      "scratch": "Tạo danh sách [dem] → với mỗi yêu cầu trong dãy A, B, C, A, D, A: nếu [dem] chứa yêu cầu thì tăng [hit] và chuyển mục đó xuống cuối danh sách; nếu không, tăng [miss], nếu độ dài [dem] bằng 3 thì xóa mục thứ (1), rồi thêm yêu cầu vào [dem] → nói (kết hợp (hit) (kết hợp ( hit, ) (miss))) trong 2 giây.",
+      "python": "dem = []\nhit = 0\nmiss = 0\nfor yeu_cau in [\"A\", \"B\", \"C\", \"A\", \"D\", \"A\"]:\n    if yeu_cau in dem:\n        hit += 1\n        dem.remove(yeu_cau)\n        dem.append(yeu_cau)\n    else:\n        miss += 1\n        if len(dem) == 3:\n            dem.pop(0)\n        dem.append(yeu_cau)\nprint(hit)\nprint(miss)\nprint(dem)\nprint(hit * 1 + miss * 10)",
+      "variant": "Tăng dung lượng đệm lên 4 món với cùng dãy yêu cầu: D không còn đuổi ai, nhưng số hit vẫn là 2 vì B không được yêu cầu lại — đệm to hơn không tự sinh thêm hit. Đệm chỉ phát huy khi dữ liệu được dùng lại; dãy yêu cầu toàn món mới thì đệm to mấy cũng trượt hết."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Đệm dung lượng 2, dãy yêu cầu A, B, A. Mô phỏng LRU bằng tay hoặc chương trình: mấy hit, mấy miss, đệm cuối cùng chứa gì?",
+       "hint": "A miss, B miss, A hit; đệm cuối [B, A]."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Với dãy yêu cầu bài mẫu A, B, C, A, D, A nhưng dung lượng đệm chỉ 2, viết chương trình tính số hit, miss và tổng thời gian (hit = 1, miss = 10), so sánh với dung lượng 3.",
+       "hint": "Đổi số 3 thành 2 trong chương trình mẫu; để ý A bị đuổi trước khi được yêu cầu lại hay không."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "So sánh LRU với FIFO (đuổi món vào đệm sớm nhất, bất kể mới dùng hay chưa) trên dãy bài mẫu: hai chính sách đuổi món nào khi D tới, và tổng thời gian chênh nhau bao nhiêu?",
+       "hint": "FIFO đuổi A (vào sớm nhất) dù A vừa được dùng; yêu cầu A cuối khi đó thành miss."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình mô phỏng đệm LRU cho dãy yêu cầu và dung lượng bất kì, in tỉ lệ trúng và thời gian trung bình. Thử dãy lặp A, B, A, B, A, B với dung lượng 2 và dãy A, B, C, D, A, B, C, D với dung lượng 3; giải thích vì sao một dãy trúng gần hết còn dãy kia trượt hết.",
+       "hint": "Dãy thứ hai mỗi món quay lại sau khi đã bị đuổi vì dung lượng nhỏ hơn số món phân biệt trong vòng lặp."
+      }
+     ],
+     "model": "cacheMemory",
+     "status": "sau"
     }
    ]
   },
@@ -3796,78 +10038,1106 @@ window.ALG_DATA = {
    "tag": "Thuật toán trong đời sống số",
    "color": "#65a30d",
    "desc": "Gợi ý nội dung, nén dữ liệu, mã hóa, lịch trình, xếp hạng tìm kiếm và sai lệch thuật toán: hiểu để làm chủ công nghệ.",
-   "status": "khung",
+   "status": "sau",
    "nodes": [
     {
      "code": "8.1",
-     "title": "Gợi ý nội dung",
+     "exercises": [
+      {
+       "hint": "Cộng hai trọng số của từng mục: 3 + 2, 2 + 1, 3 + 1.",
+       "level": "Dễ",
+       "task": "Hồ sơ sở thích: nhạc 2, vẽ 3, thể thao 1. Tính điểm cho ba mục: Vẽ cùng nhạc (vẽ, nhạc), Nhạc thể thao (nhạc, thể thao), Vẽ thể thao (vẽ, thể thao) và xếp thứ tự gợi ý."
+      },
+      {
+       "hint": "Điểm mới là 3 + 0 = 3; nhớ quy tắc bằng điểm giữ thứ tự gốc, mục mới đứng cuối danh sách.",
+       "level": "Trung bình",
+       "task": "Thêm mục thứ tư vào bài mẫu: Robot nấu ăn (robot, nấu ăn). Tính điểm, chèn vào thứ tự gợi ý và cho biết ba gợi ý đầu tiên có đổi không."
+      },
+      {
+       "hint": "Nghĩ về vòng phản hồi: xem robot → trọng số robot tăng → gợi ý thêm robot. Cách phá: tự tìm chủ đề mới, hỏi thầy cô hoặc bạn bè, kiểm tra nguồn.",
+       "level": "Nâng cao",
+       "task": "Một bạn chỉ xem video robot được gợi ý, không bao giờ tự tìm chủ đề khác. Sau một tháng, hồ sơ sở thích và danh sách gợi ý của bạn ấy sẽ thay đổi thế nào? Nêu một cách tự phá vòng lặp đó mà vẫn an toàn."
+      },
+      {
+       "hint": "Điểm của một mục là tổng trọng số mọi chủ đề của nó; chủ đề chưa có trong hồ sơ tính 0 điểm bằng so_thich.get(chu_de, 0).",
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình Python nhận hồ sơ sở thích và danh sách mục (mỗi mục có thể có 1, 2 hoặc 3 chủ đề), chấm điểm bằng vòng lặp, sắp xếp giảm dần và in 3 gợi ý đầu. Thử với dữ liệu bài mẫu và kiểm tra kết quả khớp."
+      }
+     ],
+     "goal": "Hiểu gợi ý là bài toán chấm điểm và sắp xếp: hồ sơ sở thích cho mỗi chủ đề một trọng số, điểm của một mục bằng tổng trọng số các chủ đề của mục đó, mục điểm cao nhất được gợi ý trước.",
      "grades": [
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Ứng dụng đoán em thích gì dựa trên dấu hiệu nào?",
-     "big": "Ứng dụng đoán em thích gì dựa trên dấu hiệu nào?",
-     "stage": 4
+     "links": [
+      "2.1",
+      "8.5",
+      "8.6"
+     ],
+     "misconception": {
+      "right": "Ứng dụng chỉ đoán từ dấu hiệu quá khứ: chủ đề em đã xem, đã bấm thích. Đoán có thể sai, và nếu em chỉ xem nội dung được gợi ý, hồ sơ sở thích càng hẹp lại — thỉnh thoảng hãy tự tìm chủ đề mới và kiểm tra nguồn trước khi tin.",
+      "wrong": "Ứng dụng biết chắc em thích gì và mục được gợi ý đầu tiên luôn là mục hay nhất, đúng nhất."
+     },
+     "predict": {
+      "answer": 1,
+      "explain": "Robot vẽ tranh được 3 + 2 = 5 điểm, cao hơn Khám phá robot 3 + 1 = 4 và Robot đá bóng 3 + 0 = 3. Mục khớp với hai chủ đề em thích nhất đứng đầu.",
+      "options": [
+       "Khám phá robot (robot + khoa học)",
+       "Robot vẽ tranh (robot + vẽ)",
+       "Robot đá bóng (robot + thể thao)"
+      ],
+      "q": "Hồ sơ sở thích: robot 3 điểm, vẽ 2 điểm, khoa học 1 điểm, thể thao 0 điểm. Mục nào được gợi ý đầu tiên?"
+     },
+     "sample": {
+      "formula": "diem(muc) = so_thich[chu_de_1] + so_thich[chu_de_2]. Ví dụ Robot vẽ tranh: 3 + 2 = 5; Khám phá robot: 3 + 1 = 4; Robot đá bóng: 3 + 0 = 3. Gợi ý = sắp xếp giảm dần theo diem rồi lấy 3 mục đầu.",
+      "frames": [
+       {
+        "caption": "Mỗi chủ đề có một trọng số: chủ đề em chọn nhiều lần trong quá khứ được điểm cao hơn. Đây là dữ liệu vào của thuật toán gợi ý.",
+        "hi": [
+         0,
+         1
+        ],
+        "items": [
+         "robot: 3",
+         "vẽ: 2",
+         "khoa học: 1",
+         "thiên nhiên: 1",
+         "thể thao: 0",
+         "nấu ăn: 0",
+         "gia đình: 0"
+        ],
+        "label": "Hình A — Hồ sơ sở thích",
+        "type": "chips"
+       },
+       {
+        "caption": "Điểm từng video theo thứ tự gốc: Robot vẽ tranh 5, Robot đá bóng 3, Bếp vui 0, Vẽ thiên nhiên 3, Khám phá robot 4. Đã xét đủ 5 mục, mỗi mục cộng 2 trọng số.",
+        "hi": [
+         0
+        ],
+        "items": [
+         5,
+         3,
+         0,
+         3,
+         4
+        ],
+        "label": "Hình B — Chấm điểm 5 video",
+        "type": "bars"
+       },
+       {
+        "caption": "Sắp xếp điểm từ cao xuống thấp: 5, 4, 3, 3, 0. Hai mục cùng 3 điểm giữ thứ tự gốc nên Robot đá bóng đứng trước Vẽ thiên nhiên.",
+        "hi": [
+         0,
+         1,
+         2
+        ],
+        "items": [
+         5,
+         4,
+         3,
+         3,
+         0
+        ],
+        "label": "Hình C — Sắp xếp giảm dần",
+        "type": "bars"
+       },
+       {
+        "caption": "Ba mục điểm cao nhất được đưa lên đầu trang. Vẽ thiên nhiên cũng 3 điểm nhưng xếp thứ tư vì đứng sau trong danh sách gốc.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "1. Robot vẽ tranh: 5",
+         "2. Khám phá robot: 4",
+         "3. Robot đá bóng: 3"
+        ],
+        "label": "Hình Z — Ba gợi ý đầu tiên",
+        "type": "chips"
+       }
+      ],
+      "input": "so_thich = {robot: 3, ve: 2, khoa hoc: 1, thien nhien: 1, the thao: 0, nau an: 0, gia dinh: 0}; 5 video, mỗi video 2 chủ đề",
+      "output": "Robot vẽ tranh: 5\nKhám phá robot: 4\nRobot đá bóng: 3",
+      "problem": "Hồ sơ sở thích của một bạn: robot 3 điểm, vẽ 2 điểm, khoa học 1 điểm, thiên nhiên 1 điểm, thể thao 0, nấu ăn 0, gia đình 0. Năm video mới có hai chủ đề: Robot vẽ tranh (robot, vẽ), Robot đá bóng (robot, thể thao), Bếp vui (nấu ăn, gia đình), Vẽ thiên nhiên (vẽ, thiên nhiên), Khám phá robot (robot, khoa học). Chấm điểm từng video và gợi ý 3 video đầu tiên; nếu bằng điểm, giữ thứ tự gốc trong danh sách.",
+      "proof": "Thuật toán xét cả 5 mục nên không bỏ sót mục nào: điểm lần lượt là 5, 3, 0, 3, 4. Điểm lớn nhất là 5 (Robot vẽ tranh), lớn thứ hai là 4 (Khám phá robot). Hai mục cùng 3 điểm được giữ thứ tự gốc theo quy tắc đã nêu, nên vị trí thứ ba thuộc Robot đá bóng. Lưu ý: chứng minh này chỉ khẳng định thứ tự đúng theo công thức chấm điểm, không khẳng định bạn ấy thật sự thích video đó nhất — hồ sơ sở thích có thể đã cũ hoặc chưa đầy đủ.",
+      "pseudo": "ĐỌC so_thich và danh sách muc (tên, chủ đề 1, chủ đề 2)\nVỚI MỖI muc:\n    diem[muc] ← so_thich[chủ đề 1] + so_thich[chủ đề 2]\nSẮP XẾP muc theo diem giảm dần (bằng điểm giữ thứ tự gốc)\nIN 3 muc đầu tiên kèm điểm",
+      "python": "so_thich = {\"robot\": 3, \"ve\": 2, \"khoa hoc\": 1, \"thien nhien\": 1,\n            \"the thao\": 0, \"nau an\": 0, \"gia dinh\": 0}\nmuc = [(\"Robot vẽ tranh\", \"robot\", \"ve\"),\n       (\"Robot đá bóng\", \"robot\", \"the thao\"),\n       (\"Bếp vui\", \"nau an\", \"gia dinh\"),\n       (\"Vẽ thiên nhiên\", \"ve\", \"thien nhien\"),\n       (\"Khám phá robot\", \"robot\", \"khoa hoc\")]\ndiem = [(ten, so_thich[a] + so_thich[b]) for ten, a, b in muc]\ndiem.sort(key=lambda x: -x[1])\nfor ten, d in diem[:3]:\n    print(f\"{ten}: {d}\")",
+      "scratch": "Khi bấm cờ xanh → tạo các biến [robot]=3, [ve]=2, [khoa_hoc]=1, [thien_nhien]=1, [the_thao]=0, [nau_an]=0, [gia_dinh]=0 → đặt [diem_robot_ve] thành ((robot)+(ve)) → đặt [diem_kham_pha] thành ((robot)+(khoa_hoc)) → đặt [diem_da_bong] thành ((robot)+(the_thao)) → đặt [diem_ve_thien_nhien] thành ((ve)+(thien_nhien)) → đặt [diem_bep_vui] thành ((nau_an)+(gia_dinh)) → nói (kết hợp [Gợi ý 1: Robot vẽ tranh ] (diem_robot_ve)) trong 2 giây. Nâng cao: đưa tên và điểm vào hai danh sách rồi sắp xếp giảm dần bằng vòng lặp đổi chỗ.",
+      "table": {
+       "head": [
+        "Video",
+        "Chủ đề",
+        "Phép tính",
+        "Điểm"
+       ],
+       "rows": [
+        [
+         "Robot vẽ tranh",
+         "robot + vẽ",
+         "3 + 2",
+         "5"
+        ],
+        [
+         "Robot đá bóng",
+         "robot + thể thao",
+         "3 + 0",
+         "3"
+        ],
+        [
+         "Bếp vui",
+         "nấu ăn + gia đình",
+         "0 + 0",
+         "0"
+        ],
+        [
+         "Vẽ thiên nhiên",
+         "vẽ + thiên nhiên",
+         "2 + 1",
+         "3"
+        ],
+        [
+         "Khám phá robot",
+         "robot + khoa học",
+         "3 + 1",
+         "4"
+        ],
+        [
+         "Gợi ý 3 mục đầu",
+         "sắp xếp giảm dần",
+         "5 ≥ 4 ≥ 3",
+         "Robot vẽ tranh, Khám phá robot, Robot đá bóng"
+        ]
+       ]
+      },
+      "variant": "Tuần này bạn ấy xem nhiều video thể thao nên trọng số thể thao tăng từ 0 lên 2. Robot đá bóng thành 3 + 2 = 5 điểm, bằng Robot vẽ tranh; giữ thứ tự gốc thì ba gợi ý thành Robot vẽ tranh, Robot đá bóng, Khám phá robot. Chỉ một trọng số đổi, thứ tự gợi ý đã đổi theo — đó là vòng phản hồi: xem gì nhiều, máy gợi ý thêm thứ đó."
+     },
+     "scenario": "Mở ứng dụng học tập, em thấy ngay vài video đúng chủ đề mình hay xem. Ứng dụng không đọc được suy nghĩ: nó ghi lại những chủ đề em đã chọn trước đây, chấm điểm từng nội dung mới theo mức khớp với sở thích đó, rồi đưa điểm cao lên trước. Hiểu cách chấm điểm, em sẽ biết vì sao mình chỉ thấy một kiểu nội dung và khi nào nên tự tìm chủ đề mới.",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A thường yêu cầu chấm điểm từng phần tử rồi sắp xếp giảm dần bằng Python — đúng hai bước cốt lõi của thuật toán gợi ý."
+      },
+      {
+       "bang": "M1",
+       "why": "Bài tư duy về trọng số và thứ tự ưu tiên: đổi một trọng số, thứ tự kết quả đổi theo."
+      }
+     ],
+     "title": "Gợi ý nội dung",
+     "model": "recommender",
+     "status": "sau"
     },
     {
      "code": "8.2",
-     "title": "Nén dữ liệu",
+     "exercises": [
+      {
+       "hint": "Đếm từng lượt: 3 chữ B, 5 chữ A, 2 chữ C.",
+       "level": "Dễ",
+       "task": "Nén chuỗi BBBAAAAACC bằng RLE và cho biết độ dài trước, sau khi nén."
+      },
+      {
+       "hint": "Viết lại từng kí tự đủ số lần; X ở đầu và X ở cuối không kề nhau trong chuỗi gốc.",
+       "level": "Trung bình",
+       "task": "Giải nén bản nén 4X2Y1Z3X thành chuỗi gốc. Vì sao X xuất hiện hai lần trong bản nén mà không gộp thành 7X?"
+      },
+      {
+       "hint": "Ba lượt dài cho bản nén rất ngắn; xen kẽ thì mỗi lượt dài 1 và bản nén phình ra.",
+       "level": "Nâng cao",
+       "task": "Một hàng điểm ảnh của bầu trời là 20 điểm xanh, 5 điểm trắng, 20 điểm xanh. Nén RLE hàng này được gì và tiết kiệm bao nhiêu? Nếu hàng là các điểm xanh, trắng xen kẽ nhau thì sao?"
+      },
+      {
+       "hint": "Khi giải nén, đọc liên tiếp các chữ số để lấy số lượng rồi mới đọc kí tự; khi nén, số lượng có thể có hai chữ số.",
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình Python nén và giải nén RLE cho chuỗi bất kì chỉ gồm chữ cái, kể cả lượt dài từ 10 kí tự trở lên (ví dụ 12 chữ A ghi thành 12A). Kiểm tra giải nén luôn khôi phục đúng chuỗi gốc với vài chuỗi tự chọn."
+      }
+     ],
+     "goal": "Hiểu nén RLE (Run-Length Encoding): quét chuỗi, đếm mỗi lượt kí tự giống nhau liên tiếp và ghi thành cặp số lượng + kí tự; giải nén là viết lại kí tự đủ số lần, khôi phục đúng chuỗi gốc.",
      "grades": [
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Làm sao cất một bức ảnh trong ít byte hơn mà không mất hình?",
-     "big": "Làm sao cất một bức ảnh trong ít byte hơn mà không mất hình?",
-     "stage": 4
+     "links": [
+      "1.3",
+      "3.5",
+      "8.3"
+     ],
+     "misconception": {
+      "right": "RLE là nén không mất dữ liệu: giải nén khôi phục đúng từng kí tự. Nhưng nếu chuỗi ít lặp lại, bản nén còn dài hơn bản gốc. Một số cách nén ảnh, nhạc khác chấp nhận mất chi tiết khó nhận ra để nhỏ hơn nữa — đó là nén mất dữ liệu, phải chọn đúng loại cho từng việc.",
+      "wrong": "Nén dữ liệu luôn làm tệp nhỏ đi và luôn làm mất một phần nội dung."
+     },
+     "predict": {
+      "answer": 2,
+      "explain": "Mỗi kí tự đứng một mình thành một lượt dài 1, phải ghi cả số 1 lẫn kí tự: 8 lượt × 2 kí tự = 16. RLE chỉ có lợi khi có nhiều kí tự giống nhau liên tiếp.",
+      "options": [
+       "4 kí tự, ngắn hơn một nửa",
+       "8 kí tự, bằng chuỗi gốc",
+       "16 kí tự, dài gấp đôi chuỗi gốc"
+      ],
+      "q": "Chuỗi ABABABAB (8 kí tự xen kẽ) nén bằng RLE thành 1A1B1A1B1A1B1A1B. Kết quả nén dài bao nhiêu kí tự?"
+     },
+     "sample": {
+      "formula": "Mỗi lượt gồm k kí tự x giống nhau liên tiếp được ghi thành k rồi x (2 kí tự nếu k < 10). Chuỗi mẫu có 5 lượt: 5A + 4B + 3C + 3D + 2A = 5A4B3C3D2A, dài 5 × 2 = 10 kí tự thay vì 17. Tổng số lượng 5 + 4 + 3 + 3 + 2 = 17 khớp độ dài gốc.",
+      "frames": [
+       {
+        "caption": "Chuỗi gốc dài 17 kí tự. Năm chữ A đầu tiên giống nhau liên tiếp — đó là một lượt lặp.",
+        "hi": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "items": [
+         "A",
+         "A",
+         "A",
+         "A",
+         "A",
+         "B",
+         "B",
+         "B",
+         "B",
+         "C",
+         "C",
+         "C",
+         "D",
+         "D",
+         "D",
+         "A",
+         "A"
+        ],
+        "label": "Hình A — Chuỗi gốc 17 kí tự",
+        "type": "chips"
+       },
+       {
+        "caption": "Quét từ trái: 5 chữ A thành 5A, 4 chữ B thành 4B. Mỗi lượt chỉ cần ghi số lượng và một kí tự.",
+        "hi": [
+         0,
+         1
+        ],
+        "items": [
+         "5A",
+         "4B",
+         "C",
+         "C",
+         "C",
+         "D",
+         "D",
+         "D",
+         "A",
+         "A"
+        ],
+        "label": "Hình B — Đếm hai lượt đầu",
+        "type": "chips"
+       },
+       {
+        "caption": "Tiếp tục: 3C, 3D, rồi 2A ở cuối. Chữ A ở cuối là lượt riêng vì đã bị D ngăn cách — RLE chỉ gộp kí tự kề nhau.",
+        "hi": [
+         2,
+         3,
+         4
+        ],
+        "items": [
+         "5A",
+         "4B",
+         "3C",
+         "3D",
+         "2A"
+        ],
+        "label": "Hình C — Đếm hết các lượt",
+        "type": "chips"
+       },
+       {
+        "caption": "Bản nén 5A4B3C3D2A dài 10 kí tự, ngắn hơn gốc 7 kí tự. Giải nén viết lại từng kí tự đủ số lần sẽ ra đúng chuỗi ban đầu.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "5A4B3C3D2A",
+         "17 → 10 kí tự",
+         "tiết kiệm 7"
+        ],
+        "label": "Hình Z — Bản nén 10 kí tự",
+        "type": "chips"
+       }
+      ],
+      "input": "chuoi = \"AAAAABBBBCCCDDDAA\"",
+      "output": "Bản nén: 5A4B3C3D2A\nGiải nén: AAAAABBBBCCCDDDAA\nĐộ dài: 17 -> 10",
+      "problem": "Nén chuỗi AAAAABBBBCCCDDDAA bằng RLE: mỗi lượt kí tự giống nhau liên tiếp ghi thành số lượng rồi đến kí tự. Cho biết bản nén, độ dài trước và sau khi nén, và kiểm tra giải nén có khôi phục đúng chuỗi gốc không.",
+      "proof": "Giải nén là phép ngược chính xác: đọc từng cặp số lượng + kí tự và viết kí tự đủ số lần — 5A cho AAAAA, 4B cho BBBB, 3C cho CCC, 3D cho DDD, 2A cho AA; nối lại được đúng AAAAABBBBCCCDDDAA. Không thông tin nào bị mất vì mỗi lượt trong chuỗi gốc được ghi đủ số lượng và kí tự, và các lượt kề nhau luôn khác kí tự nên không nhập nhằng. Thuật toán quét 17 kí tự, so sánh 16 cặp kề nhau để tìm ranh giới lượt.",
+      "pseudo": "ĐỌC chuoi\nket_qua ← rỗng; dem ← 1\nVỚI i từ 1 đến độ dài chuoi − 1:\n    NẾU chuoi[i] = chuoi[i−1]: dem ← dem + 1\n    NGƯỢC LẠI: ket_qua ← ket_qua + dem + chuoi[i−1]; dem ← 1\nket_qua ← ket_qua + dem + kí tự cuối\nIN ket_qua",
+      "python": "chuoi = \"AAAAABBBBCCCDDDAA\"\nnen = \"\"\ndem = 1\nfor i in range(1, len(chuoi)):\n    if chuoi[i] == chuoi[i - 1]:\n        dem += 1\n    else:\n        nen += str(dem) + chuoi[i - 1]\n        dem = 1\nnen += str(dem) + chuoi[-1]\ngiai = \"\"\nfor i in range(0, len(nen), 2):\n    giai += nen[i + 1] * int(nen[i])\nprint(\"Bản nén:\", nen)\nprint(\"Giải nén:\", giai)\nprint(\"Độ dài:\", len(chuoi), \"->\", len(nen))",
+      "scratch": "Khi bấm cờ xanh → đặt [chuoi] thành (AAAAABBBBCCCDDDAA) → đặt [dem] thành (1) → đặt [ket_qua] thành () → đặt [i] thành (2) → lặp lại (chiều dài của (chuoi) − 1) lần: nếu (kí tự (i) của (chuoi)) = (kí tự ((i)−(1)) của (chuoi)) thì thay đổi [dem] một lượng (1), ngược lại đặt [ket_qua] thành (kết hợp (ket_qua) (kết hợp (dem) (kí tự ((i)−(1)) của (chuoi)))) rồi đặt [dem] thành (1); thay đổi [i] một lượng (1) → sau vòng lặp nối thêm (dem) và kí tự cuối → nói (ket_qua) trong 2 giây.",
+      "table": {
+       "head": [
+        "Lượt",
+        "Kí tự",
+        "Số lượng",
+        "Ghi thành"
+       ],
+       "rows": [
+        [
+         "1",
+         "A",
+         "5",
+         "5A"
+        ],
+        [
+         "2",
+         "B",
+         "4",
+         "4B"
+        ],
+        [
+         "3",
+         "C",
+         "3",
+         "3C"
+        ],
+        [
+         "4",
+         "D",
+         "3",
+         "3D"
+        ],
+        [
+         "5",
+         "A",
+         "2",
+         "2A"
+        ],
+        [
+         "Tổng",
+         "5 lượt",
+         "17 kí tự gốc",
+         "5A4B3C3D2A (10 kí tự)"
+        ]
+       ]
+      },
+      "variant": "Đổi chuỗi thành ABABABAB: mỗi kí tự là một lượt dài 1 nên bản nén là 1A1B1A1B1A1B1A1B, dài 16 kí tự — gấp đôi gốc. Cùng một thuật toán, dữ liệu nhiều lặp thì thắng lớn, dữ liệu xen kẽ thì thua. Vì vậy phần mềm nén thật thường thử nhiều cách và chọn cách cho kết quả nhỏ nhất."
+     },
+     "scenario": "Một bức ảnh, một bài hát gửi qua mạng đều phải gọn nhẹ. Máy tính nén dữ liệu bằng cách tìm phần lặp lại và ghi ngắn hơn: thay vì viết năm chữ A liên tiếp, chỉ ghi 5A. Nén giỏi thì tệp nhỏ đi nhiều mà mở ra vẫn nguyên vẹn từng kí tự.",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A hay ra bài đếm kí tự liên tiếp trong chuỗi bằng Python — đúng vòng quét của RLE."
+      },
+      {
+       "bang": "D1",
+       "why": "Trong Scratch, đếm lượt lặp bằng biến đếm và vòng lặp qua từng kí tự là bài luyện vòng lặp, biến rất vừa sức."
+      }
+     ],
+     "title": "Nén dữ liệu",
+     "model": "compressionRle",
+     "status": "sau"
     },
     {
      "code": "8.3",
-     "title": "Mã hóa và khóa",
+     "exercises": [
+      {
+       "hint": "S→U, A→C, C→E, H→J; kiểm tra lại bằng cách dịch lùi 2.",
+       "level": "Dễ",
+       "task": "Mã hóa từ SACH bằng Caesar khóa 2. Viết rõ từng chữ dịch thành chữ nào."
+      },
+      {
+       "hint": "Dịch lùi 3 từng chữ: E→B, D→A, R→O.",
+       "level": "Trung bình",
+       "task": "Một bản mã Caesar là EDR (khóa 3). Giải mã thành từ có nghĩa. Sau đó mã hóa lại từ đó với khóa 5."
+      },
+      {
+       "hint": "Chỉ có 26 khóa; thử từng khóa và xem bản giải mã nào đọc thành chữ có nghĩa.",
+       "level": "Nâng cao",
+       "task": "Em nhận được bản mã KRF WRW nhưng không biết khóa. Hãy mô tả cách thử mọi khóa để tìm thông điệp gốc và giải thích vì sao cách này làm Caesar không an toàn."
+      },
+      {
+       "hint": "Dùng (ord(ch) - 65 + khoa) % 26 + 65 để mã hóa và trừ khoa để giải mã; khóa 26 cho kết quả như khóa 0.",
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình Python mã hóa và giải mã Caesar cho thông điệp bất kì gồm chữ hoa A–Z và dấu cách, với khóa nhập từ bàn phím. Kiểm tra giải mã luôn khôi phục đúng thông điệp gốc với khóa 0, 3, 25 và 26."
+      }
+     ],
+     "goal": "Hiểu mã Caesar: mỗi chữ cái được dịch vòng quanh bảng 26 chữ cái theo khóa k bằng phép cộng modulo 26; giải mã là dịch ngược lại k bước. Khóa là phần bí mật, cách mã hóa thì ai cũng biết được.",
      "grades": [
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Tin nhắn bí mật được khóa và mở bằng toán học thế nào?",
-     "big": "Tin nhắn bí mật được khóa và mở bằng toán học thế nào?",
-     "stage": 4
+     "links": [
+      "3.5",
+      "8.2",
+      "8.6"
+     ],
+     "misconception": {
+      "right": "Caesar chỉ có 26 khóa, thử hết cả 26 là phá được trong chớp mắt. Mã hóa thật dùng khóa rất dài và phép toán phức tạp hơn nhiều. Điều cần giữ bí mật là khóa, không phải cách mã hóa; và không bao giờ chia sẻ mật khẩu, mã xác thực với bất kì ai.",
+      "wrong": "Mã Caesar đủ an toàn để giấu mật khẩu hay tin nhắn riêng tư, miễn là không ai biết cách mã hóa."
+     },
+     "predict": {
+      "answer": 0,
+      "explain": "Bảng chữ cái xếp thành vòng tròn 26 chữ: Z dịch 1 thành A, 2 thành B, 3 thành C. Phép modulo 26 làm cho việc dịch vòng luôn có kết quả.",
+      "options": [
+       "Chữ C, vì dịch vòng qua đầu bảng",
+       "Không mã được, vì hết bảng chữ cái",
+       "Vẫn là Z"
+      ],
+      "q": "Mã Caesar với khóa 3: chữ Z (chữ cuối bảng chữ cái) được mã thành chữ nào?"
+     },
+     "sample": {
+      "formula": "Đánh số A=0, B=1, …, Z=25. Mã hóa: c = (x + k) mod 26; giải mã: x = (c − k) mod 26, với k = 3. Ví dụ H là 7: (7 + 3) mod 26 = 10 là K. Z là 25: (25 + 3) mod 26 = 2 là C — modulo làm phép dịch vòng qua đầu bảng.",
+      "frames": [
+       {
+        "caption": "Thông điệp HOC TOT gồm 6 chữ cái và 1 dấu cách. Khóa là 3: mỗi chữ cái sẽ dịch tiến 3 bước.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "H",
+         "O",
+         "C",
+         "␣",
+         "T",
+         "O",
+         "T"
+        ],
+        "label": "Hình A — Thông điệp gốc",
+        "type": "chips"
+       },
+       {
+        "caption": "H dịch 3 thành K, O thành R, C thành F. Dấu cách giữ nguyên để còn thấy ranh giới từ.",
+        "hi": [
+         0,
+         1,
+         2
+        ],
+        "items": [
+         "H→K",
+         "O→R",
+         "C→F",
+         "␣",
+         "T",
+         "O",
+         "T"
+        ],
+        "label": "Hình B — Dịch ba chữ đầu",
+        "type": "chips"
+       },
+       {
+        "caption": "T dịch 3 thành W, O thành R, T thành W. Chữ giống nhau luôn mã thành chữ giống nhau — đây cũng là điểm yếu của Caesar.",
+        "hi": [
+         4,
+         5,
+         6
+        ],
+        "items": [
+         "K",
+         "R",
+         "F",
+         "␣",
+         "T→W",
+         "O→R",
+         "T→W"
+        ],
+        "label": "Hình C — Dịch nốt phần còn lại",
+        "type": "chips"
+       },
+       {
+        "caption": "Bản mã KRF WRW trông vô nghĩa với người không có khóa. Người nhận dịch lùi 3 bước từng chữ để đọc lại HOC TOT.",
+        "hi": [
+         0,
+         2
+        ],
+        "items": [
+         "Bản mã: KRF WRW",
+         "Dịch lùi 3",
+         "HOC TOT"
+        ],
+        "label": "Hình Z — Bản mã và giải mã",
+        "type": "chips"
+       }
+      ],
+      "input": "thong_diep = \"HOC TOT\", khoa = 3",
+      "output": "Bản mã: KRF WRW\nGiải mã: HOC TOT",
+      "problem": "Mã hóa thông điệp HOC TOT bằng mã Caesar khóa 3 trên bảng 26 chữ cái A–Z (không dấu), giữ nguyên dấu cách. Sau đó giải mã để kiểm tra khôi phục đúng thông điệp gốc.",
+      "proof": "Giải mã là phép ngược của mã hóa: cộng k rồi trừ k trên vòng tròn 26 chữ luôn trở về vị trí ban đầu, vì (x + k − k) mod 26 = x. Kiểm tra từng chữ của bản mã KRF WRW dịch lùi 3: K→H, R→O, F→C, W→T, R→O, W→T, được đúng HOC TOT. Nhưng cũng chính vì chỉ có 26 khóa có thể, kẻ lạ thử lần lượt 26 khóa sẽ thấy một bản giải mã đọc được thành chữ có nghĩa — Caesar chỉ để học nguyên lí, không để bảo vệ bí mật thật.",
+      "pseudo": "ĐỌC thong_diep, khoa\nban_ma ← rỗng\nVỚI MỖI kí tự ch trong thong_diep:\n    NẾU ch là chữ cái: ban_ma ← ban_ma + chữ cái ở vị trí (vị trí của ch + khoa) mod 26\n    NGƯỢC LẠI: ban_ma ← ban_ma + ch\nIN ban_ma\n(Giải mã: trừ khoa thay vì cộng)",
+      "python": "thong_diep = \"HOC TOT\"\nkhoa = 3\nban_ma = \"\"\nfor ch in thong_diep:\n    if ch == \" \":\n        ban_ma += \" \"\n    else:\n        ban_ma += chr((ord(ch) - 65 + khoa) % 26 + 65)\ngiai_ma = \"\"\nfor ch in ban_ma:\n    if ch == \" \":\n        giai_ma += \" \"\n    else:\n        giai_ma += chr((ord(ch) - 65 - khoa) % 26 + 65)\nprint(\"Bản mã:\", ban_ma)\nprint(\"Giải mã:\", giai_ma)",
+      "scratch": "Khi bấm cờ xanh → đặt [bang_chu] thành (ABCDEFGHIJKLMNOPQRSTUVWXYZ) → đặt [thong_diep] thành (HOC TOT) → đặt [khoa] thành (3) → đặt [ban_ma] thành () → đặt [i] thành (1) → lặp lại (chiều dài của (thong_diep)) lần: đặt [ch] thành (kí tự (i) của (thong_diep)); nếu (ch) = ( ) thì đặt [ban_ma] thành (kết hợp (ban_ma) ( )), ngược lại tìm vị trí của (ch) trong (bang_chu) bằng vòng lặp đếm, cộng (khoa), nếu vượt quá 26 thì trừ 26, rồi nối kí tự ở vị trí mới vào (ban_ma); thay đổi [i] một lượng (1) → nói (ban_ma) trong 2 giây.",
+      "table": {
+       "head": [
+        "Chữ gốc",
+        "Số thứ tự",
+        "Cộng khóa 3",
+        "Chữ mã"
+       ],
+       "rows": [
+        [
+         "H",
+         "7",
+         "(7 + 3) mod 26 = 10",
+         "K"
+        ],
+        [
+         "O",
+         "14",
+         "(14 + 3) mod 26 = 17",
+         "R"
+        ],
+        [
+         "C",
+         "2",
+         "(2 + 3) mod 26 = 5",
+         "F"
+        ],
+        [
+         "T",
+         "19",
+         "(19 + 3) mod 26 = 22",
+         "W"
+        ],
+        [
+         "O",
+         "14",
+         "(14 + 3) mod 26 = 17",
+         "R"
+        ],
+        [
+         "T",
+         "19",
+         "(19 + 3) mod 26 = 22",
+         "W"
+        ]
+       ]
+      },
+      "variant": "Đổi khóa thành 5: H→M, O→T, C→H, T→Y nên HOC TOT thành MTH YTY. Cùng một thông điệp, khóa khác cho bản mã khác hẳn. Nếu khóa là 26 thì mỗi chữ dịch trọn một vòng và bản mã trùng thông điệp gốc — khóa 0 và khóa 26 là một."
+     },
+     "scenario": "Em gửi một tin nhắn, tin nhắn đi qua nhiều máy trung gian trước khi tới người nhận. Mã hóa biến tin nhắn thành dãy kí tự trông vô nghĩa, chỉ người có đúng khóa mới đọc lại được. Cách mã hóa cổ nhất là dịch mỗi chữ cái đi một số bước cố định — đơn giản để hiểu, nhưng cũng dễ bị phá.",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A hay ra bài dịch kí tự trong chuỗi bằng Python với phép chia lấy dư — đúng kĩ thuật modulo của Caesar."
+      },
+      {
+       "bang": "D1",
+       "why": "Trong Scratch, tra vị trí chữ cái trong bảng chữ và dịch vòng là bài luyện chuỗi, vòng lặp và điều kiện rất hay."
+      }
+     ],
+     "title": "Mã hóa và khóa",
+     "model": "cipherKey",
+     "status": "sau"
     },
     {
      "code": "8.4",
-     "title": "Lịch trình và bản đồ",
+     "exercises": [
+      {
+       "hint": "Cộng thời gian từng đoạn: 7 + 6 và 4 + 2 + 6.",
+       "level": "Dễ",
+       "task": "Trên bản đồ bài mẫu, tính tổng thời gian của lộ trình Nhà → Chợ → Trường và Nhà → Công viên → Chợ → Trường. Lộ trình nào nhanh hơn?"
+      },
+      {
+       "hint": "Chốt Nhà 0, rồi Công viên 4; qua Công viên, Chợ còn 6 phút.",
+       "level": "Trung bình",
+       "task": "Chạy tay Dijkstra trên bản đồ bài mẫu nhưng đích là Chợ. Viết thứ tự các địa điểm được chốt cho tới khi chốt được Chợ và khoảng cách cuối cùng."
+      },
+      {
+       "hint": "Từ Nhà đoạn ngắn nhất là tới Công viên 4; từ Công viên đoạn ngắn nhất chưa đi là tới Chợ 2; rồi Chợ tới Trường 6.",
+       "level": "Nâng cao",
+       "task": "Một bạn chọn tham lam: ở mỗi ngã rẽ luôn đi đoạn ngắn nhất. Từ Nhà, bạn ấy đi đâu trước, rồi đi đâu tiếp, và tổng thời gian tới Trường là bao nhiêu? So sánh với lộ trình tối ưu 11 phút."
+      },
+      {
+       "hint": "Thêm Sân bóng vào từ điển duong ở cả hai chiều; qua Sân bóng là 4 + 5 + 3 = 12 phút.",
+       "level": "Chuyên sâu",
+       "task": "Sửa chương trình Python bài mẫu để nhận thêm một địa điểm Sân bóng nối với Công viên 5 phút và Trường 3 phút. Tìm lộ trình nhanh nhất từ Nhà tới Trường trên bản đồ mới và kiểm tra bằng cách liệt kê các lộ trình ứng viên."
+      }
+     ],
+     "goal": "Hiểu Dijkstra trên bản đồ nhỏ: mỗi địa điểm giữ khoảng cách tốt nhất đã biết từ điểm đi; lặp lại việc chốt địa điểm chưa chốt có khoảng cách nhỏ nhất và nới lỏng các cạnh kề, cho tới khi chốt được đích.",
      "grades": [
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Ứng dụng chỉ đường tính lộ trình cho hàng triệu người ra sao?",
-     "big": "Ứng dụng chỉ đường tính lộ trình cho hàng triệu người ra sao?",
-     "stage": 4
+     "links": [
+      "5.4",
+      "3.1",
+      "8.5"
+     ],
+     "misconception": {
+      "right": "Phải cộng tổng thời gian cả lộ trình. Chọn đoạn ngắn nhất trước mắt (tham lam) có thể dẫn vào ngõ cụt tốn thời gian về sau; Dijkstra xét toàn cục bằng cách chốt dần các khoảng cách chắc chắn nhất.",
+      "wrong": "Đường ngắn nhất là đường ít đoạn nhất, hoặc cứ chọn đoạn ngắn nhất ở mỗi ngã rẽ là tới đích nhanh nhất."
+     },
+     "predict": {
+      "answer": 1,
+      "explain": "Dijkstra luôn chốt địa điểm chưa chốt có khoảng cách nhỏ nhất — Công viên 4 phút. Khoảng cách đó không thể còn đường nào ngắn hơn, vì mọi đường khác đều phải đi qua một địa điểm đã xa ít nhất 4 phút rồi cộng thêm thời gian dương.",
+      "options": [
+       "Thư viện, vì xa nhất nên xử lí trước",
+       "Công viên, vì khoảng cách 4 là nhỏ nhất",
+       "Chợ, vì nằm giữa"
+      ],
+      "q": "Từ Nhà, khoảng cách đã biết: Công viên 4 phút, Chợ 7 phút, Thư viện 10 phút. Dijkstra sẽ chốt địa điểm nào trước tiên?"
+     },
+     "sample": {
+      "formula": "dist[v] là thời gian nhanh nhất đã biết từ Nhà tới v. Khi chốt u, với mỗi địa điểm kề v: nếu dist[u] + thoi_gian(u, v) < dist[v] thì cập nhật dist[v] và ghi tiền nhiệm của v là u. Kết quả: dist = {Nhà: 0, Công viên: 4, Chợ: 6, Thư viện: 7, Trường: 11}.",
+      "frames": [
+       {
+        "caption": "Năm địa điểm, bảy đoạn đường hai chiều. Cần đi từ Nhà tới Trường nhanh nhất; thử mọi lộ trình thì nhiều, Dijkstra sẽ chốt dần từng khoảng cách chắc chắn.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "Nhà–Công viên: 4",
+         "Nhà–Chợ: 7",
+         "Nhà–Thư viện: 10",
+         "Công viên–Chợ: 2",
+         "Công viên–Thư viện: 3",
+         "Chợ–Trường: 6",
+         "Thư viện–Trường: 4"
+        ],
+        "label": "Hình A — Bản đồ và các đoạn đường",
+        "type": "chips"
+       },
+       {
+        "caption": "Từ Nhà biết Công viên 4, Chợ 7, Thư viện 10. Chốt Công viên (nhỏ nhất), qua Công viên thì Chợ còn 4 + 2 = 6 và Thư viện còn 4 + 3 = 7 — đều tốt hơn đường thẳng từ Nhà.",
+        "hi": [
+         1,
+         2,
+         3
+        ],
+        "items": [
+         "Nhà: 0 ✓",
+         "Công viên: 4 ✓",
+         "Chợ: 7 → 6",
+         "Thư viện: 10 → 7",
+         "Trường: chưa biết"
+        ],
+        "label": "Hình B — Chốt Công viên, cập nhật Chợ và Thư viện",
+        "type": "chips"
+       },
+       {
+        "caption": "Chốt Chợ 6: Trường tạm biết 6 + 6 = 12. Chốt Thư viện 7: qua Thư viện, Trường còn 7 + 4 = 11, tốt hơn nên cập nhật.",
+        "hi": [
+         2,
+         3,
+         4
+        ],
+        "items": [
+         "Nhà: 0 ✓",
+         "Công viên: 4 ✓",
+         "Chợ: 6 ✓",
+         "Thư viện: 7 ✓",
+         "Trường: 12 → 11"
+        ],
+        "label": "Hình C — Chốt Chợ rồi Thư viện",
+        "type": "chips"
+       },
+       {
+        "caption": "Trường được chốt với 11 phút. Truy vết ngược các địa điểm tiền nhiệm: Trường ← Thư viện ← Công viên ← Nhà. Lộ trình nhanh nhất dài 4 + 3 + 4 = 11 phút.",
+        "hi": [
+         4
+        ],
+        "items": [
+         "Nhà",
+         "→ Công viên",
+         "→ Thư viện",
+         "→ Trường",
+         "11 phút"
+        ],
+        "label": "Hình Z — Chốt Trường, truy vết lộ trình",
+        "type": "chips"
+       }
+      ],
+      "input": "7 đoạn đường hai chiều với thời gian: Nha-Cong vien 4, Nha-Cho 7, Nha-Thu vien 10, Cong vien-Cho 2, Cong vien-Thu vien 3, Cho-Truong 6, Thu vien-Truong 4",
+      "output": "Lộ trình: Nhà -> Công viên -> Thư viện -> Trường\nTổng thời gian: 11 phút",
+      "problem": "Bản đồ đi học với thời gian từng đoạn đường (phút): Nhà–Công viên 4, Nhà–Chợ 7, Nhà–Thư viện 10, Công viên–Chợ 2, Công viên–Thư viện 3, Chợ–Trường 6, Thư viện–Trường 4. Dùng Dijkstra tìm lộ trình nhanh nhất từ Nhà tới Trường và tổng thời gian.",
+      "proof": "Mỗi lần chốt, địa điểm được chọn có dist nhỏ nhất trong số chưa chốt. Mọi lộ trình khác tới nó đều phải rời khỏi vùng đã chốt qua một địa điểm chưa chốt có dist lớn hơn hoặc bằng, rồi cộng thêm thời gian đoạn đường dương, nên không thể ngắn hơn dist hiện tại — khoảng cách đó là tối ưu và chốt được. Áp dụng lần lượt: Nhà 0, Công viên 4, Chợ 6, Thư viện 7, Trường 11. Kiểm tra các lộ trình còn lại: qua Chợ là 4 + 2 + 6 = 12, Nhà–Chợ–Trường là 7 + 6 = 13, Nhà–Thư viện–Trường là 10 + 4 = 14, đều dài hơn 11.",
+      "pseudo": "dist[Nhà] ← 0; dist[còn lại] ← vô cực; chưa chốt = mọi địa điểm\nLẶP cho tới khi Trường được chốt:\n    u ← địa điểm chưa chốt có dist nhỏ nhất; chốt u\n    VỚI MỖI địa điểm kề v của u chưa chốt:\n        NẾU dist[u] + thời gian(u, v) < dist[v]:\n            dist[v] ← dist[u] + thời gian(u, v); truoc[v] ← u\nTruy vết truoc từ Trường về Nhà để in lộ trình",
+      "python": "duong = {\n    \"Nhà\": [(\"Công viên\", 4), (\"Chợ\", 7), (\"Thư viện\", 10)],\n    \"Công viên\": [(\"Nhà\", 4), (\"Chợ\", 2), (\"Thư viện\", 3)],\n    \"Chợ\": [(\"Nhà\", 7), (\"Công viên\", 2), (\"Trường\", 6)],\n    \"Thư viện\": [(\"Nhà\", 10), (\"Công viên\", 3), (\"Trường\", 4)],\n    \"Trường\": [(\"Chợ\", 6), (\"Thư viện\", 4)],\n}\ndist = {diem: 10 ** 9 for diem in duong}\ndist[\"Nhà\"] = 0\ntruoc = {}\nda_chot = set()\nwhile len(da_chot) < len(duong):\n    u = min((d for d in duong if d not in da_chot), key=lambda d: dist[d])\n    da_chot.add(u)\n    for v, t in duong[u]:\n        if dist[u] + t < dist[v]:\n            dist[v] = dist[u] + t\n            truoc[v] = u\nlo_trinh = [\"Trường\"]\nwhile lo_trinh[-1] != \"Nhà\":\n    lo_trinh.append(truoc[lo_trinh[-1]])\nlo_trinh.reverse()\nprint(\"Lộ trình:\", \" -> \".join(lo_trinh))\nprint(\"Tổng thời gian:\", dist[\"Trường\"], \"phút\")",
+      "scratch": "Khi bấm cờ xanh → tạo hai danh sách [ten] gồm (Nhà, Công viên, Chợ, Thư viện, Trường) và [dist] gồm (0, 999, 999, 999, 999) → tạo danh sách [da_chot] toàn (0) → lặp lại 5 lần: quét [dist] tìm địa điểm chưa chốt có dist nhỏ nhất, đặt [u] là vị trí đó và đánh dấu đã chốt; với mỗi đoạn đường nối từ u (kiểm tra bằng các khối nếu theo từng cặp địa điểm), nếu (dist của điểm kề) > (dist của u) + (thời gian đoạn) thì cập nhật dist của điểm kề và ghi tiền nhiệm vào danh sách [truoc] → nói (kết hợp [Trường: ] (mục 5 của [dist])) trong 2 giây.",
+      "table": {
+       "head": [
+        "Bước chốt",
+        "Địa điểm chốt",
+        "Khoảng cách chốt",
+        "Cập nhật sau khi chốt"
+       ],
+       "rows": [
+        [
+         "1",
+         "Nhà",
+         "0",
+         "Công viên 4, Chợ 7, Thư viện 10"
+        ],
+        [
+         "2",
+         "Công viên",
+         "4",
+         "Chợ 7 → 6, Thư viện 10 → 7"
+        ],
+        [
+         "3",
+         "Chợ",
+         "6",
+         "Trường 12"
+        ],
+        [
+         "4",
+         "Thư viện",
+         "7",
+         "Trường 12 → 11"
+        ],
+        [
+         "5",
+         "Trường",
+         "11",
+         "Truy vết: Nhà → Công viên → Thư viện → Trường"
+        ]
+       ]
+      },
+      "variant": "Giờ cao điểm: đoạn Công viên–Thư viện tắc, thời gian tăng từ 3 lên 9 phút. Qua Thư viện thành 4 + 9 + 4 = 17 phút, trong khi qua Chợ là 4 + 2 + 6 = 12 phút, nên lộ trình nhanh nhất đổi thành Nhà → Công viên → Chợ → Trường, 12 phút. Ứng dụng chỉ đường chạy lại Dijkstra mỗi khi dữ liệu giao thông thay đổi."
+     },
+     "scenario": "Ứng dụng chỉ đường không thử mọi con đường có thể đi — số đường bùng nổ quá nhanh. Nó dùng thuật toán Dijkstra: luôn chốt địa điểm gần điểm xuất phát nhất trong số chưa chốt, rồi cập nhật khoảng cách tới các địa điểm kề. Nhờ vậy lộ trình ngắn nhất được tìm ra mà không cần đi thử từng đường.",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A có dạng bài đường đi ngắn nhất trên lưới, bản đồ nhỏ bằng Python — Dijkstra là công cụ chuẩn."
+      },
+      {
+       "bang": "M1",
+       "why": "Bài tư duy đồ thị: chốt dần khoảng cách chắc chắn nhất thay vì thử mọi lộ trình."
+      }
+     ],
+     "title": "Lịch trình và bản đồ",
+     "model": "routePlanner",
+     "status": "sau"
     },
     {
      "code": "8.5",
-     "title": "Xếp hạng tìm kiếm",
+     "exercises": [
+      {
+       "hint": "Điểm của E là 6 + 4 + 2 = 12, nằm giữa C (13) và D (10).",
+       "level": "Dễ",
+       "task": "Một trang E có khớp 2, uy tín 2, mới 2. Tính điểm theo công thức bài mẫu và cho biết E sẽ đứng ở vị trí nào trong thứ tự A, C, D, B."
+      },
+      {
+       "hint": "Tính 2×khớp + 4×uy tín cho từng trang; C được 4 + 12 = 16.",
+       "level": "Trung bình",
+       "task": "Chấm lại 4 trang bài mẫu với trọng số ưu tiên uy tín (2, 4, 0) và viết thứ tự mới. Trang nào đứng đầu, vì sao?"
+      },
+      {
+       "hint": "Nghĩ tới nhãn “Quảng cáo”, kiểm tra tên trang, đối chiếu nhiều nguồn và hỏi thầy cô.",
+       "level": "Nâng cao",
+       "task": "Một trang quảng cáo trả tiền để đứng đầu nhưng nội dung không liên quan. Theo em, máy tìm kiếm nên gắn nhãn thế nào để người dùng không bị lừa, và em kiểm tra một kết quả tìm kiếm bằng cách nào trước khi tin?"
+      },
+      {
+       "hint": "Điểm là tổng trọng số nhân tiêu chí; dùng sort với key âm để giảm dần và giữ thứ tự gốc khi bằng điểm.",
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình Python chấm điểm và xếp hạng cho danh sách trang bất kì với trọng số nhập từ bàn phím. Thử cả ba bộ trọng số trong bài mẫu và biến thể, kiểm tra ba thứ tự khác nhau."
+      }
+     ],
+     "goal": "Hiểu xếp hạng là chấm điểm có trọng số: điểm của một trang bằng tổng trọng số nhân với từng tiêu chí; đổi trọng số thì thứ tự kết quả đổi theo, nên thứ tự phản ánh lựa chọn thiết kế chứ không phải sự thật tuyệt đối.",
      "grades": [
       4,
       5
      ],
-     "status": "khung",
-     "goal": "Vì sao kết quả này đứng đầu trang tìm kiếm?",
-     "big": "Vì sao kết quả này đứng đầu trang tìm kiếm?",
-     "stage": 4
+     "links": [
+      "3.6",
+      "8.1",
+      "8.6"
+     ],
+     "misconception": {
+      "right": "Thứ tự phụ thuộc công thức chấm điểm do người thiết kế chọn, cộng thêm quảng cáo được gắn nhãn riêng. Trang đứng đầu chỉ là trang được chấm cao theo công thức đó; em vẫn cần kiểm tra nguồn, đối chiếu vài trang và hỏi thầy cô khi chưa chắc.",
+      "wrong": "Kết quả đứng đầu trang tìm kiếm là kết quả đúng nhất, và mọi máy tìm kiếm đều xếp hạng giống nhau."
+     },
+     "predict": {
+      "answer": 1,
+      "explain": "A được 3×3 + 2×2 + 1 = 14 điểm; C được 3×2 + 2×3 + 1 = 13 điểm. Khớp từ khóa được trọng số lớn nhất nên A thắng sát nút dù uy tín thấp hơn.",
+      "options": [
+       "Trang C, vì uy tín cao hơn",
+       "Trang A, vì 14 điểm so với 13 điểm",
+       "Bằng nhau"
+      ],
+      "q": "Tìm “robot học tập”. Trang A khớp 3 từ khóa, uy tín 2, mới 1. Trang C khớp 2 từ khóa, uy tín 3, mới 1. Với công thức điểm = 3×khớp + 2×uy tín + 1×mới, trang nào đứng trước?"
+     },
+     "sample": {
+      "formula": "diem = 3×khop + 2×uy_tin + 1×moi. A: 9 + 4 + 1 = 14; B: 3 + 2 + 3 = 8; C: 6 + 6 + 1 = 13; D: 3 + 4 + 3 = 10. Xếp hạng là sắp xếp giảm dần theo diem, cùng kĩ thuật sắp xếp ở miền 2.",
+      "frames": [
+       {
+        "caption": "Chỉ mục (nút 3.6) tìm ra 4 trang chứa từ khóa. Việc tiếp theo là chấm điểm để xếp thứ tự hiển thị.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "Tìm: robot học tập",
+         "A: khớp 3, uy tín 2, mới 1",
+         "B: khớp 1, uy tín 1, mới 3",
+         "C: khớp 2, uy tín 3, mới 1",
+         "D: khớp 1, uy tín 2, mới 3"
+        ],
+        "label": "Hình A — Câu tìm kiếm và 4 trang ứng viên",
+        "type": "chips"
+       },
+       {
+        "caption": "Khớp từ khóa nhân trọng số 3: A được 9, B được 3, C được 6, D được 3. A dẫn trước nhờ khớp cả ba từ.",
+        "hi": [
+         0
+        ],
+        "items": [
+         9,
+         3,
+         6,
+         3
+        ],
+        "label": "Hình B — Phần điểm khớp từ khóa",
+        "type": "bars"
+       },
+       {
+        "caption": "Cộng 2×uy tín + 1×mới: A thành 14, B thành 8, C thành 13, D thành 10. Uy tín cao giúp C bám sát A.",
+        "hi": [
+         0,
+         2
+        ],
+        "items": [
+         14,
+         8,
+         13,
+         10
+        ],
+        "label": "Hình C — Cộng uy tín và độ mới",
+        "type": "bars"
+       },
+       {
+        "caption": "Sắp xếp giảm dần: A, C, D, B. Trang B mới nhất nhưng khớp ít từ khóa và uy tín thấp nên đứng cuối.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "1. A: 14",
+         "2. C: 13",
+         "3. D: 10",
+         "4. B: 8"
+        ],
+        "label": "Hình Z — Thứ tự hiển thị",
+        "type": "chips"
+       }
+      ],
+      "input": "4 trang (khop, uy_tin, moi): A (3, 2, 1), B (1, 1, 3), C (2, 3, 1), D (1, 2, 3); trong so (3, 2, 1)",
+      "output": "A: 14\nC: 13\nD: 10\nB: 8",
+      "problem": "Tìm kiếm “robot học tập” cho 4 trang: A “Robot học tập cho lớp 5” (khớp 3 từ khóa, uy tín 2, mới 1), B “Robot đồ chơi mới” (khớp 1, uy tín 1, mới 3), C “Học tập hiệu quả” (khớp 2, uy tín 3, mới 1), D “Tin robot hôm nay” (khớp 1, uy tín 2, mới 3). Chấm điểm theo công thức điểm = 3×khớp + 2×uy tín + 1×mới và xếp hạng 4 trang; bằng điểm giữ thứ tự gốc.",
+      "proof": "Cả 4 trang đều được chấm điểm nên thứ tự 14 ≥ 13 ≥ 10 ≥ 8 là thứ tự giảm dần duy nhất theo công thức đã chọn. Nhưng kết quả phụ thuộc trọng số: nếu ưu tiên độ mới với trọng số (1, 1, 4) thì D được 15, B được 14 và đứng đầu; nếu ưu tiên uy tín với trọng số (2, 4, 0) thì C được 16 và đứng đầu. Cùng dữ liệu, ba công thức cho ba trang đứng đầu khác nhau — xếp hạng là lựa chọn thiết kế, không phải phán quyết đúng sai.",
+      "pseudo": "ĐỌC danh sách trang (khop, uy_tin, moi) và trọng số (3, 2, 1)\nVỚI MỖI trang:\n    diem ← 3×khop + 2×uy_tin + 1×moi\nSẮP XẾP trang theo diem giảm dần (bằng điểm giữ thứ tự gốc)\nHIỂN THỊ theo thứ tự đã sắp xếp",
+      "python": "trang = [(\"A\", 3, 2, 1), (\"B\", 1, 1, 3), (\"C\", 2, 3, 1), (\"D\", 1, 2, 3)]\ndiem = [(ten, 3 * khop + 2 * uy_tin + moi)\n        for ten, khop, uy_tin, moi in trang]\ndiem.sort(key=lambda x: -x[1])\nfor ten, d in diem:\n    print(f\"{ten}: {d}\")",
+      "scratch": "Khi bấm cờ xanh → tạo ba danh sách [ten] gồm (A, B, C, D), [khop] gồm (3, 1, 2, 1), [uy_tin] gồm (2, 1, 3, 2), [moi] gồm (1, 3, 1, 3) và danh sách [diem] rỗng → đặt [i] thành (1) → lặp lại 4 lần: thêm ((3)×(mục (i) của [khop]) + (2)×(mục (i) của [uy_tin]) + (mục (i) của [moi])) vào [diem]; thay đổi [i] một lượng (1) → sắp xếp giảm dần bằng vòng lặp đổi chỗ đồng thời ở cả hai danh sách [ten] và [diem] → nói (kết hợp [Đứng đầu: ] (mục 1 của [ten])) trong 2 giây.",
+      "table": {
+       "head": [
+        "Trang",
+        "3×khớp",
+        "2×uy tín",
+        "1×mới",
+        "Tổng điểm"
+       ],
+       "rows": [
+        [
+         "A Robot học tập cho lớp 5",
+         "9",
+         "4",
+         "1",
+         "14"
+        ],
+        [
+         "B Robot đồ chơi mới",
+         "3",
+         "2",
+         "3",
+         "8"
+        ],
+        [
+         "C Học tập hiệu quả",
+         "6",
+         "6",
+         "1",
+         "13"
+        ],
+        [
+         "D Tin robot hôm nay",
+         "3",
+         "4",
+         "3",
+         "10"
+        ],
+        [
+         "Thứ tự hiển thị",
+         "—",
+         "—",
+         "—",
+         "A, C, D, B"
+        ]
+       ]
+      },
+      "variant": "Đổi trọng số để ưu tiên tin mới nhất: điểm = 1×khớp + 1×uy tín + 4×mới. Khi đó D được 1 + 2 + 12 = 15, B được 1 + 1 + 12 = 14, A và C cùng 9 điểm (A đứng trước theo thứ tự gốc). Thứ tự thành D, B, A, C — hai trang tin mới nhảy lên đầu dù khớp ít từ khóa hơn."
+     },
+     "scenario": "Gõ một câu tìm kiếm, hàng nghìn trang khớp từ khóa nhưng chỉ vài trang đầu được em nhìn thấy. Máy tìm kiếm chấm điểm từng trang theo nhiều tiêu chí — khớp từ khóa, uy tín nguồn, độ mới — rồi sắp xếp giảm dần. Hiểu cách chấm điểm, em sẽ biết kết quả đứng đầu chưa chắc đã đúng nhất.",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A hay yêu cầu tính điểm có trọng số rồi sắp xếp giảm dần bằng Python."
+      },
+      {
+       "bang": "M1",
+       "why": "Bài tư duy về trọng số: cùng dữ liệu, đổi trọng số là đổi kết quả — nền tảng để hiểu xếp hạng và gợi ý."
+      }
+     ],
+     "title": "Xếp hạng tìm kiếm",
+     "model": "searchRanking",
+     "status": "sau"
     },
     {
      "code": "8.6",
-     "title": "Thuật toán có thể sai lệch",
+     "exercises": [
+      {
+       "hint": "Chữ in 80%, chữ nghiêng 60%, chung 7/10 = 70%.",
+       "level": "Dễ",
+       "task": "Một phần mềm nhận đúng 4/5 bài chữ in và 3/5 bài chữ nghiêng. Tính độ chính xác từng nhóm, độ chính xác chung và chênh lệch giữa hai nhóm."
+      },
+      {
+       "hint": "Con số chung che mất nhóm chữ nghiêng chỉ đạt 40%; báo cáo cần nêu kết quả theo từng nhóm.",
+       "level": "Trung bình",
+       "task": "Vì sao chỉ báo cáo độ chính xác chung 70% trong bài mẫu là chưa đủ? Viết một câu báo cáo đầy đủ hơn cho thầy cô."
+      },
+      {
+       "hint": "Nghĩ tới dữ liệu luyện cân bằng, kiểm tra theo nhóm, thầy cô xem lại bài điểm thấp bất thường và cách học sinh phản hồi.",
+       "level": "Nâng cao",
+       "task": "Trường em định dùng phần mềm nhận dạng chữ để chấm bài kiểm tra viết tay. Nêu ba việc cần làm trước và trong khi dùng để không bạn nào bị thiệt vì máy chấm sai."
+      },
+      {
+       "hint": "Độ chính xác nhóm bằng sum của danh sách chia độ dài nhân 100; chênh lệch lớn nhất là max trừ min.",
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình Python nhận kết quả đúng/sai (1/0) của nhiều nhóm bài, in độ chính xác từng nhóm, độ chính xác chung và chênh lệch lớn nhất giữa các nhóm; cảnh báo nếu chênh lệch vượt quá 20 điểm phần trăm. Thử với dữ liệu bài mẫu."
+      }
+     ],
+     "goal": "Hiểu sai lệch thuật toán: dữ liệu luyện tập không đại diện đầy đủ làm độ chính xác chênh lệch giữa các nhóm; cần đo kết quả theo từng nhóm, bổ sung dữ liệu cân bằng và để con người xem lại quyết định quan trọng.",
      "grades": [
       5
      ],
-     "status": "khung",
-     "goal": "Thuật toán học từ dữ liệu lệch sẽ quyết định lệch thế nào?",
-     "big": "Thuật toán học từ dữ liệu lệch sẽ quyết định lệch thế nào?",
-     "stage": 4
+     "links": [
+      "8.1",
+      "8.5",
+      "1.6"
+     ],
+     "misconception": {
+      "right": "Thuật toán học từ dữ liệu con người đưa vào; dữ liệu lệch, tiêu chí chấm lệch hoặc dùng sai hoàn cảnh đều làm kết quả lệch. Điểm máy chấm là một dấu hiệu để kiểm tra lại, không phải phán quyết cuối cùng về một con người.",
+      "wrong": "Máy tính khách quan tuyệt đối nên quyết định của thuật toán luôn công bằng, và điểm máy chấm thấp nghĩa là bài làm kém."
+     },
+     "predict": {
+      "answer": 1,
+      "explain": "Số trung bình chung gộp hai nhóm rất khác nhau: chữ in 100%, chữ nghiêng 40%. Chỉ nhìn con số chung sẽ không thấy nhóm nào đang bị thiệt. Máy không có ý định; dữ liệu luyện tập thiếu bài chữ nghiêng mới là gốc rễ.",
+      "options": [
+       "Không che giấu gì, 70% là đủ tốt cho mọi bạn",
+       "Nhóm chữ nghiêng chỉ đạt 40%, thấp hơn hẳn nhóm chữ in 100%",
+       "Phần mềm chắc chắn cố ý chấm thấp bài chữ nghiêng"
+      ],
+      "q": "Phần mềm nhận đúng 5/5 bài chữ in và 2/5 bài chữ nghiêng. Độ chính xác chung là 7/10 = 70%. Con số 70% này che giấu điều gì?"
+     },
+     "sample": {
+      "formula": "Độ chính xác một nhóm = số bài nhận đúng / tổng số bài của nhóm × 100%. Dữ liệu lệch: chữ in 5/5 = 100%, chữ nghiêng 2/5 = 40%, chung 7/10 = 70%. Dữ liệu cân bằng: chữ in 5/5 = 100%, chữ nghiêng 4/5 = 80%, chung 9/10 = 90%.",
+      "frames": [
+       {
+        "caption": "Trong 10 bài mẫu luyện tập, chỉ 2 bài là chữ nghiêng. Máy học kĩ chữ in nhưng gần như chưa học chữ nghiêng.",
+        "hi": [
+         1
+        ],
+        "items": [
+         "Chữ in: 8 bài mẫu",
+         "Chữ nghiêng: 2 bài mẫu"
+        ],
+        "label": "Hình A — Dữ liệu luyện tập bị lệch",
+        "type": "chips"
+       },
+       {
+        "caption": "Độ chính xác: chữ in 100%, chữ nghiêng 40%, chung 70%. Con số chung 70% che mất khoảng cách 60 điểm phần trăm giữa hai nhóm.",
+        "hi": [
+         1
+        ],
+        "items": [
+         100,
+         40,
+         70
+        ],
+        "label": "Hình B — Kiểm tra: chênh lệch lộ rõ",
+        "type": "bars"
+       },
+       {
+        "caption": "Bổ sung bài mẫu chữ nghiêng để hai nhóm ngang nhau trong dữ liệu luyện tập. Máy được học cả hai kiểu chữ.",
+        "hi": [
+         0,
+         1
+        ],
+        "items": [
+         "Chữ in: 5 bài mẫu",
+         "Chữ nghiêng: 5 bài mẫu"
+        ],
+        "label": "Hình C — Luyện lại bằng dữ liệu cân bằng",
+        "type": "chips"
+       },
+       {
+        "caption": "Sau khi cân bằng dữ liệu: chữ in 100%, chữ nghiêng 80%, chung 90%. Chênh lệch còn 20 điểm phần trăm — tốt hơn nhiều nhưng vẫn cần theo dõi và để thầy cô xem lại bài bị máy chấm sai.",
+        "hi": [
+         1,
+         2
+        ],
+        "items": [
+         100,
+         80,
+         90
+        ],
+        "label": "Hình Z — Kiểm tra lại: khoảng cách thu hẹp",
+        "type": "bars"
+       }
+      ],
+      "input": "Dữ liệu luyện lệch: 8 in, 2 nghiêng. Kiểm tra: in đúng 5/5, nghiêng đúng 2/5. Dữ liệu luyện cân bằng: 5 in, 5 nghiêng; kiểm tra lại: in 5/5, nghiêng 4/5",
+      "output": "Dữ liệu lệch: chung 70%, chữ in 100%, chữ nghiêng 40%\nDữ liệu cân bằng: chung 90%, chữ in 100%, chữ nghiêng 80%",
+      "problem": "Phần mềm nhận dạng chữ viết tay được luyện bằng 10 bài mẫu: 8 bài chữ in, 2 bài chữ nghiêng. Kiểm tra trên 10 bài viết đúng nội dung: 5 bài chữ in được nhận đúng cả 5, 5 bài chữ nghiêng chỉ nhận đúng 2. Tính độ chính xác chung và theo từng nhóm. Sau đó luyện lại bằng dữ liệu cân bằng 5 bài in, 5 bài nghiêng: chữ in vẫn đúng 5/5, chữ nghiêng đúng 4/5. So sánh hai lần.",
+      "proof": "Cả 10 bài kiểm tra đều viết đúng nội dung, nên mọi lần nhận sai đều là lỗi của phần mềm, không phải lỗi người viết. Với dữ liệu lệch, nhóm chữ nghiêng bị nhận sai 3/5 bài trong khi nhóm chữ in không sai bài nào: kết quả không công bằng giữa hai nhóm dù thuật toán áp dụng cùng một quy tắc cho mọi bài. Sau khi dữ liệu luyện cân bằng, lỗi ở nhóm chữ nghiêng giảm từ 3 xuống 1. Điều này cho thấy gốc rễ nằm ở dữ liệu luyện tập thiếu đại diện. Tuy vậy, một lần kiểm tra nhỏ chưa chứng minh được mọi trường hợp: cần kiểm tra trên nhiều bài hơn, nhiều nhóm hơn, và luôn có con người xem lại khi quyết định ảnh hưởng tới người khác.",
+      "pseudo": "ĐỌC kết quả kiểm tra theo từng nhóm (đúng, tổng)\nVỚI MỖI nhóm:\n    do_chinh_xac[nhóm] ← đúng / tổng × 100%\ndo_chinh_xac_chung ← tổng đúng mọi nhóm / tổng bài × 100%\nNẾU chênh lệch giữa các nhóm lớn:\n    BÁO CÁO nhóm bị thiệt, bổ sung dữ liệu luyện cho nhóm đó,\n    luyện lại và kiểm tra lại; con người xem lại các bài bị chấm sai",
+      "python": "lech_in = [1, 1, 1, 1, 1]\nlech_nghieng = [1, 1, 0, 0, 0]\ncan_bang_nghieng = [1, 1, 1, 1, 0]\nfor ten, in_dung, nghieng_dung in [\n        (\"Dữ liệu lệch\", lech_in, lech_nghieng),\n        (\"Dữ liệu cân bằng\", lech_in, can_bang_nghieng)]:\n    chung = (sum(in_dung) + sum(nghieng_dung)) * 100 // 10\n    phan_tram_in = sum(in_dung) * 100 // 5\n    phan_tram_nghieng = sum(nghieng_dung) * 100 // 5\n    print(f\"{ten}: chung {chung}%, chữ in {phan_tram_in}%, \"\n          f\"chữ nghiêng {phan_tram_nghieng}%\")",
+      "scratch": "Khi bấm cờ xanh → tạo danh sách [in_dung] gồm (1, 1, 1, 1, 1) và [nghieng_dung] gồm (1, 1, 0, 0, 0), trong đó 1 là nhận đúng, 0 là nhận sai → đặt [tong_in] thành (0), lặp qua danh sách cộng dồn → đặt [tong_nghieng] thành (0), lặp qua danh sách cộng dồn → đặt [phan_tram_in] thành ((tong_in) / (5) × (100)) → đặt [phan_tram_nghieng] thành ((tong_nghieng) / (5) × (100)) → nói (kết hợp [Chữ nghiêng: ] (kết hợp (phan_tram_nghieng) [%])) trong 2 giây. Đổi danh sách chữ nghiêng thành (1, 1, 1, 1, 0) để xem trường hợp dữ liệu cân bằng.",
+      "table": {
+       "head": [
+        "Nhóm bài",
+        "Dữ liệu lệch: đúng/tổng",
+        "Độ chính xác",
+        "Dữ liệu cân bằng: đúng/tổng",
+        "Độ chính xác"
+       ],
+       "rows": [
+        [
+         "Chữ in",
+         "5/5",
+         "100%",
+         "5/5",
+         "100%"
+        ],
+        [
+         "Chữ nghiêng",
+         "2/5",
+         "40%",
+         "4/5",
+         "80%"
+        ],
+        [
+         "Chung",
+         "7/10",
+         "70%",
+         "9/10",
+         "90%"
+        ],
+        [
+         "Chênh lệch giữa hai nhóm",
+         "—",
+         "60 điểm %",
+         "—",
+         "20 điểm %"
+        ]
+       ]
+      },
+      "variant": "Cùng một cơ chế xuất hiện ở gợi ý nội dung (8.1) và xếp hạng tìm kiếm (8.5): nếu dữ liệu quá khứ chỉ ghi nhận một nhóm người dùng hay một loại trang, hệ thống sẽ phục vụ nhóm đó tốt hơn hẳn các nhóm còn lại. Cách phòng tránh chung: đo kết quả theo từng nhóm, bổ sung dữ liệu còn thiếu, công khai tiêu chí chấm, cho phép người dùng phản hồi và khiếu nại, và không dùng thuật toán một mình để quyết định việc quan trọng như điểm số, tuyển chọn hay kỉ luật."
+     },
+     "scenario": "Một phần mềm nhận dạng chữ viết tay được luyện chủ yếu bằng bài chữ in thẳng. Khi chấm bài chữ nghiêng, nó nhận sai nhiều hơn hẳn, dù các bạn viết đúng. Thuật toán không cố ý thiên vị ai: nó chỉ học từ dữ liệu luyện tập lệch, rồi lặp lại cái lệch đó ở quy mô lớn. Nhận ra điều này giúp em không tin máy một cách mù quáng.",
+     "tht": [],
+     "title": "Thuật toán có thể sai lệch",
+     "model": "biasAlgorithm",
+     "status": "sau"
     }
    ]
   }
@@ -3944,8 +11214,8 @@ window.ALG_DATA = {
     "2.5",
     "2.6",
     "3.3",
-    "3.4",
-    "3.6"
+    "4.4",
+    "6.6"
    ]
   },
   {
@@ -3955,12 +11225,12 @@ window.ALG_DATA = {
    "audience": "Đội Tin học trẻ A · M1 · D1",
    "time": "15–30 phút mỗi nút",
    "steps": [
-    "1.3",
-    "2.6",
-    "3.2",
-    "3.5",
-    "1.6",
-    "3.4"
+    "4.2",
+    "5.4",
+    "5.5",
+    "6.3",
+    "6.5",
+    "8.6"
    ]
   }
  ]
