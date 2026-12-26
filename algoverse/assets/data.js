@@ -851,7 +851,7 @@ window.ALG_DATA = {
      "title": "Hàm: việc nhỏ dùng lại",
      "model": "funcReuse",
      "status": "sau",
-     "slug": "ham"
+     "slug": "ham-dung-lai"
     },
     {
      "code": "1.6",
@@ -3482,7 +3482,7 @@ window.ALG_DATA = {
      ],
      "model": "indexLookup",
      "status": "sau",
-     "slug": "chi-muc"
+     "slug": "chi-muc-tim-kiem"
     }
    ],
    "slug": "tim-kiem"
@@ -9030,7 +9030,7 @@ window.ALG_DATA = {
      "title": "Đánh đổi thời gian – bộ nhớ",
      "model": "timeMemoryTradeoff",
      "status": "sau",
-     "slug": "danh-doi-thoi-gian"
+     "slug": "danh-doi-thoi-gian-bo-nho"
     }
    ],
    "slug": "toi-uu-tham-lam"
@@ -9716,7 +9716,7 @@ window.ALG_DATA = {
      ],
      "model": "treeFolders",
      "status": "sau",
-     "slug": "cay"
+     "slug": "cay-du-lieu"
     },
     {
      "code": "7.5",

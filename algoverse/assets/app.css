@@ -407,3 +407,6 @@ table.alg-table{display:block;overflow-x:auto;max-width:100%}
 @media(max-width:560px){.alg-race{grid-template-columns:104px 1fr 84px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.alg-bar,.alg-track i,.alg-interval i{transition:none}}
 body.reduce-motion .alg-bar,body.reduce-motion .alg-track i,body.reduce-motion .alg-interval i{transition:none}
+
+.tree-domain-link{margin-left:auto;font-weight:800;color:var(--accent-deep);text-decoration:none;white-space:nowrap}
+.tree-domain-link:hover{text-decoration:underline}
