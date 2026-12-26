@@ -243,9 +243,16 @@ function searchToolbar(){
   inp.addEventListener("input",function(){
     var q=norm(inp.value.trim());
     if(q.length<2){ res.className="searchres"; return; }
+    var qn=q.replace(/-/g," ");
+    var dhits=DATA.domains.filter(function(d){
+      return norm(d.name+" "+d.slug.replace(/-/g," ")+" "+(d.tag||"")).indexOf(qn)>=0; });
     var hits=ALL_NODES.filter(function(n){
-      return norm(n.code+" "+n.title+" "+n.domain.name+" "+(n.goal||"")).indexOf(q)>=0; }).slice(0,9);
-    res.innerHTML=hits.length?hits.map(function(n){
+      return norm(n.code+" "+n.title+" "+n.slug.replace(/-/g," ")+" "+n.domain.name+" "+n.domain.slug.replace(/-/g," ")+" "+(n.goal||"")).indexOf(qn)>=0; }).slice(0,9);
+    var dhtml=dhits.map(function(d){
+      return "<a href='"+hrefDomain(d.id)+"'><span class='code' style='background:"+d.color+"'>Miền "+d.id+"</span>"+
+        "<span>"+esc(d.name)+"</span><span style='color:var(--muted);font-size:13px'>/cosputer/"+d.slug+"/</span></a>";
+    }).join("");
+    res.innerHTML=(dhtml||hits.length)?dhtml+hits.map(function(n){
       return "<a href='"+hrefNode(n.code)+"'><span class='code' style='background:"+n.domain.color+"'>"+n.code+"</span>"+
         "<span>"+esc(n.title)+"</span><span style='color:var(--muted);font-size:13px'>"+esc(n.domain.name)+"</span></a>";
     }).join(""):"<div class='none'>Chưa tìm thấy nút nào khớp. Thử từ ngắn hơn nhé.</div>";
@@ -364,8 +371,8 @@ function viewWelcome(){
   mainEl.appendChild(hero);
 }
 function routeTitle(){
-  if(nodeByCode[ROUTE])return nodeByCode[ROUTE].code+" · "+nodeByCode[ROUTE].title;
-  if(domainById[ROUTE])return "Miền "+ROUTE+" · "+domainById[ROUTE].name;
+  if(nodeByRoute[ROUTE])return nodeByRoute[ROUTE].code+" · "+nodeByRoute[ROUTE].title;
+  if(domainBySlug[ROUTE])return "Miền "+domainBySlug[ROUTE].id+" · "+domainBySlug[ROUTE].name;
   if(ROUTE.indexOf("lo-trinh/")===0){var om={"3":1,"4":2,"5":4};var oo=orbitById(om[ROUTE.split("/")[1]]);return oo?("Quỹ đạo "+oo.id+" · "+oo.name):"";}
   return "";
 }
@@ -405,7 +412,9 @@ function viewRoot(){
   DATA.domains.forEach(function(d){
     var det=h("details"); if(d.id<=4)det.open=true;
     var sum=h("summary",null,"<span class='dot' style='background:"+d.color+"'></span>"+
-      d.id+". "+esc(d.name)+"<span class='cnt'>"+d.nodes.length+" nút</span>");
+      d.id+". "+esc(d.name)+"<span class='cnt'>"+d.nodes.length+" nút</span>"+
+      "<a class='tree-domain-link' href='"+hrefDomain(d.id)+"'>Mở miền →</a>");
+    sum.querySelector(".tree-domain-link").addEventListener("click",function(e){ e.stopPropagation(); });
     det.appendChild(sum);
     var ul=h("ul");
     d.nodes.forEach(function(n){

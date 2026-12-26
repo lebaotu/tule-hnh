@@ -1929,7 +1929,7 @@ window.COS_DATA = {
       "4.2",
       "5.3"
      ],
-     "slug": "thuat-ngu-anh"
+     "slug": "thuat-ngu-anh-viet"
     }
    ],
    "slug": "kho-tri-thuc"
