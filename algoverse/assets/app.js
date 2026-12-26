@@ -303,7 +303,7 @@ function orbitSvg(){
   var parts="";
   edges.forEach(function(e){ var a=pos[e[0]],b=pos[e[1]];
     parts+="<line x1='"+a[0]+"' y1='"+a[1]+"' x2='"+b[0]+"' y2='"+b[1]+"' stroke='var(--border)' stroke-width='2.5' stroke-dasharray='5 6'/>"; });
-  parts+="<polyline points='90,110 230,60 380,60 510,300 380,470' fill='none' stroke='#f59e0b' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/>";
+  parts+="<polyline points='90,110 230,60 380,60 510,110 510,300 380,470 230,470 90,300 90,110' fill='none' stroke='#f59e0b' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/>";
   DATA.domains.forEach(function(d){
     var p=pos[d.id];
     parts+="<a href='"+hrefDomain(d.id)+"' class='orbit-node'><circle cx='"+p[0]+"' cy='"+p[1]+
