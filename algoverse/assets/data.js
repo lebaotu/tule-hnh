@@ -1,4 +1,4 @@
-/* ALGOVERSE — dữ liệu 8 miền/48 nút sâu trọn vẹn */
+/* ALGOVERSE — dữ liệu 8 miền/56 nút sâu trọn vẹn */
 window.ALG_DATA = {
  "domains": [
   {
@@ -88,7 +88,11 @@ window.ALG_DATA = {
          0
         ],
         "label": "Hình B — Tính tiền vở",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "vở",
+         "bút"
+        ]
        },
        {
         "caption": "Bước 2: tiền bút = 2 × 5 000 = 10 000 đồng.",
@@ -100,7 +104,11 @@ window.ALG_DATA = {
          10000
         ],
         "label": "Hình C — Tính tiền bút",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "vở",
+         "bút"
+        ]
        },
        {
         "caption": "Bước 3: cộng hai thành tiền được 31 000 đồng rồi in kết quả.",
@@ -113,7 +121,12 @@ window.ALG_DATA = {
          31000
         ],
         "label": "Hình Z — Tổng tiền",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "vở",
+         "bút",
+         "tổng"
+        ]
        }
       ],
       "input": "so_vo = 3, gia_vo = 7000, so_but = 2, gia_but = 5000",
@@ -235,8 +248,8 @@ window.ALG_DATA = {
        {
         "caption": "Điều kiện đầu tiên đúng, chương trình đi vào nhánh Giỏi.",
         "hi": [
-         1,
-         2
+         0,
+         1
         ],
         "items": [
          "9 ≥ 8 ?",
@@ -244,7 +257,47 @@ window.ALG_DATA = {
          "Giỏi"
         ],
         "label": "Hình B — Hỏi câu thứ nhất",
-        "type": "flow"
+        "type": "flow",
+        "nodes": [
+         {
+          "id": "d",
+          "label": "9 ≥ 8 ?",
+          "x": 290,
+          "y": 55,
+          "kind": "decision"
+         },
+         {
+          "id": "y",
+          "label": "ĐÚNG → Giỏi",
+          "x": 170,
+          "y": 180
+         },
+         {
+          "id": "n",
+          "label": "SAI → hỏi tiếp",
+          "x": 430,
+          "y": 180
+         }
+        ],
+        "edges": [
+         [
+          "d",
+          "y",
+          "đúng"
+         ],
+         [
+          "d",
+          "n",
+          "sai"
+         ]
+        ],
+        "activeEdges": [
+         [
+          "d",
+          "y"
+         ]
+        ],
+        "viewBox": "0 0 580 250"
        },
        {
         "caption": "Đã chọn một nhánh thì các điều kiện phía sau không được kiểm tra nữa.",
@@ -257,7 +310,75 @@ window.ALG_DATA = {
          "Đạt: không tới"
         ],
         "label": "Hình C — Các nhánh còn lại bị bỏ qua",
-        "type": "flow"
+        "type": "flow",
+        "nodes": [
+         {
+          "id": "d1",
+          "label": "9 ≥ 8 ?",
+          "x": 290,
+          "y": 50,
+          "kind": "decision"
+         },
+         {
+          "id": "g",
+          "label": "Giỏi",
+          "x": 155,
+          "y": 165
+         },
+         {
+          "id": "d2",
+          "label": "9 ≥ 6,5 ? không hỏi",
+          "x": 435,
+          "y": 165,
+          "kind": "decision"
+         },
+         {
+          "id": "k",
+          "label": "Khá",
+          "x": 360,
+          "y": 275
+         },
+         {
+          "id": "dat",
+          "label": "Đạt",
+          "x": 520,
+          "y": 275
+         }
+        ],
+        "edges": [
+         [
+          "d1",
+          "g",
+          "đúng"
+         ],
+         [
+          "d1",
+          "d2",
+          "sai"
+         ],
+         [
+          "d2",
+          "k",
+          "đúng"
+         ],
+         [
+          "d2",
+          "dat",
+          "sai"
+         ]
+        ],
+        "activeEdges": [
+         [
+          "d1",
+          "g"
+         ]
+        ],
+        "dim": [
+         2,
+         3,
+         4
+        ],
+        "viewBox": "0 0 600 330"
        },
        {
         "caption": "In xếp loại: Giỏi.",
@@ -753,14 +874,57 @@ window.ALG_DATA = {
        {
         "caption": "Định nghĩa hàm một lần: nhận dài và rộng, trả về tích của chúng.",
         "hi": [
-         0
+         1
         ],
         "items": [
          "dien_tich(dai, rong)",
          "trả về dai × rong"
         ],
         "label": "Hình A — Dạy máy việc nhỏ",
-        "type": "flow"
+        "type": "flow",
+        "nodes": [
+         {
+          "id": "in",
+          "label": "dai, rong",
+          "x": 290,
+          "y": 45
+         },
+         {
+          "id": "fn",
+          "label": "dien_tich(dai, rong)",
+          "x": 290,
+          "y": 145
+         },
+         {
+          "id": "out",
+          "label": "trả về dai × rong",
+          "x": 290,
+          "y": 245
+         }
+        ],
+        "edges": [
+         [
+          "in",
+          "fn",
+          "đưa vào"
+         ],
+         [
+          "fn",
+          "out",
+          "trả về"
+         ]
+        ],
+        "activeEdges": [
+         [
+          "in",
+          "fn"
+         ],
+         [
+          "fn",
+          "out"
+         ]
+        ],
+        "viewBox": "0 0 580 300"
        },
        {
         "caption": "dien_tich(5, 3) = 5 × 3 = 15.",
@@ -772,7 +936,11 @@ window.ALG_DATA = {
          0
         ],
         "label": "Hình B — Gọi lần thứ nhất",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "lần 1",
+         "lần 2"
+        ]
        },
        {
         "caption": "dien_tich(4, 6) = 4 × 6 = 24. Cùng hàm, số mới.",
@@ -784,7 +952,11 @@ window.ALG_DATA = {
          24
         ],
         "label": "Hình C — Gọi lần thứ hai",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "lần 1",
+         "lần 2"
+        ]
        },
        {
         "caption": "Tổng diện tích = 15 + 24 = 39.",
@@ -797,7 +969,12 @@ window.ALG_DATA = {
          39
         ],
         "label": "Hình Z — Cộng tổng",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "lần 1",
+         "lần 2",
+         "tổng"
+        ]
        }
       ],
       "input": "Tấm 1: dài 5, rộng 3. Tấm 2: dài 4, rộng 6.",
@@ -917,7 +1094,12 @@ window.ALG_DATA = {
          12
         ],
         "label": "Hình A — Ba điểm vào",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "điểm 1",
+         "điểm 2",
+         "điểm 3"
+        ]
        },
        {
         "caption": "Bước cộng đúng: tong = 6 + 9 + 12 = 27.",
@@ -931,7 +1113,13 @@ window.ALG_DATA = {
          27
         ],
         "label": "Hình B — Cộng tổng",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "6",
+         "9",
+         "12",
+         "tổng"
+        ]
        },
        {
         "caption": "Chia cho 2 cho kết quả lớn hơn điểm cao nhất — lỗi nằm ở số chia.",
@@ -945,7 +1133,51 @@ window.ALG_DATA = {
          "chia cho 2 là sai"
         ],
         "label": "Hình C — Chỗ sai lộ diện",
-        "type": "flow"
+        "type": "flow",
+        "nodes": [
+         {
+          "id": "a",
+          "label": "27 / 2 = 13,5",
+          "x": 290,
+          "y": 45
+         },
+         {
+          "id": "b",
+          "label": "13,5 > 12: vô lí!",
+          "x": 290,
+          "y": 145,
+          "kind": "decision"
+         },
+         {
+          "id": "c",
+          "label": "chia cho 2 là sai",
+          "x": 290,
+          "y": 245
+         }
+        ],
+        "edges": [
+         [
+          "a",
+          "b",
+          "kiểm tra"
+         ],
+         [
+          "b",
+          "c",
+          "kết luận"
+         ]
+        ],
+        "activeEdges": [
+         [
+          "a",
+          "b"
+         ],
+         [
+          "b",
+          "c"
+         ]
+        ],
+        "viewBox": "0 0 580 300"
        },
        {
         "caption": "Sửa thành 27 / 3 = 9. Kết quả 9 nằm giữa 6 và 12, hợp lí.",
@@ -959,7 +1191,13 @@ window.ALG_DATA = {
          9
         ],
         "label": "Hình Z — Sửa và kiểm tra lại",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "6",
+         "9",
+         "12",
+         "trung bình"
+        ]
        }
       ],
       "input": "diem1 = 6, diem2 = 9, diem3 = 12",
@@ -1024,6 +1262,213 @@ window.ALG_DATA = {
      "model": "debugStep",
      "status": "sau",
      "slug": "go-loi-tung-buoc"
+    },
+    {
+     "code": "1.7",
+     "exercises": [
+      {
+       "hint": "Bảng cuối cùng: đỏ 4, xanh 3, vàng 1; tổng 4 + 3 + 1 = 8 đúng bằng số màu trong dãy.",
+       "level": "Dễ",
+       "task": "Đếm bằng tay tần suất các màu trong dãy: đỏ, xanh, đỏ, vàng, xanh, đỏ, xanh, đỏ. Lập bảng đếm sau mỗi màu và kiểm tra tổng tần suất."
+      },
+      {
+       "hint": "Dùng lại khuôn bài mẫu, thay danh sách phiếu bằng dãy số. Kết quả đúng: 4 xuất hiện 4 lần, 7 xuất hiện 3 lần, 9 xuất hiện 3 lần.",
+       "level": "Trung bình",
+       "task": "Viết chương trình Python đếm tần suất các số trong dãy [4, 7, 4, 9, 7, 4, 9, 9, 7, 4] bằng bảng đếm một lượt, in từng số kèm số lần xuất hiện."
+      },
+      {
+       "hint": "Duyệt các ô của bảng đếm để tìm giá trị lớn nhất trước (5), rồi duyệt lần nữa in mọi loại có số đếm bằng giá trị đó.",
+       "level": "Nâng cao",
+       "task": "Từ bảng đếm của bài mẫu, viết chương trình tìm loại trái cây được bầu nhiều nhất và số phiếu của nó, không đếm lại chồng phiếu. Nếu hai loại bằng phiếu nhau thì in cả hai."
+      },
+      {
+       "hint": "Một lượt: 5 000 lần xét. Đếm lại: 20 × 5 000 = 100 000 lần xét. Bảng đếm cần 20 ô nhớ; đếm lại chỉ hợp lí khi số phiếu và số loại đều rất nhỏ.",
+       "level": "Chuyên sâu",
+       "task": "Một cuộc khảo sát có 5 000 phiếu và 20 loại lựa chọn. So sánh số lần xét phiếu của bảng đếm một lượt với cách đếm lại từng loại. Bảng đếm tốn thêm bộ nhớ gì, và khi nào cách đếm lại từng loại vẫn chấp nhận được?"
+      }
+     ],
+     "goal": "Đếm số lần xuất hiện của từng loại trong một lượt duyệt duy nhất bằng bảng đếm, kiểm tra tổng tần suất bằng số phần tử, và so sánh với cách đếm lại từng loại.",
+     "grades": [
+      4,
+      5
+     ],
+     "links": [
+      "1.3",
+      "1.4",
+      "2.7",
+      "3.6"
+     ],
+     "misconception": {
+      "right": "Chỉ cần một lượt: mỗi phần tử tăng đúng một ô trong bảng đếm, nên 12 phiếu tốn 12 lần tăng ô. Đếm lại từng loại với 4 loại tốn 4 × 12 = 48 lần xét phiếu. Sắp xếp trước là một cách khác, không phải điều kiện bắt buộc.",
+      "wrong": "Muốn đếm mỗi loại xuất hiện mấy lần thì phải rà lại toàn bộ danh sách một lần cho mỗi loại, hoặc phải sắp xếp danh sách trước rồi mới đếm được."
+     },
+     "model": "frequencyCount",
+     "predict": {
+      "answer": 0,
+      "explain": "Mỗi loại chỉ có một ô trong bảng đếm. Gặp thêm một phiếu táo thì tăng ô táo từ 2 lên 3; các ô khác giữ nguyên. Không tạo ô táo thứ hai.",
+      "options": [
+       "táo 3, cam 2, xoài 1",
+       "táo 2, cam 2, xoài 1, táo 1 (thêm một ô táo mới)",
+       "táo 3, cam 3, xoài 1"
+      ],
+      "q": "Đã xét 5 phiếu đầu (táo, cam, táo, xoài, cam), bảng đếm là táo 2, cam 2, xoài 1. Phiếu thứ sáu là táo. Bảng đếm sau phiếu này là gì?"
+     },
+     "sample": {
+      "formula": "Một lượt duyệt: mỗi phiếu trong n = 12 phiếu tăng đúng một ô, tức 12 lần tăng ô. Cách đếm lại từng loại phải xét cả 12 phiếu cho mỗi loại trong k = 4 loại: 4 × 12 = 48 lần xét. Tổng quát: bảng đếm một lượt tốn n thao tác, đếm lại từng loại tốn k × n thao tác.",
+      "frames": [
+       {
+        "caption": "Xét phiếu từ trái sang phải, mỗi phiếu chỉ xét đúng một lần. Phiếu đầu tiên là táo.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "táo",
+         "cam",
+         "táo",
+         "xoài",
+         "cam",
+         "táo",
+         "chuối",
+         "cam",
+         "táo",
+         "xoài",
+         "cam",
+         "táo"
+        ],
+        "label": "Hình A — Chồng 12 phiếu",
+        "type": "array",
+        "labels": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12
+        ]
+       },
+       {
+        "caption": "Sau 5 phiếu đầu, bảng đếm theo thứ tự táo, cam, xoài, chuối là 2, 2, 1, 0. Chuối chưa xuất hiện nên ô của nó vẫn bằng 0.",
+        "hi": [
+         0,
+         1
+        ],
+        "items": [
+         2,
+         2,
+         1,
+         0
+        ],
+        "label": "Hình B — Bảng đếm sau 5 phiếu",
+        "type": "bars",
+        "labels": [
+         "táo",
+         "cam",
+         "xoài",
+         "chuối"
+        ]
+       },
+       {
+        "caption": "Phiếu thứ bảy là chuối đầu tiên: ô chuối tăng từ 0 lên 1. Sau 8 phiếu, bảng đếm là táo 3, cam 3, xoài 1, chuối 1.",
+        "hi": [
+         3
+        ],
+        "items": [
+         3,
+         3,
+         1,
+         1
+        ],
+        "label": "Hình C — Bảng đếm sau 8 phiếu",
+        "type": "bars",
+        "labels": [
+         "táo",
+         "cam",
+         "xoài",
+         "chuối"
+        ]
+       },
+       {
+        "caption": "Hết 12 phiếu: táo 5, cam 4, xoài 2, chuối 1. Tổng 5 + 4 + 2 + 1 = 12, khớp đúng số phiếu.",
+        "hi": [
+         0
+        ],
+        "items": [
+         5,
+         4,
+         2,
+         1
+        ],
+        "label": "Hình Z — Bảng đếm cuối cùng",
+        "type": "bars",
+        "labels": [
+         "táo",
+         "cam",
+         "xoài",
+         "chuối"
+        ]
+       }
+      ],
+      "input": "phieu = [\"táo\", \"cam\", \"táo\", \"xoài\", \"cam\", \"táo\", \"chuối\", \"cam\", \"táo\", \"xoài\", \"cam\", \"táo\"]",
+      "output": "táo: 5\ncam: 4\nxoài: 2\nchuối: 1",
+      "problem": "12 phiếu bầu trái cây yêu thích lần lượt là: táo, cam, táo, xoài, cam, táo, chuối, cam, táo, xoài, cam, táo. Đếm số phiếu của từng loại trong một lượt duyệt và in bảng đếm.",
+      "proof": "Mỗi phiếu đóng góp đúng 1 vào đúng một ô, nên sau khi xét hết, ô của một loại bằng số phiếu của loại đó và tổng các ô bằng 12. Đếm tay kiểm chứng: táo ở các vị trí 1, 3, 6, 9, 12 là 5 phiếu; cam ở vị trí 2, 5, 8, 11 là 4 phiếu; xoài ở vị trí 4, 10 là 2 phiếu; chuối ở vị trí 7 là 1 phiếu. Khớp với bảng đếm.",
+      "pseudo": "bang_dem ← bảng rỗng\nLẶP QUA từng phiếu trong phieu:\n    NẾU phiếu chưa có ô trong bang_dem THÌ:\n        tạo ô cho phiếu với giá trị 0\n    tăng ô của phiếu lên 1\nLẶP QUA từng loại trong bang_dem:\n    IN loại và số đếm của loại",
+      "python": "phieu = [\"táo\", \"cam\", \"táo\", \"xoài\", \"cam\", \"táo\", \"chuối\", \"cam\", \"táo\", \"xoài\", \"cam\", \"táo\"]\nbang_dem = {}\nfor mon in phieu:\n    if mon not in bang_dem:\n        bang_dem[mon] = 0\n    bang_dem[mon] = bang_dem[mon] + 1\nfor mon in bang_dem:\n    print(mon + \": \" + str(bang_dem[mon]))",
+      "scratch": "khi bấm cờ xanh\nxóa tất cả khỏi [loại v]\nxóa tất cả khỏi [số đếm v]\nđặt [i v] thành (1)\nlặp lại (độ dài của [phiếu v]) lần\n  đặt [món v] thành (mục (i) của [phiếu v])\n  nếu <[loại v] chứa (món)?> thì\n    đặt [vị trí v] thành (mục # của (món) trong [loại v])\n    thay thế mục (vị trí) của [số đếm v] bằng ((mục (vị trí) của [số đếm v]) + (1))\n  nếu không thì\n    thêm (món) vào [loại v]\n    thêm (1) vào [số đếm v]\n  thay đổi [i v] một lượng (1)",
+      "table": {
+       "head": [
+        "Cách đếm",
+        "Số lần xét phiếu (12 phiếu, 4 loại)",
+        "Số lần xét phiếu (1 200 phiếu, 4 loại)",
+        "Nhận xét"
+       ],
+       "rows": [
+        [
+         "Bảng đếm một lượt",
+         "12",
+         "1 200",
+         "Mỗi phiếu xét một lần, tăng một ô"
+        ],
+        [
+         "Đếm lại từng loại",
+         "48",
+         "4 800",
+         "Rà cả chồng phiếu 4 lần, mỗi lần cho một loại"
+        ],
+        [
+         "Kiểm tra tổng tần suất",
+         "5 + 4 + 2 + 1 = 12",
+         "Tổng các ô = 1 200",
+         "Tổng phải bằng số phiếu, lệch là đếm sai"
+        ]
+       ]
+      },
+      "variant": "Thêm một phiếu «xoài» vào cuối chồng phiếu: chỉ ô xoài tăng từ 2 lên 3, không cần đếm lại từ đầu. Cùng ý tưởng này đếm được số lần mỗi chữ cái xuất hiện trong một từ, số bạn chọn mỗi câu trả lời trong bài kiểm tra, hay số lần mỗi nhân vật được chọn trong trò chơi."
+     },
+     "scenario": "Lớp khảo sát trái cây yêu thích, 12 phiếu lần lượt là táo, cam, táo, xoài, cam, táo, chuối, cam, táo, xoài, cam, táo. Thay vì rà lại cả chồng phiếu cho từng loại trái cây, em lập một bảng đếm: gặp phiếu nào thì tăng đúng ô của loại đó lên 1. Đi hết chồng phiếu một lần là có đủ kết quả.",
+     "slug": "dem-tan-suat",
+     "status": "sau",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Đếm tần suất bằng từ điển hoặc danh sách đếm là dạng bài Python cốt lõi: một vòng lặp, mỗi phần tử cập nhật đúng một ô, rồi tìm loại xuất hiện nhiều nhất."
+      },
+      {
+       "bang": "M1",
+       "why": "Tổng mọi tần suất phải bằng tổng số phiếu (5 + 4 + 2 + 1 = 12) là phép kiểm tra toán học, và tỉ lệ từng loại là nền của bảng thống kê, biểu đồ cột."
+      },
+      {
+       "bang": "D1",
+       "why": "Trong Scratch, hai danh sách song song «loại» và «số đếm» làm bảng bầu chọn trực tiếp: nhân vật được chọn thì cột của nhân vật đó tăng lên 1."
+      }
+     ],
+     "title": "Đếm tần suất — bảng đếm một lượt"
     }
    ],
    "slug": "tu-duy-thuat-toan"
@@ -1738,7 +2183,7 @@ window.ALG_DATA = {
        },
        {
         "label": "Hình B — Trộn các cặp",
-        "type": "bars",
+        "type": "groups",
         "items": [
          2,
          5,
@@ -1751,15 +2196,39 @@ window.ALG_DATA = {
         ],
         "hi": [
          0,
+         1,
          2,
-         4,
-         6
+         3
         ],
-        "caption": "Bốn cặp một phần tử được trộn thành [2, 5], [1, 8], [3, 7], [4, 6] — mỗi cặp tốn 1 so sánh."
+        "caption": "Bốn cặp một phần tử được trộn thành [2, 5], [1, 8], [3, 7], [4, 6] — mỗi cặp tốn 1 so sánh.",
+        "groups": [
+         [
+          2,
+          5
+         ],
+         [
+          1,
+          8
+         ],
+         [
+          3,
+          7
+         ],
+         [
+          4,
+          6
+         ]
+        ],
+        "groupLabels": [
+         "cặp 1",
+         "cặp 2",
+         "cặp 3",
+         "cặp 4"
+        ]
        },
        {
         "label": "Hình C — Hai nửa đã xếp",
-        "type": "bars",
+        "type": "groups",
         "items": [
          1,
          2,
@@ -1772,9 +2241,27 @@ window.ALG_DATA = {
         ],
         "hi": [
          0,
-         4
+         1
         ],
-        "caption": "Trộn [2,5] với [1,8] được [1,2,5,8]; trộn [3,7] với [4,6] được [3,4,6,7]. Bước cuối chỉ cần so hai đầu 1 và 3."
+        "caption": "Trộn [2,5] với [1,8] được [1,2,5,8]; trộn [3,7] với [4,6] được [3,4,6,7]. Bước cuối chỉ cần so hai đầu 1 và 3.",
+        "groups": [
+         [
+          1,
+          2,
+          5,
+          8
+         ],
+         [
+          3,
+          4,
+          6,
+          7
+         ]
+        ],
+        "groupLabels": [
+         "nửa trái",
+         "nửa phải"
+        ]
        },
        {
         "label": "Hình Z — Đã sắp xếp",
@@ -2203,7 +2690,7 @@ window.ALG_DATA = {
        },
        {
         "label": "Hình Z — Bảng kết quả cuộc đua",
-        "type": "chips",
+        "type": "table",
         "items": [
          "Nổi bọt: 28 so sánh, 14 đổi chỗ",
          "Trộn: 17 so sánh, 24 lần ghi",
@@ -2212,7 +2699,29 @@ window.ALG_DATA = {
         "hi": [
          1
         ],
-        "caption": "Trộn thắng về so sánh nhưng tốn thêm bộ nhớ phụ để ghi kết quả trộn; nổi bọt sửa ngay trên dãy và dễ cài đặt hơn."
+        "caption": "Trộn thắng về so sánh nhưng tốn thêm bộ nhớ phụ để ghi kết quả trộn; nổi bọt sửa ngay trên dãy và dễ cài đặt hơn.",
+        "head": [
+         "Thuật toán",
+         "So sánh",
+         "Ghi/đổi chỗ"
+        ],
+        "rows": [
+         [
+          "Nổi bọt",
+          28,
+          14
+         ],
+         [
+          "Trộn",
+          17,
+          24
+         ],
+         [
+          "Kết quả",
+          "Trộn thắng",
+          "trên dãy mẫu"
+         ]
+        ]
        }
       ],
       "formula": "Nổi bọt: n(n−1)/2 so sánh — n = 8 cho 28, n = 64 cho 2.016, n = 1.024 cho 523.776. Trộn: khoảng n·log₂n lần ghi — n = 8 cho 24, n = 64 cho 384, n = 1.024 cho 10.240. Vì log₂n tăng rất chậm so với n, cách biệt phình ra theo kích thước dữ liệu: đây là khác biệt giữa O(n²) và O(n log n).",
@@ -2293,6 +2802,228 @@ window.ALG_DATA = {
      "model": "raceSort",
      "status": "sau",
      "slug": "dua-sap-xep"
+    },
+    {
+     "code": "2.7",
+     "exercises": [
+      {
+       "hint": "Ô 6 có 3 bạn, ô 8 có 3 bạn, ô 9 có 1 bạn, ô 10 có 1 bạn. Dãy đã xếp: 6, 6, 6, 8, 8, 8, 9, 10.",
+       "level": "Dễ",
+       "task": "Lập bảng đếm 11 ô bằng tay cho điểm của 8 bạn: 8, 6, 8, 10, 6, 8, 9, 6. Sau đó trải ra dãy đã sắp xếp."
+      },
+      {
+       "hint": "Bảng đếm chỉ cần 6 ô cho các giá trị 0 đến 5. Kết quả đúng: bảng đếm [1, 0, 0, 4, 2, 3], dãy đã xếp [0, 3, 3, 3, 3, 4, 4, 5, 5, 5].",
+       "level": "Trung bình",
+       "task": "Viết chương trình Python sắp xếp đếm phân phối cho số sao mỗi bạn nhận trong tuần, biết số sao là số nguyên từ 0 đến 5: [3, 5, 3, 0, 4, 5, 3, 4, 5, 3]. In bảng đếm 6 ô và dãy đã xếp."
+      },
+      {
+       "hint": "Cộng dồn: tới điểm 6 được 1 bạn, tới điểm 7 được 5 bạn, tới điểm 8 được 7 bạn. Vị trí 6 và 7 đều là điểm 8, trung vị bằng 8.",
+       "level": "Nâng cao",
+       "task": "Từ bảng đếm của bài mẫu, không trải toàn bộ dãy, hãy tìm điểm trung vị của 12 bạn (trung bình của điểm ở vị trí 6 và 7 trong dãy đã xếp) bằng cách cộng dồn các ô đếm."
+      },
+      {
+       "hint": "Điểm 0 đến 10: đếm tốn khoảng 1 000 + 11 thao tác và 11 ô nhớ, nổi bọt cần khoảng 499 500 lần so sánh. Khoảng 0 đến 1 000 000: bảng đếm cần 1 000 001 ô, phần lớn trống, nên cách đếm thua về bộ nhớ và thời gian quét ô.",
+       "level": "Chuyên sâu",
+       "task": "So sánh sắp xếp đếm phân phối với nổi bọt khi xếp điểm 0 đến 10 của 1 000 bạn, và khi xếp 1 000 số nguyên bất kì từ 0 đến 1 000 000. Trường hợp nào cách đếm thắng, trường hợp nào thua, vì sao?"
+      }
+     ],
+     "goal": "Sắp xếp các giá trị thuộc một khoảng nhỏ, biết trước (điểm nguyên 0 đến 10) bằng cách đếm số lần mỗi giá trị xuất hiện rồi trải ra theo thứ tự, không cần so sánh cặp nào.",
+     "grades": [
+      4,
+      5
+     ],
+     "links": [
+      "2.1",
+      "2.6",
+      "1.7",
+      "2.2"
+     ],
+     "misconception": {
+      "right": "Nó chỉ hợp khi giá trị thuộc khoảng nhỏ biết trước, như điểm nguyên 0 đến 10 với 11 ô đếm. Nếu giá trị trải từ 0 đến 1 000 000 thì cần hơn một triệu ô đếm, phần lớn bỏ trống. Điểm thập phân như 7,5 cũng không có ô riêng nếu chưa đổi thang đo.",
+      "wrong": "Sắp xếp đếm phân phối là cách sắp xếp nhanh nhất cho mọi dãy số, vì nó không phải so sánh cặp nào."
+     },
+     "model": "countingSort",
+     "predict": {
+      "answer": 0,
+      "explain": "Trải theo giá trị tăng dần: trước điểm 7 chỉ có một điểm 6, nên điểm 6 chiếm vị trí 1 và bốn điểm 7 chiếm tiếp vị trí 2 đến 5. Số bạn đông hay ít không đổi thứ tự giá trị.",
+      "options": [
+       "Vị trí 2, 3, 4, 5 (ngay sau điểm 6 duy nhất)",
+       "Vị trí 1, 2, 3, 4 (điểm 7 đông nhất nên đứng đầu)",
+       "Vị trí 7, 8, 9, 10 (điểm mấy thì đứng ở vị trí đó)"
+      ],
+      "q": "Bảng đếm cho biết điểm 6 có 1 bạn, điểm 7 có 4 bạn. Khi trải dãy đã sắp xếp từ nhỏ đến lớn, bốn điểm 7 nằm ở vị trí nào?"
+     },
+     "sample": {
+      "formula": "Đếm n = 12 điểm vào k = 11 ô, rồi quét 11 ô và ghi ra 12 điểm: khoảng n + k thao tác đơn giản và 0 lần so sánh cặp điểm. Nổi bọt trên cùng 12 điểm cần 12 × 11 / 2 = 66 lần so sánh. Đổi lại, cách đếm tốn thêm 11 ô nhớ cho bảng đếm.",
+      "frames": [
+       {
+        "caption": "12 điểm chưa có thứ tự. Điểm đầu tiên là 7, nó sẽ tăng ô số 7 trong bảng đếm.",
+        "hi": [
+         0
+        ],
+        "items": [
+         7,
+         9,
+         7,
+         10,
+         8,
+         7,
+         9,
+         6,
+         8,
+         7,
+         10,
+         9
+        ],
+        "label": "Hình A — Điểm gốc chưa xếp",
+        "type": "array"
+       },
+       {
+        "caption": "Đếm xong một lượt: điểm 6 có 1 bạn, 7 có 4 bạn, 8 có 2 bạn, 9 có 3 bạn, 10 có 2 bạn. Các ô 0 đến 5 đều bằng 0.",
+        "hi": [
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "items": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         4,
+         2,
+         3,
+         2
+        ],
+        "label": "Hình B — Bảng đếm 11 ô (điểm 0 đến 10)",
+        "type": "bars",
+        "labels": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ]
+       },
+       {
+        "caption": "Trải theo ô tăng dần: một điểm 6, rồi bốn điểm 7. Chưa cần so sánh cặp điểm nào.",
+        "hi": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "items": [
+         6,
+         7,
+         7,
+         7,
+         7
+        ],
+        "label": "Hình C — Trải ra từ điểm nhỏ nhất",
+        "type": "array"
+       },
+       {
+        "caption": "Trải hết 11 ô được 12 điểm tăng dần, từ 6 đến 10. Tổng số điểm trải ra bằng tổng bảng đếm: 1 + 4 + 2 + 3 + 2 = 12.",
+        "hi": [
+         0,
+         11
+        ],
+        "items": [
+         6,
+         7,
+         7,
+         7,
+         7,
+         8,
+         8,
+         9,
+         9,
+         9,
+         10,
+         10
+        ],
+        "label": "Hình Z — Dãy điểm đã sắp xếp",
+        "type": "array"
+       }
+      ],
+      "input": "diem = [7, 9, 7, 10, 8, 7, 9, 6, 8, 7, 10, 9], điểm nguyên từ 0 đến 10",
+      "output": "[0, 0, 0, 0, 0, 0, 1, 4, 2, 3, 2]\n[6, 7, 7, 7, 7, 8, 8, 9, 9, 9, 10, 10]",
+      "problem": "Điểm của 12 bạn lần lượt là 7, 9, 7, 10, 8, 7, 9, 6, 8, 7, 10, 9. Dùng bảng đếm 11 ô cho các điểm 0 đến 10 để sắp xếp điểm tăng dần, in bảng đếm và dãy đã sắp xếp.",
+      "proof": "Mỗi bạn đóng góp đúng 1 vào ô của điểm của mình, nên ô d chứa đúng số bạn đạt điểm d. Trải các ô theo thứ tự d = 0, 1, ..., 10 và ghi mỗi điểm d đúng số lần trong ô, dãy thu được tăng dần vì mọi điểm ghi sau đều lớn hơn hoặc bằng điểm ghi trước. Tổng số điểm ghi ra là 0 + 0 + 0 + 0 + 0 + 0 + 1 + 4 + 2 + 3 + 2 = 12, không thừa không thiếu bạn nào.",
+      "pseudo": "dem ← danh sách 11 số 0 (ô cho điểm 0 đến 10)\nLẶP QUA từng điểm d trong diem:\n    tăng dem[d] lên 1\nket_qua ← danh sách rỗng\nLẶP d từ 0 đến 10:\n    LẶP dem[d] lần:\n        thêm d vào ket_qua\nIN dem và ket_qua",
+      "python": "diem = [7, 9, 7, 10, 8, 7, 9, 6, 8, 7, 10, 9]\ndem = [0] * 11\nfor d in diem:\n    dem[d] = dem[d] + 1\nket_qua = []\nfor d in range(11):\n    ket_qua = ket_qua + [d] * dem[d]\nprint(dem)\nprint(ket_qua)",
+      "scratch": "khi bấm cờ xanh\nxóa tất cả khỏi [đếm v]\nlặp lại (11) lần\n  thêm (0) vào [đếm v]\nđặt [i v] thành (1)\nlặp lại (độ dài của [điểm v]) lần\n  đặt [ô v] thành ((mục (i) của [điểm v]) + (1))\n  thay thế mục (ô) của [đếm v] bằng ((mục (ô) của [đếm v]) + (1))\n  thay đổi [i v] một lượng (1)\nxóa tất cả khỏi [đã xếp v]\nđặt [d v] thành (0)\nlặp lại (11) lần\n  lặp lại (mục ((d) + (1)) của [đếm v]) lần\n    thêm (d) vào [đã xếp v]\n  thay đổi [d v] một lượng (1)",
+      "table": {
+       "head": [
+        "Điểm",
+        "Số bạn (ô đếm)",
+        "Vị trí trong dãy đã xếp"
+       ],
+       "rows": [
+        [
+         "0 đến 5",
+         "0",
+         "Không xuất hiện"
+        ],
+        [
+         "6",
+         "1",
+         "Vị trí 1"
+        ],
+        [
+         "7",
+         "4",
+         "Vị trí 2 đến 5"
+        ],
+        [
+         "8",
+         "2",
+         "Vị trí 6 đến 7"
+        ],
+        [
+         "9",
+         "3",
+         "Vị trí 8 đến 10"
+        ],
+        [
+         "10",
+         "2",
+         "Vị trí 11 đến 12"
+        ]
+       ]
+      },
+      "variant": "Điểm có một chữ số thập phân như 7,5 vẫn xếp được bằng cách đếm nếu nhân mọi điểm với 10: thang 0 đến 100 cần 101 ô. Nhưng chiều cao của học sinh đo bằng mi-li-mét, trải từ 1 100 đến 1 600, cần 501 ô cho một lớp 35 bạn, phần lớn ô trống; khi khoảng giá trị quá rộng so với số phần tử, sắp xếp so sánh như trộn (2.4) hợp lí hơn."
+     },
+     "scenario": "Cô giáo có điểm kiểm tra của 12 bạn: 7, 9, 7, 10, 8, 7, 9, 6, 8, 7, 10, 9. Điểm chỉ có thể là số nguyên từ 0 đến 10, tức 11 giá trị khả thi. Thay vì so sánh từng cặp điểm như nổi bọt, em đếm xem mỗi điểm có mấy bạn, rồi viết lại các điểm từ nhỏ đến lớn, mỗi điểm lặp lại đúng số bạn đã đếm.",
+     "slug": "sap-xep-dem-phan-phoi",
+     "status": "sau",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Danh sách đếm 11 ô, vòng lặp tăng ô theo giá trị và vòng lặp trải kết quả là bài Python gọn, rèn chỉ số danh sách và tư duy đánh đổi bộ nhớ lấy tốc độ."
+      },
+      {
+       "bang": "M1",
+       "why": "Bảng phân phối điểm, tổng số bạn 1 + 4 + 2 + 3 + 2 = 12 và vị trí của từng nhóm điểm là toán thống kê, đếm và lập luận thứ tự."
+      },
+      {
+       "bang": "D1",
+       "why": "Xếp hạng điểm trò chơi từ 0 đến 10 trong Scratch bằng danh sách đếm 11 ô: mỗi lượt chơi tăng một ô, bảng xếp hạng trải ra ngay không cần đổi chỗ."
+      }
+     ],
+     "title": "Sắp xếp đếm phân phối — điểm 0 đến 10"
     }
    ],
    "slug": "sap-xep"
@@ -2563,55 +3294,67 @@ window.ALG_DATA = {
       "frames": [
        {
         "label": "Hình A — Đoán giữa khoảng 1–100",
-        "type": "chips",
+        "type": "interval",
         "items": [
          "lo = 1",
          "mid = 50",
          "hi = 100"
         ],
-        "hi": [
-         1
-        ],
-        "caption": "Đoán 50: 73 lớn hơn nên toàn bộ nửa 1–50 bị loại, khoảng còn lại là 51–100 (50 số)."
+        "hi": 100,
+        "caption": "Đoán 50: 73 lớn hơn nên toàn bộ nửa 1–50 bị loại, khoảng còn lại là 51–100 (50 số).",
+        "min": 1,
+        "max": 100,
+        "lo": 1,
+        "mid": 50,
+        "target": 73
        },
        {
         "label": "Hình B — Đoán 75 rồi 62, khoảng co lại nhanh",
-        "type": "chips",
+        "type": "interval",
         "items": [
          "lo = 51",
          "mid = 75 → 62",
          "hi = 74"
         ],
-        "hi": [
-         1
-        ],
-        "caption": "75 quá lớn nên hi hạ xuống 74; giữa của 51–74 là 62, còn nhỏ nên lo nâng lên 63. Khoảng còn 63–74 (12 số)."
+        "hi": 74,
+        "caption": "75 quá lớn nên hi hạ xuống 74; giữa của 51–74 là 62, còn nhỏ nên lo nâng lên 63. Khoảng còn 63–74 (12 số).",
+        "min": 1,
+        "max": 100,
+        "lo": 51,
+        "mid": 62,
+        "target": 73
        },
        {
         "label": "Hình C — Đoán 68 rồi 71",
-        "type": "chips",
+        "type": "interval",
         "items": [
          "lo = 69",
          "mid = 71",
          "hi = 74"
         ],
-        "hi": [
-         1
-        ],
-        "caption": "Giữa của 63–74 là 68 (còn nhỏ, lo = 69); giữa của 69–74 là 71 (còn nhỏ, lo = 72). Khoảng còn 72–74 (3 số)."
+        "hi": 74,
+        "caption": "Giữa của 63–74 là 68 (còn nhỏ, lo = 69); giữa của 69–74 là 71 (còn nhỏ, lo = 72). Khoảng còn 72–74 (3 số).",
+        "min": 1,
+        "max": 100,
+        "lo": 69,
+        "mid": 71,
+        "target": 73
        },
        {
         "label": "Hình Z — Đoán 73, trúng đích sau 6 lần",
-        "type": "chips",
+        "type": "interval",
         "items": [
          "lo = 72",
          "mid = 73",
          "hi = 74"
         ],
-        "hi": [
-         1
-        ],
-        "caption": "Giữa của 72–74 là 73: đúng số cần tìm. Tổng cộng 6 lần đoán, ít hơn giới hạn tối đa 7 lần."
+        "hi": 74,
+        "caption": "Giữa của 72–74 là 73: đúng số cần tìm. Tổng cộng 6 lần đoán, ít hơn giới hạn tối đa 7 lần.",
+        "min": 1,
+        "max": 100,
+        "lo": 72,
+        "mid": 73,
+        "target": 73
        }
       ],
       "formula": "Với n phần tử đã sắp xếp, số lần đoán tối đa là ⌊log2(n)⌋ + 1. Với n = 100: ⌊log2(100)⌋ + 1 = 6 + 1 = 7, cũng bằng ⌈log2(101)⌉ = 7. Bài mẫu dùng 6 lần vì gặp may ở lần đoán cuối của khoảng 3 số.",
@@ -2752,7 +3495,7 @@ window.ALG_DATA = {
       "frames": [
        {
         "label": "Hình A — Bảng 7 ô trống, sẵn sàng nhận khóa",
-        "type": "chips",
+        "type": "table",
         "items": [
          "0: ·",
          "1: ·",
@@ -2763,11 +3506,45 @@ window.ALG_DATA = {
          "6: ·"
         ],
         "hi": [],
-        "caption": "Mỗi khóa sẽ được hàm băm h(x) = x mod 7 gửi thẳng tới một ô, không cần rà các ô khác."
+        "caption": "Mỗi khóa sẽ được hàm băm h(x) = x mod 7 gửi thẳng tới một ô, không cần rà các ô khác.",
+        "head": [
+         "Ngăn",
+         "Chuỗi khóa"
+        ],
+        "rows": [
+         [
+          "Ngăn 0",
+          "·"
+         ],
+         [
+          "Ngăn 1",
+          "·"
+         ],
+         [
+          "Ngăn 2",
+          "·"
+         ],
+         [
+          "Ngăn 3",
+          "·"
+         ],
+         [
+          "Ngăn 4",
+          "·"
+         ],
+         [
+          "Ngăn 5",
+          "·"
+         ],
+         [
+          "Ngăn 6",
+          "·"
+         ]
+        ]
        },
        {
         "label": "Hình B — Chèn 12 và 19: va chạm đầu tiên ở ô 5",
-        "type": "chips",
+        "type": "table",
         "items": [
          "0: ·",
          "1: ·",
@@ -2780,11 +3557,45 @@ window.ALG_DATA = {
         "hi": [
          5
         ],
-        "caption": "12 mod 7 = 5 và 19 mod 7 = 5: hai khóa cùng ô nên nối thành chuỗi 12 → 19 trong ô 5."
+        "caption": "12 mod 7 = 5 và 19 mod 7 = 5: hai khóa cùng ô nên nối thành chuỗi 12 → 19 trong ô 5.",
+        "head": [
+         "Ngăn",
+         "Chuỗi khóa"
+        ],
+        "rows": [
+         [
+          "Ngăn 0",
+          "·"
+         ],
+         [
+          "Ngăn 1",
+          "·"
+         ],
+         [
+          "Ngăn 2",
+          "·"
+         ],
+         [
+          "Ngăn 3",
+          "·"
+         ],
+         [
+          "Ngăn 4",
+          "·"
+         ],
+         [
+          "Ngăn 5",
+          "12 → 19"
+         ],
+         [
+          "Ngăn 6",
+          "·"
+         ]
+        ]
        },
        {
         "label": "Hình C — Chèn tiếp 8, 26, 15",
-        "type": "chips",
+        "type": "table",
         "items": [
          "0: ·",
          "1: 8 → 15",
@@ -2798,11 +3609,45 @@ window.ALG_DATA = {
          1,
          5
         ],
-        "caption": "8 và 15 cùng vào ô 1 (8 mod 7 = 1, 15 mod 7 = 1); 26 vào cuối chuỗi ô 5. Năm khóa nằm gọn trong 2 ô."
+        "caption": "8 và 15 cùng vào ô 1 (8 mod 7 = 1, 15 mod 7 = 1); 26 vào cuối chuỗi ô 5. Năm khóa nằm gọn trong 2 ô.",
+        "head": [
+         "Ngăn",
+         "Chuỗi khóa"
+        ],
+        "rows": [
+         [
+          "Ngăn 0",
+          "·"
+         ],
+         [
+          "Ngăn 1",
+          "8 → 15"
+         ],
+         [
+          "Ngăn 2",
+          "·"
+         ],
+         [
+          "Ngăn 3",
+          "·"
+         ],
+         [
+          "Ngăn 4",
+          "·"
+         ],
+         [
+          "Ngăn 5",
+          "12 → 19 → 26"
+         ],
+         [
+          "Ngăn 6",
+          "·"
+         ]
+        ]
        },
        {
         "label": "Hình Z — Tìm 26: nhảy thẳng tới ô 5, rà chuỗi 3 khóa",
-        "type": "chips",
+        "type": "table",
         "items": [
          "0: ·",
          "1: 8 → 15",
@@ -2815,7 +3660,41 @@ window.ALG_DATA = {
         "hi": [
          5
         ],
-        "caption": "h(26) = 5 nên chỉ rà chuỗi ô 5: so sánh 12, 19 rồi 26 — 3 lần so sánh, không đụng tới 8 và 15 ở ô 1."
+        "caption": "h(26) = 5 nên chỉ rà chuỗi ô 5: so sánh 12, 19 rồi 26 — 3 lần so sánh, không đụng tới 8 và 15 ở ô 1.",
+        "head": [
+         "Ngăn",
+         "Chuỗi khóa"
+        ],
+        "rows": [
+         [
+          "Ngăn 0",
+          "·"
+         ],
+         [
+          "Ngăn 1",
+          "8 → 15"
+         ],
+         [
+          "Ngăn 2",
+          "·"
+         ],
+         [
+          "Ngăn 3",
+          "·"
+         ],
+         [
+          "Ngăn 4",
+          "·"
+         ],
+         [
+          "Ngăn 5",
+          "12 → 19 → 26"
+         ],
+         [
+          "Ngăn 6",
+          "·"
+         ]
+        ]
        }
       ],
       "formula": "Hệ số tải α = n / m = 5 / 7 ≈ 0,71. Nếu hàm băm trải khóa đều ngẫu nhiên, độ dài chuỗi trung bình của một ô là α nên chi phí tìm trung bình là O(1 + α) — gần hằng số khi α bị giữ nhỏ. Xấu nhất, mọi khóa dồn vào một ô và tìm kiếm thoái hóa thành rà tuần tự O(n).",
@@ -2949,18 +3828,30 @@ window.ALG_DATA = {
       "frames": [
        {
         "label": "Hình A — Chèn 50 thành gốc của cây",
-        "type": "blocks",
+        "type": "tree",
         "items": [
          50
         ],
         "hi": [
          0
         ],
-        "caption": "Khóa đầu tiên 50 làm gốc; mọi khóa nhỏ hơn sẽ ở cây con trái, lớn hơn ở cây con phải."
+        "caption": "Khóa đầu tiên 50 làm gốc; mọi khóa nhỏ hơn sẽ ở cây con trái, lớn hơn ở cây con phải.",
+        "nodes": [
+         {
+          "id": "50",
+          "label": "50",
+          "x": 310,
+          "y": 45,
+          "w": 72
+         }
+        ],
+        "edges": [],
+        "viewBox": "0 0 620 360",
+        "activeEdges": []
        },
        {
         "label": "Hình B — Chèn 30 (trái) và 70 (phải)",
-        "type": "blocks",
+        "type": "tree",
         "items": [
          50,
          30,
@@ -2970,11 +3861,46 @@ window.ALG_DATA = {
          1,
          2
         ],
-        "caption": "30 < 50 nên xuống trái, 70 > 50 nên xuống phải. Mỗi lần chèn chỉ so sánh với gốc: 1 lần."
+        "caption": "30 < 50 nên xuống trái, 70 > 50 nên xuống phải. Mỗi lần chèn chỉ so sánh với gốc: 1 lần.",
+        "nodes": [
+         {
+          "id": "50",
+          "label": "50",
+          "x": 310,
+          "y": 45,
+          "w": 72
+         },
+         {
+          "id": "30",
+          "label": "30",
+          "x": 170,
+          "y": 135,
+          "w": 72
+         },
+         {
+          "id": "70",
+          "label": "70",
+          "x": 450,
+          "y": 135,
+          "w": 72
+         }
+        ],
+        "edges": [
+         [
+          "50",
+          "30"
+         ],
+         [
+          "50",
+          "70"
+         ]
+        ],
+        "viewBox": "0 0 620 360",
+        "activeEdges": []
        },
        {
         "label": "Hình C — Chèn 20, 40, 60, 80 lấp tầng lá",
-        "type": "blocks",
+        "type": "tree",
         "items": [
          50,
          30,
@@ -2990,11 +3916,90 @@ window.ALG_DATA = {
          5,
          6
         ],
-        "caption": "Cây hoàn chỉnh 3 tầng với 7 nút; mỗi khóa mới so sánh 2 lần dọc đường đi xuống vị trí lá của nó."
+        "caption": "Cây hoàn chỉnh 3 tầng với 7 nút; mỗi khóa mới so sánh 2 lần dọc đường đi xuống vị trí lá của nó.",
+        "nodes": [
+         {
+          "id": "50",
+          "label": "50",
+          "x": 310,
+          "y": 45,
+          "w": 72
+         },
+         {
+          "id": "30",
+          "label": "30",
+          "x": 170,
+          "y": 135,
+          "w": 72
+         },
+         {
+          "id": "70",
+          "label": "70",
+          "x": 450,
+          "y": 135,
+          "w": 72
+         },
+         {
+          "id": "20",
+          "label": "20",
+          "x": 95,
+          "y": 225,
+          "w": 72
+         },
+         {
+          "id": "40",
+          "label": "40",
+          "x": 245,
+          "y": 225,
+          "w": 72
+         },
+         {
+          "id": "60",
+          "label": "60",
+          "x": 375,
+          "y": 225,
+          "w": 72
+         },
+         {
+          "id": "80",
+          "label": "80",
+          "x": 525,
+          "y": 225,
+          "w": 72
+         }
+        ],
+        "edges": [
+         [
+          "50",
+          "30"
+         ],
+         [
+          "50",
+          "70"
+         ],
+         [
+          "30",
+          "20"
+         ],
+         [
+          "30",
+          "40"
+         ],
+         [
+          "70",
+          "60"
+         ],
+         [
+          "70",
+          "80"
+         ]
+        ],
+        "viewBox": "0 0 620 360",
+        "activeEdges": []
        },
        {
         "label": "Hình Z — Chèn 35 rồi tìm lại: đường 50 → 30 → 40 → 35",
-        "type": "blocks",
+        "type": "tree",
         "items": [
          50,
          30,
@@ -3011,7 +4016,110 @@ window.ALG_DATA = {
          4,
          7
         ],
-        "caption": "35 là con trái của 40. Tìm 35 đi đúng đường đó: 4 nút, 4 lần so sánh, trong khi rà tuần tự 8 khóa có thể cần tới 8 lần."
+        "caption": "35 là con trái của 40. Tìm 35 đi đúng đường đó: 4 nút, 4 lần so sánh, trong khi rà tuần tự 8 khóa có thể cần tới 8 lần.",
+        "nodes": [
+         {
+          "id": "50",
+          "label": "50",
+          "x": 310,
+          "y": 45,
+          "w": 72
+         },
+         {
+          "id": "30",
+          "label": "30",
+          "x": 170,
+          "y": 135,
+          "w": 72
+         },
+         {
+          "id": "70",
+          "label": "70",
+          "x": 450,
+          "y": 135,
+          "w": 72
+         },
+         {
+          "id": "20",
+          "label": "20",
+          "x": 95,
+          "y": 225,
+          "w": 72
+         },
+         {
+          "id": "40",
+          "label": "40",
+          "x": 245,
+          "y": 225,
+          "w": 72
+         },
+         {
+          "id": "60",
+          "label": "60",
+          "x": 375,
+          "y": 225,
+          "w": 72
+         },
+         {
+          "id": "80",
+          "label": "80",
+          "x": 525,
+          "y": 225,
+          "w": 72
+         },
+         {
+          "id": "35",
+          "label": "35",
+          "x": 205,
+          "y": 315,
+          "w": 72
+         }
+        ],
+        "edges": [
+         [
+          "50",
+          "30"
+         ],
+         [
+          "50",
+          "70"
+         ],
+         [
+          "30",
+          "20"
+         ],
+         [
+          "30",
+          "40"
+         ],
+         [
+          "70",
+          "60"
+         ],
+         [
+          "70",
+          "80"
+         ],
+         [
+          "40",
+          "35"
+         ]
+        ],
+        "viewBox": "0 0 620 360",
+        "activeEdges": [
+         [
+          "50",
+          "30"
+         ],
+         [
+          "30",
+          "40"
+         ],
+         [
+          "40",
+          "35"
+         ]
+        ]
        }
       ],
       "formula": "Chi phí tìm kiếm bằng số nút trên đường đi từ gốc xuống, tức tối đa bằng chiều cao h của cây: O(h). Cây cân bằng với n nút có h ≈ ⌈log2(n + 1)⌉; với n = 8, h tối thiểu là ⌈log2(9)⌉ = 4 và cây trong bài đạt đúng 4 tầng. Cây thoái hóa thành chuỗi có h = n.",
@@ -3171,7 +4279,7 @@ window.ALG_DATA = {
       "frames": [
        {
         "label": "Hình A — Đặt mẫu tại vị trí bắt đầu 0",
-        "type": "chips",
+        "type": "textalign",
         "items": [
          "A",
          "B",
@@ -3188,11 +4296,31 @@ window.ALG_DATA = {
          3,
          4
         ],
-        "caption": "Cửa sổ phủ 5 kí tự đầu «ABABA» để so với mẫu «ABABC»: bốn kí tự đầu khớp nhau."
+        "caption": "Cửa sổ phủ 5 kí tự đầu «ABABA» để so với mẫu «ABABC»: bốn kí tự đầu khớp nhau.",
+        "text": "ABABABC",
+        "pattern": "ABABC",
+        "offset": 0,
+        "textLabel": "Chuỗi",
+        "patternLabel": "Mẫu",
+        "textHi": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "patternHi": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "note": "Mẫu trượt dưới chuỗi; ô vàng là cửa sổ đang so sánh."
        },
        {
         "label": "Hình B — Lệch ở kí tự thứ 5 sau 5 lần so sánh",
-        "type": "chips",
+        "type": "textalign",
         "items": [
          "A",
          "B",
@@ -3205,11 +4333,31 @@ window.ALG_DATA = {
         "hi": [
          4
         ],
-        "caption": "Kí tự thứ 5 của văn bản là A nhưng mẫu cần C: thất bại sau 5 lần so sánh, trượt mẫu sang phải 1 ô."
+        "caption": "Kí tự thứ 5 của văn bản là A nhưng mẫu cần C: thất bại sau 5 lần so sánh, trượt mẫu sang phải 1 ô.",
+        "text": "ABABABC",
+        "pattern": "ABABC",
+        "offset": 0,
+        "textLabel": "Chuỗi",
+        "patternLabel": "Mẫu",
+        "textHi": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "patternHi": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "note": "Mẫu trượt dưới chuỗi; ô vàng là cửa sổ đang so sánh."
        },
        {
         "label": "Hình C — Vị trí bắt đầu 1 lệch ngay kí tự đầu",
-        "type": "chips",
+        "type": "textalign",
         "items": [
          "A",
          "B",
@@ -3222,11 +4370,31 @@ window.ALG_DATA = {
         "hi": [
          1
         ],
-        "caption": "B ≠ A nên chỉ tốn 1 lần so sánh (tổng đã 6). Trượt tiếp sang vị trí bắt đầu 2."
+        "caption": "B ≠ A nên chỉ tốn 1 lần so sánh (tổng đã 6). Trượt tiếp sang vị trí bắt đầu 2.",
+        "text": "ABABABC",
+        "pattern": "ABABC",
+        "offset": 1,
+        "textLabel": "Chuỗi",
+        "patternLabel": "Mẫu",
+        "textHi": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "patternHi": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "note": "Mẫu trượt dưới chuỗi; ô vàng là cửa sổ đang so sánh."
        },
        {
         "label": "Hình Z — Khớp toàn bộ mẫu tại vị trí bắt đầu 2",
-        "type": "chips",
+        "type": "textalign",
         "items": [
          "A",
          "B",
@@ -3243,7 +4411,27 @@ window.ALG_DATA = {
          5,
          6
         ],
-        "caption": "«ABABC» khớp đủ 5 kí tự: thêm 5 lần so sánh, tổng cộng 11 lần. Mẫu bắt đầu ở kí tự thứ 3 của văn bản."
+        "caption": "«ABABC» khớp đủ 5 kí tự: thêm 5 lần so sánh, tổng cộng 11 lần. Mẫu bắt đầu ở kí tự thứ 3 của văn bản.",
+        "text": "ABABABC",
+        "pattern": "ABABC",
+        "offset": 2,
+        "textLabel": "Chuỗi",
+        "patternLabel": "Mẫu",
+        "textHi": [
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "patternHi": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "note": "Mẫu trượt dưới chuỗi; ô vàng là cửa sổ đang so sánh."
        }
       ],
       "formula": "Số vị trí bắt đầu có thể thử là n − m + 1, mỗi vị trí so sánh tối đa m kí tự, nên chi phí xấu nhất là (n − m + 1) × m lần so sánh. Với n = 7, m = 5: tối đa 3 × 5 = 15 lần; bài mẫu dùng 11 lần.",
@@ -3357,7 +4545,7 @@ window.ALG_DATA = {
       "frames": [
        {
         "label": "Hình A — Quét toàn bộ: kiểm tra từng cuốn trong 10.000 cuốn",
-        "type": "chips",
+        "type": "array",
         "items": [
          "S0001",
          "S0002",
@@ -3371,11 +4559,18 @@ window.ALG_DATA = {
          2,
          4
         ],
-        "caption": "Không có chỉ mục, mỗi lần tìm sách Robot phải mở kiểm tra cả 10.000 cuốn, kể cả 9.963 cuốn không liên quan."
+        "caption": "Không có chỉ mục, mỗi lần tìm sách Robot phải mở kiểm tra cả 10.000 cuốn, kể cả 9.963 cuốn không liên quan.",
+        "labels": [
+         "đầu",
+         "",
+         "",
+         "",
+         "cuối"
+        ]
        },
        {
         "label": "Hình B — Lập chỉ mục ngược một lần: chủ đề → danh sách mã sách",
-        "type": "flow",
+        "type": "table",
         "items": [
          "Robot → 37 mã sách",
          "Toán → danh sách mã",
@@ -3385,11 +4580,33 @@ window.ALG_DATA = {
         "hi": [
          0
         ],
-        "caption": "Đọc 10.000 cuốn một lần duy nhất để ghi sổ: mỗi chủ đề trỏ tới danh sách mã sách thuộc chủ đề đó."
+        "caption": "Đọc 10.000 cuốn một lần duy nhất để ghi sổ: mỗi chủ đề trỏ tới danh sách mã sách thuộc chủ đề đó.",
+        "head": [
+         "Chủ đề",
+         "Chỉ mục trỏ tới"
+        ],
+        "rows": [
+         [
+          "Robot",
+          "37 mã sách"
+         ],
+         [
+          "Toán",
+          "danh sách mã"
+         ],
+         [
+          "Truyện",
+          "danh sách mã"
+         ],
+         [
+          "Khoa học",
+          "danh sách mã"
+         ]
+        ]
        },
        {
         "label": "Hình C — Tra «Robot»: mở đúng một mục, đọc 37 mã sách",
-        "type": "chips",
+        "type": "table",
         "items": [
          "Tra mục Robot (1)",
          "Mã sách 1",
@@ -3400,11 +4617,29 @@ window.ALG_DATA = {
         "hi": [
          0
         ],
-        "caption": "Mỗi lần tra chỉ tốn 1 lần mở sổ cộng 37 mã sách kết quả: 38 thao tác đọc thay vì 10.000."
+        "caption": "Mỗi lần tra chỉ tốn 1 lần mở sổ cộng 37 mã sách kết quả: 38 thao tác đọc thay vì 10.000.",
+        "head": [
+         "Bước tra",
+         "Kết quả"
+        ],
+        "rows": [
+         [
+          "Mở mục Robot",
+          "1 lần tra chỉ mục"
+         ],
+         [
+          "Đọc mã sách",
+          "37 mã"
+         ],
+         [
+          "Không quét",
+          "9.963 cuốn còn lại"
+         ]
+        ]
        },
        {
         "label": "Hình Z — Hòa vốn từ lần tra thứ 2, thắng lớn khi tra nhiều lần",
-        "type": "flow",
+        "type": "table",
         "items": [
          "1 lần tra: 10038 > 10000",
          "2 lần tra: 10076 < 20000",
@@ -3414,7 +4649,29 @@ window.ALG_DATA = {
          1,
          2
         ],
-        "caption": "Lần tra đầu tiên chỉ mục còn đắt hơn vì phải trả chi phí lập sổ; từ lần tra thứ 2 trở đi chỉ mục thắng, và càng tra nhiều càng thắng đậm."
+        "caption": "Lần tra đầu tiên chỉ mục còn đắt hơn vì phải trả chi phí lập sổ; từ lần tra thứ 2 trở đi chỉ mục thắng, và càng tra nhiều càng thắng đậm.",
+        "head": [
+         "Số lần tra",
+         "Quét toàn bộ",
+         "Có chỉ mục"
+        ],
+        "rows": [
+         [
+          1,
+          10000,
+          10038
+         ],
+         [
+          2,
+          20000,
+          10076
+         ],
+         [
+          10,
+          100000,
+          10380
+         ]
+        ]
        }
       ],
       "formula": "Quét toàn bộ: mỗi lần tra tốn n thao tác, q lần tra tốn q × n. Chỉ mục: lập sổ tốn n một lần, mỗi lần tra tốn 1 + k (k là số kết quả), tổng q lần là n + q × (1 + k). Chỉ mục có lợi khi n + q(1 + k) < q·n, tức q > n / (n − 1 − k). Với n = 10.000, k = 37: q > 10000 / 9962 ≈ 1,004, nên từ lần tra thứ 2 chỉ mục đã thắng.",
@@ -3483,6 +4740,240 @@ window.ALG_DATA = {
      "model": "indexLookup",
      "status": "sau",
      "slug": "chi-muc-tim-kiem"
+    },
+    {
+     "code": "3.7",
+     "exercises": [
+      {
+       "hint": "2 + 14 = 16 < 18 loại 2; 4 + 14 = 18 đúng đích. Chỉ cần 2 lần xét.",
+       "level": "Dễ",
+       "task": "Lần theo hai con trỏ bằng tay trên dãy đã xếp 2, 4, 7, 9, 11, 14 với đích 18. Ghi từng cặp xét, tổng và đầu bị loại."
+      },
+      {
+       "hint": "Thêm nhánh sau vòng lặp khi hai con trỏ gặp nhau mà chưa tìm thấy. Lần theo tay: 1 + 21 = 22 loại 21; 1 + 17 = 18 loại 1; 4 + 17 = 21 loại 17; 4 + 13 = 17 loại 4; 6 + 13 = 19 loại 6; 9 + 13 = 22 loại 13; 9 + 10 = 19 loại 9. Hai con trỏ gặp nhau tại thẻ 10 sau 7 lần xét, kết luận không có cặp nào có tổng 20.",
+       "level": "Trung bình",
+       "task": "Sửa chương trình bài mẫu để tìm cặp có tổng 20 trong dãy đã xếp [1, 4, 6, 9, 10, 13, 17, 21], in cặp và số lần xét. Nếu không có cặp, in «Không có cặp nào»."
+      },
+      {
+       "hint": "Đầu trái cộng phần tử lớn nhất còn lại vẫn nhỏ hơn đích, mọi phần tử khác đều nhỏ hơn hoặc bằng phần tử lớn nhất đó. Ví dụ chưa xếp: dãy 8, 1, 7 với đích 15, hai đầu 8 + 7 = 15 đúng ngay; hãy tự dựng dãy mà đầu trái bị loại oan, chẳng hạn 6, 9, 2 với đích 15: hai đầu 6 + 2 = 8 < 15 loại 6, nhưng 6 + 9 = 15 là cặp đúng bị bỏ mất.",
+       "level": "Nâng cao",
+       "task": "Chứng minh rằng nếu tổng hai đầu nhỏ hơn đích thì đầu trái không thể thuộc bất kì cặp đúng nào trong đoạn còn lại. Vì sao lập luận này hỏng nếu dãy chưa sắp xếp? Cho một ví dụ cụ thể."
+      },
+      {
+       "hint": "Khi tìm thấy cặp, đếm số phần tử bằng nhau liên tiếp ở đầu trái và đầu phải rồi nhân hai số đếm. Đáp án: 2 + 6 có 1 × 2 = 2 cặp, 3 + 5 có 3 × 1 = 3 cặp, tổng 5 cặp.",
+       "level": "Chuyên sâu",
+       "task": "Đếm tất cả các cặp có tổng bằng đích trong dãy đã xếp có phần tử trùng nhau, chẳng hạn [2, 3, 3, 3, 5, 6, 6] với đích 8, mà không thử mọi cặp. Xử lí các giá trị trùng nhau ở hai đầu như thế nào?"
+      }
+     ],
+     "goal": "Tìm hai phần tử có tổng bằng đích trong dãy đã sắp xếp tăng dần bằng hai con trỏ tiến từ hai đầu vào giữa, mỗi bước loại chắc chắn một đầu, và chứng minh vì sao việc loại đó an toàn.",
+     "grades": [
+      4,
+      5
+     ],
+     "links": [
+      "3.2",
+      "3.1",
+      "2.5",
+      "1.2"
+     ],
+     "misconception": {
+      "right": "Cách loại một đầu chỉ đúng khi dãy đã sắp xếp tăng dần: tổng quá lớn thì đầu phải quá lớn với mọi thẻ còn lại, tổng quá nhỏ thì đầu trái quá nhỏ với mọi thẻ còn lại. Mỗi bước chỉ một con trỏ di chuyển, con trỏ còn lại đứng yên chờ xét cặp mới.",
+      "wrong": "Hai con trỏ dùng được trên mọi dãy, không cần sắp xếp trước, và mỗi bước cả hai con trỏ cùng tiến vào giữa."
+     },
+     "model": "twoPointers",
+     "predict": {
+      "answer": 0,
+      "explain": "Thẻ 30 cộng với thẻ nhỏ nhất là 3 đã vượt đích 31, nên 30 cộng với bất kì thẻ nào khác cũng vượt đích. Thẻ 30 không thể thuộc cặp đúng và bị loại chắc chắn; thẻ 3 vẫn có thể ghép với thẻ nhỏ hơn 30.",
+      "options": [
+       "Bỏ thẻ 30, lùi con trỏ phải về thẻ 24",
+       "Bỏ thẻ 3, tiến con trỏ trái lên thẻ 5",
+       "Bỏ cả hai thẻ 3 và 30"
+      ],
+      "q": "Dãy đã xếp tăng dần là 3, 5, 8, 12, 15, 19, 24, 30 và đích là 31. Cặp hai đầu 3 + 30 = 33 lớn hơn đích. Bước tiếp theo nên làm gì?"
+     },
+     "sample": {
+      "formula": "Mỗi lần xét loại đúng một đầu hoặc tìm thấy cặp, nên với n = 8 thẻ cần tối đa n − 1 = 7 lần xét; bài mẫu tìm thấy ở lần thứ 6. Thử mọi cặp cần 8 × 7 / 2 = 28 lần xét. Tổng quát: hai con trỏ tốn tối đa n − 1 lần xét trên dãy đã sắp xếp, thử mọi cặp tốn n(n − 1) / 2 lần.",
+      "frames": [
+       {
+        "caption": "Cặp đầu tiên 3 + 30 = 33, lớn hơn đích 31. Thẻ 30 quá lớn với mọi thẻ còn lại nên bị loại.",
+        "hi": [
+         0,
+         7
+        ],
+        "items": [
+         3,
+         5,
+         8,
+         12,
+         15,
+         19,
+         24,
+         30
+        ],
+        "label": "Hình A — Hai con trỏ ở hai đầu",
+        "type": "array",
+        "pointers": {
+         "trái": 0,
+         "phải": 7
+        },
+        "done": []
+       },
+       {
+        "caption": "Cặp mới 3 + 24 = 27, nhỏ hơn đích 31. Thẻ 3 quá nhỏ với mọi thẻ còn lại nên bị loại, con trỏ trái tiến lên.",
+        "hi": [
+         0,
+         6
+        ],
+        "items": [
+         3,
+         5,
+         8,
+         12,
+         15,
+         19,
+         24,
+         30
+        ],
+        "label": "Hình B — Lùi con trỏ phải",
+        "type": "array",
+        "pointers": {
+         "trái": 0,
+         "phải": 6
+        },
+        "done": []
+       },
+       {
+        "caption": "Sau khi loại thêm thẻ 5 (5 + 24 = 29 < 31), cặp 8 + 24 = 32 > 31 nên thẻ 24 bị loại. Tiếp theo 8 + 19 = 27 < 31 nên thẻ 8 bị loại.",
+        "hi": [
+         2,
+         6
+        ],
+        "items": [
+         3,
+         5,
+         8,
+         12,
+         15,
+         19,
+         24,
+         30
+        ],
+        "label": "Hình C — Hai con trỏ tiến gần nhau",
+        "type": "array",
+        "pointers": {
+         "trái": 2,
+         "phải": 6
+        },
+        "done": []
+       },
+       {
+        "caption": "Lần xét thứ sáu: 12 + 19 = 31, đúng đích. Chỉ 6 lần xét thay vì thử cả 28 cặp.",
+        "hi": [
+         3,
+         5
+        ],
+        "items": [
+         3,
+         5,
+         8,
+         12,
+         15,
+         19,
+         24,
+         30
+        ],
+        "label": "Hình Z — Cặp đúng đích",
+        "type": "array",
+        "pointers": {
+         "trái": 3,
+         "phải": 5
+        },
+        "done": [
+         3,
+         5
+        ]
+       }
+      ],
+      "input": "day = [3, 5, 8, 12, 15, 19, 24, 30], dich = 31",
+      "output": "12 + 19 = 31 sau 6 lần xét",
+      "problem": "Dãy thẻ giá đã sắp xếp tăng dần là 3, 5, 8, 12, 15, 19, 24, 30 (nghìn đồng). Tìm hai thẻ có tổng đúng 31 nghìn đồng bằng hai con trỏ từ hai đầu, in cặp tìm được và số lần xét cặp.",
+      "proof": "Giả sử hai con trỏ đang ở hai đầu của đoạn còn lại và cặp đúng, nếu có, nằm trong đoạn này. Nếu tổng hai đầu nhỏ hơn đích, đầu trái cộng với phần tử lớn nhất còn lại vẫn nhỏ hơn đích, nên đầu trái không ghép được với ai và loại nó không làm mất cặp đúng. Nếu tổng lớn hơn đích, đầu phải cộng với phần tử nhỏ nhất còn lại đã vượt đích, nên đầu phải cũng không ghép được với ai. Mỗi bước giữ nguyên khả năng tìm thấy cặp đúng trong đoạn còn lại, và đoạn ngắn đi một phần tử, nên thuật toán dừng sau tối đa 7 lần xét.",
+      "pseudo": "trai ← vị trí đầu dãy, phai ← vị trí cuối dãy\ndem ← 0\nTRONG KHI trai < phai:\n    dem ← dem + 1\n    tong ← day[trai] + day[phai]\n    NẾU tong = dich THÌ:\n        IN day[trai], day[phai] và dem; DỪNG\n    NẾU tong < dich THÌ:\n        trai ← trai + 1\n    NẾU KHÔNG THÌ:\n        phai ← phai − 1\nIN không có cặp nào",
+      "python": "day = [3, 5, 8, 12, 15, 19, 24, 30]\ndich = 31\ntrai = 0\nphai = len(day) - 1\ndem = 0\nwhile trai < phai:\n    dem = dem + 1\n    tong = day[trai] + day[phai]\n    if tong == dich:\n        print(str(day[trai]) + \" + \" + str(day[phai]) + \" = \" + str(dich) + \" sau \" + str(dem) + \" lần xét\")\n        break\n    elif tong < dich:\n        trai = trai + 1\n    else:\n        phai = phai - 1",
+      "scratch": "khi bấm cờ xanh\nđặt [trái v] thành (1)\nđặt [phải v] thành (độ dài của [dãy v])\nđặt [đếm v] thành (0)\nđặt [tìm thấy v] thành (0)\nlặp lại cho đến khi <<(trái) > ((phải) - (1))> hoặc <(tìm thấy) = (1)>>\n  thay đổi [đếm v] một lượng (1)\n  đặt [tổng v] thành ((mục (trái) của [dãy v]) + (mục (phải) của [dãy v]))\n  nếu <(tổng) = (đích)> thì\n    đặt [tìm thấy v] thành (1)\n  nếu không thì\n    nếu <(tổng) < (đích)> thì\n      thay đổi [trái v] một lượng (1)\n    nếu không thì\n      thay đổi [phải v] một lượng (-1)",
+      "table": {
+       "head": [
+        "Lần xét",
+        "Con trỏ trái",
+        "Con trỏ phải",
+        "Tổng",
+        "Quyết định"
+       ],
+       "rows": [
+        [
+         "1",
+         "3",
+         "30",
+         "33",
+         "33 > 31: loại 30, lùi con trỏ phải"
+        ],
+        [
+         "2",
+         "3",
+         "24",
+         "27",
+         "27 < 31: loại 3, tiến con trỏ trái"
+        ],
+        [
+         "3",
+         "5",
+         "24",
+         "29",
+         "29 < 31: loại 5, tiến con trỏ trái"
+        ],
+        [
+         "4",
+         "8",
+         "24",
+         "32",
+         "32 > 31: loại 24, lùi con trỏ phải"
+        ],
+        [
+         "5",
+         "8",
+         "19",
+         "27",
+         "27 < 31: loại 8, tiến con trỏ trái"
+        ],
+        [
+         "6",
+         "12",
+         "19",
+         "31",
+         "31 = 31: tìm thấy cặp"
+        ]
+       ]
+      },
+      "variant": "Với đích 32 trên cùng dãy, hai con trỏ xét lần lượt 3 + 30, 3 + 24, 5 + 24, 8 + 24 và tìm thấy 8 + 24 = 32 sau 4 lần xét. Nếu dãy chưa sắp xếp, phải sắp xếp trước (chi phí sắp xếp tính riêng) hoặc dùng bảng băm ở nút 3.3 để tìm số còn thiếu dich − x cho từng phần tử."
+     },
+     "scenario": "Tám thẻ giá đã xếp tăng dần: 3, 5, 8, 12, 15, 19, 24, 30 (nghìn đồng). Em cần chọn hai thẻ cộng lại đúng 31 nghìn đồng. Thay vì thử mọi cặp, em đặt một ngón tay ở thẻ nhỏ nhất và một ngón tay ở thẻ lớn nhất: tổng còn nhỏ thì nhích ngón trái sang phải, tổng quá lớn thì nhích ngón phải sang trái.",
+     "slug": "hai-con-tro",
+     "status": "sau",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Vòng lặp while với hai chỉ số trái, phải và rẽ nhánh theo tổng là bài Python điển hình; đếm số lần xét cặp cho thấy rõ lợi thế so với thử mọi cặp."
+      },
+      {
+       "bang": "M1",
+       "why": "Chứng minh đầu bị loại không thể thuộc cặp đúng là lập luận bất biến và loại trừ, đúng chất toán – logic; số cặp thử toàn bộ là tổ hợp chập 2."
+      },
+      {
+       "bang": "D1",
+       "why": "Hai nhân vật đứng ở hai đầu hàng thẻ số trong Scratch, tiến vào giữa theo tổng hai thẻ đang đứng, là hoạt cảnh trực quan cho trò chơi tìm cặp số."
+      }
+     ],
+     "title": "Hai con trỏ — tìm cặp có tổng đích"
     }
    ],
    "slug": "tim-kiem"
@@ -3556,7 +5047,35 @@ window.ALG_DATA = {
          "4! chưa biết"
         ],
         "label": "Hình A — Bài toán gốc",
-        "type": "chips"
+        "type": "flow",
+        "nodes": [
+         {
+          "id": "a",
+          "label": "5! = 5 × 4!",
+          "x": 290,
+          "y": 55
+         },
+         {
+          "id": "b",
+          "label": "4! chưa biết → gọi nhỏ hơn",
+          "x": 290,
+          "y": 165
+         }
+        ],
+        "edges": [
+         [
+          "a",
+          "b",
+          "chờ"
+         ]
+        ],
+        "activeEdges": [
+         [
+          "a",
+          "b"
+         ]
+        ],
+        "viewBox": "0 0 580 220"
        },
        {
         "caption": "Sáu lời gọi chồng lên nhau. Tới n = 0, trường hợp cơ sở trả về 1 ngay, không gọi thêm nữa.",
@@ -3572,32 +5091,61 @@ window.ALG_DATA = {
          "giai_thua(0) = 1"
         ],
         "label": "Hình B — Đi xuống tới cơ sở",
-        "type": "chips"
+        "type": "stack"
        },
        {
         "caption": "Kết quả trả ngược lên từng tầng: mỗi tầng làm nốt phép nhân đang chờ của mình.",
         "hi": [
-         3
+         4
         ],
         "items": [
          "1! = 1 × 1 = 1",
          "2! = 2 × 1 = 2",
          "3! = 3 × 2 = 6",
-         "4! = 4 × 6 = 24"
+         "4! = 4 × 6 = 24",
+         "5! chờ 24"
         ],
         "label": "Hình C — Trả kết quả đi lên",
-        "type": "chips"
+        "type": "stack"
        },
        {
         "caption": "Tầng ngoài cùng nhân xong: 120 cách xếp hàng. Tổng cộng 6 lời gọi và 5 phép nhân.",
         "hi": [
-         0
+         1
         ],
         "items": [
          "5! = 5 × 24 = 120"
         ],
         "label": "Hình Z — Kết quả",
-        "type": "chips"
+        "type": "flow",
+        "nodes": [
+         {
+          "id": "a",
+          "label": "4! = 24",
+          "x": 290,
+          "y": 50
+         },
+         {
+          "id": "b",
+          "label": "5! = 5 × 24 = 120",
+          "x": 290,
+          "y": 160
+         }
+        ],
+        "edges": [
+         [
+          "a",
+          "b",
+          "trả lên"
+         ]
+        ],
+        "activeEdges": [
+         [
+          "a",
+          "b"
+         ]
+        ],
+        "viewBox": "0 0 580 215"
        }
       ],
       "input": "n = 5",
@@ -3730,7 +5278,17 @@ window.ALG_DATA = {
          "C: trống"
         ],
         "label": "Hình A — Tháp ban đầu",
-        "type": "chips"
+        "type": "hanoi",
+        "pegs": [
+         [
+          4,
+          3,
+          2,
+          1
+         ],
+         [],
+         []
+        ]
        },
        {
         "caption": "Tháp 3 đĩa nhỏ đã gom sang cọc B bằng đúng bài toán 3 đĩa (7 nước). Đĩa 4 lộ ra, cọc C trống.",
@@ -3743,7 +5301,18 @@ window.ALG_DATA = {
          "C: trống"
         ],
         "label": "Hình B — Sau 7 nước",
-        "type": "chips"
+        "type": "hanoi",
+        "pegs": [
+         [
+          4
+         ],
+         [
+          3,
+          2,
+          1
+         ],
+         []
+        ]
        },
        {
         "caption": "Đĩa lớn nhất chuyển từ A sang C — lần chuyển duy nhất của nó, nằm đúng giữa 15 nước.",
@@ -3756,7 +5325,18 @@ window.ALG_DATA = {
          "C: 4"
         ],
         "label": "Hình C — Nước thứ 8",
-        "type": "chips"
+        "type": "hanoi",
+        "pegs": [
+         [],
+         [
+          3,
+          2,
+          1
+         ],
+         [
+          4
+         ]
+        ]
        },
        {
         "caption": "Chuyển tháp 3 đĩa từ B lên trên đĩa 4 thêm 7 nước nữa. Tổng 7 + 1 + 7 = 15 nước.",
@@ -3769,7 +5349,17 @@ window.ALG_DATA = {
          "C: 4-3-2-1"
         ],
         "label": "Hình Z — Tháp hoàn thành",
-        "type": "chips"
+        "type": "hanoi",
+        "pegs": [
+         [],
+         [],
+         [
+          4,
+          3,
+          2,
+          1
+         ]
+        ]
        }
       ],
       "input": "n = 4 đĩa, từ cọc A sang cọc C, cọc phụ B",
@@ -3900,7 +5490,15 @@ window.ALG_DATA = {
          5
         ],
         "label": "Hình A — Sáu số đầu",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "F0",
+         "F1",
+         "F2",
+         "F3",
+         "F4",
+         "F5"
+        ]
        },
        {
         "caption": "F(6) = 3 + 5 = 8 và F(7) = 5 + 8 = 13. Cột sau cao dần nhanh hơn cột trước.",
@@ -3919,7 +5517,17 @@ window.ALG_DATA = {
          13
         ],
         "label": "Hình B — Cộng tiếp",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "F0",
+         "F1",
+         "F2",
+         "F3",
+         "F4",
+         "F5",
+         "F6",
+         "F7"
+        ]
        },
        {
         "caption": "F(8) = 8 + 13 = 21 và F(9) = 13 + 21 = 34, hai số cần để tính F(10).",
@@ -3940,7 +5548,19 @@ window.ALG_DATA = {
          34
         ],
         "label": "Hình C — Gần đích",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "F0",
+         "F1",
+         "F2",
+         "F3",
+         "F4",
+         "F5",
+         "F6",
+         "F7",
+         "F8",
+         "F9"
+        ]
        },
        {
         "caption": "F(10) = F(9) + F(8) = 34 + 21 = 55. Nhưng đệ quy ngây thơ đã gọi hàm 177 lần để ra kết quả này.",
@@ -3961,7 +5581,20 @@ window.ALG_DATA = {
          55
         ],
         "label": "Hình Z — F(10)",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "F0",
+         "F1",
+         "F2",
+         "F3",
+         "F4",
+         "F5",
+         "F6",
+         "F7",
+         "F8",
+         "F9",
+         "F10"
+        ]
        }
       ],
       "input": "n = 10",
@@ -4120,7 +5753,7 @@ window.ALG_DATA = {
          "5"
         ],
         "label": "Hình A — Dãy ban đầu",
-        "type": "chips"
+        "type": "array"
        },
        {
         "caption": "Sau hai tầng chia có bốn nhóm hai số; chia một tầng nữa mỗi nhóm còn một số, tự nó là số lớn nhất của nhóm.",
@@ -4134,7 +5767,31 @@ window.ALG_DATA = {
          "[6, 5]"
         ],
         "label": "Hình B — Chia tới nhóm một số",
-        "type": "chips"
+        "type": "groups",
+        "groups": [
+         [
+          7,
+          2
+         ],
+         [
+          9,
+          4
+         ],
+         [
+          8,
+          3
+         ],
+         [
+          6,
+          5
+         ]
+        ],
+        "groupLabels": [
+         "nhóm 1",
+         "nhóm 2",
+         "nhóm 3",
+         "nhóm 4"
+        ]
        },
        {
         "caption": "So sánh từng cặp: 7 thắng 2, 9 thắng 4, 8 thắng 3, 6 thắng 5. Bốn lần so sánh, bốn số thắng đi tiếp.",
@@ -4148,12 +5805,32 @@ window.ALG_DATA = {
          "6"
         ],
         "label": "Hình C — Ghép từng cặp",
-        "type": "chips"
+        "type": "groups",
+        "groups": [
+         [
+          7
+         ],
+         [
+          9
+         ],
+         [
+          8
+         ],
+         [
+          6
+         ]
+        ],
+        "groupLabels": [
+         "thắng cặp 1",
+         "thắng cặp 2",
+         "thắng cặp 3",
+         "thắng cặp 4"
+        ]
        },
        {
         "caption": "Ghép tiếp: 9 thắng 8 và 7 thắng 6 (2 lần so sánh), rồi 9 thắng 7 (1 lần). Tổng 4 + 2 + 1 = 7 lần so sánh.",
         "hi": [
-         2
+         0
         ],
         "items": [
          "9 thắng 8",
@@ -4161,7 +5838,95 @@ window.ALG_DATA = {
          "Số lớn nhất: 9"
         ],
         "label": "Hình Z — Chung kết",
-        "type": "chips"
+        "type": "tree",
+        "nodes": [
+         {
+          "id": "9",
+          "label": "9 lớn nhất",
+          "x": 310,
+          "y": 45,
+          "w": 130
+         },
+         {
+          "id": "7",
+          "label": "7",
+          "x": 170,
+          "y": 140,
+          "w": 80
+         },
+         {
+          "id": "8",
+          "label": "8",
+          "x": 450,
+          "y": 140,
+          "w": 80
+         },
+         {
+          "id": "92",
+          "label": "9",
+          "x": 95,
+          "y": 240,
+          "w": 70
+         },
+         {
+          "id": "4",
+          "label": "4",
+          "x": 245,
+          "y": 240,
+          "w": 70
+         },
+         {
+          "id": "82",
+          "label": "8",
+          "x": 380,
+          "y": 240,
+          "w": 70
+         },
+         {
+          "id": "6",
+          "label": "6",
+          "x": 520,
+          "y": 240,
+          "w": 70
+         }
+        ],
+        "edges": [
+         [
+          "9",
+          "7"
+         ],
+         [
+          "9",
+          "8"
+         ],
+         [
+          "7",
+          "92"
+         ],
+         [
+          "7",
+          "4"
+         ],
+         [
+          "8",
+          "82"
+         ],
+         [
+          "8",
+          "6"
+         ]
+        ],
+        "activeEdges": [
+         [
+          "9",
+          "7"
+         ],
+         [
+          "7",
+          "92"
+         ]
+        ],
+        "viewBox": "0 0 620 300"
        }
       ],
       "input": "dãy = [7, 2, 9, 4, 8, 3, 6, 5]",
@@ -4279,7 +6044,33 @@ window.ALG_DATA = {
          "· · · ·"
         ],
         "label": "Hình A — Bàn cờ trống",
-        "type": "chips"
+        "type": "board",
+        "rows": [
+         [
+          "·",
+          "·",
+          "·",
+          "·"
+         ],
+         [
+          "·",
+          "·",
+          "·",
+          "·"
+         ],
+         [
+          "·",
+          "·",
+          "·",
+          "·"
+         ],
+         [
+          "·",
+          "·",
+          "·",
+          "·"
+         ]
+        ]
        },
        {
         "caption": "Hậu ở hàng 1 cột 1 và hàng 2 cột 3 khiến mọi ô hàng 3 đều bị ăn. Gỡ hậu hàng 2, thử cột 4.",
@@ -4293,7 +6084,33 @@ window.ALG_DATA = {
          "· · · ·"
         ],
         "label": "Hình B — Ngõ cụt đầu tiên",
-        "type": "chips"
+        "type": "board",
+        "rows": [
+         [
+          "♛",
+          "·",
+          "·",
+          "·"
+         ],
+         [
+          "·",
+          "·",
+          "♛",
+          "·"
+         ],
+         [
+          "·",
+          "·",
+          "·",
+          "·"
+         ],
+         [
+          "·",
+          "·",
+          "·",
+          "·"
+         ]
+        ]
        },
        {
         "caption": "Sau nhiều lần lùi và thử lại, lời giải đầu tiên là cột [2, 4, 1, 3] theo từng hàng.",
@@ -4310,7 +6127,33 @@ window.ALG_DATA = {
          "· · ♛ ·"
         ],
         "label": "Hình C — Lời giải đầu tiên",
-        "type": "chips"
+        "type": "board",
+        "rows": [
+         [
+          "·",
+          "♛",
+          "·",
+          "·"
+         ],
+         [
+          "·",
+          "·",
+          "·",
+          "♛"
+         ],
+         [
+          "♛",
+          "·",
+          "·",
+          "·"
+         ],
+         [
+          "·",
+          "·",
+          "♛",
+          "·"
+         ]
+        ]
        },
        {
         "caption": "Tìm hết cây lựa chọn được đúng 2 lời giải, đối xứng gương của nhau. Tổng cộng thử 60 ô, đặt hậu 16 lần, gặp 4 ngõ cụt.",
@@ -4323,7 +6166,34 @@ window.ALG_DATA = {
          "2 lời giải"
         ],
         "label": "Hình Z — Mọi lời giải",
-        "type": "chips"
+        "type": "board",
+        "rows": [
+         [
+          "·",
+          "♛",
+          "·",
+          "·"
+         ],
+         [
+          "·",
+          "·",
+          "·",
+          "♛"
+         ],
+         [
+          "♛",
+          "·",
+          "·",
+          "·"
+         ],
+         [
+          "·",
+          "·",
+          "♛",
+          "·"
+         ]
+        ],
+        "extra": "Lời giải 1: [2, 4, 1, 3] · Lời giải 2 gương: [3, 1, 4, 2] · Tổng 2 lời giải"
        }
       ],
       "input": "bàn cờ 4 × 4, đặt hậu lần lượt từ hàng 1 tới hàng 4, thử cột từ trái sang phải",
@@ -4443,14 +6313,70 @@ window.ALG_DATA = {
        {
         "caption": "Đệ quy thường tính lại các bài toán con ở mọi nhánh: 21 891 lời gọi cho một kết quả duy nhất.",
         "hi": [
-         0
+         3
         ],
         "items": [
          "F(20) cần F(19) + F(18)",
          "chưa giá trị nào được lưu"
         ],
         "label": "Hình A — Chưa có sổ",
-        "type": "chips"
+        "type": "tree",
+        "nodes": [
+         {
+          "id": "20",
+          "label": "F(20)",
+          "x": 310,
+          "y": 45,
+          "w": 100
+         },
+         {
+          "id": "19",
+          "label": "F(19)",
+          "x": 180,
+          "y": 145,
+          "w": 100
+         },
+         {
+          "id": "18",
+          "label": "F(18)",
+          "x": 440,
+          "y": 145,
+          "w": 100
+         },
+         {
+          "id": "18b",
+          "label": "F(18) lại",
+          "x": 95,
+          "y": 245,
+          "w": 110
+         },
+         {
+          "id": "17",
+          "label": "F(17)",
+          "x": 265,
+          "y": 245,
+          "w": 100
+         }
+        ],
+        "edges": [
+         [
+          "20",
+          "19"
+         ],
+         [
+          "20",
+          "18"
+         ],
+         [
+          "19",
+          "18b"
+         ],
+         [
+          "19",
+          "17"
+         ]
+        ],
+        "viewBox": "0 0 620 300"
        },
        {
         "caption": "Mỗi giá trị tính xong được ghi vào sổ. Cần lại F(10) thì tra sổ, không tính lại cây lời gọi của nó.",
@@ -4466,7 +6392,37 @@ window.ALG_DATA = {
          "F(10) = 55"
         ],
         "label": "Hình B — Sổ đầy dần",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Ô sổ",
+         "Giá trị"
+        ],
+        "rows": [
+         [
+          "F(0)",
+          0
+         ],
+         [
+          "F(1)",
+          1
+         ],
+         [
+          "F(2)",
+          1
+         ],
+         [
+          "F(3)",
+          2
+         ],
+         [
+          "…",
+          "…"
+         ],
+         [
+          "F(10)",
+          55
+         ]
+        ]
        },
        {
         "caption": "Khi sổ đã có F(18) và F(19), F(20) chỉ cần một phép cộng mới: 2 584 + 4 181 = 6 765.",
@@ -4479,7 +6435,25 @@ window.ALG_DATA = {
          "F(20) = 6 765"
         ],
         "label": "Hình C — Hai số cuối trong sổ",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Ô sổ",
+         "Giá trị"
+        ],
+        "rows": [
+         [
+          "F(18)",
+          "2 584"
+         ],
+         [
+          "F(19)",
+          "4 181"
+         ],
+         [
+          "F(20)",
+          "6 765"
+         ]
+        ]
        },
        {
         "caption": "Cùng một kết quả 6 765, nhưng số lời gọi giảm từ 21 891 xuống 39 nhờ lưu 21 giá trị trong sổ.",
@@ -4487,12 +6461,16 @@ window.ALG_DATA = {
          1
         ],
         "items": [
-         "Đệ quy thường: 21 891 lời gọi",
-         "Có ghi nhớ: 39 lời gọi",
-         "F(20) = 6 765"
+         21891,
+         39
         ],
         "label": "Hình Z — So sánh chi phí",
-        "type": "chips"
+        "type": "bars",
+        "labels": [
+         "đệ quy thường",
+         "có ghi nhớ"
+        ],
+        "logScale": true
        }
       ],
       "input": "n = 20, F(0) = 0, F(1) = 1",
@@ -4549,6 +6527,314 @@ window.ALG_DATA = {
      "model": "memoization",
      "status": "sau",
      "slug": "ghi-nho-ket-qua"
+    },
+    {
+     "code": "4.7",
+     "exercises": [
+      {
+       "hint": "8 cách: (rỗng), tẩy, thước, thước–tẩy, bút, bút–tẩy, bút–thước, bút–thước–tẩy nếu đi nhánh không chọn trước như bài mẫu.",
+       "level": "Dễ",
+       "task": "Liệt kê bằng tay mọi cách chọn từ 3 món: bút, thước, tẩy, kể cả không chọn món nào. Đếm số cách và đối chiếu với 2^3."
+      },
+      {
+       "hint": "Chỉ thay danh sách mon. Số cách là 2^5 = 32 dòng, cộng một dòng tổng số cách.",
+       "level": "Trung bình",
+       "task": "Sửa chương trình bài mẫu để liệt kê mọi cách chọn từ 5 món: bút, thước, tẩy, nhãn vở, hộp bút. Chương trình in bao nhiêu dòng cách chọn?"
+      },
+      {
+       "hint": "Tại lá, chỉ in khi len(da_chon) == 2. Chọn món thứ nhất có 4 cách, món thứ hai có 3 cách, nhưng mỗi cặp bị đếm hai lần theo hai thứ tự nên 4 × 3 / 2 = 6.",
+       "level": "Nâng cao",
+       "task": "Sửa chương trình để chỉ in các cách chọn đúng 2 món trong 4 món của bài mẫu và đếm số cách đó. Giải thích vì sao đáp án là 6 chứ không phải 12."
+      },
+      {
+       "hint": "2^20 ≈ 1,05 triệu cách, khoảng 1 giây. 2^30 ≈ 1,07 tỉ cách, khoảng 18 phút. 2^40 ≈ 1,1 nghìn tỉ cách, khoảng 12,7 ngày. Mỗi món thêm vào nhân đôi thời gian.",
+       "level": "Chuyên sâu",
+       "task": "Một máy in được 1 000 000 cách chọn mỗi giây. Ước lượng thời gian liệt kê mọi tập con của 20 món, 30 món và 40 món. Từ đó giải thích vì sao liệt kê toàn bộ chỉ hợp với tập nhỏ và quay lui cần cắt nhánh sớm."
+      }
+     ],
+     "goal": "Liệt kê mọi tập con của một tập nhỏ bằng đệ quy rẽ hai nhánh chọn hoặc không chọn từng phần tử, đếm số tập con là 2^n và nhận ra tốc độ tăng gấp đôi khi thêm phần tử.",
+     "grades": [
+      5
+     ],
+     "links": [
+      "4.1",
+      "4.5",
+      "1.2",
+      "4.2"
+     ],
+     "misconception": {
+      "right": "Một cách chọn chỉ quan tâm món nào có trong hộp, không quan tâm thứ tự bỏ vào, nên {bút, thước} và {thước, bút} là một. Cách không chọn món nào cũng là một tập con hợp lệ, gọi là tập rỗng. Nhờ vậy 4 món có đúng 2 × 2 × 2 × 2 = 16 cách.",
+      "wrong": "Tập con {bút, thước} và {thước, bút} là hai cách chọn khác nhau, và cách không chọn món nào không được tính."
+     },
+     "model": "subsetRecursion",
+     "predict": {
+      "answer": 0,
+      "explain": "Mỗi cách chọn cũ cho ra hai cách mới: giữ nguyên không lấy món thứ năm, hoặc thêm món thứ năm vào. Vậy số cách nhân đôi: 16 × 2 = 32, tức 2^5.",
+      "options": [
+       "32 cách, gấp đôi vì món mới có hai khả năng chọn hoặc không chọn",
+       "18 cách, thêm 2 cách cho món mới",
+       "20 cách, thêm 4 cách ghép món mới với từng món cũ"
+      ],
+      "q": "Với 4 món có 16 cách chọn. Thêm một món thứ năm vào hộp quà thì số cách chọn thành bao nhiêu?"
+     },
+     "sample": {
+      "formula": "Mỗi món trong n món có 2 khả năng độc lập, nên số tập con là 2^n. Với n = 4: 2^4 = 16 cách. Cây đệ quy có 16 lá và 1 + 2 + 4 + 8 + 16 = 31 lời gọi. Thêm một món nhân đôi số cách: 2^10 = 1 024, 2^20 = 1 048 576.",
+      "frames": [
+       {
+        "caption": "Xét món đầu tiên là bút: hoặc không chọn bút, hoặc chọn bút. Hai nhánh này chia toàn bộ các cách chọn thành hai nửa.",
+        "hi": [
+         0
+        ],
+        "items": [
+         "bút",
+         "thước",
+         "tẩy",
+         "nhãn vở"
+        ],
+        "label": "Hình A — Bốn món, mỗi món hai khả năng",
+        "type": "array",
+        "labels": [
+         "món 1",
+         "món 2",
+         "món 3",
+         "món 4"
+        ]
+       },
+       {
+        "caption": "Mỗi nhánh còn phải xét tiếp thước, tẩy, nhãn vở. Mỗi nhánh cho 2 × 2 × 2 = 8 cách, tổng cộng 16 cách.",
+        "hi": [
+         1,
+         2
+        ],
+        "items": [
+         "không chọn bút",
+         "chọn bút"
+        ],
+        "label": "Hình B — Hai nhánh tại món bút",
+        "type": "tree",
+        "nodes": [
+         {
+          "id": "r",
+          "label": "4 món",
+          "x": 310,
+          "y": 40,
+          "w": 110
+         },
+         {
+          "id": "a0",
+          "label": "không bút",
+          "x": 155,
+          "y": 125,
+          "w": 130
+         },
+         {
+          "id": "a1",
+          "label": "chọn bút",
+          "x": 465,
+          "y": 125,
+          "w": 130
+         }
+        ],
+        "edges": [
+         [
+          "r",
+          "a0",
+          "không"
+         ],
+         [
+          "r",
+          "a1",
+          "chọn"
+         ]
+        ],
+        "viewBox": "0 0 620 185"
+       },
+       {
+        "caption": "Chỉ xét bút và thước đã có 4 cách: không chọn món nào, chỉ thước, chỉ bút, cả hai món. Thêm mỗi món, số cách lại nhân đôi.",
+        "hi": [
+         6
+        ],
+        "items": [
+         "(rỗng)",
+         "thước",
+         "bút",
+         "bút, thước"
+        ],
+        "label": "Hình C — Bốn cách với hai món đầu",
+        "type": "tree",
+        "nodes": [
+         {
+          "id": "r",
+          "label": "4 món",
+          "x": 310,
+          "y": 40,
+          "w": 110
+         },
+         {
+          "id": "a0",
+          "label": "không bút",
+          "x": 155,
+          "y": 125,
+          "w": 130
+         },
+         {
+          "id": "a1",
+          "label": "chọn bút",
+          "x": 465,
+          "y": 125,
+          "w": 130
+         },
+         {
+          "id": "b00",
+          "label": "{}",
+          "x": 75,
+          "y": 220,
+          "w": 90
+         },
+         {
+          "id": "b01",
+          "label": "{thước}",
+          "x": 235,
+          "y": 220,
+          "w": 110
+         },
+         {
+          "id": "b10",
+          "label": "{bút}",
+          "x": 385,
+          "y": 220,
+          "w": 100
+         },
+         {
+          "id": "b11",
+          "label": "{bút, thước}",
+          "x": 545,
+          "y": 220,
+          "w": 140
+         }
+        ],
+        "edges": [
+         [
+          "r",
+          "a0",
+          "không"
+         ],
+         [
+          "r",
+          "a1",
+          "chọn"
+         ],
+         [
+          "a0",
+          "b00"
+         ],
+         [
+          "a0",
+          "b01"
+         ],
+         [
+          "a1",
+          "b10"
+         ],
+         [
+          "a1",
+          "b11"
+         ]
+        ],
+        "viewBox": "0 0 620 275"
+       },
+       {
+        "caption": "Số cách chọn với 1, 2, 3, 4 món lần lượt là 2, 4, 8, 16. Cây đệ quy có 16 lá là 16 cách chọn và tổng cộng 31 lời gọi.",
+        "hi": [
+         3
+        ],
+        "items": [
+         2,
+         4,
+         8,
+         16
+        ],
+        "label": "Hình Z — Số cách nhân đôi theo số món",
+        "type": "bars",
+        "labels": [
+         "1 món",
+         "2 món",
+         "3 món",
+         "4 món"
+        ]
+       }
+      ],
+      "input": "mon = [\"bút\", \"thước\", \"tẩy\", \"nhãn vở\"]",
+      "output": "(không chọn món nào)\nnhãn vở\ntẩy\ntẩy, nhãn vở\nthước\nthước, nhãn vở\nthước, tẩy\nthước, tẩy, nhãn vở\nbút\nbút, nhãn vở\nbút, tẩy\nbút, tẩy, nhãn vở\nbút, thước\nbút, thước, nhãn vở\nbút, thước, tẩy\nbút, thước, tẩy, nhãn vở\nTổng số cách: 16",
+      "problem": "Có 4 món: bút, thước, tẩy, nhãn vở. Liệt kê mọi cách chọn một số món bất kì, kể cả không chọn món nào, bằng đệ quy chọn hoặc không chọn từng món, rồi in tổng số cách.",
+      "proof": "Xét món đầu tiên: mọi tập con hoặc không chứa nó, hoặc chứa nó. Hai nhóm này không trùng nhau và phủ hết mọi tập con. Mỗi nhóm tương ứng với mọi tập con của n − 1 món còn lại, nên số tập con thỏa mãn: cách(n) = 2 × cách(n − 1), với cách(0) = 1 (chỉ có tập rỗng). Nhân đôi 4 lần từ 1 được 2, 4, 8, 16. Đệ quy trong chương trình đi đúng hai nhánh này tại mỗi món và in ra khi đã xét hết mọi món, nên in đủ 16 cách, không trùng, không thiếu.",
+      "pseudo": "HÀM chon(i, da_chon):\n    NẾU i đã qua món cuối cùng THÌ:\n        IN da_chon; TRẢ VỀ\n    chon(i + 1, da_chon)              // không chọn món i\n    chon(i + 1, da_chon + [mon[i]])   // chọn món i\nchon(món đầu tiên, danh sách rỗng)",
+      "python": "mon = [\"bút\", \"thước\", \"tẩy\", \"nhãn vở\"]\ndem = 0\n\ndef chon(i, da_chon):\n    global dem\n    if i == len(mon):\n        dem = dem + 1\n        if len(da_chon) == 0:\n            print(\"(không chọn món nào)\")\n        else:\n            print(\", \".join(da_chon))\n        return\n    chon(i + 1, da_chon)\n    chon(i + 1, da_chon + [mon[i]])\n\nchon(0, [])\nprint(\"Tổng số cách: \" + str(dem))",
+      "scratch": "định nghĩa chon (i)\n  nếu <(i) > (độ dài của [món v])> thì\n    nói (danh sách [đã chọn v]) trong (1) giây\n  nếu không thì\n    chon ((i) + (1))\n    thêm (mục (i) của [món v]) vào [đã chọn v]\n    chon ((i) + (1))\n    xóa mục (độ dài của [đã chọn v]) của [đã chọn v]\nkhi bấm cờ xanh\nxóa tất cả khỏi [đã chọn v]\nchon (1)",
+      "table": {
+       "head": [
+        "Số món n",
+        "Số cách chọn 2^n",
+        "Nhận xét"
+       ],
+       "rows": [
+        [
+         "0",
+         "1",
+         "Chỉ có cách không chọn món nào"
+        ],
+        [
+         "1",
+         "2",
+         "Chọn hoặc không chọn món duy nhất"
+        ],
+        [
+         "2",
+         "4",
+         "Nhân đôi so với 1 món"
+        ],
+        [
+         "3",
+         "8",
+         "Nhân đôi so với 2 món"
+        ],
+        [
+         "4",
+         "16",
+         "Bài mẫu: 16 cách, 31 lời gọi đệ quy"
+        ],
+        [
+         "10",
+         "1 024",
+         "Đã hơn một nghìn cách"
+        ],
+        [
+         "20",
+         "1 048 576",
+         "Hơn một triệu cách, liệt kê bắt đầu chậm"
+        ]
+       ]
+      },
+      "variant": "Nếu hộp quà phải chứa đúng 2 món trong 4 món, chỉ còn 6 cách: bút–thước, bút–tẩy, bút–nhãn vở, thước–tẩy, thước–nhãn vở, tẩy–nhãn vở. Thêm điều kiện như tổng giá không vượt ngân sách và cắt nhánh sớm khi vượt quá chính là quay lui ở nút 4.5."
+     },
+     "scenario": "Em chuẩn bị hộp quà với 4 món: bút, thước, tẩy, nhãn vở. Mỗi món có hai khả năng: bỏ vào hộp hoặc để lại. Liệt kê mọi cách chọn, kể cả cách không chọn món nào, bằng cách xét từng món một: tại mỗi món, chương trình rẽ hai nhánh, một nhánh không chọn và một nhánh chọn, rồi xét món tiếp theo.",
+     "slug": "liet-ke-tap-con",
+     "status": "sau",
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Đệ quy rẽ hai nhánh chọn hoặc không chọn là khuôn liệt kê tổ hợp kinh điển trong Python: hàm tự gọi với vị trí tiếp theo và danh sách đã chọn."
+      },
+      {
+       "bang": "M1",
+       "why": "Đếm số tập con 2^n bằng nguyên lí nhân, phân biệt tập con với cách sắp thứ tự, và thấy 2^20 đã hơn một triệu là toán tổ hợp và tăng trưởng."
+      },
+      {
+       "bang": "D1",
+       "why": "Chọn hoặc không chọn từng món trang phục cho nhân vật Scratch sinh ra mọi bộ trang phục; mỗi món thêm vào nhân đôi số bộ, rất hợp để trình diễn cây lựa chọn."
+      }
+     ],
+     "title": "Liệt kê tập con — chọn hoặc không chọn"
     }
    ],
    "slug": "de-quy-chia-de-tri"
@@ -4719,7 +7005,8 @@ window.ALG_DATA = {
           "F",
           "G"
          ]
-        ]
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc"
        },
        {
         "label": "Hình B — Hàng xóm của Thư viện E",
@@ -4831,6 +7118,21 @@ window.ALG_DATA = {
          ],
          [
           "F",
+          "G"
+         ]
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc",
+        "activeEdges": [
+         [
+          "E",
+          "B"
+         ],
+         [
+          "E",
+          "C"
+         ],
+         [
+          "E",
           "G"
          ]
         ]
@@ -4948,7 +7250,8 @@ window.ALG_DATA = {
           "F",
           "G"
          ]
-        ]
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc"
        },
        {
         "label": "Hình Z — Đường đi A → B → D → G",
@@ -5074,7 +7377,8 @@ window.ALG_DATA = {
          "B",
          "D",
          "G"
-        ]
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc"
        }
       ],
       "formula": "Tổng bậc của mọi đỉnh = 2 × số cạnh. Ở bài mẫu: 20 = 2 × 10. Hệ quả: biết tổng bậc thì suy ra số cạnh, và tổng bậc không bao giờ là số lẻ.",
@@ -5331,7 +7635,8 @@ window.ALG_DATA = {
           "G"
          ]
         ],
-        "done": []
+        "done": [],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc"
        },
        {
         "label": "Hình B — Lớp 1 và lớp 2 hiện ra",
@@ -5446,9 +7751,36 @@ window.ALG_DATA = {
          ]
         ],
         "done": [
-         0,
-         1,
-         2
+         "A",
+         "B",
+         "C"
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc",
+        "activeEdges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ],
+         [
+          "B",
+          "D"
+         ],
+         [
+          "B",
+          "E"
+         ],
+         [
+          "C",
+          "E"
+         ],
+         [
+          "C",
+          "F"
+         ]
         ]
        },
        {
@@ -5565,10 +7897,31 @@ window.ALG_DATA = {
          ]
         ],
         "done": [
-         0,
-         1,
-         2,
-         3
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F"
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc",
+        "activeEdges": [
+         [
+          "D",
+          "H"
+         ],
+         [
+          "D",
+          "G"
+         ],
+         [
+          "E",
+          "G"
+         ],
+         [
+          "F",
+          "G"
+         ]
         ]
        },
        {
@@ -5685,21 +8038,22 @@ window.ALG_DATA = {
          ]
         ],
         "done": [
-         0,
-         1,
-         2,
-         3,
-         4,
-         5,
-         6,
-         7
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F",
+         "G",
+         "H"
         ],
         "path": [
          "A",
          "B",
          "D",
          "G"
-        ]
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc"
        }
       ],
       "formula": "Khoảng cách BFS thỏa mãn: dist[v] = dist[cha của v] + 1, và các đỉnh rời hàng đợi theo thứ tự khoảng cách không giảm. Chi phí: mỗi đỉnh vào hàng đợi đúng một lần, mỗi cạnh được xét từ hai đầu, nên tổng công việc tỉ lệ với V + E — viết là O(V + E). Bài mẫu xét 20 lần cạnh kề = 2 × 10 cạnh.",
@@ -5950,7 +8304,8 @@ window.ALG_DATA = {
           "G"
          ]
         ],
-        "done": []
+        "done": [],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc"
        },
        {
         "label": "Hình B — Lao sâu A → B → D → H, gặp ngõ cụt",
@@ -6063,17 +8418,17 @@ window.ALG_DATA = {
          ]
         ],
         "done": [
-         0,
-         1,
-         3,
-         7
+         "A",
+         "B",
+         "D"
         ],
         "path": [
          "A",
          "B",
          "D",
          "H"
-        ]
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc"
        },
        {
         "label": "Hình C — Quay lui về D, rẽ sang G rồi E",
@@ -6186,12 +8541,11 @@ window.ALG_DATA = {
          ]
         ],
         "done": [
-         0,
-         1,
-         3,
-         4,
-         6,
-         7
+         "A",
+         "B",
+         "D",
+         "H",
+         "G"
         ],
         "path": [
          "A",
@@ -6199,7 +8553,8 @@ window.ALG_DATA = {
          "D",
          "G",
          "E"
-        ]
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc"
        },
        {
         "label": "Hình Z — Chạm F sau 6 cạnh",
@@ -6312,24 +8667,21 @@ window.ALG_DATA = {
          ]
         ],
         "done": [
-         0,
-         1,
-         2,
-         3,
-         4,
-         5,
-         6,
-         7
+         "A",
+         "B",
+         "D",
+         "H",
+         "G",
+         "E"
         ],
         "path": [
          "A",
          "B",
          "D",
          "G",
-         "E",
-         "C",
          "F"
-        ]
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc"
        }
       ],
       "formula": "Ngăn xếp đệ quy luôn chứa đúng đường đi từ điểm xuất phát tới đỉnh hiện tại. Mỗi đỉnh được thăm một lần, mỗi cạnh xét tối đa hai lần nên chi phí là O(V + E) như BFS — khác nhau ở bộ nhớ chờ: hàng đợi (BFS) giữ cả một lớp, ngăn xếp (DFS) giữ một đường đi.",
@@ -6552,7 +8904,20 @@ window.ALG_DATA = {
           3
          ]
         ],
-        "done": []
+        "done": [
+         "A"
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc",
+        "activeEdges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ]
+        ]
        },
        {
         "label": "Hình B — Chốt B (2 phút), D xuất hiện với 5",
@@ -6647,8 +9012,15 @@ window.ALG_DATA = {
          ]
         ],
         "done": [
-         0,
-         1
+         "A",
+         "B"
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc",
+        "activeEdges": [
+         [
+          "B",
+          "D"
+         ]
         ]
        },
        {
@@ -6744,10 +9116,25 @@ window.ALG_DATA = {
          ]
         ],
         "done": [
-         0,
-         1,
-         2,
-         3
+         "A",
+         "B",
+         "C",
+         "D"
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc",
+        "activeEdges": [
+         [
+          "C",
+          "E"
+         ],
+         [
+          "D",
+          "E"
+         ],
+         [
+          "D",
+          "F"
+         ]
         ]
        },
        {
@@ -6846,12 +9233,12 @@ window.ALG_DATA = {
          ]
         ],
         "done": [
-         0,
-         1,
-         2,
-         3,
-         4,
-         5
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F"
         ],
         "path": [
          "A",
@@ -6859,6 +9246,13 @@ window.ALG_DATA = {
          "D",
          "E",
          "F"
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc",
+        "activeEdges": [
+         [
+          "E",
+          "F"
+         ]
         ]
        }
       ],
@@ -7074,7 +9468,18 @@ window.ALG_DATA = {
           3
          ]
         ],
-        "done": []
+        "done": [],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc",
+        "activeEdges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ]
+        ]
        },
        {
         "label": "Hình B — Mở A rồi B: D hứa hẹn hơn C",
@@ -7168,8 +9573,15 @@ window.ALG_DATA = {
          ]
         ],
         "done": [
-         0,
-         1
+         "A",
+         "B"
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc",
+        "activeEdges": [
+         [
+          "B",
+          "D"
+         ]
         ]
        },
        {
@@ -7265,10 +9677,25 @@ window.ALG_DATA = {
          ]
         ],
         "done": [
-         0,
-         1,
-         3,
-         4
+         "A",
+         "B",
+         "D",
+         "E"
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc",
+        "activeEdges": [
+         [
+          "D",
+          "E"
+         ],
+         [
+          "D",
+          "F"
+         ],
+         [
+          "E",
+          "F"
+         ]
         ]
        },
        {
@@ -7367,11 +9794,11 @@ window.ALG_DATA = {
          ]
         ],
         "done": [
-         0,
-         1,
-         3,
-         4,
-         5
+         "A",
+         "B",
+         "D",
+         "E",
+         "F"
         ],
         "path": [
          "A",
@@ -7379,7 +9806,8 @@ window.ALG_DATA = {
          "D",
          "E",
          "F"
-        ]
+        ],
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc"
        }
       ],
       "formula": "f(v) = g(v) + h(v): g là chi phí thật đã đi từ A tới v, h là ước lượng chi phí còn lại từ v tới đích. Điều kiện tối ưu: h(v) ≤ khoảng cách thật từ v tới đích với mọi v, và h(đích) = 0. Khi h = 0 ở mọi đỉnh, A* trở thành Dijkstra.",
@@ -7917,6 +10345,672 @@ window.ALG_DATA = {
      "model": "mazeEscape",
      "status": "sau",
      "slug": "me-cung-thoat-hiem"
+    },
+    {
+     "code": "5.7",
+     "title": "Cây khung nhỏ nhất — nối mọi điểm ít dây nhất (Kruskal)",
+     "grades": [
+      5
+     ],
+     "goal": "Hiểu cây khung nhỏ nhất: nối mọi điểm thành một mạng liên thông, không tạo vòng, với tổng độ dài nhỏ nhất. Dùng thuật toán Kruskal: xét các cạnh từ ngắn tới dài, chỉ lấy cạnh nối hai nhóm đang tách rời.",
+     "scenario": "Trường muốn kéo dây mạng nối 6 điểm: Phòng Tin học, Thư viện, Sân trường, Căng tin, Nhà thi đấu và Cổng trường. Không cần nối mọi cặp điểm với nhau — chỉ cần từ điểm nào cũng đi được tới mọi điểm còn lại, mà tổng số mét dây càng ít càng tốt. Mỗi mét dây thừa là tiền thừa, nhưng thiếu một đoạn là có điểm bị cô lập.",
+     "predict": {
+      "q": "Muốn nối 6 điểm thành một mạng liên thông mà không tạo vòng thừa, cần đúng bao nhiêu đoạn dây?",
+      "options": [
+       "5 đoạn dây",
+       "6 đoạn dây",
+       "10 đoạn dây"
+      ],
+      "answer": 0,
+      "explain": "Một cây có n điểm thì có đúng n − 1 cạnh: 6 − 1 = 5 đoạn. Ít hơn 5 đoạn thì chắc chắn còn điểm bị tách rời; nhiều hơn 5 đoạn mà vẫn liên thông thì chắc chắn có vòng, và bỏ một cạnh trong vòng vẫn liên thông mà lại rẻ hơn."
+     },
+     "misconception": {
+      "wrong": "Cứ lấy 5 đoạn dây ngắn nhất trong danh sách là được mạng rẻ nhất.",
+      "right": "5 đoạn ngắn nhất trong bài mẫu dài 2, 3, 4, 5, 6 m (tổng 20 m) nhưng đoạn 6 m B–D khép vòng B–C–D–B, còn Cổng trường F vẫn bị cô lập. Kruskal lấy cạnh ngắn trước nhưng bỏ qua cạnh nào tạo vòng, nên phải lấy đoạn E–F dài 8 m để nối F vào mạng: tổng đúng là 22 m."
+     },
+     "links": [
+      "5.1",
+      "5.4",
+      "6.1"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A gặp Kruskal khi bài toán hỏi nối mọi điểm với chi phí nhỏ nhất: sắp xếp cạnh tăng dần và kiểm tra hai đầu có cùng một nhóm hay không (hợp nhất tập rời rạc)."
+      },
+      {
+       "bang": "M1",
+       "why": "Đếm cạnh của cây (n − 1), nhận diện vòng và cộng tổng độ dài là phần toán tổ hợp – đồ thị vừa sức M1."
+      },
+      {
+       "bang": "D1",
+       "why": "Trò chơi Scratch kéo dây nối các tòa nhà trong trường: mỗi lần người chơi chọn một đoạn, chương trình kiểm tra có tạo vòng không và cộng tổng số mét dây."
+      }
+     ],
+     "sample": {
+      "problem": "Có 6 điểm A (Phòng Tin học), B (Thư viện), C (Sân trường), D (Căng tin), E (Nhà thi đấu), F (Cổng trường) và 10 đoạn dây có thể kéo, độ dài tính bằng mét. Hãy chọn các đoạn dây sao cho cả 6 điểm liên thông với nhau, không có vòng, và tổng độ dài nhỏ nhất. Dùng thuật toán Kruskal: xét các đoạn từ ngắn tới dài, lấy đoạn nếu hai đầu đang thuộc hai nhóm tách rời, bỏ qua nếu hai đầu đã cùng một nhóm.",
+      "input": "A-B: 3, A-C: 7, A-F: 12, B-C: 2, B-D: 6, C-D: 4, C-E: 9, D-E: 5, D-F: 10, E-F: 8 (mét)",
+      "output": "Cạnh đã chọn: B-C (2 m), A-B (3 m), C-D (4 m), D-E (5 m), E-F (8 m)\nTổng dây: 22 m\nĐã xét: 7 cạnh · Bỏ qua: 2 cạnh",
+      "frames": [
+       {
+        "label": "Hình A — Sáu điểm, mười đoạn dây có thể kéo",
+        "type": "graph",
+        "items": [
+         "A Phòng Tin",
+         "B Thư viện",
+         "C Sân",
+         "D Căng tin",
+         "E Nhà thi đấu",
+         "F Cổng"
+        ],
+        "hi": [],
+        "caption": "Ban đầu mỗi điểm là một nhóm riêng: 6 nhóm. Kruskal sắp xếp 10 đoạn theo độ dài tăng dần: 2, 3, 4, 5, 6, 7, 8, 9, 10, 12 m rồi xét lần lượt.",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Phòng Tin học",
+          "x": 70,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Thư viện",
+          "x": 205,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 205,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Căng tin",
+          "x": 360,
+          "y": 65
+         },
+         {
+          "id": "E",
+          "name": "Nhà thi đấu",
+          "x": 360,
+          "y": 275
+         },
+         {
+          "id": "F",
+          "name": "Cổng trường",
+          "x": 505,
+          "y": 170
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B",
+          3
+         ],
+         [
+          "A",
+          "C",
+          7
+         ],
+         [
+          "A",
+          "F",
+          12
+         ],
+         [
+          "B",
+          "C",
+          2
+         ],
+         [
+          "B",
+          "D",
+          6
+         ],
+         [
+          "C",
+          "D",
+          4
+         ],
+         [
+          "C",
+          "E",
+          9
+         ],
+         [
+          "D",
+          "E",
+          5
+         ],
+         [
+          "D",
+          "F",
+          10
+         ],
+         [
+          "E",
+          "F",
+          8
+         ]
+        ],
+        "viewBox": "15 10 545 330",
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc"
+       },
+       {
+        "label": "Hình B — Lấy ba đoạn ngắn nhất: 2, 3, 4 m",
+        "type": "graph",
+        "items": [
+         "A Phòng Tin",
+         "B Thư viện",
+         "C Sân",
+         "D Căng tin",
+         "E Nhà thi đấu",
+         "F Cổng"
+        ],
+        "hi": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "caption": "B–C (2 m) nối {B, C}; A–B (3 m) nối A vào thành {A, B, C}; C–D (4 m) nối D vào thành {A, B, C, D}. Ba đoạn đã lấy, còn 3 nhóm: {A, B, C, D}, {E}, {F}.",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Phòng Tin học",
+          "x": 70,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Thư viện",
+          "x": 205,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 205,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Căng tin",
+          "x": 360,
+          "y": 65
+         },
+         {
+          "id": "E",
+          "name": "Nhà thi đấu",
+          "x": 360,
+          "y": 275
+         },
+         {
+          "id": "F",
+          "name": "Cổng trường",
+          "x": 505,
+          "y": 170
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B",
+          3
+         ],
+         [
+          "A",
+          "C",
+          7
+         ],
+         [
+          "A",
+          "F",
+          12
+         ],
+         [
+          "B",
+          "C",
+          2
+         ],
+         [
+          "B",
+          "D",
+          6
+         ],
+         [
+          "C",
+          "D",
+          4
+         ],
+         [
+          "C",
+          "E",
+          9
+         ],
+         [
+          "D",
+          "E",
+          5
+         ],
+         [
+          "D",
+          "F",
+          10
+         ],
+         [
+          "E",
+          "F",
+          8
+         ]
+        ],
+        "viewBox": "15 10 545 330",
+        "path": null,
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc",
+        "selectedEdges": [
+         [
+          "B",
+          "C"
+         ],
+         [
+          "A",
+          "B"
+         ],
+         [
+          "C",
+          "D"
+         ]
+        ]
+       },
+       {
+        "label": "Hình C — Lấy D–E (5 m), bỏ qua B–D (6 m) và A–C (7 m)",
+        "type": "graph",
+        "items": [
+         "A Phòng Tin",
+         "B Thư viện",
+         "C Sân",
+         "D Căng tin",
+         "E Nhà thi đấu",
+         "F Cổng"
+        ],
+        "hi": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "caption": "D–E (5 m) nối E vào nhóm chính thành {A, B, C, D, E}. B–D (6 m) có hai đầu cùng nhóm nên tạo vòng B–C–D–B: bỏ qua. A–C (7 m) cũng hai đầu cùng nhóm: bỏ qua. Chỉ còn F đứng riêng.",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Phòng Tin học",
+          "x": 70,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Thư viện",
+          "x": 205,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 205,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Căng tin",
+          "x": 360,
+          "y": 65
+         },
+         {
+          "id": "E",
+          "name": "Nhà thi đấu",
+          "x": 360,
+          "y": 275
+         },
+         {
+          "id": "F",
+          "name": "Cổng trường",
+          "x": 505,
+          "y": 170
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B",
+          3
+         ],
+         [
+          "A",
+          "C",
+          7
+         ],
+         [
+          "A",
+          "F",
+          12
+         ],
+         [
+          "B",
+          "C",
+          2
+         ],
+         [
+          "B",
+          "D",
+          6
+         ],
+         [
+          "C",
+          "D",
+          4
+         ],
+         [
+          "C",
+          "E",
+          9
+         ],
+         [
+          "D",
+          "E",
+          5
+         ],
+         [
+          "D",
+          "F",
+          10
+         ],
+         [
+          "E",
+          "F",
+          8
+         ]
+        ],
+        "viewBox": "15 10 545 330",
+        "path": null,
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc",
+        "selectedEdges": [
+         [
+          "B",
+          "C"
+         ],
+         [
+          "A",
+          "B"
+         ],
+         [
+          "C",
+          "D"
+         ],
+         [
+          "D",
+          "E"
+         ]
+        ],
+        "rejectedEdges": [
+         [
+          "B",
+          "D"
+         ],
+         [
+          "A",
+          "C"
+         ]
+        ]
+       },
+       {
+        "label": "Hình Z — Lấy E–F (8 m): đủ 5 đoạn, dừng lại",
+        "type": "graph",
+        "items": [
+         "A Phòng Tin",
+         "B Thư viện",
+         "C Sân",
+         "D Căng tin",
+         "E Nhà thi đấu",
+         "F Cổng"
+        ],
+        "hi": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "caption": "E–F (8 m) nối điểm cuối cùng F vào mạng. Đã đủ 5 = 6 − 1 đoạn nên dừng, không cần xét C–E (9 m), D–F (10 m), A–F (12 m). Tổng dây 2 + 3 + 4 + 5 + 8 = 22 m.",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Phòng Tin học",
+          "x": 70,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Thư viện",
+          "x": 205,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân trường",
+          "x": 205,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Căng tin",
+          "x": 360,
+          "y": 65
+         },
+         {
+          "id": "E",
+          "name": "Nhà thi đấu",
+          "x": 360,
+          "y": 275
+         },
+         {
+          "id": "F",
+          "name": "Cổng trường",
+          "x": 505,
+          "y": 170
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B",
+          3
+         ],
+         [
+          "A",
+          "C",
+          7
+         ],
+         [
+          "A",
+          "F",
+          12
+         ],
+         [
+          "B",
+          "C",
+          2
+         ],
+         [
+          "B",
+          "D",
+          6
+         ],
+         [
+          "C",
+          "D",
+          4
+         ],
+         [
+          "C",
+          "E",
+          9
+         ],
+         [
+          "D",
+          "E",
+          5
+         ],
+         [
+          "D",
+          "F",
+          10
+         ],
+         [
+          "E",
+          "F",
+          8
+         ]
+        ],
+        "viewBox": "15 10 545 330",
+        "path": null,
+        "legend": "Vàng: đang xét · Xanh: đã chốt/đã thăm · Cam: đường chọn · Đỏ đứt: bỏ qua/tắc",
+        "selectedEdges": [
+         [
+          "B",
+          "C"
+         ],
+         [
+          "A",
+          "B"
+         ],
+         [
+          "C",
+          "D"
+         ],
+         [
+          "D",
+          "E"
+         ],
+         [
+          "E",
+          "F"
+         ]
+        ],
+        "rejectedEdges": [
+         [
+          "B",
+          "D"
+         ],
+         [
+          "A",
+          "C"
+         ]
+        ]
+       }
+      ],
+      "formula": "Cây khung của n điểm có đúng n − 1 cạnh: 6 − 1 = 5 đoạn. Tổng dây nhỏ nhất = 2 + 3 + 4 + 5 + 8 = 22 m. Kruskal xét 7 cạnh đầu tiên trong danh sách đã sắp xếp, lấy 5 và bỏ qua 2 cạnh tạo vòng.",
+      "proof": "Mỗi cạnh Kruskal lấy đều là cạnh rẻ nhất nối hai nhóm đang tách rời. Bất kỳ mạng liên thông nào cũng phải có ít nhất một cạnh nối hai nhóm ấy, và cạnh đó không rẻ hơn cạnh Kruskal đã lấy; thay cạnh của mạng kia bằng cạnh của Kruskal không làm mạng đắt hơn và không làm mất liên thông. Lặp lại lập luận này cho từng cạnh đã lấy, mạng của Kruskal không đắt hơn bất kỳ mạng liên thông nào. Kiểm tra trực tiếp: F chỉ có ba đoạn nối tới là E–F (8 m), D–F (10 m), A–F (12 m) nên mọi mạng đều tốn ít nhất 8 m cho F; năm điểm còn lại cần ít nhất 4 đoạn và 4 đoạn rẻ nhất không tạo vòng là 2, 3, 4, 5 m. Tổng tối thiểu ít nhất 8 + 2 + 3 + 4 + 5 = 22 m, đúng bằng kết quả Kruskal.",
+      "table": {
+       "head": [
+        "Thứ tự xét",
+        "Đoạn dây",
+        "Độ dài",
+        "Quyết định",
+        "Nhóm sau bước này"
+       ],
+       "rows": [
+        [
+         "1",
+         "B–C",
+         "2 m",
+         "Lấy",
+         "{B, C}"
+        ],
+        [
+         "2",
+         "A–B",
+         "3 m",
+         "Lấy",
+         "{A, B, C}"
+        ],
+        [
+         "3",
+         "C–D",
+         "4 m",
+         "Lấy",
+         "{A, B, C, D}"
+        ],
+        [
+         "4",
+         "D–E",
+         "5 m",
+         "Lấy",
+         "{A, B, C, D, E}"
+        ],
+        [
+         "5",
+         "B–D",
+         "6 m",
+         "Bỏ qua: tạo vòng B–C–D–B",
+         "không đổi"
+        ],
+        [
+         "6",
+         "A–C",
+         "7 m",
+         "Bỏ qua: tạo vòng A–B–C–A",
+         "không đổi"
+        ],
+        [
+         "7",
+         "E–F",
+         "8 m",
+         "Lấy — đủ 5 đoạn, dừng",
+         "{A, B, C, D, E, F}"
+        ],
+        [
+         "Tổng",
+         "5 đoạn đã lấy",
+         "22 m",
+         "Đã xét 7, bỏ qua 2",
+         "1 nhóm duy nhất"
+        ]
+       ]
+      },
+      "pseudo": "SẮP XẾP các cạnh theo độ dài tăng dần\nMỗi điểm ban đầu là một nhóm riêng\ncanh_da_chon ← [];  tong ← 0\nVỚI MỖI cạnh (u, v, dai) TRONG danh sách đã sắp xếp:\n    NẾU u và v thuộc hai nhóm khác nhau THÌ\n        LẤY cạnh;  tong ← tong + dai;  GỘP hai nhóm thành một\n    CÒN LẠI BỎ QUA cạnh (lấy sẽ tạo vòng)\n    NẾU đã lấy đủ n − 1 cạnh THÌ DỪNG\nIN các cạnh đã chọn và tong",
+      "scratch": "Tạo ba danh sách song song [dau1], [dau2], [dai] chứa 10 đoạn dây đã sắp xếp tăng dần theo độ dài, và danh sách [nhom] ghi số nhóm của 6 điểm A–F (ban đầu 1, 2, 3, 4, 5, 6). Lặp qua từng đoạn: nếu mục nhóm của hai đầu khác nhau thì thêm đoạn vào danh sách [da_chon], cộng độ dài vào biến [tong], rồi lặp qua [nhom] đổi mọi mục bằng nhóm của đầu thứ hai thành nhóm của đầu thứ nhất (gộp nhóm); nếu hai đầu cùng nhóm thì nói «Bỏ qua: tạo vòng» trong 1 giây. Dừng khi [da_chon] có 5 mục và nói tổng số mét dây.",
+      "python": "canh = [(2, \"B\", \"C\"), (3, \"A\", \"B\"), (4, \"C\", \"D\"), (5, \"D\", \"E\"),\n        (6, \"B\", \"D\"), (7, \"A\", \"C\"), (8, \"E\", \"F\"), (9, \"C\", \"E\"),\n        (10, \"D\", \"F\"), (12, \"A\", \"F\")]\ncanh.sort()\ncha = {diem: diem for diem in \"ABCDEF\"}\nda_chon = []\ntong = 0\nda_xet = 0\nbo_qua = 0\nfor dai, u, v in canh:\n    if len(da_chon) == 5:\n        break\n    da_xet += 1\n    goc_u = u\n    while cha[goc_u] != goc_u:\n        goc_u = cha[goc_u]\n    goc_v = v\n    while cha[goc_v] != goc_v:\n        goc_v = cha[goc_v]\n    if goc_u != goc_v:\n        cha[goc_v] = goc_u\n        da_chon.append(f\"{u}-{v} ({dai} m)\")\n        tong += dai\n    else:\n        bo_qua += 1\nprint(\"Cạnh đã chọn:\", \", \".join(da_chon))\nprint(f\"Tổng dây: {tong} m\")\nprint(f\"Đã xét: {da_xet} cạnh · Bỏ qua: {bo_qua} cạnh\")",
+      "variant": "Nếu đoạn E–F không kéo được (vướng sân khấu), Kruskal xét tiếp C–E (9 m, bỏ qua vì tạo vòng), rồi lấy D–F (10 m): tổng thành 2 + 3 + 4 + 5 + 10 = 24 m. Nếu cả ba đoạn tới F đều không kéo được thì không tồn tại cây khung: F bị cô lập và thuật toán kết thúc với ít hơn 5 cạnh — đó là dấu hiệu đồ thị không liên thông."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Một mạng cây khung nối 7 điểm không tạo vòng thì có bao nhiêu cạnh? Nếu thêm một điểm thứ tám và nối điểm mới bằng đúng một cạnh, mạng mới có bao nhiêu cạnh?",
+       "hint": "Cây n điểm có n − 1 cạnh: 7 điểm là 6 cạnh, 8 điểm là 7 cạnh."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Bốn điểm W, X, Y, Z có các đoạn: W–X 1 m, X–Y 2 m, W–Y 3 m, Y–Z 4 m, X–Z 6 m. Chạy Kruskal bằng tay: đoạn nào bị bỏ qua, tổng dây nhỏ nhất là bao nhiêu?",
+       "hint": "Lấy W–X, X–Y; W–Y tạo vòng nên bỏ qua; lấy Y–Z. Tổng 1 + 2 + 4 = 7 m."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "Trong bài mẫu, nếu đoạn E–F dài 11 m thay vì 8 m (các đoạn khác giữ nguyên), Kruskal chọn những đoạn nào và tổng dây là bao nhiêu? Vì sao đoạn D–F (10 m) lúc này được lấy?",
+       "hint": "Thứ tự xét đổi: D–F (10 m) được xét trước E–F (11 m) và nối F vào nhóm chính. Tổng 2 + 3 + 4 + 5 + 10 = 24 m."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình Python đọc số điểm n và danh sách cạnh (độ dài, đầu 1, đầu 2), chạy Kruskal in các cạnh đã chọn và tổng độ dài; nếu chọn được ít hơn n − 1 cạnh thì in «Không nối được hết». Thử với bài mẫu và với trường hợp xóa cả ba cạnh tới F.",
+       "hint": "Dùng từ điển cha như chương trình mẫu; đếm số cạnh đã chọn và so với n − 1 trước khi kết luận."
+      }
+     ],
+     "model": "kruskalMst",
+     "status": "sau",
+     "slug": "cay-khung-nho-nhat"
     }
    ],
    "slug": "do-thi-duong-di"
@@ -7984,20 +11078,98 @@ window.ALG_DATA = {
        {
         "caption": "Bốn đường đi có thể: 8+1, 8+2, 6+9, 6+7. Chọn tầng 1 xong là khóa luôn hai lựa chọn của tầng 2.",
         "hi": [
-         0,
-         1
+         1,
+         2
         ],
         "items": [
          "Trái: 8 → rồi 1 hoặc 2",
          "Phải: 6 → rồi 9 hoặc 7"
         ],
         "label": "Hình A — Hai tầng ngã rẽ",
-        "type": "chips"
+        "type": "tree",
+        "nodes": [
+         {
+          "id": "r",
+          "label": "Xuất phát",
+          "x": 310,
+          "y": 40,
+          "w": 130
+         },
+         {
+          "id": "l",
+          "label": "Trái 8",
+          "x": 155,
+          "y": 135,
+          "w": 110
+         },
+         {
+          "id": "rgt",
+          "label": "Phải 6",
+          "x": 465,
+          "y": 135,
+          "w": 110
+         },
+         {
+          "id": "l1",
+          "label": "1",
+          "x": 80,
+          "y": 235,
+          "w": 70
+         },
+         {
+          "id": "l2",
+          "label": "2",
+          "x": 230,
+          "y": 235,
+          "w": 70
+         },
+         {
+          "id": "r1",
+          "label": "9",
+          "x": 390,
+          "y": 235,
+          "w": 70
+         },
+         {
+          "id": "r2",
+          "label": "7",
+          "x": 540,
+          "y": 235,
+          "w": 70
+         }
+        ],
+        "edges": [
+         [
+          "r",
+          "l"
+         ],
+         [
+          "r",
+          "rgt"
+         ],
+         [
+          "l",
+          "l1"
+         ],
+         [
+          "l",
+          "l2"
+         ],
+         [
+          "rgt",
+          "r1"
+         ],
+         [
+          "rgt",
+          "r2"
+         ]
+        ],
+        "viewBox": "0 0 620 290"
        },
        {
         "caption": "Tham lam so 8 với 6 và chốt 8 ngay, không nhìn xem phía sau mỗi nhánh còn gì.",
         "hi": [
-         0
+         1
         ],
         "items": [
          "8 sao (đã chốt)",
@@ -8005,7 +11177,91 @@ window.ALG_DATA = {
          "9 sao phía sau nhánh phải: không tới được nữa"
         ],
         "label": "Hình B — Tham lam chốt nhánh 8",
-        "type": "chips"
+        "type": "tree",
+        "nodes": [
+         {
+          "id": "r",
+          "label": "Xuất phát",
+          "x": 310,
+          "y": 40,
+          "w": 130
+         },
+         {
+          "id": "l",
+          "label": "Trái 8",
+          "x": 155,
+          "y": 135,
+          "w": 110
+         },
+         {
+          "id": "rgt",
+          "label": "Phải 6",
+          "x": 465,
+          "y": 135,
+          "w": 110
+         },
+         {
+          "id": "l1",
+          "label": "1",
+          "x": 80,
+          "y": 235,
+          "w": 70
+         },
+         {
+          "id": "l2",
+          "label": "2",
+          "x": 230,
+          "y": 235,
+          "w": 70
+         },
+         {
+          "id": "r1",
+          "label": "9",
+          "x": 390,
+          "y": 235,
+          "w": 70
+         },
+         {
+          "id": "r2",
+          "label": "7",
+          "x": 540,
+          "y": 235,
+          "w": 70
+         }
+        ],
+        "edges": [
+         [
+          "r",
+          "l"
+         ],
+         [
+          "r",
+          "rgt"
+         ],
+         [
+          "l",
+          "l1"
+         ],
+         [
+          "l",
+          "l2"
+         ],
+         [
+          "rgt",
+          "r1"
+         ],
+         [
+          "rgt",
+          "r2"
+         ]
+        ],
+        "activeEdges": [
+         [
+          "r",
+          "l"
+         ]
+        ],
+        "viewBox": "0 0 620 290"
        },
        {
         "caption": "Sau nhánh trái chỉ còn 1 hoặc 2: tham lam lấy 2, tổng 8 + 2 = 10 sao. Chỉ tốn 2 lần so sánh.",
@@ -8018,7 +11274,12 @@ window.ALG_DATA = {
          10
         ],
         "label": "Hình C — Tham lam ở tầng hai",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "8",
+         "2",
+         "tổng"
+        ]
        },
        {
         "caption": "Liệt kê hết 4 đường cho thấy đường phải thắng: hi sinh 2 sao ở bước đầu để nhận thêm 7 sao ở bước sau.",
@@ -8031,7 +11292,12 @@ window.ALG_DATA = {
          15
         ],
         "label": "Hình Z — Tối ưu thật: 6 + 9 = 15",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "6",
+         "9",
+         "tổng"
+        ]
        }
       ],
       "input": "tang1 = [8, 6]; tang2 = [[1, 2], [9, 7]] (tang2[0] là hai lựa chọn sau nhánh trái, tang2[1] sau nhánh phải)",
@@ -8151,7 +11417,7 @@ window.ALG_DATA = {
        {
         "caption": "Mỗi mệnh giá dùng bao nhiêu xu cũng được. Mục tiêu: tổng đúng 6 với số xu ít nhất.",
         "hi": [
-         3
+         2
         ],
         "items": [
          "Xu 1",
@@ -8160,7 +11426,13 @@ window.ALG_DATA = {
          "Cần đổi: 6 đồng"
         ],
         "label": "Hình A — Xu và số tiền cần đổi",
-        "type": "chips"
+        "type": "coins",
+        "coins": [
+         1,
+         3,
+         4
+        ],
+        "note": "Cần đổi 6 đồng"
        },
        {
         "caption": "Xu lớn nhất vừa 6 là 4. Lấy xong còn 2 đồng, mà không có xu 2.",
@@ -8172,12 +11444,18 @@ window.ALG_DATA = {
          "Còn lại: 2"
         ],
         "label": "Hình B — Tham lam lấy xu 4",
-        "type": "chips"
+        "type": "coins",
+        "coins": [
+         4
+        ],
+        "note": "Đã lấy xu 4 · còn lại 2"
        },
        {
         "caption": "Phần còn lại 2 buộc phải trả bằng 1 + 1. Tham lam xong với 3 xu và không quay lui sửa được.",
         "hi": [
-         3
+         0,
+         1,
+         2
         ],
         "items": [
          "4",
@@ -8186,13 +11464,19 @@ window.ALG_DATA = {
          "Tổng 3 xu"
         ],
         "label": "Hình C — Tham lam vá bằng xu 1",
-        "type": "chips"
+        "type": "coins",
+        "coins": [
+         4,
+         1,
+         1
+        ],
+        "note": "Tham lam: 3 xu"
        },
        {
         "caption": "Quy hoạch động xét mọi xu cuối cùng có thể và kết luận 2 xu là ít nhất, đạt được bằng 3 + 3.",
         "hi": [
-         2,
-         3
+         0,
+         1
         ],
         "items": [
          "3",
@@ -8201,7 +11485,12 @@ window.ALG_DATA = {
          "dp[6] = 2"
         ],
         "label": "Hình Z — Tối ưu: 3 + 3",
-        "type": "chips"
+        "type": "coins",
+        "coins": [
+         3,
+         3
+        ],
+        "note": "Tối ưu: 2 xu · dp[6] = 2"
        }
       ],
       "input": "xu = [1, 3, 4], so_tien = 6",
@@ -8338,7 +11627,34 @@ window.ALG_DATA = {
          "Máy tính bảng 6kg·13đ"
         ],
         "label": "Hình A — Bốn món đồ, ba lô 10 kg",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Món",
+         "Khối lượng",
+         "Điểm"
+        ],
+        "rows": [
+         [
+          "Đèn pin",
+          "3 kg",
+          7
+         ],
+         [
+          "Sách",
+          "4 kg",
+          9
+         ],
+         [
+          "Bình nước",
+          "5 kg",
+          10
+         ],
+         [
+          "Máy tính bảng",
+          "6 kg",
+          13
+         ]
+        ]
        },
        {
         "caption": "Tham lam xét món theo thứ tự tỉ lệ giảm dần: đèn pin trước, rồi sách, máy tính bảng, bình nước.",
@@ -8353,7 +11669,29 @@ window.ALG_DATA = {
          "Bình nước 2,00"
         ],
         "label": "Hình B — Xếp theo tỉ lệ điểm/kg",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Thứ tự tỉ lệ",
+         "Điểm/kg"
+        ],
+        "rows": [
+         [
+          "Đèn pin",
+          "2,33"
+         ],
+         [
+          "Sách",
+          "2,25"
+         ],
+         [
+          "Máy tính bảng",
+          "2,17"
+         ],
+         [
+          "Bình nước",
+          "2,00"
+         ]
+        ]
        },
        {
         "caption": "Đã dùng 7 kg được 16 điểm, còn thừa 3 kg: máy tính bảng 6 kg và bình nước 5 kg đều không vừa nữa. Phần thừa bị bỏ phí.",
@@ -8365,12 +11703,16 @@ window.ALG_DATA = {
          3
         ],
         "label": "Hình C — Tham lam lấy đèn pin + sách",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "điểm",
+         "kg còn thừa"
+        ]
        },
        {
         "caption": "Lấp đầy đúng 10 kg, đạt 22 điểm — hơn tham lam 6 điểm. Liệt kê 16 tập con xác nhận không cách nào hơn.",
         "hi": [
-         2
+         0
         ],
         "items": [
          "Sách 4kg · 9đ",
@@ -8378,7 +11720,17 @@ window.ALG_DATA = {
          "Tổng 10kg · 22 điểm"
         ],
         "label": "Hình Z — Tối ưu: sách + máy tính bảng",
-        "type": "chips"
+        "type": "bins",
+        "bins": [
+         {
+          "label": "Ba lô 10 kg",
+          "items": [
+           "Sách 4 kg · 9đ",
+           "Máy tính bảng 6 kg · 13đ"
+          ],
+          "total": "10 kg · 22 điểm"
+         }
+        ]
        }
       ],
       "input": "suc_chua = 10; do_vat = [(Đèn pin, 3, 7), (Sách, 4, 9), (Bình nước, 5, 10), (Máy tính bảng, 6, 13)] (tên, kg, điểm)",
@@ -8509,9 +11861,7 @@ window.ALG_DATA = {
       "frames": [
        {
         "caption": "Buổi A dài 4 giờ chồng lên cả B, C, D. Chọn A là mất ba buổi ngắn.",
-        "hi": [
-         0
-        ],
+        "hi": [],
         "items": [
          "A 8–12",
          "B 9–10",
@@ -8522,12 +11872,58 @@ window.ALG_DATA = {
          "G 14–16"
         ],
         "label": "Hình A — Bảy buổi đăng kí",
-        "type": "chips"
+        "type": "timeline",
+        "min": 8,
+        "max": 16,
+        "events": [
+         {
+          "label": "A Triển lãm",
+          "start": 8,
+          "end": 12,
+          "selected": false
+         },
+         {
+          "label": "B Đọc sách",
+          "start": 9,
+          "end": 10,
+          "selected": false
+         },
+         {
+          "label": "C Kể chuyện",
+          "start": 10,
+          "end": 11,
+          "selected": false
+         },
+         {
+          "label": "D Cờ vua",
+          "start": 11,
+          "end": 12,
+          "selected": false
+         },
+         {
+          "label": "E Robot",
+          "start": 12,
+          "end": 14,
+          "selected": false
+         },
+         {
+          "label": "F Âm nhạc",
+          "start": 13,
+          "end": 15,
+          "selected": false
+         },
+         {
+          "label": "G Khoa học",
+          "start": 14,
+          "end": 16,
+          "selected": false
+         }
+        ]
        },
        {
         "caption": "Thứ tự xét: B, C, D, A, E, F, G. Buổi kết thúc sớm nhất được xét và chọn trước.",
         "hi": [
-         0
+         1
         ],
         "items": [
          "B kết thúc 10",
@@ -8539,14 +11935,60 @@ window.ALG_DATA = {
          "G kết thúc 16"
         ],
         "label": "Hình B — Sắp xếp theo giờ kết thúc",
-        "type": "chips"
+        "type": "timeline",
+        "min": 8,
+        "max": 16,
+        "events": [
+         {
+          "label": "A Triển lãm",
+          "start": 8,
+          "end": 12,
+          "selected": false
+         },
+         {
+          "label": "B Đọc sách",
+          "start": 9,
+          "end": 10,
+          "selected": true
+         },
+         {
+          "label": "C Kể chuyện",
+          "start": 10,
+          "end": 11,
+          "selected": false
+         },
+         {
+          "label": "D Cờ vua",
+          "start": 11,
+          "end": 12,
+          "selected": false
+         },
+         {
+          "label": "E Robot",
+          "start": 12,
+          "end": 14,
+          "selected": false
+         },
+         {
+          "label": "F Âm nhạc",
+          "start": 13,
+          "end": 15,
+          "selected": false
+         },
+         {
+          "label": "G Khoa học",
+          "start": 14,
+          "end": 16,
+          "selected": false
+         }
+        ]
        },
        {
         "caption": "B xong 10 giờ, C bắt đầu đúng 10 giờ nên chọn được; tương tự D. A bắt đầu 8 giờ, sớm hơn giờ phòng trống 12 giờ nên bị loại.",
         "hi": [
-         0,
          1,
-         2
+         2,
+         3
         ],
         "items": [
          "B 9–10 ✓",
@@ -8555,16 +11997,62 @@ window.ALG_DATA = {
          "A 8–12 ✗ trùng"
         ],
         "label": "Hình C — Chọn B, C, D nối tiếp",
-        "type": "chips"
+        "type": "timeline",
+        "min": 8,
+        "max": 16,
+        "events": [
+         {
+          "label": "A Triển lãm",
+          "start": 8,
+          "end": 12,
+          "selected": false
+         },
+         {
+          "label": "B Đọc sách",
+          "start": 9,
+          "end": 10,
+          "selected": true
+         },
+         {
+          "label": "C Kể chuyện",
+          "start": 10,
+          "end": 11,
+          "selected": true
+         },
+         {
+          "label": "D Cờ vua",
+          "start": 11,
+          "end": 12,
+          "selected": true
+         },
+         {
+          "label": "E Robot",
+          "start": 12,
+          "end": 14,
+          "selected": false
+         },
+         {
+          "label": "F Âm nhạc",
+          "start": 13,
+          "end": 15,
+          "selected": false
+         },
+         {
+          "label": "G Khoa học",
+          "start": 14,
+          "end": 16,
+          "selected": false
+         }
+        ]
        },
        {
         "caption": "Tiếp tục: E 12–14 chọn được, F 13–15 trùng E nên bỏ, G 14–16 chọn được. Tổng 5 buổi, bằng tối ưu liệt kê toàn bộ.",
         "hi": [
-         0,
          1,
          2,
          3,
-         4
+         4,
+         6
         ],
         "items": [
          "B 9–10",
@@ -8574,7 +12062,53 @@ window.ALG_DATA = {
          "G 14–16"
         ],
         "label": "Hình Z — Lịch tối ưu 5 buổi",
-        "type": "chips"
+        "type": "timeline",
+        "min": 8,
+        "max": 16,
+        "events": [
+         {
+          "label": "A Triển lãm",
+          "start": 8,
+          "end": 12,
+          "selected": false
+         },
+         {
+          "label": "B Đọc sách",
+          "start": 9,
+          "end": 10,
+          "selected": true
+         },
+         {
+          "label": "C Kể chuyện",
+          "start": 10,
+          "end": 11,
+          "selected": true
+         },
+         {
+          "label": "D Cờ vua",
+          "start": 11,
+          "end": 12,
+          "selected": true
+         },
+         {
+          "label": "E Robot",
+          "start": 12,
+          "end": 14,
+          "selected": true
+         },
+         {
+          "label": "F Âm nhạc",
+          "start": 13,
+          "end": 15,
+          "selected": false
+         },
+         {
+          "label": "G Khoa học",
+          "start": 14,
+          "end": 16,
+          "selected": true
+         }
+        ]
        }
       ],
       "input": "buoi = [(A, 8, 12), (B, 9, 10), (C, 10, 11), (D, 11, 12), (E, 12, 14), (F, 13, 15), (G, 14, 16)] (mã, giờ bắt đầu, giờ kết thúc)",
@@ -8725,7 +12259,17 @@ window.ALG_DATA = {
          5
         ],
         "label": "Hình A — Chi phí từng bậc",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8
+        ]
        },
        {
         "caption": "dp[2] = 3 + min(dp[1], dp[0]) = 3 + 0 = 3: nhảy thẳng rẻ hơn ghé bậc 1. dp[4] = 3 + min(dp[3], dp[2]) = 3 + 3 = 6.",
@@ -8741,7 +12285,33 @@ window.ALG_DATA = {
          "dp[4]=6"
         ],
         "label": "Hình B — Điền bảng dp tới bậc 4",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Bậc i",
+         "dp[i]"
+        ],
+        "rows": [
+         [
+          0,
+          0
+         ],
+         [
+          1,
+          2
+         ],
+         [
+          2,
+          3
+         ],
+         [
+          3,
+          6
+         ],
+         [
+          4,
+          6
+         ]
+        ]
        },
        {
         "caption": "dp[8] = 5 + min(dp[7], dp[6]) = 5 + min(16, 10) = 15. Mỗi ô chỉ cần hai ô ngay trước đã tính xong.",
@@ -8755,12 +12325,34 @@ window.ALG_DATA = {
          "dp[8]=15"
         ],
         "label": "Hình C — Điền nốt tới bậc 8",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Bậc i",
+         "dp[i]"
+        ],
+        "rows": [
+         [
+          5,
+          11
+         ],
+         [
+          6,
+          10
+         ],
+         [
+          7,
+          16
+         ],
+         [
+          8,
+          15
+         ]
+        ]
        },
        {
         "caption": "Đi ngược từ bậc 8 theo lựa chọn đã ghi: 8 ← 6 ← 4 ← 2 ← 0. Tham lam tốn 17, DP tiết kiệm 2 năng lượng.",
         "hi": [
-         5
+         4
         ],
         "items": [
          "0",
@@ -8771,7 +12363,80 @@ window.ALG_DATA = {
          "Chi phí 3+3+4+5 = 15"
         ],
         "label": "Hình Z — Truy vết đường tối ưu",
-        "type": "chips"
+        "type": "flow",
+        "nodes": [
+         {
+          "id": "0",
+          "label": "Bậc 0",
+          "x": 90,
+          "y": 80
+         },
+         {
+          "id": "2",
+          "label": "Bậc 2",
+          "x": 200,
+          "y": 80
+         },
+         {
+          "id": "4",
+          "label": "Bậc 4",
+          "x": 310,
+          "y": 80
+         },
+         {
+          "id": "6",
+          "label": "Bậc 6",
+          "x": 420,
+          "y": 80
+         },
+         {
+          "id": "8",
+          "label": "Bậc 8",
+          "x": 530,
+          "y": 80
+         }
+        ],
+        "edges": [
+         [
+          "0",
+          "2",
+          "+3"
+         ],
+         [
+          "2",
+          "4",
+          "+3"
+         ],
+         [
+          "4",
+          "6",
+          "+4"
+         ],
+         [
+          "6",
+          "8",
+          "+5"
+         ]
+        ],
+        "activeEdges": [
+         [
+          "0",
+          "2"
+         ],
+         [
+          "2",
+          "4"
+         ],
+         [
+          "4",
+          "6"
+         ],
+         [
+          "6",
+          "8"
+         ]
+        ],
+        "viewBox": "0 0 620 170"
        }
       ],
       "input": "c = [2, 3, 4, 3, 5, 4, 6, 5] (chi phí đặt chân lên bậc 1..8); mỗi bước leo 1 hoặc 2 bậc",
@@ -8924,7 +12589,17 @@ window.ALG_DATA = {
          "Hỏi 10 lần"
         ],
         "label": "Hình A — Một câu hỏi, hỏi 10 lần",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Câu hỏi",
+         "Số lần hỏi"
+        ],
+        "rows": [
+         [
+          "1 + 2 + ... + 99 = ?",
+          10
+         ]
+        ]
        },
        {
         "caption": "Mỗi lần 98 phép cộng (cộng 2..99 vào 1), 10 lần là 980 bước, nhưng không tốn ô nhớ nào để lưu bảng.",
@@ -8936,7 +12611,11 @@ window.ALG_DATA = {
          980
         ],
         "label": "Hình B — Không bảng: tính lại mỗi lần",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "1 lần",
+         "10 lần"
+        ]
        },
        {
         "caption": "S[k] = S[k−1] + k tính một lần cho mọi k. Sau đó mỗi câu hỏi chỉ là một lần tra ô S[99] = 4950.",
@@ -8950,7 +12629,29 @@ window.ALG_DATA = {
          "Bộ nhớ: 101 ô"
         ],
         "label": "Hình C — Bảng đầy đủ S[0..100]",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Bảng đầy đủ",
+         "Chi phí/bộ nhớ"
+        ],
+        "rows": [
+         [
+          "Dựng bảng",
+          "99 phép cộng"
+         ],
+         [
+          "Mỗi lần tra",
+          "1 bước"
+         ],
+         [
+          "Tổng 10 lần",
+          "109 bước"
+         ],
+         [
+          "Bộ nhớ",
+          "101 ô"
+         ]
+        ]
        },
        {
         "caption": "Chỉ 11 ô nhớ thay vì 101, đổi lại mỗi lần hỏi tốn tối đa 10 bước. Chậm hơn bảng đầy đủ, nhanh hơn hẳn tính lại, nhẹ bộ nhớ nhất trong hai cách lưu sẵn.",
@@ -8965,7 +12666,29 @@ window.ALG_DATA = {
          "Tổng 10 lần: 199 bước"
         ],
         "label": "Hình Z — Bảng mốc mỗi 10: cân bằng",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Bảng mốc",
+         "Chi phí/bộ nhớ"
+        ],
+        "rows": [
+         [
+          "Lưu mốc",
+          "S[0], S[10], ..., S[100]"
+         ],
+         [
+          "Tra S[90]",
+          "4095"
+         ],
+         [
+          "Cộng bù 91..99",
+          "9 phép cộng"
+         ],
+         [
+          "Tổng 10 lần",
+          "199 bước"
+         ]
+        ]
        }
       ],
       "input": "n_max = 100 (bảng dựng tới 100), cau_hoi = 1 + 2 + ... + 99, so_lan_hoi = 10",
@@ -9031,6 +12754,287 @@ window.ALG_DATA = {
      "model": "timeMemoryTradeoff",
      "status": "sau",
      "slug": "danh-doi-thoi-gian-bo-nho"
+    },
+    {
+     "code": "6.7",
+     "title": "Chặt nhị phân tìm đáp án — sức chứa nhỏ nhất",
+     "grades": [
+      5
+     ],
+     "goal": "Nhận ra bài toán tối ưu có tính đơn điệu: nếu một sức chứa làm được thì mọi sức chứa lớn hơn cũng làm được. Khi đó chặt nhị phân trên miền đáp án, mỗi lần thử một sức chứa bằng cách xếp tham lam, để tìm sức chứa nhỏ nhất còn làm được.",
+     "scenario": "Thư viện chuyển 7 chồng sách sang phòng mới bằng đúng 3 thùng giống nhau. Sách đã xếp theo thứ tự và phải giữ nguyên thứ tự khi cho vào thùng: thùng nào cũng chứa một đoạn liên tiếp. Thùng càng to càng nặng và khó bê, nên cần tìm sức chứa nhỏ nhất mà vẫn xếp hết sách vào 3 thùng. Thử từng sức chứa từ nhỏ tới lớn thì lâu; chặt nhị phân thử ở giữa và loại bỏ nửa miền đáp án mỗi lần.",
+     "predict": {
+      "q": "Thử sức chứa 14 kg thì cần tới 4 thùng, nhiều hơn 3 thùng cho phép. Sức chứa 13 kg (nhỏ hơn) có thể xếp vừa 3 thùng không?",
+      "options": [
+       "Có thể, cứ thử mới biết",
+       "Chắc chắn không: thùng nhỏ hơn không chứa được nhiều hơn",
+       "Chắc chắn xếp vừa đúng 3 thùng"
+      ],
+      "answer": 1,
+      "explain": "Tính đơn điệu: sức chứa càng nhỏ, số thùng cần càng nhiều hoặc bằng. 14 kg đã cần 4 thùng thì 13 kg cần ít nhất 4 thùng, không thể vừa 3 thùng. Nhờ vậy mỗi lần thử loại bỏ được cả một nửa miền đáp án."
+     },
+     "misconception": {
+      "wrong": "Chặt nhị phân chỉ dùng để tìm một số trong dãy đã sắp xếp.",
+      "right": "Chặt nhị phân dùng được cho mọi bài toán có tính đơn điệu dạng «sai, sai, …, sai, đúng, đúng, …, đúng». Ở đây ta không tìm trong dãy sách mà tìm trên miền sức chứa: sức chứa từ 8 tới 14 kg đều «sai» (cần hơn 3 thùng), từ 15 kg trở lên đều «đúng». Việc cần làm là viết phép thử «sức chứa X có xếp vừa 3 thùng không?» rồi chặt nhị phân tìm điểm chuyển sai → đúng."
+     },
+     "links": [
+      "3.2",
+      "6.1",
+      "6.5"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A rất hay gặp dạng «tìm giá trị nhỏ nhất còn thỏa mãn»: chia nhóm liên tiếp, chở hàng trong K chuyến, cắt dây thành K đoạn — lời giải chuẩn là chặt nhị phân đáp án cộng phép thử tham lam."
+      },
+      {
+       "bang": "M1",
+       "why": "Ước lượng chặn dưới bằng trung bình (tổng 38 kg chia 3 thùng) và lập luận đơn điệu rèn tư duy chứng minh đáp án tối ưu."
+      },
+      {
+       "bang": "D1",
+       "why": "Trò chơi Scratch xếp sách vào thùng: người chơi đoán sức chứa, chương trình xếp thử và báo cần mấy thùng, gợi ý đoán cao hơn hay thấp hơn như trò đoán số."
+      }
+     ],
+     "sample": {
+      "problem": "Bảy chồng sách nặng lần lượt 4, 5, 6, 7, 3, 8, 5 kg phải xếp theo đúng thứ tự vào tối đa 3 thùng giống nhau, mỗi thùng chứa một đoạn liên tiếp và tổng khối lượng trong thùng không vượt quá sức chứa. Tìm sức chứa nhỏ nhất (kg, số nguyên) xếp được hết sách vào 3 thùng. Phép thử một sức chứa: xếp tham lam, cho sách vào thùng hiện tại tới khi chồng tiếp theo làm vượt sức chứa thì mở thùng mới.",
+      "input": "Khối lượng: 4 5 6 7 3 8 5 (kg); số thùng tối đa: 3",
+      "output": "Sức chứa nhỏ nhất: 15 kg\nCách xếp: [4, 5, 6] = 15 kg · [7, 3] = 10 kg · [8, 5] = 13 kg\nSố lần thử sức chứa: 5",
+      "frames": [
+       {
+        "label": "Hình A — Bảy chồng sách, tổng 38 kg, ba thùng",
+        "type": "bars",
+        "items": [
+         4,
+         5,
+         6,
+         7,
+         3,
+         8,
+         5
+        ],
+        "hi": [
+         5
+        ],
+        "caption": "Tổng khối lượng 4 + 5 + 6 + 7 + 3 + 8 + 5 = 38 kg. Sức chứa ít nhất phải bằng chồng nặng nhất (8 kg) và ít nhất bằng trung bình 38 : 3 ≈ 12,7 kg, tức từ 13 kg trở lên mới có hy vọng. Miền tìm kiếm ban đầu: từ 8 tới 38 kg.",
+        "labels": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ]
+       },
+       {
+        "label": "Hình B — Thử giữa miền: 23 kg xếp vừa 2 thùng",
+        "type": "bins",
+        "items": [
+         "Thử 23 kg",
+         "[4, 5, 6, 7] = 22 kg",
+         "[3, 8, 5] = 16 kg",
+         "2 thùng ≤ 3: đạt"
+        ],
+        "hi": [
+         0,
+         1
+        ],
+        "caption": "Giữa của [8, 38] là 23. Xếp tham lam chỉ cần 2 thùng nên 23 kg đạt; đáp án nằm ở nửa dưới: miền còn [8, 23].",
+        "bins": [
+         {
+          "label": "Thùng 1 · sức chứa thử 23",
+          "items": [
+           4,
+           5,
+           6,
+           7
+          ],
+          "total": "22 kg"
+         },
+         {
+          "label": "Thùng 2",
+          "items": [
+           3,
+           8,
+           5
+          ],
+          "total": "16 kg"
+         }
+        ],
+        "note": "2 thùng ≤ 3: đạt, thử sức chứa nhỏ hơn"
+       },
+       {
+        "label": "Hình C — Thử 15 kg đạt, thử 11 và 13 kg đều thiếu thùng",
+        "type": "table",
+        "items": [
+         "15 kg: 3 thùng — đạt",
+         "11 kg: 5 thùng — không đạt",
+         "13 kg: 4 thùng — không đạt",
+         "14 kg: 4 thùng — không đạt"
+        ],
+        "hi": [
+         0
+        ],
+        "caption": "Giữa của [8, 23] là 15: xếp vừa đúng 3 thùng ([4, 5, 6], [7, 3], [8, 5]) nên miền còn [8, 15]. Thử 11 kg cần 5 thùng, thử 13 kg cần 4 thùng, thử 14 kg cần 4 thùng: cả ba đều không đạt, miền thu hẹp dần tới [15, 15].",
+        "head": [
+         "Sức chứa thử",
+         "Số thùng cần",
+         "Kết luận"
+        ],
+        "rows": [
+         [
+          "15 kg",
+          3,
+          "đạt"
+         ],
+         [
+          "11 kg",
+          5,
+          "không đạt"
+         ],
+         [
+          "13 kg",
+          4,
+          "không đạt"
+         ],
+         [
+          "14 kg",
+          4,
+          "không đạt"
+         ]
+        ]
+       },
+       {
+        "label": "Hình Z — Sức chứa nhỏ nhất: 15 kg",
+        "type": "bins",
+        "items": [
+         "[4, 5, 6] = 15 kg",
+         "[7, 3] = 10 kg",
+         "[8, 5] = 13 kg",
+         "14 kg cần 4 thùng: không được"
+        ],
+        "hi": [
+         0,
+         1,
+         2
+        ],
+        "caption": "15 kg xếp vừa 3 thùng và 14 kg đã cần 4 thùng, nên 15 kg là sức chứa nhỏ nhất. Chỉ 5 lần thử thay vì thử lần lượt mọi sức chứa từ 8 tới 15.",
+        "bins": [
+         {
+          "label": "Thùng 1",
+          "items": [
+           4,
+           5,
+           6
+          ],
+          "total": "15 kg"
+         },
+         {
+          "label": "Thùng 2",
+          "items": [
+           7,
+           3
+          ],
+          "total": "10 kg"
+         },
+         {
+          "label": "Thùng 3",
+          "items": [
+           8,
+           5
+          ],
+          "total": "13 kg"
+         }
+        ],
+        "note": "14 kg cần 4 thùng nên 15 kg là nhỏ nhất"
+       }
+      ],
+      "formula": "Tính đơn điệu: sức chứa X xếp vừa 3 thùng thì mọi sức chứa lớn hơn X cũng xếp vừa. Chặt nhị phân trên [8, 38]: thử 23 (đạt), 15 (đạt), 11 (không), 13 (không), 14 (không) — 5 lần thử, đáp án 15 kg. Chặn dưới: max(8, ⌈38 : 3⌉) = max(8, 13) = 13 kg.",
+      "proof": "Phép thử tham lam dùng số thùng ít nhất cho một sức chứa cố định: thùng đầu tiên chứa đoạn dài nhất có thể, nên bất kỳ cách xếp nào khác cũng phải cắt thùng đầu tiên ở vị trí không muộn hơn, phần sách còn lại không ít hơn; lặp lại lập luận cho các thùng sau. Vì vậy nếu xếp tham lam cần hơn 3 thùng thì không cách xếp nào vừa 3 thùng. Tính đơn điệu bảo đảm miền sức chứa có dạng sai…sai đúng…đúng, chặt nhị phân tìm đúng điểm chuyển: 14 kg cần 4 thùng (không đạt) và 15 kg cần 3 thùng (đạt) nên 15 kg là nhỏ nhất.",
+      "table": {
+       "head": [
+        "Lần thử",
+        "Miền đang xét",
+        "Sức chứa thử",
+        "Số thùng cần",
+        "Kết luận"
+       ],
+       "rows": [
+        [
+         "1",
+         "[8, 38]",
+         "23 kg",
+         "2",
+         "Đạt → miền [8, 23]"
+        ],
+        [
+         "2",
+         "[8, 23]",
+         "15 kg",
+         "3",
+         "Đạt → miền [8, 15]"
+        ],
+        [
+         "3",
+         "[8, 15]",
+         "11 kg",
+         "5",
+         "Không đạt → miền [12, 15]"
+        ],
+        [
+         "4",
+         "[12, 15]",
+         "13 kg",
+         "4",
+         "Không đạt → miền [14, 15]"
+        ],
+        [
+         "5",
+         "[14, 15]",
+         "14 kg",
+         "4",
+         "Không đạt → miền [15, 15]"
+        ],
+        [
+         "Kết quả",
+         "—",
+         "15 kg",
+         "3",
+         "Sức chứa nhỏ nhất"
+        ]
+       ]
+      },
+      "pseudo": "lo ← chồng nặng nhất (8);  hi ← tổng khối lượng (38)\nLẶP KHI lo < hi:\n    mid ← (lo + hi) // 2\n    thung ← 1;  dang_chua ← 0\n    VỚI MỖI chồng sách w:\n        NẾU dang_chua + w > mid THÌ thung ← thung + 1;  dang_chua ← w\n        CÒN LẠI dang_chua ← dang_chua + w\n    NẾU thung ≤ 3 THÌ hi ← mid      (mid đạt, tìm nhỏ hơn)\n    CÒN LẠI lo ← mid + 1             (mid không đạt, phải lớn hơn)\nĐáp án là lo",
+      "scratch": "Tạo danh sách [sach] gồm 4, 5, 6, 7, 3, 8, 5 và các biến [lo] = 8, [hi] = 38. Lặp lại cho tới khi [lo] = [hi]: đặt [mid] thành phần nguyên của ((lo) + (hi)) / 2; đặt [thung] = 1, [dang_chua] = 0; lặp qua từng mục của [sach]: nếu [dang_chua] + mục > [mid] thì tăng [thung] thêm 1 và đặt [dang_chua] thành mục, ngược lại cộng mục vào [dang_chua]. Sau vòng lặp, nếu [thung] ≤ 3 thì đặt [hi] thành [mid], ngược lại đặt [lo] thành [mid] + 1. Cuối cùng nói (kết hợp [Sức chứa nhỏ nhất: ] (lo)).",
+      "python": "sach = [4, 5, 6, 7, 3, 8, 5]\nso_thung_toi_da = 3\nlo = max(sach)\nhi = sum(sach)\nso_lan_thu = 0\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    so_lan_thu += 1\n    thung = 1\n    dang_chua = 0\n    for w in sach:\n        if dang_chua + w > mid:\n            thung += 1\n            dang_chua = w\n        else:\n            dang_chua += w\n    if thung <= so_thung_toi_da:\n        hi = mid\n    else:\n        lo = mid + 1\n# Xep lai voi suc chua dap an de in cach xep\ncac_thung = []\nthung_hien_tai = []\ndang_chua = 0\nfor w in sach:\n    if dang_chua + w > lo:\n        cac_thung.append(thung_hien_tai)\n        thung_hien_tai = [w]\n        dang_chua = w\n    else:\n        thung_hien_tai.append(w)\n        dang_chua += w\ncac_thung.append(thung_hien_tai)\nprint(f\"Sức chứa nhỏ nhất: {lo} kg\")\nprint(\"Cách xếp:\", \" · \".join(f\"{t} = {sum(t)} kg\" for t in cac_thung))\nprint(f\"Số lần thử sức chứa: {so_lan_thu}\")",
+      "variant": "Nếu chỉ có 2 thùng, đáp án tăng lên 22 kg: [4, 5, 6, 7] = 22 kg và [3, 8, 5] = 16 kg, còn 21 kg cần 3 thùng. Nếu có 4 thùng, đáp án giảm xuống 13 kg: [4, 5], [6, 7], [3, 8], [5], còn 12 kg cần tới 5 thùng. Số thùng càng nhiều, sức chứa nhỏ nhất càng giảm — một tính đơn điệu nữa theo chiều ngược lại."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Với sức chứa 15 kg, xếp tham lam 7 chồng sách 4, 5, 6, 7, 3, 8, 5 kg vào các thùng. Mỗi thùng chứa những chồng nào, nặng bao nhiêu?",
+       "hint": "Cho vào thùng hiện tại tới khi chồng tiếp theo làm vượt 15: [4, 5, 6], [7, 3], [8, 5]."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Vẫn 7 chồng sách đó nhưng có 4 thùng. Tìm sức chứa nhỏ nhất bằng cách thử giảm dần từ 15 kg và chứng minh sức chứa nhỏ hơn đáp án một đơn vị thì không xếp vừa.",
+       "hint": "13 kg xếp vừa 4 thùng ([4, 5], [6, 7], [3, 8], [5]); 12 kg cần tới 5 thùng nên đáp án là 13 kg."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "Một xe chở 6 kiện hàng nặng 9, 4, 7, 5, 6, 3 kg theo thứ tự, được chạy tối đa 2 chuyến. Chặt nhị phân tìm sức chứa nhỏ nhất của xe, ghi lại miền xét và kết quả mỗi lần thử.",
+       "hint": "Tổng 34 kg, chặn dưới max(9, 17) = 17. Thử 17: [9, 4] rồi [7, 5] rồi [6, 3] cần 3 chuyến; đáp án 20 kg với [9, 4, 7] và [5, 6, 3]."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình Python nhận danh sách khối lượng và số thùng tối đa, in sức chứa nhỏ nhất cùng cách xếp. Giải thích vì sao chương trình vẫn đúng khi danh sách có 1 000 chồng sách, và đếm số lần thử tối đa theo tổng khối lượng.",
+       "hint": "Mỗi lần thử loại bỏ một nửa miền [max, tổng] nên số lần thử khoảng log2(tổng) lần, mỗi lần thử quét danh sách một lượt."
+      }
+     ],
+     "model": "binaryAnswer",
+     "status": "sau",
+     "slug": "chat-nhi-phan-tim-dap-an"
     }
    ],
    "slug": "toi-uu-tham-lam"
@@ -9090,42 +13094,61 @@ window.ALG_DATA = {
       "frames": [
        {
         "label": "Hình A — Năm ô nhớ liên tiếp",
-        "type": "chips",
+        "type": "array",
         "items": [
-         "0: 14",
-         "1: 27",
-         "2: 8",
-         "3: 35",
-         "4: 19"
+         "14",
+         "27",
+         "8",
+         "35",
+         "19"
         ],
         "hi": [
          3
         ],
-        "caption": "Mỗi phần tử nằm trong một ô có số vị trí (chỉ số) đếm từ 0. Ô số 3 chứa 35."
+        "caption": "Mỗi phần tử nằm trong một ô có số vị trí (chỉ số) đếm từ 0. Ô số 3 chứa 35.",
+        "labels": [
+         "0",
+         "1",
+         "2",
+         "3",
+         "4"
+        ]
        },
        {
         "label": "Hình B — Lấy a[3] tức thì",
-        "type": "chips",
+        "type": "array",
         "items": [
-         "địa chỉ ô 3 = đầu + 3 × cỡ ô",
-         "a[3] = 35",
-         "dịch chuyển: 0"
+         "14",
+         "27",
+         "8",
+         "35",
+         "19"
         ],
         "hi": [
-         1
+         3
         ],
-        "caption": "Máy tính địa chỉ ô số 3 bằng một phép nhân rồi tới thẳng, không xét các ô trước. Chi phí O(1) dù danh sách dài bao nhiêu."
+        "caption": "Máy tính địa chỉ ô số 3 bằng một phép nhân rồi tới thẳng, không xét các ô trước. Chi phí O(1) dù danh sách dài bao nhiêu.",
+        "labels": [
+         "0",
+         "1",
+         "2",
+         "3",
+         "4"
+        ],
+        "pointers": {
+         "a[3]": 3
+        }
        },
        {
         "label": "Hình C — Chèn 99 vào vị trí 2",
-        "type": "chips",
+        "type": "array",
         "items": [
-         "0: 14",
-         "1: 27",
-         "2: 99",
-         "3: 8",
-         "4: 35",
-         "5: 19"
+         "14",
+         "27",
+         "99",
+         "8",
+         "35",
+         "19"
         ],
         "hi": [
          2,
@@ -9133,11 +13156,19 @@ window.ALG_DATA = {
          4,
          5
         ],
-        "caption": "Ba phần tử 8, 35, 19 phải xích sang phải một ô (5 − 2 = 3 lần dịch) để nhường ô số 2 cho 99."
+        "caption": "Ba phần tử 8, 35, 19 phải xích sang phải một ô (5 − 2 = 3 lần dịch) để nhường ô số 2 cho 99.",
+        "labels": [
+         "0",
+         "1",
+         "2",
+         "3",
+         "4",
+         "5"
+        ]
        },
        {
         "label": "Hình Z — Thêm 42 vào cuối",
-        "type": "chips",
+        "type": "array",
         "items": [
          "14",
          "27",
@@ -9150,7 +13181,16 @@ window.ALG_DATA = {
         "hi": [
          6
         ],
-        "caption": "Thêm vào cuối không phải dịch phần tử nào: danh sách dài 7 phần tử. Đây là lí do append rất rẻ, còn chèn đầu danh sách thì đắt."
+        "caption": "Thêm vào cuối không phải dịch phần tử nào: danh sách dài 7 phần tử. Đây là lí do append rất rẻ, còn chèn đầu danh sách thì đắt.",
+        "labels": [
+         "0",
+         "1",
+         "2",
+         "3",
+         "4",
+         "5",
+         "6"
+        ]
        }
       ],
       "formula": "Địa chỉ của a[i] = địa chỉ đầu + i × cỡ một ô, nên lấy theo vị trí tốn O(1). Chèn vào vị trí p của danh sách n phần tử phải dịch n − p phần tử: ở bài mẫu 5 − 2 = 3. Thêm vào cuối dịch 0 phần tử.",
@@ -9261,19 +13301,19 @@ window.ALG_DATA = {
       "frames": [
        {
         "label": "Hình A — Ngăn xếp trống",
-        "type": "chips",
+        "type": "stack",
         "items": [
-         "đỉnh → (trống)"
+         "(trống)"
         ],
         "hi": [],
         "caption": "Chưa có hành động nào: ngăn xếp trống, chưa hoàn tác được."
        },
        {
         "label": "Hình B — Push hai hành động đầu",
-        "type": "chips",
+        "type": "stack",
         "items": [
-         "đáy: Vẽ nhà",
-         "đỉnh: Tô màu"
+         "Vẽ nhà",
+         "Tô màu"
         ],
         "hi": [
          1
@@ -9282,11 +13322,11 @@ window.ALG_DATA = {
        },
        {
         "label": "Hình C — Push hành động thứ ba",
-        "type": "chips",
+        "type": "stack",
         "items": [
          "Vẽ nhà",
          "Tô màu",
-         "đỉnh: Thêm chữ"
+         "Thêm chữ"
         ],
         "hi": [
          2
@@ -9295,15 +13335,13 @@ window.ALG_DATA = {
        },
        {
         "label": "Hình Z — Hoàn tác: pop đỉnh",
-        "type": "chips",
+        "type": "stack",
         "items": [
          "Vẽ nhà",
-         "đỉnh: Tô màu",
-         "đã gỡ: Thêm chữ"
+         "Tô màu"
         ],
         "hi": [
-         1,
-         2
+         1
         ],
         "caption": "Pop lấy đúng 'Thêm chữ' ở đỉnh ra. Ngăn xếp còn 2 hành động, đỉnh mới là 'Tô màu'."
        }
@@ -9417,12 +13455,12 @@ window.ALG_DATA = {
       "frames": [
        {
         "label": "Hình A — Bốn bạn vào hàng",
-        "type": "chips",
+        "type": "queue",
         "items": [
-         "đầu: An",
+         "An",
          "Bình",
          "Chi",
-         "cuối: Dũng"
+         "Dũng"
         ],
         "hi": [
          0,
@@ -9432,45 +13470,44 @@ window.ALG_DATA = {
        },
        {
         "label": "Hình B — Phục vụ bạn đầu hàng",
-        "type": "chips",
+        "type": "queue",
         "items": [
-         "đã phục vụ: An",
-         "đầu: Bình",
+         "Bình",
          "Chi",
          "Dũng"
         ],
         "hi": [
          0,
-         1
+         2
         ],
         "caption": "Dequeue lấy An ở đầu hàng ra. Bình tiến lên đầu hàng mà không ai phải chen lấn."
        },
        {
         "label": "Hình C — Hà vào cuối hàng",
-        "type": "chips",
+        "type": "queue",
         "items": [
          "Bình",
          "Chi",
          "Dũng",
-         "cuối: Hà"
+         "Hà"
         ],
         "hi": [
+         0,
          3
         ],
         "caption": "Enqueue luôn thêm vào cuối hàng: Hà đứng sau Dũng dù hàng đang ngắn dần."
        },
        {
         "label": "Hình Z — Phục vụ tiếp, hàng còn ba bạn",
-        "type": "chips",
+        "type": "queue",
         "items": [
-         "đã phục vụ: Bình",
-         "đầu: Chi",
+         "Chi",
          "Dũng",
-         "cuối: Hà"
+         "Hà"
         ],
         "hi": [
-         1,
-         3
+         0,
+         2
         ],
         "caption": "Bình được phục vụ thứ hai. Hàng còn [Chi, Dũng, Hà] đúng thứ tự đến: Chi chờ lâu nhất nên đứng đầu."
        }
@@ -9583,7 +13620,7 @@ window.ALG_DATA = {
       "frames": [
        {
         "label": "Hình A — Gốc và hai thư mục con",
-        "type": "chips",
+        "type": "tree",
         "items": [
          "gốc: Trường",
          "Tin học",
@@ -9593,11 +13630,90 @@ window.ALG_DATA = {
         "hi": [
          0
         ],
-        "caption": "Nút gốc Trường có ba nút con: hai thư mục và một tệp. Mỗi nút con chỉ có một cha là Trường."
+        "caption": "Nút gốc Trường có ba nút con: hai thư mục và một tệp. Mỗi nút con chỉ có một cha là Trường.",
+        "nodes": [
+         {
+          "id": "root",
+          "label": "Trường",
+          "x": 310,
+          "y": 40,
+          "w": 130
+         },
+         {
+          "id": "tin",
+          "label": "Tin học",
+          "x": 135,
+          "y": 140,
+          "w": 130
+         },
+         {
+          "id": "toan",
+          "label": "Toán",
+          "x": 355,
+          "y": 140,
+          "w": 110
+         },
+         {
+          "id": "anh",
+          "label": "anh-lop.jpg",
+          "x": 545,
+          "y": 140,
+          "w": 140
+         },
+         {
+          "id": "b1",
+          "label": "bai1.txt",
+          "x": 70,
+          "y": 245,
+          "w": 120
+         },
+         {
+          "id": "b2",
+          "label": "bai2.txt",
+          "x": 205,
+          "y": 245,
+          "w": 120
+         },
+         {
+          "id": "hinh",
+          "label": "hinh.png",
+          "x": 355,
+          "y": 245,
+          "w": 120
+         }
+        ],
+        "edges": [
+         [
+          "root",
+          "tin"
+         ],
+         [
+          "root",
+          "toan"
+         ],
+         [
+          "root",
+          "anh"
+         ],
+         [
+          "tin",
+          "b1"
+         ],
+         [
+          "tin",
+          "b2"
+         ],
+         [
+          "toan",
+          "hinh"
+         ]
+        ],
+        "activeEdges": [],
+        "viewBox": "0 0 620 300"
        },
        {
         "label": "Hình B — Đi sâu vào Tin học trước",
-        "type": "chips",
+        "type": "tree",
         "items": [
          "Trường",
          "→ Tin học",
@@ -9605,27 +13721,205 @@ window.ALG_DATA = {
          "bai2.txt"
         ],
         "hi": [
-         2,
-         3
+         1,
+         4,
+         5
         ],
-        "caption": "Duyệt chiều sâu đi hết một nhánh mới quay lại: thăm bai1.txt rồi bai2.txt trong Tin học."
+        "caption": "Duyệt chiều sâu đi hết một nhánh mới quay lại: thăm bai1.txt rồi bai2.txt trong Tin học.",
+        "nodes": [
+         {
+          "id": "root",
+          "label": "Trường",
+          "x": 310,
+          "y": 40,
+          "w": 130
+         },
+         {
+          "id": "tin",
+          "label": "Tin học",
+          "x": 135,
+          "y": 140,
+          "w": 130
+         },
+         {
+          "id": "toan",
+          "label": "Toán",
+          "x": 355,
+          "y": 140,
+          "w": 110
+         },
+         {
+          "id": "anh",
+          "label": "anh-lop.jpg",
+          "x": 545,
+          "y": 140,
+          "w": 140
+         },
+         {
+          "id": "b1",
+          "label": "bai1.txt",
+          "x": 70,
+          "y": 245,
+          "w": 120
+         },
+         {
+          "id": "b2",
+          "label": "bai2.txt",
+          "x": 205,
+          "y": 245,
+          "w": 120
+         },
+         {
+          "id": "hinh",
+          "label": "hinh.png",
+          "x": 355,
+          "y": 245,
+          "w": 120
+         }
+        ],
+        "edges": [
+         [
+          "root",
+          "tin"
+         ],
+         [
+          "root",
+          "toan"
+         ],
+         [
+          "root",
+          "anh"
+         ],
+         [
+          "tin",
+          "b1"
+         ],
+         [
+          "tin",
+          "b2"
+         ],
+         [
+          "toan",
+          "hinh"
+         ]
+        ],
+        "activeEdges": [
+         [
+          "root",
+          "tin"
+         ],
+         [
+          "root",
+          "toan"
+         ]
+        ],
+        "viewBox": "0 0 620 300"
        },
        {
         "label": "Hình C — Quay lại, sang nhánh Toán",
-        "type": "chips",
+        "type": "tree",
         "items": [
          "Trường",
          "→ Toán",
          "hinh.png"
         ],
         "hi": [
-         2
+         2,
+         6
         ],
-        "caption": "Hết nhánh Tin học, thuật toán quay lui lên gốc rồi đi xuống Toán, thăm hinh.png."
+        "caption": "Hết nhánh Tin học, thuật toán quay lui lên gốc rồi đi xuống Toán, thăm hinh.png.",
+        "nodes": [
+         {
+          "id": "root",
+          "label": "Trường",
+          "x": 310,
+          "y": 40,
+          "w": 130
+         },
+         {
+          "id": "tin",
+          "label": "Tin học",
+          "x": 135,
+          "y": 140,
+          "w": 130
+         },
+         {
+          "id": "toan",
+          "label": "Toán",
+          "x": 355,
+          "y": 140,
+          "w": 110
+         },
+         {
+          "id": "anh",
+          "label": "anh-lop.jpg",
+          "x": 545,
+          "y": 140,
+          "w": 140
+         },
+         {
+          "id": "b1",
+          "label": "bai1.txt",
+          "x": 70,
+          "y": 245,
+          "w": 120
+         },
+         {
+          "id": "b2",
+          "label": "bai2.txt",
+          "x": 205,
+          "y": 245,
+          "w": 120
+         },
+         {
+          "id": "hinh",
+          "label": "hinh.png",
+          "x": 355,
+          "y": 245,
+          "w": 120
+         }
+        ],
+        "edges": [
+         [
+          "root",
+          "tin"
+         ],
+         [
+          "root",
+          "toan"
+         ],
+         [
+          "root",
+          "anh"
+         ],
+         [
+          "tin",
+          "b1"
+         ],
+         [
+          "tin",
+          "b2"
+         ],
+         [
+          "toan",
+          "hinh"
+         ]
+        ],
+        "activeEdges": [
+         [
+          "root",
+          "toan"
+         ],
+         [
+          "root",
+          "anh"
+         ]
+        ],
+        "viewBox": "0 0 620 300"
        },
        {
         "label": "Hình Z — Tệp cuối và tổng kết",
-        "type": "chips",
+        "type": "tree",
         "items": [
          "anh-lop.jpg",
          "7 nút",
@@ -9634,11 +13928,88 @@ window.ALG_DATA = {
          "cao 2 cạnh"
         ],
         "hi": [
-         0,
-         1,
-         2
+         3
         ],
-        "caption": "Thăm anh-lop.jpg là đủ 4 tệp. Cây có 7 nút, 6 cạnh (= 7 − 1), 4 lá là 4 tệp, đường dài nhất từ gốc xuống lá là 2 cạnh."
+        "caption": "Thăm anh-lop.jpg là đủ 4 tệp. Cây có 7 nút, 6 cạnh (= 7 − 1), 4 lá là 4 tệp, đường dài nhất từ gốc xuống lá là 2 cạnh.",
+        "nodes": [
+         {
+          "id": "root",
+          "label": "Trường",
+          "x": 310,
+          "y": 40,
+          "w": 130
+         },
+         {
+          "id": "tin",
+          "label": "Tin học",
+          "x": 135,
+          "y": 140,
+          "w": 130
+         },
+         {
+          "id": "toan",
+          "label": "Toán",
+          "x": 355,
+          "y": 140,
+          "w": 110
+         },
+         {
+          "id": "anh",
+          "label": "anh-lop.jpg",
+          "x": 545,
+          "y": 140,
+          "w": 140
+         },
+         {
+          "id": "b1",
+          "label": "bai1.txt",
+          "x": 70,
+          "y": 245,
+          "w": 120
+         },
+         {
+          "id": "b2",
+          "label": "bai2.txt",
+          "x": 205,
+          "y": 245,
+          "w": 120
+         },
+         {
+          "id": "hinh",
+          "label": "hinh.png",
+          "x": 355,
+          "y": 245,
+          "w": 120
+         }
+        ],
+        "edges": [
+         [
+          "root",
+          "tin"
+         ],
+         [
+          "root",
+          "toan"
+         ],
+         [
+          "root",
+          "anh"
+         ],
+         [
+          "tin",
+          "b1"
+         ],
+         [
+          "tin",
+          "b2"
+         ],
+         [
+          "toan",
+          "hinh"
+         ]
+        ],
+        "activeEdges": [],
+        "viewBox": "0 0 620 300"
        }
       ],
       "formula": "Cây n nút có đúng n − 1 cạnh (7 nút → 6 cạnh). Duyệt cây thăm mỗi nút một lần nên tốn O(n). Đường dẫn tới một nút dài bằng độ sâu của nút đó; chiều cao cây bài mẫu là 2 cạnh (3 tầng).",
@@ -9763,20 +14134,96 @@ window.ALG_DATA = {
       "frames": [
        {
         "label": "Hình A — Năm đỉnh, sáu cạnh",
-        "type": "chips",
+        "type": "graph",
         "items": [
-         "A cổng",
-         "B thư viện",
-         "C sân",
-         "D phòng Tin",
-         "E căng tin"
+         "A",
+         "B",
+         "C",
+         "D",
+         "E"
         ],
-        "hi": [],
-        "caption": "Đồ thị vô hướng: mỗi lối đi đi được cả hai chiều. B nối với A, D, E — bậc của B là 3."
+        "hi": [
+         1
+        ],
+        "caption": "Đồ thị vô hướng: mỗi lối đi đi được cả hai chiều. B nối với A, D, E — bậc của B là 3.",
+        "nodes": [
+         {
+          "id": "A",
+          "name": "Cổng",
+          "x": 80,
+          "y": 170
+         },
+         {
+          "id": "B",
+          "name": "Thư viện",
+          "x": 245,
+          "y": 65
+         },
+         {
+          "id": "C",
+          "name": "Sân",
+          "x": 245,
+          "y": 275
+         },
+         {
+          "id": "D",
+          "name": "Phòng Tin",
+          "x": 430,
+          "y": 65
+         },
+         {
+          "id": "E",
+          "name": "Căng tin",
+          "x": 430,
+          "y": 275
+         }
+        ],
+        "edges": [
+         [
+          "A",
+          "B"
+         ],
+         [
+          "A",
+          "C"
+         ],
+         [
+          "B",
+          "D"
+         ],
+         [
+          "C",
+          "E"
+         ],
+         [
+          "D",
+          "E"
+         ],
+         [
+          "B",
+          "E"
+         ]
+        ],
+        "activeEdges": [
+         [
+          "B",
+          "A"
+         ],
+         [
+          "B",
+          "D"
+         ],
+         [
+          "B",
+          "E"
+         ]
+        ],
+        "viewBox": "0 0 545 350",
+        "legend": "B nối A, D, E: bậc của B là 3"
        },
        {
         "label": "Hình B — Danh sách kề của từng đỉnh",
-        "type": "chips",
+        "type": "table",
         "items": [
          "A: B, C",
          "B: A, D, E",
@@ -9787,11 +14234,37 @@ window.ALG_DATA = {
         "hi": [
          1
         ],
-        "caption": "Mỗi đỉnh giữ danh sách hàng xóm của mình. Tổng số mục là 2 + 3 + 2 + 2 + 3 = 12 = 2 × 6 cạnh."
+        "caption": "Mỗi đỉnh giữ danh sách hàng xóm của mình. Tổng số mục là 2 + 3 + 2 + 2 + 3 = 12 = 2 × 6 cạnh.",
+        "head": [
+         "Đỉnh",
+         "Danh sách hàng xóm"
+        ],
+        "rows": [
+         [
+          "A",
+          "B, C"
+         ],
+         [
+          "B",
+          "A, D, E"
+         ],
+         [
+          "C",
+          "A, E"
+         ],
+         [
+          "D",
+          "B, E"
+         ],
+         [
+          "E",
+          "C, D, B"
+         ]
+        ]
        },
        {
         "label": "Hình C — Ma trận kề 5 × 5",
-        "type": "chips",
+        "type": "matrix",
         "items": [
          "hàng A: 0 1 1 0 0",
          "hàng B: 1 0 0 1 1",
@@ -9800,13 +14273,77 @@ window.ALG_DATA = {
          "hàng E: 0 1 1 1 0"
         ],
         "hi": [
-         1
+         2
         ],
-        "caption": "Ô (hàng, cột) bằng 1 nếu hai đỉnh có cạnh nối. Ma trận đối xứng qua đường chéo vì cạnh đi hai chiều; 25 ô trong đó 13 ô là số 0."
+        "caption": "Ô (hàng, cột) bằng 1 nếu hai đỉnh có cạnh nối. Ma trận đối xứng qua đường chéo vì cạnh đi hai chiều; 25 ô trong đó 13 ô là số 0.",
+        "head": [
+         "",
+         "A",
+         "B",
+         "C",
+         "D",
+         "E"
+        ],
+        "rows": [
+         [
+          "A",
+          0,
+          1,
+          1,
+          0,
+          0
+         ],
+         [
+          "B",
+          1,
+          0,
+          0,
+          1,
+          1
+         ],
+         [
+          "C",
+          1,
+          0,
+          0,
+          0,
+          1
+         ],
+         [
+          "D",
+          0,
+          1,
+          0,
+          0,
+          1
+         ],
+         [
+          "E",
+          0,
+          1,
+          1,
+          1,
+          0
+         ]
+        ],
+        "hiCells": [
+         [
+          2,
+          1
+         ],
+         [
+          2,
+          4
+         ],
+         [
+          2,
+          5
+         ]
+        ]
        },
        {
         "label": "Hình Z — Chọn cách lưu theo câu hỏi",
-        "type": "chips",
+        "type": "table",
         "items": [
          "Liệt kê hàng xóm của B: danh sách kề đọc 3 mục",
          "Hỏi C có nối D không: ma trận nhìn 1 ô",
@@ -9817,7 +14354,25 @@ window.ALG_DATA = {
          1,
          2
         ],
-        "caption": "Danh sách kề thắng khi liệt kê hàng xóm và tiết kiệm bộ nhớ với đồ thị thưa; ma trận thắng khi tra một cạnh cụ thể."
+        "caption": "Danh sách kề thắng khi liệt kê hàng xóm và tiết kiệm bộ nhớ với đồ thị thưa; ma trận thắng khi tra một cạnh cụ thể.",
+        "head": [
+         "Câu hỏi",
+         "Cách lưu thắng"
+        ],
+        "rows": [
+         [
+          "Liệt kê hàng xóm B",
+          "Danh sách kề đọc 3 mục"
+         ],
+         [
+          "C có nối D không?",
+          "Ma trận nhìn 1 ô"
+         ],
+         [
+          "Bộ nhớ",
+          "12 mục so với 25 ô"
+         ]
+        ]
        }
       ],
       "formula": "Đồ thị vô hướng V đỉnh, E cạnh: danh sách kề chứa 2E mục (bài mẫu 2 × 6 = 12), ma trận kề chứa V² ô (5² = 25). Tổng bậc mọi đỉnh = 2E. Liệt kê hàng xóm của một đỉnh tốn đúng bậc của đỉnh đó với danh sách kề, nhưng phải quét cả hàng V ô với ma trận.",
@@ -9938,7 +14493,7 @@ window.ALG_DATA = {
       "frames": [
        {
         "label": "Hình A — Ba yêu cầu đầu đều trượt",
-        "type": "chips",
+        "type": "table",
         "items": [
          "A: miss → [A]",
          "B: miss → [A, B]",
@@ -9947,39 +14502,93 @@ window.ALG_DATA = {
         "hi": [
          2
         ],
-        "caption": "Đệm trống nên A, B, C đều phải tải từ nguồn và được cất vào đệm. Đệm đầy 3 món, B là món lâu không dùng thứ hai, A lâu nhất."
+        "caption": "Đệm trống nên A, B, C đều phải tải từ nguồn và được cất vào đệm. Đệm đầy 3 món, B là món lâu không dùng thứ hai, A lâu nhất.",
+        "head": [
+         "Yêu cầu",
+         "Kết quả",
+         "Đệm sau bước"
+        ],
+        "rows": [
+         [
+          "A",
+          "miss",
+          "[A]"
+         ],
+         [
+          "B",
+          "miss",
+          "[A, B]"
+         ],
+         [
+          "C",
+          "miss",
+          "[A, B, C]"
+         ]
+        ]
        },
        {
         "label": "Hình B — Yêu cầu A lần nữa: trúng đệm",
-        "type": "chips",
+        "type": "table",
         "items": [
          "A: hit!",
          "đệm: [B, C, A]",
          "thời gian: 1 thay vì 10"
         ],
         "hi": [
-         0,
          1
         ],
-        "caption": "A đã có trong đệm nên lấy ngay trong 1 đơn vị thời gian. A vừa được dùng nên nhảy lên vị trí mới nhất, B thành món lâu không dùng nhất."
+        "caption": "A đã có trong đệm nên lấy ngay trong 1 đơn vị thời gian. A vừa được dùng nên nhảy lên vị trí mới nhất, B thành món lâu không dùng nhất.",
+        "head": [
+         "Yêu cầu",
+         "Kết quả",
+         "Đệm sau bước"
+        ],
+        "rows": [
+         [
+          "A",
+          "hit",
+          "[B, C, A]"
+         ],
+         [
+          "Thời gian",
+          "1",
+          "thay vì 10"
+         ]
+        ]
        },
        {
         "label": "Hình C — Yêu cầu D: trượt, đuổi B",
-        "type": "chips",
+        "type": "table",
         "items": [
          "D: miss",
          "đuổi B (LRU)",
          "đệm: [C, A, D]"
         ],
         "hi": [
-         1,
-         2
+         1
         ],
-        "caption": "D chưa có trong đệm và đệm đã đầy: B bị đuổi vì lâu không dùng nhất. D được tải về và cất vào vị trí mới nhất."
+        "caption": "D chưa có trong đệm và đệm đã đầy: B bị đuổi vì lâu không dùng nhất. D được tải về và cất vào vị trí mới nhất.",
+        "head": [
+         "Yêu cầu",
+         "Kết quả",
+         "Đệm sau bước"
+        ],
+        "rows": [
+         [
+          "D",
+          "miss",
+          "đuổi B (LRU)"
+         ],
+         [
+          "Đệm",
+          "",
+          "[C, A, D]"
+         ]
+        ]
        },
        {
         "label": "Hình Z — Yêu cầu A cuối: trúng, tổng kết",
-        "type": "chips",
+        "type": "table",
         "items": [
          "A: hit!",
          "đệm cuối: [C, D, A]",
@@ -9987,10 +14596,26 @@ window.ALG_DATA = {
          "tổng 42 thay vì 60"
         ],
         "hi": [
-         1,
-         3
+         1
         ],
-        "caption": "A trúng đệm lần nữa. Tổng thời gian 2 × 1 + 4 × 10 = 42, tiết kiệm 18 so với không có đệm (6 × 10 = 60)."
+        "caption": "A trúng đệm lần nữa. Tổng thời gian 2 × 1 + 4 × 10 = 42, tiết kiệm 18 so với không có đệm (6 × 10 = 60).",
+        "head": [
+         "Yêu cầu",
+         "Kết quả",
+         "Đệm sau bước"
+        ],
+        "rows": [
+         [
+          "A",
+          "hit",
+          "[C, D, A]"
+         ],
+         [
+          "Tổng kết",
+          "2 hit, 4 miss",
+          "42 thay vì 60"
+         ]
+        ]
        }
       ],
       "formula": "Tỉ lệ trúng h = số hit / tổng yêu cầu = 2/6 = 1/3. Thời gian trung bình mỗi yêu cầu = h × 1 + (1 − h) × 10 = 7, tổng 6 yêu cầu là 42. Đệm càng trúng nhiều, thời gian trung bình càng gần chi phí hit.",
@@ -10077,6 +14702,228 @@ window.ALG_DATA = {
      "model": "cacheMemory",
      "status": "sau",
      "slug": "bo-nho-dem"
+    },
+    {
+     "code": "7.7",
+     "title": "Tập hợp — loại trùng, hợp và giao",
+     "grades": [
+      4,
+      5
+     ],
+     "goal": "Hiểu tập hợp là bộ sưu tập không chứa phần tử trùng và không quan tâm thứ tự. Biết ba phép toán: loại trùng, hợp (ở ít nhất một trong hai tập) và giao (ở cả hai tập), cùng công thức đếm |A ∪ B| = |A| + |B| − |A ∩ B|.",
+     "scenario": "Đầu năm học, hai câu lạc bộ nhận đăng ký. Danh sách Câu lạc bộ Tin học có một bạn ghi tên hai lần, và nhiều bạn đăng ký cả hai câu lạc bộ. Thầy cần biết: mỗi câu lạc bộ thật ra có mấy bạn, tổng cộng có bao nhiêu bạn khác nhau tham gia, và những bạn nào sinh hoạt ở cả hai nơi để tránh xếp lịch trùng.",
+     "predict": {
+      "q": "Câu lạc bộ Tin học có 5 bạn khác nhau, Câu lạc bộ Cờ vua có 5 bạn khác nhau, trong đó 3 bạn tham gia cả hai. Tổng số bạn khác nhau tham gia ít nhất một câu lạc bộ là bao nhiêu?",
+      "options": [
+       "10 bạn",
+       "7 bạn",
+       "3 bạn"
+      ],
+      "answer": 1,
+      "explain": "Cộng 5 + 5 = 10 sẽ đếm 3 bạn ở cả hai câu lạc bộ tới hai lần. Trừ đi một lần đếm thừa: 10 − 3 = 7 bạn khác nhau."
+     },
+     "misconception": {
+      "wrong": "Hợp của hai tập hợp chỉ là nối hai danh sách lại với nhau, và phần tử trùng vẫn giữ nguyên.",
+      "right": "Tập hợp không chứa phần tử trùng: nối hai danh sách rồi phải loại bỏ các tên xuất hiện lần thứ hai. Thứ tự cũng không quan trọng: {An, Bình} và {Bình, An} là cùng một tập hợp. Nhờ loại trùng, câu hỏi «bạn này đã có trong tập chưa?» trả lời rất nhanh và đếm số phần tử luôn đúng."
+     },
+     "links": [
+      "7.1",
+      "3.3",
+      "1.2"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A dùng tập hợp để loại trùng, đếm số giá trị khác nhau và kiểm tra một giá trị đã xuất hiện chưa — trong Python là kiểu set với các phép | (hợp) và & (giao)."
+      },
+      {
+       "bang": "M1",
+       "why": "Công thức bao hàm – loại trừ |A ∪ B| = |A| + |B| − |A ∩ B| là bài đếm kinh điển của M1: cộng hai nhóm rồi trừ phần bị đếm hai lần."
+      },
+      {
+       "bang": "D1",
+       "why": "Trong trò chơi Scratch, danh sách đồ vật nhặt được phải loại trùng: chỉ thêm vật mới nếu danh sách chưa chứa vật đó — đúng ý tưởng tập hợp bằng khối «chứa»."
+      }
+     ],
+     "sample": {
+      "problem": "Danh sách đăng ký Câu lạc bộ Tin học: An, Bình, Chi, Dũng, Hà, An (An ghi tên hai lần). Danh sách Câu lạc bộ Cờ vua: Chi, Dũng, Khánh, Linh, Hà. Hãy loại trùng trong từng danh sách, tìm các bạn tham gia ít nhất một câu lạc bộ (hợp), các bạn tham gia cả hai câu lạc bộ (giao), và đếm số bạn của mỗi nhóm.",
+      "input": "Tin học: An, Bình, Chi, Dũng, Hà, An\nCờ vua: Chi, Dũng, Khánh, Linh, Hà",
+      "output": "Tin học (đã loại trùng): 5 bạn — An, Bình, Chi, Dũng, Hà\nCờ vua: 5 bạn — Chi, Dũng, Hà, Khánh, Linh\nCả hai câu lạc bộ: 3 bạn — Chi, Dũng, Hà\nÍt nhất một câu lạc bộ: 7 bạn — An, Bình, Chi, Dũng, Hà, Khánh, Linh",
+      "frames": [
+       {
+        "label": "Hình A — Hai danh sách đăng ký, một tên bị ghi hai lần",
+        "type": "table",
+        "items": [
+         "Tin học: An, Bình, Chi, Dũng, Hà, An",
+         "Cờ vua: Chi, Dũng, Khánh, Linh, Hà"
+        ],
+        "hi": [
+         0
+        ],
+        "caption": "Danh sách Tin học có 6 dòng nhưng An xuất hiện hai lần. Đếm dòng sẽ ra 6, đếm bạn thật chỉ có 5.",
+        "head": [
+         "Câu lạc bộ",
+         "Danh sách đăng ký"
+        ],
+        "rows": [
+         [
+          "Tin học",
+          "An, Bình, Chi, Dũng, Hà, An"
+         ],
+         [
+          "Cờ vua",
+          "Chi, Dũng, Khánh, Linh, Hà"
+         ]
+        ]
+       },
+       {
+        "label": "Hình B — Loại trùng: mỗi câu lạc bộ còn 5 bạn",
+        "type": "venn",
+        "items": [
+         "Tin học: {An, Bình, Chi, Dũng, Hà}",
+         "Cờ vua: {Chi, Dũng, Hà, Khánh, Linh}"
+        ],
+        "hi": [],
+        "caption": "Bỏ lần xuất hiện thứ hai của An, tập Tin học còn 5 phần tử. Tập Cờ vua vốn không trùng, có 5 phần tử.",
+        "leftLabel": "Tin học",
+        "rightLabel": "Cờ vua",
+        "leftOnly": [
+         "An",
+         "Bình"
+        ],
+        "both": [
+         "Chi",
+         "Dũng",
+         "Hà"
+        ],
+        "rightOnly": [
+         "Khánh",
+         "Linh"
+        ]
+       },
+       {
+        "label": "Hình C — Giao: bạn ở cả hai câu lạc bộ",
+        "type": "venn",
+        "items": [
+         "Chi",
+         "Dũng",
+         "Hà"
+        ],
+        "hi": [],
+        "caption": "Chi, Dũng và Hà có mặt trong cả hai tập: giao có 3 bạn. Đây là nhóm cần chú ý khi xếp lịch sinh hoạt hai câu lạc bộ.",
+        "leftLabel": "Tin học",
+        "rightLabel": "Cờ vua",
+        "leftOnly": [
+         "An",
+         "Bình"
+        ],
+        "both": [
+         "Chi",
+         "Dũng",
+         "Hà"
+        ],
+        "rightOnly": [
+         "Khánh",
+         "Linh"
+        ]
+       },
+       {
+        "label": "Hình Z — Hợp: 7 bạn khác nhau",
+        "type": "venn",
+        "items": [
+         "An",
+         "Bình",
+         "Chi",
+         "Dũng",
+         "Hà",
+         "Khánh",
+         "Linh"
+        ],
+        "hi": [],
+        "caption": "Hợp gồm 7 bạn: 2 bạn chỉ ở Tin học (An, Bình), 3 bạn ở cả hai (Chi, Dũng, Hà), 2 bạn chỉ ở Cờ vua (Khánh, Linh). Kiểm tra: 5 + 5 − 3 = 7.",
+        "leftLabel": "Tin học",
+        "rightLabel": "Cờ vua",
+        "leftOnly": [
+         "An",
+         "Bình"
+        ],
+        "both": [
+         "Chi",
+         "Dũng",
+         "Hà"
+        ],
+        "rightOnly": [
+         "Khánh",
+         "Linh"
+        ]
+       }
+      ],
+      "formula": "|A ∪ B| = |A| + |B| − |A ∩ B| = 5 + 5 − 3 = 7. Chỉ ở Tin học: 5 − 3 = 2 bạn (An, Bình). Chỉ ở Cờ vua: 5 − 3 = 2 bạn (Khánh, Linh). Tổng kiểm tra: 2 + 3 + 2 = 7.",
+      "proof": "Khi cộng |A| + |B|, mỗi bạn ở đúng một câu lạc bộ được đếm một lần, còn mỗi bạn ở cả hai câu lạc bộ được đếm hai lần. Muốn mỗi bạn chỉ đếm một lần phải trừ đi đúng số bạn bị đếm thừa, tức |A ∩ B| = 3. Vậy số bạn khác nhau là 5 + 5 − 3 = 7, khớp với danh sách hợp liệt kê trực tiếp. Loại trùng trước khi đếm là điều kiện tiên quyết: nếu giữ nguyên 6 dòng đăng ký Tin học, công thức cho 6 + 5 − 3 = 8, sai vì An bị đếm hai lần ngay trong một tập.",
+      "table": {
+       "head": [
+        "Nhóm bạn",
+        "Danh sách",
+        "Số bạn"
+       ],
+       "rows": [
+        [
+         "Chỉ ở Tin học",
+         "An, Bình",
+         "2"
+        ],
+        [
+         "Ở cả hai câu lạc bộ (giao)",
+         "Chi, Dũng, Hà",
+         "3"
+        ],
+        [
+         "Chỉ ở Cờ vua",
+         "Khánh, Linh",
+         "2"
+        ],
+        [
+         "Ít nhất một câu lạc bộ (hợp)",
+         "An, Bình, Chi, Dũng, Hà, Khánh, Linh",
+         "7"
+        ],
+        [
+         "Kiểm tra bằng công thức",
+         "5 + 5 − 3",
+         "7"
+        ]
+       ]
+      },
+      "pseudo": "tin_hoc ← tập hợp từ danh sách đăng ký Tin học   (tự loại trùng)\nco_vua ← tập hợp từ danh sách đăng ký Cờ vua\ngiao ← các bạn có trong CẢ tin_hoc VÀ co_vua\nhop ← các bạn có trong tin_hoc HOẶC co_vua (mỗi bạn một lần)\nIN số bạn và danh sách của từng nhóm",
+      "scratch": "Scratch không có sẵn tập hợp nên ta tự làm bằng danh sách và khối «chứa». Tạo danh sách [tin_hoc] rỗng; với mỗi tên trong danh sách đăng ký, nếu [tin_hoc] chưa chứa tên đó thì mới thêm vào — An lần thứ hai bị bỏ qua. Làm tương tự cho [co_vua]. Để tìm giao: lặp qua [tin_hoc], tên nào cũng có trong [co_vua] thì thêm vào danh sách [ca_hai]. Để tìm hợp: sao chép [tin_hoc] sang [hop] rồi lặp qua [co_vua], chỉ thêm tên chưa có trong [hop]. Cuối cùng nói độ dài của [hop].",
+      "python": "dang_ky_tin = [\"An\", \"Bình\", \"Chi\", \"Dũng\", \"Hà\", \"An\"]\ndang_ky_co = [\"Chi\", \"Dũng\", \"Khánh\", \"Linh\", \"Hà\"]\ntin_hoc = set(dang_ky_tin)\nco_vua = set(dang_ky_co)\ngiao = tin_hoc & co_vua\nhop = tin_hoc | co_vua\nprint(f\"Tin học (đã loại trùng): {len(tin_hoc)} bạn — \"\n      + \", \".join(sorted(tin_hoc)))\nprint(f\"Cờ vua: {len(co_vua)} bạn — \" + \", \".join(sorted(co_vua)))\nprint(f\"Cả hai câu lạc bộ: {len(giao)} bạn — \" + \", \".join(sorted(giao)))\nprint(f\"Ít nhất một câu lạc bộ: {len(hop)} bạn — \" + \", \".join(sorted(hop)))",
+      "variant": "Thêm Câu lạc bộ Bóng đá với các bạn Bình, Hà, Khánh, Minh: hợp của cả ba câu lạc bộ có 8 bạn (thêm Minh), giao của cả ba chỉ còn Hà. Với ba tập, công thức đếm dài hơn vì phần bị đếm thừa chồng chéo nhiều lớp — máy tính dùng tập hợp vẫn tính đúng ngay, đó là lý do nên để máy đếm khi số nhóm tăng lên."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Danh sách mượn sách trong tuần: Mai, Nam, Mai, Lan, Nam, Mai. Loại trùng thì có mấy bạn đã mượn sách, là những bạn nào?",
+       "hint": "Giữ mỗi tên một lần: Mai, Nam, Lan — 3 bạn."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Lớp có 32 bạn, 18 bạn thích bóng đá, 15 bạn thích cờ vua, 9 bạn thích cả hai. Hỏi bao nhiêu bạn thích ít nhất một trong hai môn, bao nhiêu bạn không thích môn nào?",
+       "hint": "Ít nhất một môn: 18 + 15 − 9 = 24 bạn. Không thích môn nào: 32 − 24 = 8 bạn."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "Cho hai danh sách số: A = [3, 1, 4, 1, 5, 9, 2, 6, 5] và B = [5, 3, 5, 8, 9, 7]. Tìm giao, hợp và các số chỉ có trong A mà không có trong B. Kiểm tra công thức |A ∪ B| = |A| + |B| − |A ∩ B| bằng số đếm thật.",
+       "hint": "A loại trùng còn 7 số, B còn 5 số, giao là {3, 5, 9} có 3 số, hợp có 7 + 5 − 3 = 9 số."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình Python đọc danh sách đăng ký của ba câu lạc bộ, in số bạn tham gia đúng một câu lạc bộ, đúng hai câu lạc bộ và cả ba câu lạc bộ. Thử với dữ liệu bài mẫu cộng thêm Câu lạc bộ Bóng đá: Bình, Hà, Khánh, Minh.",
+       "hint": "Đếm cho mỗi bạn trong hợp của ba tập xem bạn ấy thuộc mấy tập; kết quả mẫu: đúng một câu lạc bộ có 3 bạn (An, Linh, Minh), đúng hai có 4 bạn (Bình, Chi, Dũng, Khánh), cả ba có 1 bạn (Hà)."
+      }
+     ],
+     "model": "setOps",
+     "status": "sau",
+     "slug": "tap-hop"
     }
    ],
    "slug": "cau-truc-du-lieu"
@@ -10156,7 +15003,41 @@ window.ALG_DATA = {
          "gia đình: 0"
         ],
         "label": "Hình A — Hồ sơ sở thích",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Chủ đề",
+         "Điểm sở thích"
+        ],
+        "rows": [
+         [
+          "robot",
+          3
+         ],
+         [
+          "vẽ",
+          2
+         ],
+         [
+          "khoa học",
+          1
+         ],
+         [
+          "thiên nhiên",
+          1
+         ],
+         [
+          "thể thao",
+          0
+         ],
+         [
+          "nấu ăn",
+          0
+         ],
+         [
+          "gia đình",
+          0
+         ]
+        ]
        },
        {
         "caption": "Điểm từng video theo thứ tự gốc: Robot vẽ tranh 5, Robot đá bóng 3, Bếp vui 0, Vẽ thiên nhiên 3, Khám phá robot 4. Đã xét đủ 5 mục, mỗi mục cộng 2 trọng số.",
@@ -10171,7 +15052,14 @@ window.ALG_DATA = {
          4
         ],
         "label": "Hình B — Chấm điểm 5 video",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "Robot vẽ",
+         "Robot bóng",
+         "Bếp vui",
+         "Khám phá",
+         "Thiên nhiên"
+        ]
        },
        {
         "caption": "Sắp xếp điểm từ cao xuống thấp: 5, 4, 3, 3, 0. Hai mục cùng 3 điểm giữ thứ tự gốc nên Robot đá bóng đứng trước Vẽ thiên nhiên.",
@@ -10188,7 +15076,14 @@ window.ALG_DATA = {
          0
         ],
         "label": "Hình C — Sắp xếp giảm dần",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "5",
+         "4",
+         "3",
+         "3",
+         "0"
+        ]
        },
        {
         "caption": "Ba mục điểm cao nhất được đưa lên đầu trang. Vẽ thiên nhiên cũng 3 điểm nhưng xếp thứ tư vì đứng sau trong danh sách gốc.",
@@ -10201,7 +15096,29 @@ window.ALG_DATA = {
          "3. Robot đá bóng: 3"
         ],
         "label": "Hình Z — Ba gợi ý đầu tiên",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Hạng",
+         "Video",
+         "Điểm"
+        ],
+        "rows": [
+         [
+          1,
+          "Robot vẽ tranh",
+          5
+         ],
+         [
+          2,
+          "Khám phá robot",
+          4
+         ],
+         [
+          3,
+          "Robot đá bóng",
+          3
+         ]
+        ]
        }
       ],
       "input": "so_thich = {robot: 3, ve: 2, khoa hoc: 1, thien nhien: 1, the thao: 0, nau an: 0, gia dinh: 0}; 5 video, mỗi video 2 chủ đề",
@@ -10355,7 +15272,26 @@ window.ALG_DATA = {
          "A"
         ],
         "label": "Hình A — Chuỗi gốc 17 kí tự",
-        "type": "chips"
+        "type": "array",
+        "labels": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13,
+         14,
+         15,
+         16
+        ]
        },
        {
         "caption": "Quét từ trái: 5 chữ A thành 5A, 4 chữ B thành 4B. Mỗi lượt chỉ cần ghi số lượng và một kí tự.",
@@ -10376,7 +15312,36 @@ window.ALG_DATA = {
          "A"
         ],
         "label": "Hình B — Đếm hai lượt đầu",
-        "type": "chips"
+        "type": "groups",
+        "groups": [
+         [
+          "5A"
+         ],
+         [
+          "4B"
+         ],
+         [
+          "C",
+          "C",
+          "C"
+         ],
+         [
+          "D",
+          "D",
+          "D"
+         ],
+         [
+          "A",
+          "A"
+         ]
+        ],
+        "groupLabels": [
+         "lượt 1",
+         "lượt 2",
+         "chưa đếm",
+         "chưa đếm",
+         "chưa đếm"
+        ]
        },
        {
         "caption": "Tiếp tục: 3C, 3D, rồi 2A ở cuối. Chữ A ở cuối là lượt riêng vì đã bị D ngăn cách — RLE chỉ gộp kí tự kề nhau.",
@@ -10393,7 +15358,31 @@ window.ALG_DATA = {
          "2A"
         ],
         "label": "Hình C — Đếm hết các lượt",
-        "type": "chips"
+        "type": "groups",
+        "groups": [
+         [
+          "5A"
+         ],
+         [
+          "4B"
+         ],
+         [
+          "3C"
+         ],
+         [
+          "3D"
+         ],
+         [
+          "2A"
+         ]
+        ],
+        "groupLabels": [
+         "lượt 1",
+         "lượt 2",
+         "lượt 3",
+         "lượt 4",
+         "lượt 5"
+        ]
        },
        {
         "caption": "Bản nén 5A4B3C3D2A dài 10 kí tự, ngắn hơn gốc 7 kí tự. Giải nén viết lại từng kí tự đủ số lần sẽ ra đúng chuỗi ban đầu.",
@@ -10406,7 +15395,19 @@ window.ALG_DATA = {
          "tiết kiệm 7"
         ],
         "label": "Hình Z — Bản nén 10 kí tự",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Bản gốc",
+         "Bản nén",
+         "Tiết kiệm"
+        ],
+        "rows": [
+         [
+          "17 kí tự",
+          "5A4B3C3D2A",
+          "7 kí tự"
+         ]
+        ]
        }
       ],
       "input": "chuoi = \"AAAAABBBBCCCDDDAA\"",
@@ -10546,7 +15547,16 @@ window.ALG_DATA = {
          "T"
         ],
         "label": "Hình A — Thông điệp gốc",
-        "type": "chips"
+        "type": "textalign",
+        "text": "HOC TOT",
+        "pattern": "HOC TOT",
+        "offset": 0,
+        "textLabel": "Gốc",
+        "patternLabel": "Khóa +3",
+        "textHi": [
+         0
+        ],
+        "patternHi": []
        },
        {
         "caption": "H dịch 3 thành K, O thành R, C thành F. Dấu cách giữ nguyên để còn thấy ranh giới từ.",
@@ -10565,7 +15575,22 @@ window.ALG_DATA = {
          "T"
         ],
         "label": "Hình B — Dịch ba chữ đầu",
-        "type": "chips"
+        "type": "textalign",
+        "text": "HOC TOT",
+        "pattern": "KRF TOT",
+        "offset": 0,
+        "textLabel": "Gốc",
+        "patternLabel": "Đang dịch",
+        "textHi": [
+         0,
+         1,
+         2
+        ],
+        "patternHi": [
+         0,
+         1,
+         2
+        ]
        },
        {
         "caption": "T dịch 3 thành W, O thành R, T thành W. Chữ giống nhau luôn mã thành chữ giống nhau — đây cũng là điểm yếu của Caesar.",
@@ -10584,12 +15609,26 @@ window.ALG_DATA = {
          "T→W"
         ],
         "label": "Hình C — Dịch nốt phần còn lại",
-        "type": "chips"
+        "type": "textalign",
+        "text": "HOC TOT",
+        "pattern": "KRF WRW",
+        "offset": 0,
+        "textLabel": "Gốc",
+        "patternLabel": "Bản mã",
+        "textHi": [
+         4,
+         5,
+         6
+        ],
+        "patternHi": [
+         4,
+         5,
+         6
+        ]
        },
        {
         "caption": "Bản mã KRF WRW trông vô nghĩa với người không có khóa. Người nhận dịch lùi 3 bước từng chữ để đọc lại HOC TOT.",
         "hi": [
-         0,
          2
         ],
         "items": [
@@ -10598,7 +15637,48 @@ window.ALG_DATA = {
          "HOC TOT"
         ],
         "label": "Hình Z — Bản mã và giải mã",
-        "type": "chips"
+        "type": "flow",
+        "nodes": [
+         {
+          "id": "a",
+          "label": "KRF WRW",
+          "x": 290,
+          "y": 50
+         },
+         {
+          "id": "b",
+          "label": "dịch lùi 3",
+          "x": 290,
+          "y": 150
+         },
+         {
+          "id": "c",
+          "label": "HOC TOT",
+          "x": 290,
+          "y": 250
+         }
+        ],
+        "edges": [
+         [
+          "a",
+          "b"
+         ],
+         [
+          "b",
+          "c"
+         ]
+        ],
+        "activeEdges": [
+         [
+          "a",
+          "b"
+         ],
+         [
+          "b",
+          "c"
+         ]
+        ],
+        "viewBox": "0 0 580 300"
        }
       ],
       "input": "thong_diep = \"HOC TOT\", khoa = 3",
@@ -10729,65 +15809,406 @@ window.ALG_DATA = {
          0
         ],
         "items": [
-         "Nhà–Công viên: 4",
-         "Nhà–Chợ: 7",
-         "Nhà–Thư viện: 10",
-         "Công viên–Chợ: 2",
-         "Công viên–Thư viện: 3",
-         "Chợ–Trường: 6",
-         "Thư viện–Trường: 4"
+         "Nhà·0",
+         "Công viên·∞",
+         "Chợ·∞",
+         "Thư viện·∞",
+         "Trường·∞"
         ],
         "label": "Hình A — Bản đồ và các đoạn đường",
-        "type": "chips"
+        "type": "graph",
+        "nodes": [
+         {
+          "id": "Nhà",
+          "name": "Nhà",
+          "x": 70,
+          "y": 175
+         },
+         {
+          "id": "Công viên",
+          "name": "Công viên",
+          "x": 245,
+          "y": 65
+         },
+         {
+          "id": "Chợ",
+          "name": "Chợ",
+          "x": 245,
+          "y": 285
+         },
+         {
+          "id": "Thư viện",
+          "name": "Thư viện",
+          "x": 430,
+          "y": 65
+         },
+         {
+          "id": "Trường",
+          "name": "Trường",
+          "x": 535,
+          "y": 175
+         }
+        ],
+        "edges": [
+         [
+          "Nhà",
+          "Công viên",
+          4
+         ],
+         [
+          "Nhà",
+          "Chợ",
+          7
+         ],
+         [
+          "Nhà",
+          "Thư viện",
+          10
+         ],
+         [
+          "Công viên",
+          "Chợ",
+          2
+         ],
+         [
+          "Công viên",
+          "Thư viện",
+          3
+         ],
+         [
+          "Chợ",
+          "Trường",
+          6
+         ],
+         [
+          "Thư viện",
+          "Trường",
+          4
+         ]
+        ],
+        "viewBox": "0 0 620 350",
+        "legend": "Số trong nút là phút nhanh nhất đã biết · Xanh: đã chốt · Xanh dương: cạnh đang xét/cập nhật · Cam: lộ trình cuối",
+        "done": [],
+        "activeEdges": [
+         [
+          "Nhà",
+          "Công viên"
+         ],
+         [
+          "Nhà",
+          "Chợ"
+         ],
+         [
+          "Nhà",
+          "Thư viện"
+         ]
+        ]
        },
        {
         "caption": "Từ Nhà biết Công viên 4, Chợ 7, Thư viện 10. Chốt Công viên (nhỏ nhất), qua Công viên thì Chợ còn 4 + 2 = 6 và Thư viện còn 4 + 3 = 7 — đều tốt hơn đường thẳng từ Nhà.",
         "hi": [
-         1,
          2,
          3
         ],
         "items": [
-         "Nhà: 0 ✓",
-         "Công viên: 4 ✓",
-         "Chợ: 7 → 6",
-         "Thư viện: 10 → 7",
-         "Trường: chưa biết"
+         "Nhà·0",
+         "Công viên·4",
+         "Chợ·6",
+         "Thư viện·7",
+         "Trường·∞"
         ],
         "label": "Hình B — Chốt Công viên, cập nhật Chợ và Thư viện",
-        "type": "chips"
+        "type": "graph",
+        "nodes": [
+         {
+          "id": "Nhà",
+          "name": "Nhà",
+          "x": 70,
+          "y": 175
+         },
+         {
+          "id": "Công viên",
+          "name": "Công viên",
+          "x": 245,
+          "y": 65
+         },
+         {
+          "id": "Chợ",
+          "name": "Chợ",
+          "x": 245,
+          "y": 285
+         },
+         {
+          "id": "Thư viện",
+          "name": "Thư viện",
+          "x": 430,
+          "y": 65
+         },
+         {
+          "id": "Trường",
+          "name": "Trường",
+          "x": 535,
+          "y": 175
+         }
+        ],
+        "edges": [
+         [
+          "Nhà",
+          "Công viên",
+          4
+         ],
+         [
+          "Nhà",
+          "Chợ",
+          7
+         ],
+         [
+          "Nhà",
+          "Thư viện",
+          10
+         ],
+         [
+          "Công viên",
+          "Chợ",
+          2
+         ],
+         [
+          "Công viên",
+          "Thư viện",
+          3
+         ],
+         [
+          "Chợ",
+          "Trường",
+          6
+         ],
+         [
+          "Thư viện",
+          "Trường",
+          4
+         ]
+        ],
+        "viewBox": "0 0 620 350",
+        "legend": "Số trong nút là phút nhanh nhất đã biết · Xanh: đã chốt · Xanh dương: cạnh đang xét/cập nhật · Cam: lộ trình cuối",
+        "done": [
+         "Nhà",
+         "Công viên"
+        ],
+        "activeEdges": [
+         [
+          "Công viên",
+          "Chợ"
+         ],
+         [
+          "Công viên",
+          "Thư viện"
+         ]
+        ]
        },
        {
         "caption": "Chốt Chợ 6: Trường tạm biết 6 + 6 = 12. Chốt Thư viện 7: qua Thư viện, Trường còn 7 + 4 = 11, tốt hơn nên cập nhật.",
         "hi": [
-         2,
-         3,
          4
         ],
         "items": [
-         "Nhà: 0 ✓",
-         "Công viên: 4 ✓",
-         "Chợ: 6 ✓",
-         "Thư viện: 7 ✓",
-         "Trường: 12 → 11"
+         "Nhà·0",
+         "Công viên·4",
+         "Chợ·6",
+         "Thư viện·7",
+         "Trường·11"
         ],
         "label": "Hình C — Chốt Chợ rồi Thư viện",
-        "type": "chips"
+        "type": "graph",
+        "nodes": [
+         {
+          "id": "Nhà",
+          "name": "Nhà",
+          "x": 70,
+          "y": 175
+         },
+         {
+          "id": "Công viên",
+          "name": "Công viên",
+          "x": 245,
+          "y": 65
+         },
+         {
+          "id": "Chợ",
+          "name": "Chợ",
+          "x": 245,
+          "y": 285
+         },
+         {
+          "id": "Thư viện",
+          "name": "Thư viện",
+          "x": 430,
+          "y": 65
+         },
+         {
+          "id": "Trường",
+          "name": "Trường",
+          "x": 535,
+          "y": 175
+         }
+        ],
+        "edges": [
+         [
+          "Nhà",
+          "Công viên",
+          4
+         ],
+         [
+          "Nhà",
+          "Chợ",
+          7
+         ],
+         [
+          "Nhà",
+          "Thư viện",
+          10
+         ],
+         [
+          "Công viên",
+          "Chợ",
+          2
+         ],
+         [
+          "Công viên",
+          "Thư viện",
+          3
+         ],
+         [
+          "Chợ",
+          "Trường",
+          6
+         ],
+         [
+          "Thư viện",
+          "Trường",
+          4
+         ]
+        ],
+        "viewBox": "0 0 620 350",
+        "legend": "Số trong nút là phút nhanh nhất đã biết · Xanh: đã chốt · Xanh dương: cạnh đang xét/cập nhật · Cam: lộ trình cuối",
+        "done": [
+         "Nhà",
+         "Công viên",
+         "Chợ",
+         "Thư viện"
+        ],
+        "activeEdges": [
+         [
+          "Chợ",
+          "Trường"
+         ],
+         [
+          "Thư viện",
+          "Trường"
+         ]
+        ]
        },
        {
         "caption": "Trường được chốt với 11 phút. Truy vết ngược các địa điểm tiền nhiệm: Trường ← Thư viện ← Công viên ← Nhà. Lộ trình nhanh nhất dài 4 + 3 + 4 = 11 phút.",
         "hi": [
+         0,
+         1,
+         3,
          4
         ],
         "items": [
-         "Nhà",
-         "→ Công viên",
-         "→ Thư viện",
-         "→ Trường",
-         "11 phút"
+         "Nhà·0",
+         "Công viên·4",
+         "Chợ·6",
+         "Thư viện·7",
+         "Trường·11"
         ],
         "label": "Hình Z — Chốt Trường, truy vết lộ trình",
-        "type": "chips"
+        "type": "graph",
+        "nodes": [
+         {
+          "id": "Nhà",
+          "name": "Nhà",
+          "x": 70,
+          "y": 175
+         },
+         {
+          "id": "Công viên",
+          "name": "Công viên",
+          "x": 245,
+          "y": 65
+         },
+         {
+          "id": "Chợ",
+          "name": "Chợ",
+          "x": 245,
+          "y": 285
+         },
+         {
+          "id": "Thư viện",
+          "name": "Thư viện",
+          "x": 430,
+          "y": 65
+         },
+         {
+          "id": "Trường",
+          "name": "Trường",
+          "x": 535,
+          "y": 175
+         }
+        ],
+        "edges": [
+         [
+          "Nhà",
+          "Công viên",
+          4
+         ],
+         [
+          "Nhà",
+          "Chợ",
+          7
+         ],
+         [
+          "Nhà",
+          "Thư viện",
+          10
+         ],
+         [
+          "Công viên",
+          "Chợ",
+          2
+         ],
+         [
+          "Công viên",
+          "Thư viện",
+          3
+         ],
+         [
+          "Chợ",
+          "Trường",
+          6
+         ],
+         [
+          "Thư viện",
+          "Trường",
+          4
+         ]
+        ],
+        "viewBox": "0 0 620 350",
+        "legend": "Số trong nút là phút nhanh nhất đã biết · Xanh: đã chốt · Xanh dương: cạnh đang xét/cập nhật · Cam: lộ trình cuối",
+        "done": [
+         "Nhà",
+         "Công viên",
+         "Chợ",
+         "Thư viện",
+         "Trường"
+        ],
+        "path": [
+         "Nhà",
+         "Công viên",
+         "Thư viện",
+         "Trường"
+        ],
+        "activeEdges": []
        }
       ],
       "input": "7 đoạn đường hai chiều với thời gian: Nha-Cong vien 4, Nha-Cho 7, Nha-Thu vien 10, Cong vien-Cho 2, Cong vien-Thu vien 3, Cho-Truong 6, Thu vien-Truong 4",
@@ -10919,7 +16340,39 @@ window.ALG_DATA = {
          "D: khớp 1, uy tín 2, mới 3"
         ],
         "label": "Hình A — Câu tìm kiếm và 4 trang ứng viên",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Trang",
+         "Khớp",
+         "Uy tín",
+         "Mới"
+        ],
+        "rows": [
+         [
+          "A",
+          3,
+          2,
+          1
+         ],
+         [
+          "B",
+          1,
+          1,
+          3
+         ],
+         [
+          "C",
+          2,
+          3,
+          1
+         ],
+         [
+          "D",
+          1,
+          2,
+          3
+         ]
+        ]
        },
        {
         "caption": "Khớp từ khóa nhân trọng số 3: A được 9, B được 3, C được 6, D được 3. A dẫn trước nhờ khớp cả ba từ.",
@@ -10933,7 +16386,13 @@ window.ALG_DATA = {
          3
         ],
         "label": "Hình B — Phần điểm khớp từ khóa",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "A",
+         "B",
+         "C",
+         "D"
+        ]
        },
        {
         "caption": "Cộng 2×uy tín + 1×mới: A thành 14, B thành 8, C thành 13, D thành 10. Uy tín cao giúp C bám sát A.",
@@ -10948,7 +16407,13 @@ window.ALG_DATA = {
          10
         ],
         "label": "Hình C — Cộng uy tín và độ mới",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "A",
+         "B",
+         "C",
+         "D"
+        ]
        },
        {
         "caption": "Sắp xếp giảm dần: A, C, D, B. Trang B mới nhất nhưng khớp ít từ khóa và uy tín thấp nên đứng cuối.",
@@ -10962,7 +16427,34 @@ window.ALG_DATA = {
          "4. B: 8"
         ],
         "label": "Hình Z — Thứ tự hiển thị",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Hạng",
+         "Trang",
+         "Điểm"
+        ],
+        "rows": [
+         [
+          1,
+          "A",
+          14
+         ],
+         [
+          2,
+          "C",
+          13
+         ],
+         [
+          3,
+          "D",
+          10
+         ],
+         [
+          4,
+          "B",
+          8
+         ]
+        ]
        }
       ],
       "input": "4 trang (khop, uy_tin, moi): A (3, 2, 1), B (1, 1, 3), C (2, 3, 1), D (1, 2, 3); trong so (3, 2, 1)",
@@ -11096,7 +16588,21 @@ window.ALG_DATA = {
          "Chữ nghiêng: 2 bài mẫu"
         ],
         "label": "Hình A — Dữ liệu luyện tập bị lệch",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Kiểu chữ",
+         "Bài mẫu luyện"
+        ],
+        "rows": [
+         [
+          "Chữ in",
+          8
+         ],
+         [
+          "Chữ nghiêng",
+          2
+         ]
+        ]
        },
        {
         "caption": "Độ chính xác: chữ in 100%, chữ nghiêng 40%, chung 70%. Con số chung 70% che mất khoảng cách 60 điểm phần trăm giữa hai nhóm.",
@@ -11109,7 +16615,12 @@ window.ALG_DATA = {
          70
         ],
         "label": "Hình B — Kiểm tra: chênh lệch lộ rõ",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "in",
+         "nghiêng",
+         "chung"
+        ]
        },
        {
         "caption": "Bổ sung bài mẫu chữ nghiêng để hai nhóm ngang nhau trong dữ liệu luyện tập. Máy được học cả hai kiểu chữ.",
@@ -11122,7 +16633,21 @@ window.ALG_DATA = {
          "Chữ nghiêng: 5 bài mẫu"
         ],
         "label": "Hình C — Luyện lại bằng dữ liệu cân bằng",
-        "type": "chips"
+        "type": "table",
+        "head": [
+         "Kiểu chữ",
+         "Bài mẫu luyện"
+        ],
+        "rows": [
+         [
+          "Chữ in",
+          5
+         ],
+         [
+          "Chữ nghiêng",
+          5
+         ]
+        ]
        },
        {
         "caption": "Sau khi cân bằng dữ liệu: chữ in 100%, chữ nghiêng 80%, chung 90%. Chênh lệch còn 20 điểm phần trăm — tốt hơn nhiều nhưng vẫn cần theo dõi và để thầy cô xem lại bài bị máy chấm sai.",
@@ -11136,7 +16661,12 @@ window.ALG_DATA = {
          90
         ],
         "label": "Hình Z — Kiểm tra lại: khoảng cách thu hẹp",
-        "type": "bars"
+        "type": "bars",
+        "labels": [
+         "in",
+         "nghiêng",
+         "chung"
+        ]
        }
       ],
       "input": "Dữ liệu luyện lệch: 8 in, 2 nghiêng. Kiểm tra: in đúng 5/5, nghiêng đúng 2/5. Dữ liệu luyện cân bằng: 5 in, 5 nghiêng; kiểm tra lại: in 5/5, nghiêng 4/5",
@@ -11193,6 +16723,247 @@ window.ALG_DATA = {
      "model": "biasAlgorithm",
      "status": "sau",
      "slug": "thuat-toan-co-the-sai-lech"
+    },
+    {
+     "code": "8.7",
+     "title": "Chữ số kiểm tra — bắt lỗi nhập mã",
+     "grades": [
+      4,
+      5
+     ],
+     "goal": "Hiểu chữ số kiểm tra: thêm một chữ số tính từ các chữ số còn lại để máy phát hiện lỗi gõ nhầm khi nhập mã. Biết cách tính bằng tổng có trọng số chia lấy dư 10, và giới hạn của nó: chỉ báo có lỗi, không tự sửa được lỗi.",
+     "scenario": "Mỗi cuốn sách trong thư viện có mã 4 chữ số. Khi nhập mã vào máy, chỉ cần gõ nhầm một chữ số là máy ghi nhầm sang cuốn sách khác. Để bắt lỗi, thư viện thêm chữ số thứ năm — chữ số kiểm tra — tính từ bốn chữ số đầu theo một quy tắc cố định. Nhập xong, máy tính lại quy tắc: không khớp thì báo «mã không hợp lệ, nhập lại» ngay, thay vì âm thầm ghi sai.",
+     "predict": {
+      "q": "Cuốn sách có mã đầy đủ 47296. Bạn nhập nhầm thành 47286 (chữ số 9 thành 8). Máy kiểm tra theo quy tắc tổng có trọng số sẽ làm gì?",
+      "options": [
+       "Chấp nhận, vì chỉ sai một chữ số",
+       "Báo mã không hợp lệ và yêu cầu nhập lại",
+       "Tự sửa thành mã đúng 47296"
+      ],
+      "answer": 1,
+      "explain": "Tổng có trọng số của 47286 là 39, không chia hết cho 10, nên máy biết mã đã bị nhập sai và báo lỗi. Máy không biết chữ số nào sai và sai thành gì, nên không tự sửa được — người nhập phải gõ lại."
+     },
+     "misconception": {
+      "wrong": "Chữ số kiểm tra giúp mã bí mật hơn và máy có thể tự sửa mọi lỗi nhập.",
+      "right": "Chữ số kiểm tra không giấu thông tin gì: ai biết quy tắc cũng tính được, nó chỉ để phát hiện lỗi gõ nhầm. Nó cũng không sửa được lỗi vì nhiều mã đúng khác nhau đều có thể biến thành cùng một mã sai. Và nó không bắt được mọi lỗi: đổi chỗ hai chữ số kề nhau chênh nhau đúng 5 (ví dụ 1 và 6) vẫn cho tổng chia hết cho 10 như cũ."
+     },
+     "links": [
+      "8.3",
+      "1.6",
+      "3.5"
+     ],
+     "tht": [
+      {
+       "bang": "A",
+       "why": "Bảng A gặp chữ số kiểm tra khi xử lí mã số dạng chuỗi: tách từng chữ số, nhân trọng số, cộng dồn và xét chia lấy dư 10 — vòng lặp và phép dư cơ bản."
+      },
+      {
+       "bang": "M1",
+       "why": "Phép chia lấy dư và tính chất «thay đổi một chữ số làm tổng thay đổi không phải bội của 10» là lập luận số học vừa sức M1."
+      },
+      {
+       "bang": "D1",
+       "why": "Trò chơi Scratch nhập mã mở kho báu: chương trình kiểm tra chữ số cuối trước khi mở cửa, nhập sai thì nhân vật nhắc nhập lại — ứng dụng trực tiếp của kiểm tra dữ liệu nhập."
+      }
+     ],
+     "sample": {
+      "problem": "Mã sách gồm 4 chữ số dữ liệu và 1 chữ số kiểm tra. Quy tắc: nhân các chữ số dữ liệu lần lượt với trọng số 3, 1, 3, 1 rồi cộng lại; chữ số kiểm tra là số cần cộng thêm để tổng chia hết cho 10. Cuốn sách có 4 chữ số dữ liệu là 4, 7, 2, 9. Tính chữ số kiểm tra, rồi kiểm tra hai mã nhập vào: 47296 và 47286 (mã thứ hai bị gõ nhầm chữ số 9 thành 8). Khi kiểm tra một mã đầy đủ, nhân 5 chữ số với trọng số 3, 1, 3, 1, 1 và xét tổng có chia hết cho 10 không.",
+      "input": "Chữ số dữ liệu: 4 7 2 9; trọng số: 3 1 3 1; mã nhập thử: 47296 và 47286",
+      "output": "Mã đầy đủ: 47296\nKiểm tra 47296: hợp lệ (tổng có trọng số 40)\nKiểm tra 47286: không hợp lệ (tổng có trọng số 39)",
+      "frames": [
+       {
+        "label": "Hình A — Bốn chữ số dữ liệu và trọng số",
+        "type": "table",
+        "items": [
+         "4 × 3 = 12",
+         "7 × 1 = 7",
+         "2 × 3 = 6",
+         "9 × 1 = 9"
+        ],
+        "hi": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "caption": "Nhân từng chữ số dữ liệu với trọng số 3, 1, 3, 1 xen kẽ nhau. Trọng số khác nhau ở các vị trí kề nhau giúp bắt cả lỗi đổi chỗ hai chữ số.",
+        "head": [
+         "Chữ số",
+         "Trọng số",
+         "Tích"
+        ],
+        "rows": [
+         [
+          4,
+          3,
+          12
+         ],
+         [
+          7,
+          1,
+          7
+         ],
+         [
+          2,
+          3,
+          6
+         ],
+         [
+          9,
+          1,
+          9
+         ]
+        ]
+       },
+       {
+        "label": "Hình B — Tổng 34, chữ số kiểm tra là 6",
+        "type": "table",
+        "items": [
+         "12 + 7 + 6 + 9 = 34",
+         "34 chia 10 dư 4",
+         "Cần cộng thêm 6 để thành 40",
+         "Mã đầy đủ: 47296"
+        ],
+        "hi": [
+         2,
+         3
+        ],
+        "caption": "Tổng có trọng số của phần dữ liệu là 34. Chữ số kiểm tra bằng (10 − 34 mod 10) mod 10 = 6, để tổng toàn mã thành 40, chia hết cho 10.",
+        "head": [
+         "Phép tính",
+         "Kết quả"
+        ],
+        "rows": [
+         [
+          "12 + 7 + 6 + 9",
+          34
+         ],
+         [
+          "34 chia 10 dư",
+          4
+         ],
+         [
+          "Cần cộng thêm",
+          6
+         ],
+         [
+          "Mã đầy đủ",
+          "47296"
+         ]
+        ]
+       },
+       {
+        "label": "Hình C — Nhập đúng 47296: tổng 40, hợp lệ",
+        "type": "table",
+        "items": [
+         "4×3 + 7×1 + 2×3 + 9×1 + 6×1",
+         "= 12 + 7 + 6 + 9 + 6 = 40",
+         "40 chia hết cho 10: hợp lệ"
+        ],
+        "hi": [
+         0
+        ],
+        "caption": "Máy tính lại tổng có trọng số của cả 5 chữ số. Tổng chia hết cho 10 nên mã được chấp nhận.",
+        "head": [
+         "Mã nhập",
+         "Tổng có trọng số",
+         "Kết luận"
+        ],
+        "rows": [
+         [
+          "47296",
+          "12 + 7 + 6 + 9 + 6 = 40",
+          "hợp lệ"
+         ]
+        ]
+       },
+       {
+        "label": "Hình Z — Nhập nhầm 47286: tổng 39, bị bắt lỗi",
+        "type": "table",
+        "items": [
+         "4×3 + 7×1 + 2×3 + 8×1 + 6×1",
+         "= 12 + 7 + 6 + 8 + 6 = 39",
+         "39 không chia hết cho 10: báo lỗi"
+        ],
+        "hi": [
+         0
+        ],
+        "caption": "Chỉ một chữ số bị gõ nhầm (9 thành 8) đã làm tổng lệch khỏi bội của 10. Máy báo mã không hợp lệ ngay tại chỗ nhập, thay vì ghi nhầm sang cuốn sách khác.",
+        "head": [
+         "Mã nhập",
+         "Tổng có trọng số",
+         "Kết luận"
+        ],
+        "rows": [
+         [
+          "47286",
+          "12 + 7 + 6 + 8 + 6 = 39",
+          "báo lỗi"
+         ]
+        ]
+       }
+      ],
+      "formula": "Chữ số kiểm tra c thỏa mãn (3·d1 + 1·d2 + 3·d3 + 1·d4 + c) chia hết cho 10, tức c = (10 − (3·d1 + d2 + 3·d3 + d4) mod 10) mod 10. Với 4, 7, 2, 9: tổng dữ liệu 34, c = (10 − 4) mod 10 = 6.",
+      "proof": "Nếu một chữ số dữ liệu bị nhập sai, tổng có trọng số thay đổi một lượng bằng trọng số nhân với mức thay đổi của chữ số: trọng số là 1 hoặc 3, mức thay đổi từ 1 tới 9. Tích này không bao giờ là bội của 10 (bội của 10 cần thừa số 2 và 5, trong khi 1 và 3 không có thừa số nào, mức thay đổi tối đa 9 cũng không bù được cả hai), nên tổng mới không còn chia hết cho 10 và lỗi chắc chắn bị phát hiện. Tương tự, gõ sai chính chữ số kiểm tra cũng làm tổng lệch khỏi bội của 10. Kiểm tra trực tiếp: mã đúng cho tổng 40, mã nhập nhầm cho tổng 39.",
+      "table": {
+       "head": [
+        "Bước",
+        "Phép tính",
+        "Kết quả"
+       ],
+       "rows": [
+        [
+         "Nhân trọng số phần dữ liệu",
+         "4×3 + 7×1 + 2×3 + 9×1",
+         "12 + 7 + 6 + 9 = 34"
+        ],
+        [
+         "Tính chữ số kiểm tra",
+         "(10 − 34 mod 10) mod 10",
+         "6 → mã 47296"
+        ],
+        [
+         "Kiểm tra mã nhập đúng 47296",
+         "34 + 6 = 40",
+         "Chia hết cho 10: hợp lệ"
+        ],
+        [
+         "Kiểm tra mã nhập nhầm 47286",
+         "12 + 7 + 6 + 8 + 6 = 39",
+         "Không chia hết cho 10: báo lỗi"
+        ]
+       ]
+      },
+      "pseudo": "du_lieu ← [4, 7, 2, 9];  trong_so ← [3, 1, 3, 1]\ntong ← 0\nVỚI MỖI vị trí i: tong ← tong + du_lieu[i] × trong_so[i]\nkiem_tra ← (10 − tong mod 10) mod 10\nmã đầy đủ ← du_lieu nối với kiem_tra\nKHI NHẬP MÃ: tính tổng có trọng số của 5 chữ số (trọng số 3, 1, 3, 1, 1);\n    NẾU tổng mod 10 = 0 THÌ hợp lệ, CÒN LẠI báo nhập lại",
+      "scratch": "Tạo danh sách [trong_so] gồm 3, 1, 3, 1, 1. Khi bấm cờ xanh, hỏi «Nhập mã sách 5 chữ số» và chờ trả lời. Đặt biến [tong] = 0, biến [i] = 1; lặp lại 5 lần: cộng vào [tong] tích của (chữ số thứ [i] của câu trả lời) với (mục [i] của [trong_so]), rồi tăng [i] thêm 1. Sau vòng lặp, nếu [tong] mod 10 = 0 thì nói «Mã hợp lệ» và mở cửa thư viện, ngược lại nói «Mã không hợp lệ, nhập lại nhé».",
+      "python": "du_lieu = [4, 7, 2, 9]\ntrong_so = [3, 1, 3, 1]\ntong = 0\nfor i in range(4):\n    tong += du_lieu[i] * trong_so[i]\nkiem_tra = (10 - tong % 10) % 10\nma_day_du = \"\".join(str(d) for d in du_lieu) + str(kiem_tra)\nprint(f\"Mã đầy đủ: {ma_day_du}\")\ntrong_so_day_du = [3, 1, 3, 1, 1]\nfor ma in [\"47296\", \"47286\"]:\n    tong_ma = 0\n    for i in range(5):\n        tong_ma += int(ma[i]) * trong_so_day_du[i]\n    if tong_ma % 10 == 0:\n        print(f\"Kiểm tra {ma}: hợp lệ (tổng có trọng số {tong_ma})\")\n    else:\n        print(f\"Kiểm tra {ma}: không hợp lệ (tổng có trọng số {tong_ma})\")",
+      "variant": "Đổi chỗ hai chữ số kề nhau thường bị bắt: nhập 74296 thay vì 47296 cho tổng 7×3 + 4 + 2×3 + 9 + 6 = 46, không chia hết cho 10. Nhưng nếu hai chữ số kề nhau chênh nhau đúng 5, ví dụ 1 và 6, việc đổi chỗ làm tổng thay đổi đúng 10 nên mã sai vẫn lọt qua. Mã vạch hàng hóa thật dùng cùng ý tưởng trọng số 3, 1 xen kẽ này; muốn bắt thêm lỗi, người ta dùng quy tắc phức tạp hơn với nhiều chữ số kiểm tra."
+     },
+     "exercises": [
+      {
+       "level": "Dễ",
+       "task": "Cuốn sách có 4 chữ số dữ liệu 3, 8, 5, 1. Tính chữ số kiểm tra theo quy tắc trọng số 3, 1, 3, 1 và viết mã đầy đủ.",
+       "hint": "Tổng có trọng số: 9 + 8 + 15 + 1 = 33, chữ số kiểm tra là 7, mã đầy đủ 38517."
+      },
+      {
+       "level": "Trung bình",
+       "task": "Kiểm tra hai mã nhập vào 38517 và 38571: mã nào hợp lệ? Mã còn lại sai ở đâu so với mã đúng của bài tập trước?",
+       "hint": "38517 cho tổng 40, hợp lệ. 38571 cho tổng 9 + 8 + 15 + 7 + 1 = 40 — hãy tính lại cẩn thận và nhận xét: đây là trường hợp đổi chỗ hai chữ số chênh nhau 6 và 1... kiểm tra bằng chương trình để chắc chắn."
+      },
+      {
+       "level": "Nâng cao",
+       "task": "Tìm một mã 5 chữ số hợp lệ mà khi đổi chỗ hai chữ số kề nhau, mã mới vẫn hợp lệ. Giải thích bằng phép tính vì sao lỗi đổi chỗ này lọt qua được.",
+       "hint": "Chọn hai chữ số kề nhau chênh nhau đúng 5, ví dụ 1 và 6 ở hai vị trí trọng số 3 và 1: đổi chỗ làm tổng thay đổi (3 − 1) × 5 = 10, vẫn chia hết cho 10."
+      },
+      {
+       "level": "Chuyên sâu",
+       "task": "Viết chương trình Python nhận một mã 5 chữ số dạng chuỗi, in «hợp lệ» hoặc «không hợp lệ». Sau đó thử mọi lỗi gõ sai một chữ số của mã 47296 (5 vị trí × 9 chữ số thay thế = 45 mã sai) và đếm xem chương trình bắt được bao nhiêu lỗi.",
+       "hint": "Lặp qua từng vị trí và từng chữ số khác chữ số gốc; kết quả đúng là bắt được cả 45/45 lỗi một chữ số."
+      }
+     ],
+     "model": "checkDigit",
+     "status": "sau",
+     "slug": "chu-so-kiem-tra"
     }
    ],
    "slug": "thuat-toan-quanh-ta"
@@ -11241,7 +17012,9 @@ window.ALG_DATA = {
     "1.3",
     "1.4",
     "1.5",
-    "3.1"
+    "3.1",
+    "1.7",
+    "7.7"
    ]
   },
   {
@@ -11256,7 +17029,9 @@ window.ALG_DATA = {
     "2.3",
     "3.1",
     "3.2",
-    "1.6"
+    "1.6",
+    "2.7",
+    "3.7"
    ]
   },
   {
@@ -11271,7 +17046,9 @@ window.ALG_DATA = {
     "2.6",
     "3.3",
     "4.4",
-    "6.6"
+    "6.6",
+    "6.7",
+    "8.7"
    ]
   },
   {
@@ -11286,7 +17063,9 @@ window.ALG_DATA = {
     "5.5",
     "6.3",
     "6.5",
-    "8.6"
+    "8.6",
+    "4.7",
+    "5.7"
    ]
   }
  ]
