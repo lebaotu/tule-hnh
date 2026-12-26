@@ -233,18 +233,22 @@ domains: [
    {code:"10.1",title:"Từ điển thuật ngữ",grades:[3,4,5],goal:"Tra nhanh nghĩa các từ: bit, RAM, CPU, mạng, tệp… bằng lời dễ hiểu cho học sinh.",big:"“RAM” và “ROM” khác nhau ở chỗ nào?"},
    {code:"10.2",title:"Lịch sử máy tính",grades:[4,5],goal:"Từ bàn tính, máy cơ học đến máy tính điện tử và Internet ngày nay.",big:"Máy tính đầu tiên to bằng cả căn phòng — vì sao?"},
    {code:"10.3",title:"Nhân vật công nghệ",grades:[4,5],goal:"Những con người đặt nền móng cho máy tính, Internet và trí tuệ nhân tạo.",big:"Ai là người viết chương trình máy tính đầu tiên?"},
-   {code:"10.4",title:"Tài liệu giáo viên",grades:[5],goal:"Gợi ý tổ chức tiết học 35 phút theo từng nút, câu hỏi thảo luận và hiểu lầm cần lưu ý.",big:"Dạy một nút COSPUTER trong một tiết thế nào?"},
+   {code:"10.4",title:"Tài liệu giáo viên",grades:[5],goal:"Kho tự bồi dưỡng cho giáo viên Tin học: bản đồ hệ thống, câu hỏi gợi mở, hiểu lầm thường gặp và cách tra cứu sự cố khi cần, không chen vào phân phối chương trình.",big:"Thầy cô tự học sâu hệ thống máy tính bằng COSPUTER thế nào?"},
    {code:"10.5",title:"Thuật ngữ Anh – Việt",grades:[4,5],goal:"Đối chiếu thuật ngữ Tin học tiếng Anh thường gặp với nghĩa tiếng Việt dễ hiểu.",big:"Vì sao nút lưu lại có hình đĩa mềm?"}
   ]}
 ],
-routes: {
- "3":{name:"Lớp 3", focus:"Thiết bị vào/ra, tệp và thư mục, công tắc điện, mật khẩu, ứng xử văn minh.",
-   steps:["1.2","3.5","4.2","4.6","3.3","2.3","7.1","7.5"]},
- "4":{name:"Lớp 4", focus:"Dữ liệu và điểm ảnh, CPU/RAM/ổ cứng, lỗi hệ thống, mạng cơ bản, thư giả.",
-   steps:["2.1","2.3","3.1","3.2","3.3","4.3","4.5","9.3","7.2"]},
- "5":{name:"Lớp 5", focus:"Lắp máy, nén dữ liệu, gói tin, AI, tối ưu cấu hình và dự án.",
-   steps:["2.4","2.5","3.4","3.6","4.1","4.4","6.2","8.4","9.3","9.5"]}
-},
+entries: [
+ {id:"kham-pha",icon:"flask",title:"Em muốn khám phá",desc:"Đi theo điều mình tò mò, thử mô hình và tự tìm lời giải.",target:"root"},
+ {id:"thu-thach",icon:"bolt",title:"Em muốn thử thách",desc:"Lắp máy, thay đổi thông số và đối mặt sự cố nhiều nguyên nhân.",target:"3.6"},
+ {id:"giao-vien",icon:"book",title:"Thầy cô muốn tìm hiểu",desc:"Tự bồi dưỡng hệ thống, tra cứu nhanh và chuẩn bị ví dụ khi cần.",target:"10.4"},
+ {id:"su-co",icon:"shield",title:"Tra cứu sự cố nhanh",desc:"Máy chậm, mất tệp, lỗi mạng hay tin giả: bắt đầu từ triệu chứng.",target:"9.3"}
+],
+orbits: [
+ {id:1,name:"Khởi hành",focus:"Nhận diện thiết bị, tệp và thư mục, công tắc điện, mật khẩu và ứng xử văn minh. Ít chữ, kết quả hiện rõ.",audience:"Người mới bắt đầu",time:"5–10 phút mỗi nút",steps:["1.2","3.5","4.2","4.6","3.3","2.3","7.1","7.5"]},
+ {id:2,name:"Vận hành",focus:"Thay đổi thông số để thấy quan hệ nhân quả: dữ liệu, điểm ảnh, CPU, RAM, tiến trình và lỗi hệ thống.",audience:"Người đã quen máy tính",time:"10–15 phút mỗi nút",steps:["2.1","2.3","3.1","3.2","4.3","4.5","6.4","8.4"]},
+ {id:3,name:"Chẩn đoán",focus:"Đi từ triệu chứng đến nguyên nhân, kiểm chứng bằng bằng chứng rồi mới sửa. Sai dự đoán là một phần của việc học.",audience:"Kỹ sư tập sự",time:"10–20 phút mỗi ca",steps:["9.3","4.5","3.2","3.3","4.3","7.2","1.1","7.3"]},
+ {id:4,name:"Kiến trúc sư hệ thống",focus:"Lắp máy, nén dữ liệu, gói tin, AI, tối ưu cấu hình và thiết kế hệ thống cho nhu cầu thật.",audience:"Người muốn đi thật sâu",time:"15–30 phút mỗi nút",steps:["3.6","3.4","2.5","6.2","8.1","9.4","9.2","9.6"]}
+],
 diagnosisCases: [
  {symptom:"Bấm nút nguồn, máy không có tín hiệu gì: đèn không sáng, quạt không quay.",
   causes:["Ổ cứng đầy","Dây nguồn lỏng hoặc ổ cắm mất điện","Mật khẩu sai"],answer:1,

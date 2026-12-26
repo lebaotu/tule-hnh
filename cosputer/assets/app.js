@@ -36,9 +36,13 @@ function applySettings(){
 /* ---------- tiện ích ---------- */
 function h(tag,cls,html){ var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
-function hrefNode(code){ var n=nodeByCode[code]; return BASE+n.domain.id+"/"+code+"/"; }
-function hrefDomain(id){ return BASE+id+"/"; }
-function gradeLabel(g){ return "Lớp "+g.join(" · "); }
+var FILE_INDEX=window.location.protocol==="file:"?"index.html":"";
+function rootHref(){ return BASE+FILE_INDEX; }
+function hrefNode(code){ var n=nodeByCode[code]; return BASE+n.domain.id+"/"+code+"/"+FILE_INDEX; }
+function hrefDomain(id){ return BASE+id+"/"+FILE_INDEX; }
+function gradeLabel(g){ return "Tham khảo: thường phù hợp lớp "+g.join(" · "); }
+function orbitById(id){ return DATA.orbits.filter(function(o){return o.id===+id;})[0]; }
+function orbitHref(id){ return rootHref()+"#quy-dao-"+id; }
 var ICONS={
  leaf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 12-10 1 8-1 13-5 17Z"/><path d="M4 21c3-6 7-10 12-13"/></svg>',
  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
@@ -117,7 +121,8 @@ function settingsPanel(){
 function renderHeader(){
   headerEl.innerHTML="";
   var logo=h("a","logolink");
-  logo.href=BASE; logo.setAttribute("aria-label","Về bản đồ COSPUTER");
+  logo.href=rootHref(); logo.setAttribute("aria-label","Về màn chào COSPUTER");
+  logo.addEventListener("click",function(){ setEntered(false); });
   logo.innerHTML="<img class='logo' src='"+LOGO_TRUONG+"' alt='Logo Trường Tiểu học Huỳnh Ngọc Huệ'>"+
     "<span class='school'><span class='l1'>TRƯỜNG TIỂU HỌC</span><br><span class='l2'>HUỲNH NGỌC HUỆ</span></span>";
   headerEl.appendChild(logo);
@@ -193,7 +198,7 @@ function nodeCard(n){
   a.innerHTML="<div class='dicon' style='background:"+n.domain.color+"'>"+ICONS[DOMAIN_ICONS[n.domain.id]]+"</div>"+
     "<h3>"+n.code+" · "+esc(n.title)+"</h3>"+
     "<p class='long'>"+esc(n.goal||"")+"</p>"+
-    "<div class='meta'><span class='pill'>"+gradeLabel(n.grades)+"</span>"+statusPill(n)+"</div>";
+    "<div class='meta'>"+statusPill(n)+"</div>";
   return a;
 }
 function domainCard(d){
@@ -230,17 +235,42 @@ function orbitSvg(){
    "<text x='300' y='320' text-anchor='middle' fill='#fff' font-weight='700' font-size='15'>Vũ Trụ Máy Tính</text>"+parts+"</svg>";
 }
 
+
+function entryCards(){
+  var grid=h("div","entrygrid");
+  DATA.entries.forEach(function(e){
+    var a=h("a","entrycard");
+    a.href=e.target==="root"?rootHref():hrefNode(e.target);
+    a.innerHTML="<span class='entryicon'>"+ICONS[e.icon]+"</span><span><b>"+esc(e.title)+"</b><small class='long'>"+esc(e.desc)+"</small></span>";
+    a.addEventListener("click",function(){ setEntered(true); });
+    grid.appendChild(a);
+  });
+  return grid;
+}
+function orbitCards(){
+  var grid=h("div","orbitgrid");
+  DATA.orbits.forEach(function(o){
+    var done=o.steps.filter(function(c){return progress.done[c];}).length;
+    var a=h("a","card orbitcard"); a.href=orbitHref(o.id);
+    a.innerHTML="<span class='orbitnum'>Quỹ đạo "+o.id+"</span><h3>"+esc(o.name)+"</h3>"+
+      "<p class='long'>"+esc(o.focus)+"</p><div class='meta'><span class='pill deep'>"+o.steps.length+" chặng</span>"+
+      "<span class='pill'>"+esc(o.audience)+"</span><span class='pill'>"+esc(o.time)+"</span>"+
+      (done?"<span class='pill done'>"+done+" đã xong</span>":"")+"</div>";
+    grid.appendChild(a);
+  });
+  return grid;
+}
 /* ---------- màn chào ---------- */
 function viewWelcome(){
   document.title="COSPUTER — Vũ Trụ Máy Tính";
   var hero=h("div","hero");
   var left=h("div");
   var target=ROUTE?routeTitle():"";
-  left.innerHTML="<span class='kicker'>Phòng thí nghiệm mô phỏng · Môn Tin học tiểu học</span>"+
+  left.innerHTML="<span class='kicker'>Kho kiến thức · Phòng thí nghiệm tự khám phá</span>"+
     "<h1>COSPUTER</h1><div class='subtitle'>Vũ Trụ Máy Tính</div>"+
-    "<p class='lead long'>Đi theo hành trình một cú nhấp chuột: từ công tắc điện và bit, qua CPU – RAM – ổ cứng, "+
-    "hệ điều hành, mạng Internet, an toàn số, đến trí tuệ nhân tạo. Ở mỗi nút, em là kỹ sư hệ thống tập sự: "+
-    "dự đoán, thay đổi thông số, quan sát hậu quả và sửa lỗi.</p>"+
+    "<p class='lead long'>Dành cho học sinh yêu thích máy tính và giáo viên Tin học tự bồi dưỡng. "+
+    "Không chen vào phân phối chương trình, không bắt buộc theo lớp: ai tò mò thì khám phá, ai gặp sự cố thì tra cứu, "+
+    "ai muốn đi sâu thì theo quỹ đạo của mình.</p>"+
     "<div class='stats'><div class='stat'><b>10</b><span>miền tri thức</span></div>"+
     "<div class='stat'><b>"+ALL_NODES.length+"</b><span>nút nhánh</span></div>"+
     "<div class='stat'><b>"+DEEP.length+"</b><span>mô hình sâu</span></div>"+
@@ -248,6 +278,8 @@ function viewWelcome(){
   var btn=h("button","btn-leaf","<span>"+(target?("Vào thẳng: "+esc(target)):"Vào Vũ Trụ Máy Tính")+"</span>");
   btn.addEventListener("click",function(){ setEntered(true); render(); window.scrollTo(0,0); });
   left.appendChild(btn);
+  left.appendChild(h("h2","entrytitle","Hôm nay bạn muốn làm gì?"));
+  left.appendChild(entryCards());
   if(target)left.appendChild(h("p","long","<br>Em đang mở một địa chỉ nút trực tiếp. Bấm nút trên để vào đúng nút đó."));
   var right=h("div","orbitbox",orbitSvg());
   right.querySelectorAll("a").forEach(function(a){
@@ -258,7 +290,7 @@ function viewWelcome(){
 function routeTitle(){
   if(nodeByCode[ROUTE])return nodeByCode[ROUTE].code+" · "+nodeByCode[ROUTE].title;
   if(domainById[ROUTE])return "Miền "+ROUTE+" · "+domainById[ROUTE].name;
-  if(ROUTE.indexOf("lo-trinh/")===0)return "Lộ trình "+DATA.routes[ROUTE.split("/")[1]].name;
+  if(ROUTE.indexOf("lo-trinh/")===0){var om={"3":1,"4":2,"5":4};var oo=orbitById(om[ROUTE.split("/")[1]]);return oo?("Quỹ đạo "+oo.id+" · "+oo.name):"";}
   return "";
 }
 
@@ -266,6 +298,14 @@ function routeTitle(){
 function viewRoot(){
   document.title="COSPUTER — Vũ Trụ Máy Tính";
   mainEl.appendChild(crumbs([["Bản đồ vũ trụ",null]]));
+  var choose=h("section");
+  choose.innerHTML="<h2 class='sec'>Hôm nay bạn muốn làm gì?</h2>"+
+    "<p class='secsub long'>COSPUTER là kho kiến thức tự khám phá, không phải chương trình bắt buộc theo lớp. Chọn lối vào theo nhu cầu của bạn.</p>";
+  choose.appendChild(entryCards()); mainEl.appendChild(choose);
+  var orbits=h("section");
+  orbits.innerHTML="<h2 class='sec'>Bốn quỹ đạo khám phá</h2>"+
+    "<p class='secsub long'>Đi theo độ sâu và sự tò mò, không theo khối lớp. Mỗi quỹ đạo là một gợi ý, bạn có thể rẽ nhánh bất cứ lúc nào.</p>";
+  orbits.appendChild(orbitCards()); mainEl.appendChild(orbits);
   var head=h("section");
   var doneCount=Object.keys(progress.done).length;
   head.innerHTML="<h2 class='sec'>Bản đồ 10 miền</h2>"+
@@ -274,26 +314,13 @@ function viewRoot(){
   mainEl.appendChild(head);
   mainEl.appendChild(searchToolbar());
   var prog=h("section");
-  prog.innerHTML="<div class='barlabel'><span>Tiến trình của em trên máy này</span><span>"+
+  prog.innerHTML="<div class='barlabel'><span>Tiến trình khám phá trên máy này</span><span>"+
     doneCount+" / "+DEEP.length+" nút sâu đã hoàn thành</span></div>"+
     "<div class='progress'><i style='width:"+(DEEP.length?doneCount/DEEP.length*100:0)+"%'></i></div>";
   mainEl.appendChild(prog);
   var grid=h("div","grid domains");
   DATA.domains.forEach(function(d){ grid.appendChild(domainCard(d)); });
   mainEl.appendChild(grid);
-
-  var rs=h("section");
-  rs.innerHTML="<h2 class='sec'>Lộ trình theo khối lớp</h2>"+
-    "<p class='secsub long'>Cùng một vũ trụ, độ sâu khác nhau: lớp 3 ít chữ, hình lớn; lớp 4 dự đoán và chẩn đoán; lớp 5 tối ưu và làm dự án.</p>";
-  var gchips=h("div","gradechips");
-  Object.keys(DATA.routes).forEach(function(g){
-    var r=DATA.routes[g];
-    var a=h("a","card"); a.href=BASE+"lo-trinh/"+g+"/";
-    a.innerHTML="<h3>"+r.name+"</h3><p class='long'>"+esc(r.focus)+"</p>"+
-      "<div class='meta'><span class='pill deep'>"+r.steps.length+" chặng</span></div>";
-    gchips.appendChild(a);
-  });
-  rs.appendChild(gchips); mainEl.appendChild(rs);
 
   var ts=h("section");
   ts.innerHTML="<h2 class='sec'>Cây nhánh toàn vũ trụ</h2>"+
@@ -319,7 +346,7 @@ function viewRoot(){
 /* ---------- trang miền ---------- */
 function viewDomain(d){
   document.title=d.id+". "+d.name+" — COSPUTER";
-  mainEl.appendChild(crumbs([["Bản đồ vũ trụ",BASE],[d.id+". "+d.name,null]]));
+  mainEl.appendChild(crumbs([["Bản đồ vũ trụ",rootHref()],[d.id+". "+d.name,null]]));
   var head=h("div","nodehead");
   head.innerHTML="<span class='codebig' style='background:"+d.color+"'>Miền "+d.id+"</span>"+
     "<h1>"+esc(d.name)+"</h1><p class='lead long'>"+esc(d.desc)+"</p>"+
@@ -336,23 +363,25 @@ function viewDomain(d){
   mainEl.appendChild(nav);
 }
 
-/* ---------- trang lộ trình ---------- */
-function viewRouteGrade(g){
-  var r=DATA.routes[g];
-  document.title="Lộ trình "+r.name+" — COSPUTER";
-  mainEl.appendChild(crumbs([["Bản đồ vũ trụ",BASE],["Lộ trình "+r.name,null]]));
+/* ---------- trang quỹ đạo ---------- */
+function viewOrbit(id){
+  var o=orbitById(id); if(!o){ viewRoot(); return; }
+  document.title="Quỹ đạo "+o.id+" "+o.name+" — COSPUTER";
+  mainEl.appendChild(crumbs([["Bản đồ vũ trụ",rootHref()],["Quỹ đạo "+o.id+" · "+o.name,null]]));
   var head=h("div","nodehead");
-  head.innerHTML="<span class='codebig' style='background:var(--accent)'>Lộ trình</span>"+
-    "<h1>"+r.name+"</h1><p class='lead long'>"+esc(r.focus)+"</p>";
+  head.innerHTML="<span class='codebig' style='background:var(--accent)'>Quỹ đạo "+o.id+"</span>"+
+    "<h1>"+esc(o.name)+"</h1><p class='lead long'>"+esc(o.focus)+"</p>"+
+    "<div class='meta'><span class='pill deep'>"+esc(o.audience)+"</span><span class='pill'>"+esc(o.time)+"</span>"+
+    "<span class='pill'>Gợi ý tự khám phá · không bắt buộc</span></div>";
   mainEl.appendChild(head);
   mainEl.appendChild(searchToolbar());
-  var doneSteps=r.steps.filter(function(c){return progress.done[c];}).length;
-  var prog=h("section",null,"<div class='barlabel'><span>Tiến trình lộ trình</span><span>"+
-    doneSteps+" / "+r.steps.length+" chặng đã hoàn thành</span></div>"+
-    "<div class='progress'><i style='width:"+(doneSteps/r.steps.length*100)+"%'></i></div>");
+  var doneSteps=o.steps.filter(function(c){return progress.done[c];}).length;
+  var prog=h("section",null,"<div class='barlabel'><span>Tiến trình quỹ đạo</span><span>"+
+    doneSteps+" / "+o.steps.length+" chặng đã hoàn thành</span></div>"+
+    "<div class='progress'><i style='width:"+(doneSteps/o.steps.length*100)+"%'></i></div>");
   mainEl.appendChild(prog);
   var list=h("div","routesteps");
-  r.steps.forEach(function(code,i){
+  o.steps.forEach(function(code,i){
     var n=nodeByCode[code];
     var a=h("a","rstep"+(progress.done[code]?" done":"")); a.href=hrefNode(code);
     a.innerHTML="<span class='num'>"+(progress.done[code]?"✓":(i+1))+"</span>"+
@@ -362,9 +391,9 @@ function viewRouteGrade(g){
   });
   mainEl.appendChild(list);
   var others=h("div","btnrow");
-  Object.keys(DATA.routes).forEach(function(og){
-    if(og===g)return;
-    var a=h("a","btn","Lộ trình "+DATA.routes[og].name); a.href=BASE+"lo-trinh/"+og+"/";
+  DATA.orbits.forEach(function(oo){
+    if(oo.id===o.id)return;
+    var a=h("a","btn","Quỹ đạo "+oo.id+" · "+oo.name); a.href=orbitHref(oo.id);
     others.appendChild(a);
   });
   mainEl.appendChild(others);
@@ -399,7 +428,7 @@ function viewNode(n){
   var d=n.domain;
   document.title=n.code+" "+n.title+" — COSPUTER";
   progress.visited[n.code]=true; save("cosputer-progress-v1",progress);
-  mainEl.appendChild(crumbs([["Bản đồ vũ trụ",BASE],[d.id+". "+d.name,hrefDomain(d.id)],[n.code+" · "+n.title,null]]));
+  mainEl.appendChild(crumbs([["Bản đồ vũ trụ",rootHref()],[d.id+". "+d.name,hrefDomain(d.id)],[n.code+" · "+n.title,null]]));
   var head=h("div","nodehead");
   head.innerHTML="<span class='codebig' style='background:"+d.color+"'>"+n.code+" · "+esc(d.name)+"</span>"+
     "<h1>"+esc(n.title)+"</h1>"+
@@ -439,12 +468,12 @@ function viewNode(n){
     var frame=h("section","lab");
     frame.innerHTML="<h3>"+ICONS.book+" Khung xương — nút đang chờ làm sâu</h3>"+
       "<p class='scenario long'>Nút này đã có địa chỉ thật, mục tiêu và câu hỏi lớn. Mô hình tương tác, tình huống và câu dự đoán "+
-      "sẽ được thi công ở giai đoạn sau, sau khi thầy duyệt nội dung. Trong lúc chờ, hãy thảo luận câu hỏi lớn dưới đây.</p>"+
+      "sẽ được làm sâu dần ở các đợt cập nhật sau. Trong lúc chờ, hãy suy nghĩ và thảo luận câu hỏi lớn dưới đây.</p>"+
       "<div class='notice'><b>Câu hỏi lớn:</b> "+esc(n.big||"")+"</div>"+
       "<div class='meta'><span class='pill frame'>Trạng thái: khung xương</span>"+
       "<span class='pill'>"+gradeLabel(n.grades)+"</span></div>";
     mainEl.appendChild(frame);
-    var deepLinks=DEEP.filter(function(x){return x.grades.some(function(g){return n.grades.indexOf(g)>=0;});}).slice(0,4);
+    var deepLinks=DEEP.filter(function(x){return x.domain.id===n.domain.id;}).concat(DEEP.filter(function(x){return x.domain.id!==n.domain.id;})).slice(0,4);
     var lk2=h("section","lab");
     lk2.innerHTML="<h3>"+ICONS.link+" Trong lúc chờ, khám phá các nút sâu liên quan</h3>";
     var chips2=h("div","linkchips");
@@ -470,14 +499,17 @@ function viewNode(n){
 function render(){
   applySettings(); renderHeader(); mainEl.innerHTML="";
   if(!entered()){ viewWelcome(); return; }
-  if(ROUTE==="")viewRoot();
+  var hm=window.location.hash.match(/^#quy-dao-([1-4])$/);
+  if(ROUTE===""&&hm)viewOrbit(+hm[1]);
+  else if(ROUTE==="")viewRoot();
   else if(nodeByCode[ROUTE])viewNode(nodeByCode[ROUTE]);
   else if(domainById[ROUTE])viewDomain(domainById[ROUTE]);
-  else if(ROUTE.indexOf("lo-trinh/")===0&&DATA.routes[ROUTE.split("/")[1]])viewRouteGrade(ROUTE.split("/")[1]);
+  else if(ROUTE.indexOf("lo-trinh/")===0)viewOrbit({"3":1,"4":2,"5":4}[ROUTE.split("/")[1]]||1);
   else viewRoot();
 }
 if(window.matchMedia)window.matchMedia("(prefers-color-scheme: dark)")
   .addEventListener&&window.matchMedia("(prefers-color-scheme: dark)")
   .addEventListener("change",function(){ if(settings.mode==="auto")applySettings(); });
+window.addEventListener("hashchange",function(){ if(entered()&&ROUTE===""){ render(); window.scrollTo(0,0); } });
 render();
 })();
