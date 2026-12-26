@@ -2226,5 +2226,173 @@ M.careers=function(el){
  render();
 };
 
+
+/* ---------- Hình trạng thái thật cho các nút còn thẻ quy trình chữ ----------
+   Mỗi cảnh SVG đổi theo trạng thái thật của mô hình: lựa chọn đang bật,
+   bước đang chạy, thanh kéo, số liệu đọc ra và thông báo kết quả. */
+var VIS={
+compress:["pipeline","Nén dữ liệu",["Dữ liệu gốc","Đếm lần lặp","Gói nén","Giải nén"]],
+cpu:["chip","Chu trình CPU",["Lấy lệnh","Giải mã","Thực thi","Ghi kết quả"]],
+build:["assembly","Lắp máy cân bằng",["CPU","RAM","Ổ cứng","Nhu cầu"]],
+boot:["pipeline","Khởi động máy",["Bật nguồn","Tự kiểm tra","Nạp hệ điều hành","Màn hình chính"]],
+files:["folders","Tệp và thư mục",["Bài làm","Ảnh lớp","Âm nhạc","Thùng rác"]],
+errors:["alert","Đọc thông báo lỗi",["Thông báo","Nguyên nhân","Cách xử lí","Kiểm tra lại"]],
+shutdown:["powerstate","Lưu trước khi tắt",["Đang vẽ","Lưu vào ổ cứng","Ngủ / Tắt","An toàn"]],
+diagnose:["diagnose","Trạm chẩn đoán",["Triệu chứng","Kiểm tra","Nguyên nhân","Sửa và thử lại"]],
+network:["network","Mạng lớp học",["Máy học sinh","Bộ chuyển mạch","Máy in","Internet"]],
+packets:["packets","Gói tin đi qua mạng",["Chia gói","Tuyến chính","Tuyến dự phòng","Ghép lại"]],
+dns:["dns","DNS tra địa chỉ",["Tên trang","Máy tra cứu","Máy chủ tên miền","Địa chỉ IP"]],
+webserver:["server","Trình duyệt và máy chủ",["Trình duyệt","Yêu cầu","Máy chủ","Trang web"]],
+cloudmail:["cloud","Thư và đám mây",["Máy của em","Máy chủ thư","Đám mây","Thiết bị khác"]],
+wifi:["wifi","Sóng Wi-Fi",["Bộ phát","Sóng radio","Tường chắn","Máy nhận"]],
+phishing:["shield","Nhận diện thư giả",["Người gửi","Nội dung","Liên kết","Quyết định"]],
+backup:["backup","Sao lưu 3 nơi",["Trên máy","USB","Đám mây","Khôi phục"]],
+footprint:["trail","Dấu chân số",["Đăng bài","Ảnh và vị trí","Người xem","Dấu vết còn lại"]],
+civility:["chat","Ứng xử văn minh",["Đọc kĩ","Nghĩ trước","Viết lịch sự","Báo người lớn"]],
+power:["gauge","Nguồn điện",["Ổ cắm","Bộ nguồn","Bo mạch","Linh kiện"]],
+transistor:["transistor","Transistor đóng mở",["Cực nguồn","Kênh dẫn","Cổng điều khiển","Cực máng"]],
+battery:["gauge","Pin và an toàn",["Pin","Mức điện","Nhiệt độ","Sạc an toàn"]],
+thermal:["gauge","Tản nhiệt",["Chip nóng","Tản nhiệt","Quạt","Khí mát"]],
+apps:["apps","Ứng dụng",["Biểu tượng","Mở ứng dụng","Cửa sổ","Đóng ứng dụng"]],
+browser:["browser","Trình duyệt web",["Địa chỉ","Tải trang","Hiển thị","Tương tác"]],
+ui:["ui","Giao diện người dùng",["Nút bấm","Thanh kéo","Công tắc","Phản hồi"]],
+testing:["checklist","Kiểm thử chương trình",["Trường hợp thử","Chạy thử","So kết quả","Sửa lỗi"]],
+license:["scale","Bản quyền phần mềm",["Tác giả","Giấy phép","Người dùng","Chia sẻ đúng luật"]],
+lifecycle:["cycle","Vòng đời chương trình",["Ý tưởng","Viết mã","Kiểm thử","Cập nhật"]],
+mldat:["ai","Máy học từ dữ liệu",["Dữ liệu","Mẫu","Mô hình","Dự đoán"]],
+training:["ai","Huấn luyện mô hình",["Ví dụ","Đo sai số","Điều chỉnh","Kiểm tra"]],
+recognition:["vision","Nhận diện",["Hình / tiếng","Đặc trưng","So mẫu","Kết quả"]],
+aiwrong:["alert","AI có thể sai",["Câu trả lời","Kiểm chứng","Nguồn tin cậy","Sửa lại"]],
+airesponsibility:["shield","Trách nhiệm con người",["AI gợi ý","Con người kiểm","Quyết định","Chịu trách nhiệm"]],
+aiclass:["classroom","AI trong lớp học",["Học sinh","AI hỗ trợ","Giáo viên","Bài làm của em"]],
+optimize:["config","Tối ưu cấu hình",["Nhu cầu","Linh kiện","Ngân sách","Cân bằng"]],
+project:["roadmap","Dự án cuối kì",["Kế hoạch","Làm sản phẩm","Thử nghiệm","Trình bày"]],
+engineer:["diagnose","Thử thách kỹ sư nhí",["Quan sát","Giả thuyết","Thử sửa","Kết luận"]],
+glossary:["book","Từ điển thuật ngữ",["Thuật ngữ","Định nghĩa","Ví dụ","Ghi nhớ"]],
+history:["timeline","Lịch sử máy tính",["Bàn tính cổ","Máy cơ học","1940 máy điện tử","1947 transistor","1980 máy cá nhân","2000 Internet và AI"]],
+people:["people","Nhân vật công nghệ",["Nhà phát minh","Lập trình viên","Kĩ sư","Giáo viên"]],
+teacher:["dashboard","Tài liệu giáo viên",["Bài học","Mô hình","Câu hỏi","Đánh giá"]],
+envocab:["cards","Thuật ngữ Anh – Việt",["English","Nghĩa Việt","Ví dụ","Luyện nhớ"]]
+};
+function cvEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function cvWrap(s,max){var words=String(s).split(/\s+/),lines=[""],i=0;words.forEach(function(w){if((lines[i]+" "+w).trim().length>max&&lines[i]){i++;lines[i]=w;}else lines[i]=(lines[i]+" "+w).trim();});return lines.slice(0,2);}
+function cvText(x,y,s,cls,anchor){return cvWrap(s,16).map(function(l,i){return '<text x="'+x+'" y="'+(y+i*17)+'" text-anchor="'+(anchor||"middle")+'" class="'+cls+'">'+cvEsc(l)+'</text>';}).join("");}
+function cvState(mount,n){
+  var seg=mount.querySelector(".seg button.on"), segBtns=mount.querySelectorAll(".seg button");
+  var segIdx=seg?Array.prototype.indexOf.call(segBtns,seg):-1;
+  var steps=mount.querySelectorAll(".step"), stepIdx=-1, done=0;
+  steps.forEach(function(s,i){if(s.classList.contains("active"))stepIdx=i;if(s.classList.contains("done"))done++;});
+  var flow=mount.querySelectorAll(".flownode"), flowIdx=-1, flowBad=false, flowWarn=false, flowStates=[];
+  flow.forEach(function(s,i){flowStates.push(s.classList.contains("bad")?"bad":s.classList.contains("warn")?"warn":s.classList.contains("ok")?"done":"");if(s.classList.contains("ok")||s.classList.contains("warn")||s.classList.contains("bad"))flowIdx=i;if(s.classList.contains("bad"))flowBad=true;if(s.classList.contains("warn"))flowWarn=true;});
+  var range=mount.querySelector('input[type="range"]'), pct=null, rangeTxt="";
+  if(range){var mn=+range.min||0,mx=+range.max||100;pct=mx>mn?Math.round((+range.value-mn)/(mx-mn)*100):0;var out=range.parentElement&&range.parentElement.querySelector("output");rangeTxt=out?out.textContent:range.value;}
+  var stats=[];mount.querySelectorAll(".readout .stat").forEach(function(s){var b=s.querySelector("b"),sp=s.querySelector("span");if(b&&sp)stats.push(sp.textContent+": "+b.textContent);});
+  var notices=mount.querySelectorAll(".notice"), note=notices.length?notices[notices.length-1]:null;
+  var noteTxt=note?note.textContent.trim().replace(/\s+/g," "):"";
+  var onBtns=mount.querySelectorAll("button.on,.switch.on,.folderbtn.on,.opt.right");
+  var active=stepIdx>=0?stepIdx:(flowIdx>=0?flowIdx:(segIdx>=0?segIdx:(pct!=null?Math.round(pct/100*(n-1)):Math.min(onBtns.length,n-1))));
+  if(done>=n)active=n-1;
+  var status=flowBad||(note&&note.classList.contains("bad"))?"bad":(flowWarn||(note&&note.classList.contains("warn"))?"warn":"good");
+  var caption=(seg?seg.textContent.trim():"")+(rangeTxt?" · "+rangeTxt:"")+(stats.length?" · "+stats.slice(0,2).join(" · "):"");
+  if(!caption)caption=noteTxt;
+  if(caption.length>104)caption=caption.slice(0,101)+"…";
+  caption=caption.replace(/^\s*·\s*/,"");
+  return {active:Math.max(0,Math.min(n-1,active)),done:done,pct:pct,status:status,caption:caption,note:noteTxt,flowStates:flowStates,stats:stats};
+}
+function cvNode(x,y,r,label,state,sub){
+  var cls="cv-node "+state;
+  return '<g class="'+cls+'"><circle cx="'+x+'" cy="'+y+'" r="'+r+'"/><circle class="cv-core" cx="'+x+'" cy="'+y+'" r="'+Math.max(7,r*0.34)+'"/>'+
+    cvText(x,y+r+22,label,"cv-label")+(sub?'<text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" class="cv-num">'+cvEsc(sub)+'</text>':"")+"</g>";
+}
+function cvScene(key,mount){
+  var cfg=VIS[key],kind=cfg[0],title=cfg[1],labels=cfg[2],st=cvState(mount,labels.length);
+  var W=760,H=330,body="",i,x,y;
+  function stateAt(idx){if(st.flowStates.length===labels.length&&st.flowStates[idx])return st.flowStates[idx];return idx<st.active||idx<st.done?"done":(idx===st.active?(st.status==="bad"?"bad":st.status==="warn"?"warn":"active"):"");}
+  body+='<rect class="cv-bg" x="8" y="8" width="744" height="314" rx="26"/>';
+  body+='<text x="34" y="42" class="cv-title">'+cvEsc(title)+'</text>';
+  body+='<text x="726" y="42" text-anchor="end" class="cv-step">Bước '+(st.active+1)+' / '+labels.length+'</text>';
+  if(kind==="transistor"){
+    var on=/Mở \(1\)|Điện áp cổng: Bật|kênh dẫn mở/i.test(st.stats.join(" ")+" "+st.note+" "+mount.textContent), electrons="";
+    for(i=0;i<7;i++)electrons+='<circle class="cv-electron'+(on?" on":"")+'" cx="'+(205+i*58)+'" cy="'+(196-(i%2)*18)+'" r="9"/>';
+    body+='<rect class="cv-slab" x="120" y="205" width="520" height="58" rx="14"/>'+
+      '<rect class="cv-contact" x="120" y="150" width="130" height="72" rx="12"/><rect class="cv-contact" x="510" y="150" width="130" height="72" rx="12"/>'+
+      '<rect class="cv-gate '+(on?"on":"")+'" x="315" y="92" width="130" height="58" rx="12"/><rect class="cv-insulator" x="315" y="150" width="130" height="16"/>'+
+      '<path class="cv-channel '+(on?"on":"")+'" d="M250 196 H510"/>'+electrons+
+      cvText(185,244,"Cực nguồn","cv-label")+cvText(575,244,"Cực máng","cv-label")+
+      cvText(380,126,"Cổng "+(on?"có điện":"chưa có điện"),"cv-label")+
+      '<text x="380" y="292" text-anchor="middle" class="cv-caption">'+cvEsc(on?"Kênh mở: electron đi qua, transistor bật (1)":"Kênh đóng: dòng bị chặn, transistor tắt (0)")+'</text>';
+  }else if(kind==="network"||kind==="packets"||kind==="cloud"||kind==="server"||kind==="backup"){
+    var cx=380,cy=158,pts=[[150,105],[150,225],[610,105],[610,225],[380,245]];
+    pts.forEach(function(p,idx){body+='<path class="cv-link '+(idx<=st.active?"on":"")+'" d="M'+cx+' '+cy+' L'+p[0]+' '+p[1]+'"/>';});
+    body+='<g class="cv-hub"><rect x="315" y="112" width="130" height="92" rx="20"/><circle cx="352" cy="145" r="9"/><circle cx="380" cy="145" r="9"/><circle cx="408" cy="145" r="9"/><text x="380" y="185" text-anchor="middle" class="cv-hubtext">'+cvEsc(kind==="cloud"?"ĐÁM MÂY":kind==="backup"?"BẢN SAO":"TRUNG TÂM")+'</text></g>';
+    labels.forEach(function(l,idx){var p=pts[idx%pts.length];body+=cvNode(p[0],p[1],34,l,stateAt(idx),String(idx+1));});
+    if(kind==="packets")for(i=0;i<4;i++)body+='<rect class="cv-packet" x="'+(235+i*72)+'" y="'+(128+(i%2)*42)+'" width="34" height="24" rx="6"/>';
+  }else if(kind==="dns"){
+    var xs=[120,300,480,650];
+    for(i=0;i<3;i++)body+='<path class="cv-link '+(i<st.active?"on":"")+'" d="M'+(xs[i]+48)+' 150 H'+(xs[i+1]-48)+'"/><path class="cv-arrow '+(i<st.active?"on":"")+'" d="M'+(xs[i+1]-58)+' 140 L'+(xs[i+1]-42)+' 150 L'+(xs[i+1]-58)+' 160 Z"/>';
+    labels.forEach(function(l,idx){body+='<g class="cv-server '+stateAt(idx)+'"><rect x="'+(xs[idx]-52)+'" y="92" width="104" height="116" rx="16"/><circle cx="'+xs[idx]+'" cy="126" r="13"/><path d="M'+(xs[idx]-30)+' 160 H'+(xs[idx]+30)+' M'+(xs[idx]-30)+' 180 H'+(xs[idx]+30)+'"/></g>'+cvText(xs[idx],238,l,"cv-label");});
+    body+='<text x="380" y="292" text-anchor="middle" class="cv-caption">Tên dễ nhớ → địa chỉ IP máy dùng để kết nối</text>';
+  }else if(kind==="ui"||kind==="browser"||kind==="apps"||kind==="folders"||kind==="dashboard"||kind==="assembly"||kind==="config"){
+    body+='<g class="cv-window"><rect x="120" y="64" width="520" height="205" rx="22"/><path d="M120 108 H640"/><circle cx="152" cy="86" r="8"/><circle cx="180" cy="86" r="8"/><circle cx="208" cy="86" r="8"/></g>';
+    body+='<rect class="cv-sidebar" x="142" y="126" width="118" height="122" rx="14"/>';
+    labels.forEach(function(l,idx){
+      var yy=140+idx*27;
+      body+='<g class="cv-control '+stateAt(idx)+'"><rect x="286" y="'+(yy-16)+'" width="300" height="24" rx="12"/><circle cx="'+(312+(((idx===st.active&&st.pct!=null)?st.pct:(idx===st.active?78:22))/100)*240)+'" cy="'+yy+'" r="10"/></g>'+cvText(201,yy+5,l,"cv-small");
+    });
+    if(kind==="ui")body+='<text x="380" y="296" text-anchor="middle" class="cv-caption">Điều khiển đang chọn sáng lên và có phản hồi ngay</text>';
+  }else if(kind==="timeline"){
+    body+='<path class="cv-timeline" d="M70 178 H690"/>';
+    labels.forEach(function(l,idx){x=78+idx*(604/Math.max(1,labels.length-1));y=idx%2?112:238;body+='<path class="cv-link '+(idx<=st.active?"on":"")+'" d="M'+x+' 178 V'+(idx%2?140:214)+'"/>'+cvNode(x,178,25,"",stateAt(idx),String(idx+1))+cvText(x,y,l,"cv-label");});
+  }else if(kind==="gauge"){
+    var pct=st.pct!=null?st.pct:Math.round((st.active+1)/labels.length*100);
+    body+='<path class="cv-gauge-bg" d="M190 238 A205 205 0 0 1 570 238"/><path class="cv-gauge '+st.status+'" d="M190 238 A205 205 0 0 1 570 238" stroke-dasharray="'+(pct*6.44)+' 644"/>'+
+      '<text x="380" y="205" text-anchor="middle" class="cv-big">'+pct+'%</text>'+cvText(380,240,labels[st.active],"cv-label");
+    labels.forEach(function(l,idx){body+=cvNode(130+idx*167,292,17,l,stateAt(idx),String(idx+1));});
+  }else if(kind==="ai"||kind==="vision"){
+    var cols=[[150,105],[150,225],[380,82],[380,165],[380,248],[610,165]];
+    [[0,2],[0,3],[1,3],[1,4],[2,5],[3,5],[4,5]].forEach(function(e,idx){body+='<path class="cv-link '+(idx<=st.active*2?"on":"")+'" d="M'+cols[e[0]][0]+' '+cols[e[0]][1]+' L'+cols[e[1]][0]+' '+cols[e[1]][1]+'"/>';});
+    cols.forEach(function(p,idx){body+=cvNode(p[0],p[1],idx===5?38:27,idx<labels.length?labels[idx]:"",stateAt(Math.min(idx,labels.length-1)),idx<labels.length?String(idx+1):"");});
+  }else if(kind==="wifi"){
+    for(i=0;i<4;i++)body+='<path class="cv-wave '+(i<=st.active?"on":"")+'" d="M'+(205-i*34)+' '+(205-i*28)+' A '+(70+i*42)+' '+(70+i*42)+' 0 0 1 '+(345+i*34)+' '+(205-i*28)+'"/>';
+    body+=cvNode(275,218,36,labels[0],stateAt(0),"Wi-Fi")+cvNode(610,218,38,labels[3],stateAt(3),"Máy");
+    body+='<rect class="cv-wall" x="448" y="92" width="28" height="170" rx="8"/>'+cvText(462,292,labels[2],"cv-label");
+  }else if(kind==="shield"||kind==="alert"||kind==="chat"||kind==="trail"||kind==="classroom"||kind==="people"||kind==="book"||kind==="cards"||kind==="scale"){
+    labels.forEach(function(l,idx){x=118+idx*(524/Math.max(1,labels.length-1));body+='<g class="cv-card '+stateAt(idx)+'"><rect x="'+(x-62)+'" y="92" width="124" height="132" rx="20"/><circle cx="'+x+'" cy="132" r="24"/><path d="M'+(x-34)+' 188 H'+(x+34)+' M'+(x-24)+' 205 H'+(x+24)+'"/></g>'+cvText(x,252,l,"cv-label");if(idx<labels.length-1)body+='<path class="cv-link '+(idx<st.active?"on":"")+'" d="M'+(x+64)+' 158 H'+(x+524/Math.max(1,labels.length-1)-64)+'"/>';});
+    if(kind==="shield")body+='<path class="cv-shield" d="M380 74 L430 94 V145 C430 190 408 214 380 228 C352 214 330 190 330 145 V94 Z"/>';
+  }else{
+    /* pipeline, chip, checklist, cycle, roadmap, diagnose, powerstate */
+    var n=labels.length;
+    for(i=0;i<n-1;i++){x=104+i*(552/(n-1));body+='<path class="cv-link '+(i<st.active?"on":"")+'" d="M'+(x+44)+' 158 H'+(x+552/(n-1)-44)+'"/><path class="cv-arrow '+(i<st.active?"on":"")+'" d="M'+(x+552/(n-1)-54)+' 148 L'+(x+552/(n-1)-38)+' 158 L'+(x+552/(n-1)-54)+' 168 Z"/>';}
+    labels.forEach(function(l,idx){x=104+idx*(552/(n-1));body+=cvNode(x,158,42,l,stateAt(idx),String(idx+1));});
+    if(kind==="chip")body+='<rect class="cv-chip" x="300" y="72" width="160" height="172" rx="24"/>';
+    if(kind==="checklist")labels.forEach(function(l,idx){x=104+idx*(552/(n-1));if(idx<=st.active)body+='<path class="cv-check" d="M'+(x-16)+' 158 L'+(x-4)+' 170 L'+(x+20)+' 140"/>';});
+  }
+  if(kind!=="transistor"&&kind!=="dns"&&kind!=="ui")
+    body+='<text x="380" y="314" text-anchor="middle" class="cv-caption">'+cvEsc(st.caption)+'</text>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+cvEsc(title+" — "+st.caption)+'">'+body+'</svg>';
+}
+Object.keys(VIS).forEach(function(key){
+  var original=M[key]; if(!original)return;
+  M[key]=function(el,ctx){
+    original(el,ctx);
+    var fig=h("figure","cos-visual"); fig.dataset.visual=key;
+    el.insertBefore(fig,el.firstChild);
+    var timer=null;
+    function update(){fig.innerHTML=cvScene(key,el);}
+    update();
+    function queue(){clearTimeout(timer);timer=setTimeout(update,35);}
+    el.addEventListener("click",queue,true);
+    el.addEventListener("input",queue,true);
+    el.addEventListener("change",queue,true);
+    if(window.MutationObserver){
+      var obs=new MutationObserver(function(records){
+        if(records.some(function(r){return !(r.target.closest&&r.target.closest(".cos-visual"));}))queue();
+      });
+      obs.observe(el,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class","disabled","style"]});
+    }
+  };
+});
+window.COS_VISUAL_KEYS=Object.keys(VIS);
+
 window.COS_MODELS=M;
 })();
