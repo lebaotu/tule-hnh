@@ -9,6 +9,7 @@ var nodeByCode={}, domainById={};
 DATA.domains.forEach(function(d){ domainById[d.id]=d;
   d.nodes.forEach(function(n){ n.domain=d; n.status="sau"; nodeByCode[n.code]=n; }); });
 var ALL_NODES=Object.keys(nodeByCode).map(function(k){return nodeByCode[k];});
+var nodeByRoute={},domainBySlug={}; DATA.domains.forEach(function(d){ domainBySlug[d.slug]=d; d.nodes.forEach(function(n){ nodeByRoute[d.slug+"/"+n.slug]=n; }); });
 var DEEP=ALL_NODES.filter(function(n){return n.status==="sau";});
 
 /* ---------- lưu trữ cục bộ ---------- */
@@ -38,8 +39,8 @@ function h(tag,cls,html){ var e=document.createElement(tag); if(cls)e.className=
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
 var FILE_INDEX=window.location.protocol==="file:"?"index.html":"";
 function rootHref(){ return BASE+FILE_INDEX; }
-function hrefNode(code){ var n=nodeByCode[code]; return BASE+n.domain.id+"/"+code+"/"+FILE_INDEX; }
-function hrefDomain(id){ return BASE+id+"/"+FILE_INDEX; }
+function hrefNode(code){ var n=nodeByCode[code]; return BASE+n.domain.slug+"/"+n.slug+"/"+FILE_INDEX; }
+function hrefDomain(id){ return BASE+domainById[id].slug+"/"+FILE_INDEX; }
 function gradeLabel(g){ return "Tham khảo: thường phù hợp lớp "+g.join(" · "); }
 function orbitById(id){ return DATA.orbits.filter(function(o){return o.id===+id;})[0]; }
 function orbitHref(id){ return rootHref()+"#quy-dao-"+id; }
@@ -508,7 +509,7 @@ function viewNode(n){
   head.innerHTML="<span class='codebig' style='background:"+d.color+"'>"+n.code+" · "+esc(d.name)+"</span>"+
     "<h1>"+esc(n.title)+"</h1>"+
     "<div class='meta'><span class='pill'>"+gradeLabel(n.grades)+"</span>"+statusPill(n)+
-    "<span class='pill'>Địa chỉ: /cosputer/"+d.id+"/"+n.code+"/</span></div>";
+    "<span class='pill'>Địa chỉ: /cosputer/"+d.slug+"/"+n.slug+"/</span></div>";
   mainEl.appendChild(head);
   mainEl.appendChild(searchToolbar());
   var goal=h("div","goalbox","<b>Mục tiêu:</b> "+esc(n.goal||""));
@@ -559,8 +560,8 @@ function render(){
   var hm=window.location.hash.match(/^#quy-dao-([1-4])$/);
   if(ROUTE===""&&hm)viewOrbit(+hm[1]);
   else if(ROUTE==="")viewRoot();
-  else if(nodeByCode[ROUTE])viewNode(nodeByCode[ROUTE]);
-  else if(domainById[ROUTE])viewDomain(domainById[ROUTE]);
+  else if(nodeByRoute[ROUTE])viewNode(nodeByRoute[ROUTE]);
+  else if(domainBySlug[ROUTE])viewDomain(domainBySlug[ROUTE]);
   else if(ROUTE.indexOf("lo-trinh/")===0)viewOrbit({"3":1,"4":2,"5":4}[ROUTE.split("/")[1]]||1);
   else viewRoot();
 }
