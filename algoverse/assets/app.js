@@ -9,6 +9,7 @@ var nodeByCode={}, domainById={};
 DATA.domains.forEach(function(d){ domainById[d.id]=d;
   d.nodes.forEach(function(n){ n.domain=d; n.status="sau"; nodeByCode[n.code]=n; }); });
 var ALL_NODES=Object.keys(nodeByCode).map(function(k){return nodeByCode[k];});
+var nodeByRoute={},domainBySlug={}; DATA.domains.forEach(function(d){ domainBySlug[d.slug]=d; d.nodes.forEach(function(n){ nodeByRoute[d.slug+"/"+n.slug]=n; }); });
 var DEEP=ALL_NODES.filter(function(n){return n.status==="sau";});
 
 /* ---------- lưu trữ cục bộ ---------- */
@@ -38,8 +39,8 @@ function h(tag,cls,html){ var e=document.createElement(tag); if(cls)e.className=
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
 var FILE_INDEX=window.location.protocol==="file:"?"index.html":"";
 function rootHref(){ return BASE+FILE_INDEX; }
-function hrefNode(code){ var n=nodeByCode[code]; return BASE+n.domain.id+"/"+code+"/"+FILE_INDEX; }
-function hrefDomain(id){ return BASE+id+"/"+FILE_INDEX; }
+function hrefNode(code){ var n=nodeByCode[code]; return BASE+n.domain.slug+"/"+n.slug+"/"+FILE_INDEX; }
+function hrefDomain(id){ return BASE+domainById[id].slug+"/"+FILE_INDEX; }
 function gradeLabel(g){ return "Tham khảo: thường phù hợp lớp "+g.join(" · "); }
 function orbitById(id){ return DATA.orbits.filter(function(o){return o.id===+id;})[0]; }
 function orbitHref(id){ return rootHref()+"#quy-dao-"+id; }
@@ -502,6 +503,28 @@ function frameVisual(f){
     });
     return bw;
   }
+
+  if(f.type==="graph"){
+    var pos={}; f.nodes.forEach(function(n){pos[n.id]=n});
+    var pathEdges={}; if(f.path)for(var pi=0;pi<f.path.length-1;pi++){pathEdges[f.path[pi]+"-"+f.path[pi+1]]=1;pathEdges[f.path[pi+1]+"-"+f.path[pi]]=1;}
+    var parts="";
+    f.edges.forEach(function(e){var a=pos[e[0]],b=pos[e[1]];
+      parts+="<line class='"+(pathEdges[e[0]+"-"+e[1]]?"path":"")+"' x1='"+a.x+"' y1='"+a.y+"' x2='"+b.x+"' y2='"+b.y+"'/>";
+      if(e[2]!=null)parts+="<text class='w' x='"+((a.x+b.x)/2)+"' y='"+((a.y+b.y)/2-6)+"' text-anchor='middle'>"+e[2]+"</text>";});
+    f.nodes.forEach(function(n,i){var cls=(f.done&&f.done.indexOf(n.id)>=0)?"done":((f.hi&&f.hi.indexOf(i)>=0)?"hi":"");
+      parts+="<circle class='"+cls+"' cx='"+n.x+"' cy='"+n.y+"' r='27'/><text x='"+n.x+"' y='"+(n.y+8)+"' text-anchor='middle'>"+esc(f.items[i]||n.id)+"</text>";});
+    var gw=h("div"); gw.innerHTML="<svg class='frame-graph' viewBox='"+(f.viewBox||"0 0 575 350")+"' role='img'>"+parts+"</svg>"; return gw;
+  }
+  if(f.type==="maze"){
+    var vis={},pth={}; (f.visited||[]).forEach(function(v){vis[v[0]+","+v[1]]=v[2]});
+    (f.path||[]).forEach(function(v){pth[v[0]+","+v[1]]=1});
+    var mw=h("div","frame-maze"); mw.style.gridTemplateColumns="repeat("+f.grid[0].length+",1fr)";
+    f.grid.forEach(function(row,r){row.split("").forEach(function(ch,c){
+      var key=r+","+c,cls=ch==="#"?"wall":(pth[key]?"path":(ch==="G"?"goal":(key in vis?"vis":"")));
+      mw.appendChild(h("span",cls,ch==="#"?"#":(key in vis?String(vis[key]):ch)));
+    });});
+    return mw;
+  }
   return chipsView(f.items,f.hi||[],[]);
 }
 function sampleBlock(n){
@@ -592,7 +615,7 @@ function viewNode(n){
   head.innerHTML="<span class='codebig' style='background:"+d.color+"'>"+n.code+" · "+esc(d.name)+"</span>"+
     "<h1>"+esc(n.title)+"</h1>"+
     "<div class='meta'><span class='pill'>"+gradeLabel(n.grades)+"</span>"+statusPill(n)+
-    "<span class='pill'>Địa chỉ: /algoverse/"+d.id+"/"+n.code+"/</span>"+thtPills(n)+"</div>";
+    "<span class='pill'>Địa chỉ: /algoverse/"+d.slug+"/"+n.slug+"/</span>"+thtPills(n)+"</div>";
   mainEl.appendChild(head);
   mainEl.appendChild(searchToolbar());
   var goal=h("div","goalbox","<b>Mục tiêu:</b> "+esc(n.goal||""));
@@ -645,8 +668,8 @@ function render(){
   var hm=window.location.hash.match(/^#quy-dao-([1-4])$/);
   if(ROUTE===""&&hm)viewOrbit(+hm[1]);
   else if(ROUTE==="")viewRoot();
-  else if(nodeByCode[ROUTE])viewNode(nodeByCode[ROUTE]);
-  else if(domainById[ROUTE])viewDomain(domainById[ROUTE]);
+  else if(nodeByRoute[ROUTE])viewNode(nodeByRoute[ROUTE]);
+  else if(domainBySlug[ROUTE])viewDomain(domainBySlug[ROUTE]);
 
   else viewRoot();
 }

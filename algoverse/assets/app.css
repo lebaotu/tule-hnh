@@ -373,6 +373,12 @@ html[data-mode="dark"] .alg-code{background:#04170f}
 .frame.z{border-color:#059669}
 .frame h4{font-size:15px}
 .frame .cap{color:var(--muted);font-weight:600;font-size:14.5px}
+
+.frame-graph{width:100%;height:auto}.frame-graph line{stroke:var(--muted);stroke-width:3}.frame-graph line.path{stroke:#f59e0b;stroke-width:7;stroke-linecap:round}
+.frame-graph circle{fill:var(--surface2);stroke:var(--accent);stroke-width:4}.frame-graph circle.hi{fill:#f59e0b;stroke:#b45309}.frame-graph circle.done{fill:#059669;stroke:#047857}
+.frame-graph text{font:800 22px "Baloo 2",sans-serif;fill:var(--text)}.frame-graph text.w{font-size:17px;fill:var(--muted)}
+.frame-maze{display:grid;gap:4px}.frame-maze span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:7px;background:var(--surface);border:1px solid var(--border);font-weight:800;font-size:13px}
+.frame-maze span.wall{background:var(--accent-deep);color:transparent}.frame-maze span.vis{background:rgba(37,99,235,.2)}.frame-maze span.path{background:#f59e0b;color:#fff}.frame-maze span.goal{background:#059669;color:#fff}
 .frame .alg-bars{min-height:120px}.frame .alg-bar{max-width:30px}
 .formula{font-size:clamp(19px,2.6vw,26px);font-weight:800;text-align:center;padding:16px;border-radius:16px;background:linear-gradient(120deg,var(--accent-deep),var(--accent) 60%,var(--accent2));color:#fff;margin:14px 0}
 table.alg-table{width:100%;border-collapse:collapse;margin:12px 0;font-weight:700}

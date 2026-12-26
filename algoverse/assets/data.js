@@ -167,7 +167,8 @@ window.ALG_DATA = {
      ],
      "title": "Bài toán và bước đi",
      "model": "stepsOrder",
-     "status": "sau"
+     "status": "sau",
+     "slug": "bai-toan-va-buoc-di"
     },
     {
      "code": "1.2",
@@ -330,7 +331,8 @@ window.ALG_DATA = {
      ],
      "title": "Điều kiện rẽ nhánh",
      "model": "branch",
-     "status": "sau"
+     "status": "sau",
+     "slug": "dieu-kien-re-nhanh"
     },
     {
      "code": "1.3",
@@ -530,7 +532,8 @@ window.ALG_DATA = {
      ],
      "title": "Vòng lặp",
      "model": "loopGeo",
-     "status": "sau"
+     "status": "sau",
+     "slug": "vong-lap"
     },
     {
      "code": "1.4",
@@ -694,7 +697,8 @@ window.ALG_DATA = {
      ],
      "title": "Biến và bộ nhớ tạm",
      "model": "swapVar",
-     "status": "sau"
+     "status": "sau",
+     "slug": "bien-va-bo-nho-tam"
     },
     {
      "code": "1.5",
@@ -846,7 +850,8 @@ window.ALG_DATA = {
      ],
      "title": "Hàm: việc nhỏ dùng lại",
      "model": "funcReuse",
-     "status": "sau"
+     "status": "sau",
+     "slug": "ham"
     },
     {
      "code": "1.6",
@@ -1017,9 +1022,11 @@ window.ALG_DATA = {
      ],
      "title": "Gỡ lỗi từng bước",
      "model": "debugStep",
-     "status": "sau"
+     "status": "sau",
+     "slug": "go-loi-tung-buoc"
     }
-   ]
+   ],
+   "slug": "tu-duy-thuat-toan"
   },
   {
    "id": 2,
@@ -1231,7 +1238,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "bubble",
-     "status": "sau"
+     "status": "sau",
+     "slug": "noi-bot"
     },
     {
      "code": "2.2",
@@ -1447,7 +1455,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "selection",
-     "status": "sau"
+     "status": "sau",
+     "slug": "chon-nho-nhat"
     },
     {
      "code": "2.3",
@@ -1661,7 +1670,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "insertion",
-     "status": "sau"
+     "status": "sau",
+     "slug": "chen-vao-cho"
     },
     {
      "code": "2.4",
@@ -1871,7 +1881,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "mergeSort",
-     "status": "sau"
+     "status": "sau",
+     "slug": "tron-hai-nua"
     },
     {
      "code": "2.5",
@@ -2078,7 +2089,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "quickSort",
-     "status": "sau"
+     "status": "sau",
+     "slug": "chia-truc-nhanh"
     },
     {
      "code": "2.6",
@@ -2279,9 +2291,11 @@ window.ALG_DATA = {
       }
      ],
      "model": "raceSort",
-     "status": "sau"
+     "status": "sau",
+     "slug": "dua-sap-xep"
     }
-   ]
+   ],
+   "slug": "sap-xep"
   },
   {
    "id": 3,
@@ -2496,7 +2510,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "linearSearch",
-     "status": "sau"
+     "status": "sau",
+     "slug": "tim-tuan-tu"
     },
     {
      "code": "3.2",
@@ -2689,7 +2704,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "binarySearch",
-     "status": "sau"
+     "status": "sau",
+     "slug": "tim-kiem-nhi-phan"
     },
     {
      "code": "3.3",
@@ -2885,7 +2901,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "hashTable",
-     "status": "sau"
+     "status": "sau",
+     "slug": "bang-bam"
     },
     {
      "code": "3.4",
@@ -3101,7 +3118,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "bst",
-     "status": "sau"
+     "status": "sau",
+     "slug": "cay-tim-kiem"
     },
     {
      "code": "3.5",
@@ -3290,7 +3308,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "textSearch",
-     "status": "sau"
+     "status": "sau",
+     "slug": "tim-trong-van-ban"
     },
     {
      "code": "3.6",
@@ -3462,9 +3481,11 @@ window.ALG_DATA = {
       }
      ],
      "model": "indexLookup",
-     "status": "sau"
+     "status": "sau",
+     "slug": "chi-muc"
     }
-   ]
+   ],
+   "slug": "tim-kiem"
   },
   {
    "id": 4,
@@ -3644,7 +3665,8 @@ window.ALG_DATA = {
      ],
      "title": "Đệ quy là gì — bài toán tự gọi chính mình nhỏ hơn",
      "model": "recursionBase",
-     "status": "sau"
+     "status": "sau",
+     "slug": "de-quy"
     },
     {
      "code": "4.2",
@@ -3810,7 +3832,8 @@ window.ALG_DATA = {
      ],
      "title": "Tháp Hà Nội — chuyển tháp bằng bài toán nhỏ hơn",
      "model": "hanoi",
-     "status": "sau"
+     "status": "sau",
+     "slug": "thap-ha-noi"
     },
     {
      "code": "4.3",
@@ -4027,7 +4050,8 @@ window.ALG_DATA = {
      ],
      "title": "Dãy Fibonacci — mỗi số là tổng hai số trước",
      "model": "fibonacci",
-     "status": "sau"
+     "status": "sau",
+     "slug": "fibonacci"
     },
     {
      "code": "4.4",
@@ -4190,7 +4214,8 @@ window.ALG_DATA = {
      ],
      "title": "Chia để trị — chia đôi, giải hai nửa, ghép đáp án",
      "model": "divideConquer",
-     "status": "sau"
+     "status": "sau",
+     "slug": "chia-de-tri"
     },
     {
      "code": "4.5",
@@ -4361,7 +4386,8 @@ window.ALG_DATA = {
      ],
      "title": "Quay lui — thử, gặp ngõ cụt thì lùi lại đổi lựa chọn",
      "model": "backtracking",
-     "status": "sau"
+     "status": "sau",
+     "slug": "quay-lui"
     },
     {
      "code": "4.6",
@@ -4521,9 +4547,11 @@ window.ALG_DATA = {
      ],
      "title": "Ghi nhớ kết quả (Memoization) — tính một lần, dùng lại nhiều lần",
      "model": "memoization",
-     "status": "sau"
+     "status": "sau",
+     "slug": "ghi-nho-ket-qua"
     }
-   ]
+   ],
+   "slug": "de-quy-chia-de-tri"
   },
   {
    "id": 5,
@@ -5143,7 +5171,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "graphBasics",
-     "status": "sau"
+     "status": "sau",
+     "slug": "dinh-va-canh"
     },
     {
      "code": "5.2",
@@ -5761,7 +5790,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "bfsWave",
-     "status": "sau"
+     "status": "sau",
+     "slug": "lan-song-bfs"
     },
     {
      "code": "5.3",
@@ -6386,7 +6416,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "dfsDeep",
-     "status": "sau"
+     "status": "sau",
+     "slug": "di-sau-dfs"
     },
     {
      "code": "5.4",
@@ -6907,7 +6938,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "dijkstra",
-     "status": "sau"
+     "status": "sau",
+     "slug": "duong-ngan-nhat-dijkstra"
     },
     {
      "code": "5.5",
@@ -7426,7 +7458,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "aStar",
-     "status": "sau"
+     "status": "sau",
+     "slug": "dan-duong-a-star"
     },
     {
      "code": "5.6",
@@ -7882,9 +7915,11 @@ window.ALG_DATA = {
       }
      ],
      "model": "mazeEscape",
-     "status": "sau"
+     "status": "sau",
+     "slug": "me-cung-thoat-hiem"
     }
-   ]
+   ],
+   "slug": "do-thi-duong-di"
   },
   {
    "id": 6,
@@ -8059,7 +8094,8 @@ window.ALG_DATA = {
      ],
      "title": "Tham lam từng bước",
      "model": "greedySteps",
-     "status": "sau"
+     "status": "sau",
+     "slug": "tham-lam-tung-buoc"
     },
     {
      "code": "6.2",
@@ -8234,7 +8270,8 @@ window.ALG_DATA = {
      ],
      "title": "Đổi tiền ít xu nhất",
      "model": "coinChange",
-     "status": "sau"
+     "status": "sau",
+     "slug": "doi-tien-it-xu-nhat"
     },
     {
      "code": "6.3",
@@ -8416,7 +8453,8 @@ window.ALG_DATA = {
      ],
      "title": "Ba lô chọn đồ",
      "model": "knapsack",
-     "status": "sau"
+     "status": "sau",
+     "slug": "ba-lo-chon-do"
     },
     {
      "code": "6.4",
@@ -8617,7 +8655,8 @@ window.ALG_DATA = {
      ],
      "title": "Xếp lịch không trùng",
      "model": "intervalSchedule",
-     "status": "sau"
+     "status": "sau",
+     "slug": "xep-lich-khong-trung"
     },
     {
      "code": "6.5",
@@ -8821,7 +8860,8 @@ window.ALG_DATA = {
      ],
      "title": "Quy hoạch động",
      "model": "dynamicProgramming",
-     "status": "sau"
+     "status": "sau",
+     "slug": "quy-hoach-dong"
     },
     {
      "code": "6.6",
@@ -8989,9 +9029,11 @@ window.ALG_DATA = {
      ],
      "title": "Đánh đổi thời gian – bộ nhớ",
      "model": "timeMemoryTradeoff",
-     "status": "sau"
+     "status": "sau",
+     "slug": "danh-doi-thoi-gian"
     }
-   ]
+   ],
+   "slug": "toi-uu-tham-lam"
   },
   {
    "id": 7,
@@ -9170,7 +9212,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "arrayList",
-     "status": "sau"
+     "status": "sau",
+     "slug": "mang-va-danh-sach"
     },
     {
      "code": "7.2",
@@ -9324,7 +9367,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "stackUndo",
-     "status": "sau"
+     "status": "sau",
+     "slug": "ngan-xep"
     },
     {
      "code": "7.3",
@@ -9490,7 +9534,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "queueLine",
-     "status": "sau"
+     "status": "sau",
+     "slug": "hang-doi"
     },
     {
      "code": "7.4",
@@ -9670,7 +9715,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "treeFolders",
-     "status": "sau"
+     "status": "sau",
+     "slug": "cay"
     },
     {
      "code": "7.5",
@@ -9843,7 +9889,8 @@ window.ALG_DATA = {
       }
      ],
      "model": "graphStorage",
-     "status": "sau"
+     "status": "sau",
+     "slug": "do-thi-luu-tru"
     },
     {
      "code": "7.6",
@@ -10028,9 +10075,11 @@ window.ALG_DATA = {
       }
      ],
      "model": "cacheMemory",
-     "status": "sau"
+     "status": "sau",
+     "slug": "bo-nho-dem"
     }
-   ]
+   ],
+   "slug": "cau-truc-du-lieu"
   },
   {
    "id": 8,
@@ -10223,7 +10272,8 @@ window.ALG_DATA = {
      ],
      "title": "Gợi ý nội dung",
      "model": "recommender",
-     "status": "sau"
+     "status": "sau",
+     "slug": "goi-y-noi-dung"
     },
     {
      "code": "8.2",
@@ -10427,7 +10477,8 @@ window.ALG_DATA = {
      ],
      "title": "Nén dữ liệu",
      "model": "compressionRle",
-     "status": "sau"
+     "status": "sau",
+     "slug": "nen-du-lieu"
     },
     {
      "code": "8.3",
@@ -10618,7 +10669,8 @@ window.ALG_DATA = {
      ],
      "title": "Mã hóa và khóa",
      "model": "cipherKey",
-     "status": "sau"
+     "status": "sau",
+     "slug": "ma-hoa-va-khoa"
     },
     {
      "code": "8.4",
@@ -10800,7 +10852,8 @@ window.ALG_DATA = {
      ],
      "title": "Lịch trình và bản đồ",
      "model": "routePlanner",
-     "status": "sau"
+     "status": "sau",
+     "slug": "lich-trinh-va-ban-do"
     },
     {
      "code": "8.5",
@@ -10980,7 +11033,8 @@ window.ALG_DATA = {
      ],
      "title": "Xếp hạng tìm kiếm",
      "model": "searchRanking",
-     "status": "sau"
+     "status": "sau",
+     "slug": "xep-hang-tim-kiem"
     },
     {
      "code": "8.6",
@@ -11137,9 +11191,11 @@ window.ALG_DATA = {
      "tht": [],
      "title": "Thuật toán có thể sai lệch",
      "model": "biasAlgorithm",
-     "status": "sau"
+     "status": "sau",
+     "slug": "thuat-toan-co-the-sai-lech"
     }
-   ]
+   ],
+   "slug": "thuat-toan-quanh-ta"
   }
  ],
  "entries": [
