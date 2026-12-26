@@ -1,4 +1,4 @@
-/* COSPUTER — vỏ ứng dụng giai đoạn 3 (offline file://, không fetch) */
+/* COSPUTER — vỏ ứng dụng giai đoạn 4 (offline file://, không fetch) */
 (function(){
 "use strict";
 var DATA=window.COS_DATA, MODELS=window.COS_MODELS;
@@ -385,7 +385,7 @@ function viewRoot(){
   var doneCount=Object.keys(progress.done).length;
   head.innerHTML="<h2 class='sec'>Bản đồ 10 miền</h2>"+
     "<p class='secsub long'>Mỗi miền là một vùng của vũ trụ máy tính, mỗi nút có địa chỉ riêng để mở thẳng bài cần dạy. "+
-    "Tám miền đã có mô hình sâu; Phòng thí nghiệm và Kho tri thức còn là khung xương rõ trạng thái, sẽ làm sâu dần.</p>";
+    "Cả 10 miền đã có mô hình sâu: 59/59 nút đều bấm, thử và sửa lỗi được.</p>";
   mainEl.appendChild(head);
   mainEl.appendChild(searchToolbar());
   var prog=h("section");
@@ -426,7 +426,7 @@ function viewDomain(d){
   head.innerHTML="<span class='codebig' style='background:"+d.color+"'>Miền "+d.id+"</span>"+
     "<h1>"+esc(d.name)+"</h1><p class='lead long'>"+esc(d.desc)+"</p>"+
     "<div class='meta'><span class='pill'>"+d.nodes.length+" nút</span>"+
-    (d.status==="sau"?"<span class='pill deep'>Miền sâu giai đoạn 1</span>":"<span class='pill frame'>Khung xương — làm sâu ở giai đoạn sau</span>")+"</div>";
+    (d.status==="sau"?"<span class='pill deep'>Miền mô hình sâu</span>":"<span class='pill frame'>Khung xương — làm sâu ở giai đoạn sau</span>")+"</div>";
   mainEl.appendChild(head);
   mainEl.appendChild(searchToolbar());
   var grid=h("div","grid nodes");

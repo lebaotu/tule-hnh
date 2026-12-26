@@ -1703,5 +1703,308 @@ M.aiclass=function(el){
   render(0);
 };
 
+/* ---------- Giai đoạn 4: Phòng thí nghiệm (9.x) + Kho tri thức (10.x) ---------- */
+
+/* 9.1 Sa bàn lắp máy */
+M.buildpc=function(el){
+  var parts={cpu:true,ram:true,ssd:true,psu:true,cable:false,screen:true};
+  var L=labShell(el,"<b>Lắp từng linh kiện</b> rồi bật thử. Thiếu một sợi dây nguồn, máy sẽ thế nào?");
+  var st=stats([["—","Trạng thái máy"],["—","Linh kiện đã lắp"],["—","Chẩn đoán"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    var names={cpu:"CPU",ram:"RAM",ssd:"Ổ SSD",psu:"Bộ nguồn",cable:"Dây nguồn phụ CPU",screen:"Màn hình"};
+    var missing=Object.keys(parts).filter(function(k){return !parts[k];});
+    var boots=missing.length===0;
+    L.view.innerHTML=""; L.view.appendChild(flowBox(Object.keys(parts).map(function(k){
+      return [names[k],parts[k]?"đã lắp":"CHƯA LẮP",parts[k]?"ok":"bad"];})));
+    st.set(0,boots?"Khởi động thành công":(parts.psu&&parts.cpu?"Quạt quay nhưng không lên hình":"Không khởi động"));
+    st.set(1,(6-missing.length)+"/6");
+    st.set(2,boots?"Hoàn chỉnh":"Thiếu: "+missing.map(function(k){return names[k];}).join(", "));
+    L.say(boots?"<b>Máy lên hình!</b> Đủ CPU, RAM, ổ cứng, nguồn, dây phụ và màn hình thì hệ thống mới khởi động trọn vẹn.":
+      "Máy chưa chạy vì thiếu <b>"+missing.map(function(k){return names[k];}).join(", ")+"</b>. Lắp máy là chuỗi phụ thuộc: một mắt xích thiếu, cả hệ thống dừng — hãy sửa đúng mắt xích đó rồi bật thử lại.",
+      boots?"good":"warn");
+  }
+  [["cpu","CPU"],["ram","RAM"],["ssd","Ổ SSD"],["psu","Bộ nguồn"],["cable","Dây nguồn phụ CPU"],["screen","Màn hình"]].forEach(function(p){
+    toggleBtn(L.ctl,p[1],parts[p[0]],function(v){parts[p[0]]=v;render();});
+  });
+  render();
+};
+
+/* 9.2 Sa bàn mạng lớp học */
+M.classnet=function(el){
+  var sw=true,cable=true,printer=true,internet=false;
+  var L=labShell(el,"<b>Dựng mạng phòng Tin</b>: bật bộ chuyển mạch, kiểm tra dây dãy máy, máy in và Internet.");
+  var st=stats([["—","Máy học sinh nối mạng"],["—","Máy in dùng chung"],["—","Internet"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    var connected=sw?(cable?40:32):0;
+    L.view.innerHTML=""; L.view.appendChild(flowBox([
+      ["40 máy học sinh",connected+" máy nối được",connected===40?"ok":connected?"warn":"bad"],
+      ["Bộ chuyển mạch",sw?"đang chạy":"đã tắt",sw?"ok":"bad"],
+      ["Dây dãy cuối",cable?"cắm chặt":"LỎNG",cable?"ok":"bad"],
+      ["Máy in giáo viên",sw&&printer?"in được từ mọi máy":"không in được",sw&&printer?"ok":"warn"],
+      ["Internet",internet&&sw?"đã thông":"chưa có",internet&&sw?"ok":"warn"]]));
+    st.set(0,connected+"/40"); st.set(1,sw&&printer?"Dùng chung được":"Không"); st.set(2,internet&&sw?"Có":"Không");
+    L.say(!sw?"<b>Bộ chuyển mạch tắt:</b> cả phòng mất mạng nội bộ dù từng máy vẫn chạy. Đây là điểm trung tâm — hỏng một chỗ, ảnh hưởng tất cả.":
+      !cable?"<b>Dây dãy cuối lỏng:</b> 8 máy cuối mất mạng, 32 máy còn lại vẫn ổn. Triệu chứng theo dãy giúp khoanh vùng lỗi rất nhanh.":
+      !internet?"Mạng nội bộ đã thông: chia sẻ tệp và in chung được. <b>Chưa có Internet</b> chỉ mất đường ra ngoài, mạng trong phòng vẫn sống.":
+      "<b>Mạng lớp học hoàn chỉnh:</b> 40 máy nối nhau, in chung và ra Internet. Phòng Tin không Internet vẫn học mạng nội bộ bình thường.","good");
+  }
+  toggleBtn(L.ctl,"Bộ chuyển mạch",true,function(v){sw=v;render();});
+  toggleBtn(L.ctl,"Dây dãy cuối cắm chặt",true,function(v){cable=v;render();});
+  toggleBtn(L.ctl,"Máy in dùng chung",true,function(v){printer=v;render();});
+  toggleBtn(L.ctl,"Internet",false,function(v){internet=v;render();});
+  render();
+};
+
+/* 9.4 Tối ưu cấu hình */
+M.optimize=function(el){
+  var need=0,up={cpu:1,ram:1,ssd:0};
+  var needs=["Học tập, soạn bài, trình duyệt","Vẽ, chỉnh ảnh, làm video ngắn","Chơi game, mô phỏng nặng"];
+  var L=labShell(el,"<b>Chọn nhu cầu</b>, rồi phân bổ 10 triệu nâng cấp. Cùng số tiền, nâng chỗ nào lời nhất?");
+  var st=stats([["—","Chi phí nâng cấp"],["—","Điểm hiệu quả"],["—","Nút thắt còn lại"]]);
+  L.stage.appendChild(st.el);
+  var price={cpu:[0,3,6],ram:[0,2,4],ssd:[0,2,4]};
+  var label={cpu:["CPU cũ","CPU tầm trung","CPU mạnh"],ram:["RAM 4 GB","RAM 8 GB","RAM 16 GB"],ssd:["Ổ cứng cũ","SSD 256 GB","SSD 512 GB"]};
+  function score(){
+    var w=[[.2,.4,.4],[.3,.35,.35],[.45,.3,.25]][need];
+    return Math.round((up.cpu*w[0]+up.ram*w[1]+up.ssd*w[2])/2*100);
+  }
+  function render(){
+    var cost=price.cpu[up.cpu]+price.ram[up.ram]+price.ssd[up.ssd];
+    var weak=["cpu","ram","ssd"].sort(function(a,b){return up[a]-up[b];})[0];
+    L.view.innerHTML=""; L.view.appendChild(flowBox([
+      ["Nhu cầu",needs[need],"ok"],["CPU",label.cpu[up.cpu],up.cpu?"ok":"warn"],
+      ["RAM",label.ram[up.ram],up.ram?"ok":"warn"],["Ổ cứng",label.ssd[up.ssd],up.ssd?"ok":"warn"]]));
+    st.set(0,cost+" / 10 triệu"); st.set(1,score()+"/100");
+    st.set(2,cost>10?"Vượt ngân sách!":({cpu:"CPU",ram:"RAM",ssd:"Ổ cứng"})[weak]);
+    L.say(cost>10?"<b>Vượt ngân sách "+(cost-10)+" triệu.</b> Kỹ sư giỏi không mua mạnh nhất mọi thứ — phải cắt chỗ ít ảnh hưởng nhất với nhu cầu.":
+      score()>=70?"<b>Cấu hình cân bằng tốt</b> cho nhu cầu này: tiền dồn đúng nút thắt, không linh kiện nào kéo tụt cả máy.":
+      "Máy vẫn bị kéo tụt bởi <b>"+({cpu:"CPU",ram:"RAM",ssd:"ổ cứng"})[weak]+"</b>. Nâng cấp khôn ngoan là sửa nút thắt yếu nhất trước, không phải mua món đắt nhất.",
+      cost>10?"warn":"good");
+  }
+  L.ctl.appendChild(seg(needs,function(i){need=i;render();}));
+  [["cpu","Nâng CPU"],["ram","Nâng RAM"],["ssd","Nâng ổ cứng"]].forEach(function(p){
+    var b=h("button","btn",p[1]+" ▸"); b.addEventListener("click",function(){up[p[0]]=(up[p[0]]+1)%3;render();});
+    L.ctl.appendChild(b);
+  });
+  render();
+};
+
+/* 9.5 Dự án cuối kì */
+M.project=function(el){
+  var need=0,budget=1,feat={net:true,print:false,backup:false,safe:false};
+  var needs=["Phòng Tin học tập","Góc sáng tạo vẽ + video","Thư viện tra cứu"];
+  var L=labShell(el,"<b>Thiết kế hệ thống cho lớp</b>: chọn nhu cầu, ngân sách và tính năng, rồi trình bày bảo vệ thiết kế.");
+  var st=stats([["—","Chi phí dự kiến"],["—","Điểm thiết kế"],["—","Thiếu sót"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    var base=[30,45,25][need], cap=[35,55,80][budget];
+    var cost=base+(feat.net?8:0)+(feat.print?6:0)+(feat.backup?4:0)+(feat.safe?3:0);
+    var miss=[];
+    if(!feat.backup)miss.push("sao lưu"); if(!feat.safe)miss.push("an toàn tài khoản");
+    if(need===0&&!feat.net)miss.push("mạng nội bộ"); if(need===2&&!feat.net)miss.push("tra cứu mạng");
+    var pts=Math.max(0,100-miss.length*18-(cost>cap?25:0));
+    L.view.innerHTML=""; L.view.appendChild(flowBox([
+      ["Nhu cầu",needs[need],"ok"],["Ngân sách",cap+" triệu","ok"],
+      ["Mạng nội bộ",feat.net?"có":"không",feat.net?"ok":"warn"],
+      ["Máy in chung",feat.print?"có":"không",feat.print?"ok":"warn"],
+      ["Sao lưu",feat.backup?"có":"KHÔNG",feat.backup?"ok":"bad"],
+      ["An toàn tài khoản",feat.safe?"có":"KHÔNG",feat.safe?"ok":"bad"]]));
+    st.set(0,cost+" / "+cap+" triệu"); st.set(1,pts+"/100"); st.set(2,miss.length?miss.join(", "):"Không");
+    L.say(cost>cap?"<b>Vượt ngân sách!</b> Thiết kế đẹp mà không mua nổi là thiết kế hỏng. Cắt tính năng ít cần nhất hoặc tăng ngân sách có lí do.":
+      miss.length?"Thiết kế còn thiếu <b>"+miss.join(", ")+"</b>. Hệ thống thật phải nghĩ tới ngày hỏng hóc và mất dữ liệu, không chỉ ngày khánh thành.":
+      "<b>Thiết kế sẵn sàng trình bày:</b> đúng nhu cầu, trong ngân sách, có sao lưu và an toàn. Hãy bảo vệ bằng lí do cho từng lựa chọn.","good");
+  }
+  L.ctl.appendChild(seg(needs,function(i){need=i;render();}));
+  L.ctl.appendChild(seg(["Ngân sách 35 triệu","Ngân sách 55 triệu","Ngân sách 80 triệu"],function(i){budget=i;render();}));
+  [["net","Mạng nội bộ"],["print","Máy in chung"],["backup","Sao lưu"],["safe","An toàn tài khoản"]].forEach(function(p){
+    toggleBtn(L.ctl,p[1],feat[p[0]],function(v){feat[p[0]]=v;render();});
+  });
+  render();
+};
+
+/* 9.6 Thử thách kỹ sư nhí */
+M.engineer=function(el){
+  var faults={ram:true,net:true,full:true},order=[],budget=10;
+  var L=labShell(el,"<b>Máy hỏng ba chỗ cùng lúc</b>, ngân sách sửa chữa 10 điểm. Sửa chỗ nào trước, chỗ nào sau?");
+  var st=stats([["—","Sự cố còn lại"],["—","Ngân sách còn"],["—","Thứ tự đã sửa"]]);
+  L.stage.appendChild(st.el);
+  var info={ram:["RAM đầy, máy giật",2,"Đóng chương trình thừa: miễn phí, hiệu quả ngay"],
+    net:["Dây mạng lỏng, mất mạng",3,"Cắm lại dây: rẻ và khôi phục cả dãy máy"],
+    full:["Ổ cứng đầy, không lưu được bài",5,"Dọn tệp + sao lưu: tốn công nhưng cứu dữ liệu"]};
+  function render(){
+    var left=Object.keys(faults).filter(function(k){return faults[k];});
+    L.view.innerHTML=""; L.view.appendChild(flowBox(Object.keys(info).map(function(k){
+      return [info[k][0],faults[k]?"chưa sửa · tốn "+info[k][1]+" điểm":"ĐÃ SỬA",faults[k]?"bad":"ok"];})));
+    st.set(0,left.length+"/3"); st.set(1,budget+" điểm");
+    st.set(2,order.length?order.map(function(k){return {ram:"RAM",net:"Mạng",full:"Ổ cứng"}[k];}).join(" → "):"Chưa sửa");
+    L.say(left.length===0?"<b>Máy khỏe trở lại!</b> Kỹ sư giỏi sửa theo mức ảnh hưởng và chi phí: việc rẻ, cứu nhiều người làm trước; việc tốn kém làm sau nhưng không bỏ quên.":
+      "Còn <b>"+left.length+" sự cố</b>. Ưu tiên việc ảnh hưởng nhiều người và rẻ trước — đừng đốt ngân sách vào chỗ đắt nhất ngay từ đầu.",
+      left.length===0?"good":"warn");
+  }
+  Object.keys(info).forEach(function(k){
+    var b=h("button","btn","Sửa: "+info[k][0].split(",")[0]);
+    b.addEventListener("click",function(){
+      if(!faults[k])return;
+      if(budget<info[k][1]){L.say("<b>Không đủ ngân sách!</b> Hãy chọn việc rẻ hơn trước.","warn");return;}
+      budget-=info[k][1]; faults[k]=false; order.push(k); b.disabled=true; render();
+      L.say("<b>Đã sửa.</b> "+info[k][2]+".",Object.keys(faults).some(function(x){return faults[x];})?"good":"good");
+      if(!Object.keys(faults).some(function(x){return faults[x];}))render();
+    });
+    L.ctl.appendChild(b);
+  });
+  render();
+};
+
+/* 10.1 Từ điển thuật ngữ */
+M.glossary=function(el){
+  var terms=[
+    ["Bit","Đơn vị dữ liệu nhỏ nhất: 0 hoặc 1.","2.1"],["Byte","8 bit ghép lại, đủ chứa một kí tự đơn giản.","2.1"],
+    ["RAM","Bộ nhớ làm việc tạm thời, mất điện là mất nội dung.","3.3"],["ROM","Bộ nhớ chỉ đọc, giữ chương trình khởi động cố định.","3.3"],
+    ["CPU","Bộ xử lí trung tâm: tính toán và điều phối mọi việc.","3.2"],["SSD","Ổ lưu trữ điện tử nhanh, không bộ phận chuyển động.","3.4"],
+    ["Tệp (file)","Một đơn vị dữ liệu có tên: bài viết, ảnh, nhạc…","4.2"],["Thư mục","Nơi chứa và sắp xếp các tệp như ngăn tủ.","4.2"],
+    ["Mạng","Nhiều máy nối nhau để chia sẻ dữ liệu và thiết bị.","6.1"],["Máy chủ","Máy luôn bật, phục vụ dữ liệu cho máy khác.","6.4"]];
+  var L=labShell(el,"<b>Chạm một thuật ngữ</b> để xem nghĩa dễ hiểu và nút khám phá sâu hơn.");
+  var st=stats([["—","Thuật ngữ"],["—","Nghĩa dễ hiểu"],["—","Khám phá thêm"]]);
+  L.stage.appendChild(st.el);
+  var view=h("div","notice","Chọn một từ bên dưới. Ví dụ kinh điển: <b>RAM</b> là bàn làm việc tạm, <b>ROM</b> là cuốn sổ hướng dẫn in sẵn không sửa được.");
+  L.view.appendChild(view);
+  terms.forEach(function(t){
+    var b=h("button","btn",t[0]);
+    b.addEventListener("click",function(){
+      st.set(0,t[0]); st.set(1,t[1]); st.set(2,"Nút "+t[2]);
+      view.innerHTML="<b>"+t[0]+":</b> "+t[1]+" <i>(khám phá sâu ở nút "+t[2]+")</i>";
+      L.say("Thuật ngữ không đáng sợ khi gắn với hình ảnh quen thuộc. Học một từ, hiểu một cơ chế.","good");
+    });
+    L.ctl.appendChild(b);
+  });
+};
+
+/* 10.2 Lịch sử máy tính */
+M.history=function(el){
+  var eras=[
+    ["Bàn tính cổ","Hàng nghìn năm trước","Con người đếm bằng hạt gỗ trên khung. Máy tính bắt đầu từ nhu cầu đếm và tính nhanh hơn tay.","ok"],
+    ["Máy cơ học","Thế kỉ 19","Bánh răng và thẻ đục lỗ tính toán tự động. Ada Lovelace viết chương trình đầu tiên cho máy chưa từng được chế tạo.","ok"],
+    ["Máy điện tử đầu tiên","1940","ENIAC to bằng cả căn phòng, hàng chục nghìn bóng đèn điện tử, tốn điện khủng khiếp — vì linh kiện lúc đó rất lớn.","warn"],
+    ["Transistor và chip","1947 – 1970","Công tắc điện tử tí hon thay bóng đèn: máy nhỏ dần từ căn phòng xuống mặt bàn.","ok"],
+    ["Máy tính cá nhân","1980 – 2000","Máy tính về nhà và trường học; giao diện đồ họa, chuột và đĩa mềm phổ biến.","ok"],
+    ["Internet và di động","2000 – nay","Mọi máy nối nhau toàn cầu, điện thoại thành máy tính bỏ túi, AI học từ dữ liệu khổng lồ.","ok"]];
+  var idx=0;
+  var L=labShell(el,"<b>Đi dọc dòng thời gian</b>: vì sao máy tính đầu tiên to bằng cả căn phòng?");
+  var st=stats([["—","Thời kì"],["—","Mốc"],["—","Bài học"]]);
+  L.stage.appendChild(st.el);
+  function render(){
+    var e=eras[idx];
+    L.view.innerHTML=""; L.view.appendChild(flowBox(eras.map(function(x,i){
+      return [x[0],x[1],i===idx?"ok":i<idx?"warn":""];})));
+    st.set(0,e[0]); st.set(1,e[1]); st.set(2,(idx+1)+"/"+eras.length);
+    L.say("<b>"+e[0]+" ("+e[1]+"):</b> "+e[2],"good");
+  }
+  var prev=h("button","btn","◀ Thời kì trước"),next=h("button","btn primary","Thời kì tiếp theo ▶");
+  prev.addEventListener("click",function(){if(idx>0)idx--;render();});
+  next.addEventListener("click",function(){if(idx<eras.length-1)idx++;render();
+    if(idx===eras.length-1)L.say("<b>Hết dòng thời gian.</b> Máy nhỏ dần nhờ linh kiện nhỏ dần: bóng đèn → transistor → chip tỉ công tắc. Lịch sử máy tính là lịch sử thu nhỏ và nối kết.","good");});
+  L.ctl.appendChild(prev); L.ctl.appendChild(next); render();
+};
+
+/* 10.3 Nhân vật công nghệ */
+M.people=function(el){
+  var people=[
+    ["Ada Lovelace","Viết chương trình máy tính đầu tiên (thế kỉ 19), trước cả khi máy được chế tạo."],
+    ["Alan Turing","Đặt nền móng lí thuyết máy tính và phá mật mã, mở đường cho khoa học máy tính."],
+    ["Grace Hopper","Tiên phong trình biên dịch: giúp con người viết lệnh bằng ngôn ngữ gần tiếng người."],
+    ["Tim Berners-Lee","Phát minh World Wide Web và tặng miễn phí cho nhân loại."]];
+  var quiz=0,score=0,done=false;
+  var L=labShell(el,"<b>Ai làm việc gì?</b> Đọc đóng góp rồi chọn đúng nhân vật.");
+  var st=stats([["—","Câu"],["—","Đúng"],["—","Nhân vật"]]);
+  L.stage.appendChild(st.el);
+  var q=h("div","notice",""); L.view.appendChild(q);
+  function render(){
+    if(done)return;
+    q.innerHTML="<b>Đóng góp:</b> "+people[quiz][1];
+    st.set(0,(quiz+1)+"/"+people.length); st.set(1,score+"/"+people.length); st.set(2,"?");
+  }
+  people.forEach(function(p,i){
+    var b=h("button","btn",p[0]);
+    b.addEventListener("click",function(){
+      if(done)return;
+      if(i===quiz){score++;L.say("<b>Đúng: "+p[0]+".</b> "+p[1],"good");}
+      else L.say("<b>Chưa đúng.</b> Đáp án là <b>"+people[quiz][0]+"</b>: "+people[quiz][1],"warn");
+      quiz++;
+      if(quiz>=people.length){done=true;st.set(0,"Hoàn thành");st.set(1,score+"/"+people.length);st.set(2,"4 nhân vật");
+        q.innerHTML="<b>Hoàn thành!</b> Em nhớ đúng "+score+"/"+people.length+" nhân vật. Công nghệ tiến bộ nhờ nhiều con người, nhiều thế hệ nối tiếp nhau.";}
+      else render();
+    });
+    L.ctl.appendChild(b);
+  });
+  render();
+};
+
+/* 10.4 Tài liệu giáo viên */
+M.teacher=function(el){
+  var cases=[
+    ["Máy chậm khi mở nhiều chương trình","Nút 3.3 RAM + 9.4 Tối ưu cấu hình","Hỏi học sinh dự đoán trước khi mở thêm chương trình; quan sát RAM đầy dần."],
+    ["Cả dãy máy mất mạng","Nút 9.2 Sa bàn mạng + 6.1 Mạng máy tính","Khoanh vùng theo dãy: lỗi một dãy thường do dây/bộ chuyển mạch của dãy đó."],
+    ["Học sinh tin mọi câu trả lời của AI","Nút 8.4 AI có thể sai + 8.6 AI trong lớp học","Cho lớp xét một câu trả lời sai tự tin, rồi kiểm chứng bằng nguồn khác."],
+    ["Thư lạ xin mật khẩu","Nút 7.2 Thư giả + 7.1 Mật khẩu mạnh","Soi địa chỉ người gửi, dấu hiệu ép thời gian; không bấm liên kết lạ."],
+    ["Bài làm biến mất sau khi tắt máy","Nút 4.2 Tệp và thư mục + 7.3 Sao lưu","Phân biệt RAM tạm thời với ổ cứng lâu dài; tập thói quen lưu + sao lưu."]];
+  var L=labShell(el,"<b>Chọn tình huống thật trong lớp</b> để nhận nút COSPUTER nên mở và câu hỏi gợi mở. Tự bồi dưỡng, không chen phân phối chương trình.");
+  var st=stats([["—","Tình huống"],["—","Mở nút"],["—","Cách dùng 3–5 phút"]]);
+  L.stage.appendChild(st.el);
+  var view=h("div","notice","COSPUTER là kho tự khám phá: thầy cô tra cứu khi cần, học sinh tò mò tự đi sâu. Trong tiết chính khóa chỉ nên dùng 3–5 phút minh họa khi khớp bài.");
+  L.view.appendChild(view);
+  cases.forEach(function(c){
+    var b=h("button","btn",c[0]);
+    b.addEventListener("click",function(){
+      st.set(0,c[0]); st.set(1,c[1]); st.set(2,"Dự đoán → thao tác → giải thích");
+      view.innerHTML="<b>"+c[0]+"</b><br>Mở: <b>"+c[1]+"</b><br>"+c[2];
+      L.say("Nguyên tắc dùng trong lớp: <b>một nút, một câu hỏi lớn, học sinh dự đoán trước khi thao tác</b>.","good");
+    });
+    L.ctl.appendChild(b);
+  });
+};
+
+/* 10.5 Thuật ngữ Anh – Việt */
+M.envocab=function(el){
+  var words=[
+    ["Save","Lưu bài","Hình đĩa mềm vì ngày xưa lưu vào đĩa mềm; biểu tượng sống lâu hơn vật thật."],
+    ["File","Tệp","Một đơn vị dữ liệu có tên, như một tờ giấy trong tủ hồ sơ."],
+    ["Folder","Thư mục","Ngăn chứa tệp, như bìa hồ sơ giấy."],
+    ["Download","Tải xuống","Nhận bản sao từ máy chủ về máy của em."],
+    ["Password","Mật khẩu","Chìa khóa bí mật của tài khoản, không chia sẻ."],
+    ["Network","Mạng","Nhiều máy nối nhau để chia sẻ dữ liệu và thiết bị."]];
+  var idx=0,score=0,done=false;
+  var L=labShell(el,"<b>Thuật ngữ tiếng Anh này nghĩa là gì?</b> Chọn nghĩa tiếng Việt đúng.");
+  var st=stats([["—","Từ"],["—","Đúng"],["—","Ghi nhớ"]]);
+  L.stage.appendChild(st.el);
+  var q=h("div","notice",""); L.view.appendChild(q);
+  var opts=h("div","opts"); L.view.appendChild(opts);
+  function render(){
+    if(done)return;
+    var w=words[idx];
+    q.innerHTML="<b>"+w[0]+"</b> nghĩa là gì?";
+    st.set(0,(idx+1)+"/"+words.length); st.set(1,score+"/"+words.length); st.set(2,w[0]);
+    var choices=words.map(function(x){return x[1];}).filter(function(x){return x!==w[1];}).slice(0,2);
+    choices.splice(idx%3,0,w[1]);
+    opts.innerHTML="";
+    choices.forEach(function(c){
+      var b=h("button","opt",c);
+      b.addEventListener("click",function(){
+        if(done)return;
+        if(c===w[1]){score++;L.say("<b>Đúng: "+w[0]+" = "+w[1]+".</b> "+w[2],"good");}
+        else L.say("<b>Chưa đúng.</b> "+w[0]+" = <b>"+w[1]+"</b>. "+w[2],"warn");
+        idx++;
+        if(idx>=words.length){done=true;st.set(0,"Hoàn thành");st.set(1,score+"/"+words.length);st.set(2,"6 thuật ngữ");
+          q.innerHTML="<b>Hoàn thành!</b> Em đúng "+score+"/"+words.length+" thuật ngữ. Hiểu từ gốc giúp đọc giao diện tiếng Anh không còn sợ.";
+          opts.innerHTML="";}
+        else render();
+      });
+      opts.appendChild(b);
+    });
+  }
+  render();
+};
+
 window.COS_MODELS=M;
 })();
