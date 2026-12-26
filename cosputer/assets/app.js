@@ -377,6 +377,303 @@ function routeTitle(){
   return "";
 }
 
+/* ---------- sơ đồ tư duy hai cánh (mẫu 2 thầy đã duyệt) ---------- */
+var MM_ICONS=[
+ '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
+ '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+ '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M7 21h10M12 18v3"/>',
+ '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+ '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9z"/>',
+ '<path d="M12 3 5 5.5v6c0 4.5 3 7.7 7 9.5 4-1.8 7-5 7-9.5v-6z"/><path d="m9 12 2 2 4-4"/>',
+ '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/>',
+ '<path d="M10 3h4M10 3v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3"/><path d="M7.5 15h9"/>',
+ '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>'];
+function mmNorm(s){ return String(s).toLowerCase().normalize("NFD")
+  .replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").trim(); }
+function mindmapSection(){
+  var sec=h("section","mm-sec");
+  sec.innerHTML="<h2 class='sec'>Sơ đồ tư duy toàn vũ trụ</h2>"+
+    "<p class='secsub long'>COSPUTER ở trung tâm, 10 miền tỏa hai cánh, "+ALL_NODES.length+
+    " nút là lá của từng nhánh. Bấm nút +/− để mở hoặc thu gọn từng miền, từng nút; "+
+    "bấm tên nút để mở thẳng bài học.</p>";
+  var bar=h("div","mm-toolbar");
+  bar.innerHTML=
+    "<label class='mm-search'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' "+
+    "stroke='currentColor' stroke-width='2.4' stroke-linecap='round'><circle cx='11' cy='11' r='7'/>"+
+    "<path d='m20 20-3.8-3.8'/></svg>"+
+    "<input type='search' class='mm-q' placeholder='Tìm nút… ram, gói tin, mật khẩu' autocomplete='off'>"+
+    "<span class='mm-info'></span></label>"+
+    "<button type='button' class='btn mm-btn-map'>Sơ đồ</button>"+
+    "<button type='button' class='btn mm-btn-list'>Danh sách</button>"+
+    "<button type='button' class='btn mm-btn-all'>Toàn cảnh</button>"+
+    "<button type='button' class='btn mm-btn-expand'>Mở tất cả</button>"+
+    "<button type='button' class='btn mm-btn-collapse'>Thu gọn</button>"+
+    "<select class='btn mm-focus-sel' aria-label='Chọn miền để tập trung'></select>"+
+    "<button type='button' class='btn mm-btn-focus'>Tập trung miền</button>";
+  sec.appendChild(bar);
+  var stageWrap=h("div","mm-stagewrap");
+  stageWrap.innerHTML="<div class='mm-stage'><div class='mm-world'>"+
+    "<svg class='mm-wires' width='2780' height='1760' viewBox='0 0 2780 1760'></svg></div>"+
+    "<div class='mm-hint'>Kéo để di chuyển · cuộn chuột để phóng · bấm miền để tập trung · "+
+    "nút +/− thu gọn từng miền, từng nút</div>"+
+    "<div class='mm-hud'><button type='button' class='mm-zoom-out' aria-label='Thu nhỏ'>−</button>"+
+    "<button type='button' class='mm-zoom-fit' aria-label='Toàn cảnh'>⛶</button>"+
+    "<button type='button' class='mm-zoom-in' aria-label='Phóng to'>+</button></div></div>";
+  sec.appendChild(stageWrap);
+  var list=h("div","mm-list"); sec.appendChild(list);
+
+  var stage=stageWrap.querySelector(".mm-stage"),
+      world=stageWrap.querySelector(".mm-world"),
+      wires=stageWrap.querySelector(".mm-wires");
+  var W=2780,H=1760,CX=1390,CY=880,pos=[],leafXY=[];
+  DATA.domains.forEach(function(d,i){
+    var right=i<5,slot=right?i:9-i;
+    pos.push({right:right,x:CX+(right?470:-470),y:225+slot*320});
+    leafXY.push(d.nodes.map(function(_,j){
+      return {x:CX+(right?985:-985),y:pos[i].y+(j-(d.nodes.length-1)/2)*52}; }));
+  });
+  function curve(x1,y1,x2,y2){
+    var mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1;
+    var bow=Math.min(70,Math.hypot(dx,dy)*0.12);
+    var px=-dy/(Math.hypot(dx,dy)||1)*bow,py=dx/(Math.hypot(dx,dy)||1)*bow;
+    return "M "+x1+" "+y1+" Q "+(mx+px)+" "+(my+py)+" "+x2+" "+y2;
+  }
+  function edge(x1,y1,x2,y2,dist){
+    var d=Math.hypot(x2-x1,y2-y1)||1;
+    return [x1+(x2-x1)/d*dist,y1+(y2-y1)/d*dist];
+  }
+  var collapsed={},expandedNodes={},focusIdx=-1,viewMap=true;
+  var leafEls=[],wireEls=[],domainEls=[],detailEls=[];
+  DATA.domains.forEach(function(d,i){
+    var p=pos[i];
+    var main=document.createElementNS("http://www.w3.org/2000/svg","path");
+    var s=edge(CX,CY,p.x,p.y,150),e=edge(p.x,p.y,CX,CY,130);
+    main.setAttribute("d",curve(s[0],s[1],e[0],e[1]));
+    main.setAttribute("class","mm-branch"); main.setAttribute("stroke",d.color);
+    main.setAttribute("stroke-width","9"); main.setAttribute("opacity",".55");
+    wires.appendChild(main); wireEls.push({el:main,dom:i,leaf:false});
+    var el=h("div","mm-node mm-domain");
+    el.style.left=p.x+"px"; el.style.top=p.y+"px"; el.style.setProperty("--c",d.color);
+    el.innerHTML="<span class='mm-ic'><svg viewBox='0 0 24 24'>"+MM_ICONS[i]+"</svg></span>"+
+      "<span class='mm-nm'>"+d.id+". "+esc(d.name)+"</span>"+
+      "<a class='mm-cnt' href='"+hrefDomain(d.id)+"' title='Mở miền "+esc(d.name)+"'>"+
+      d.nodes.length+" nút ↗</a>"+
+      "<button type='button' class='mm-tog' aria-expanded='true' "+
+      "aria-label='Thu gọn hoặc mở miền "+esc(d.name)+"'>−</button>";
+    el.title="Bấm để tập trung miền này";
+    el.addEventListener("click",function(ev){
+      if(ev.target.closest(".mm-tog,.mm-cnt"))return;
+      focusDomain(focusIdx===i?-1:i);
+    });
+    el.querySelector(".mm-tog").addEventListener("click",function(ev){
+      ev.stopPropagation(); toggleCollapse(i);
+    });
+    el.querySelector(".mm-cnt").addEventListener("click",function(ev){ ev.stopPropagation(); });
+    world.appendChild(el); domainEls.push(el);
+    d.nodes.forEach(function(n,j){
+      var lx=leafXY[i][j].x,ly=leafXY[i][j].y;
+      var w=document.createElementNS("http://www.w3.org/2000/svg","path");
+      var ws=edge(p.x,p.y,lx,ly,130),we=edge(lx,ly,p.x,p.y,120);
+      w.setAttribute("d",curve(ws[0],ws[1],we[0],we[1]));
+      w.setAttribute("class","mm-branch"); w.setAttribute("stroke",d.color);
+      w.setAttribute("stroke-width","3.5"); w.setAttribute("opacity",".65");
+      wires.appendChild(w); wireEls.push({el:w,dom:i,leaf:true});
+      var a=h("a","mm-node mm-leaf"); a.href=hrefNode(n.code);
+      a.style.left=lx+"px"; a.style.top=ly+"px"; a.style.setProperty("--c",d.color);
+      a.dataset.dom=i; a.dataset.key=n.code;
+      a.dataset.name=(n.code+" "+n.title+" "+d.name+" "+n.slug.replace(/-/g," ")).toLowerCase();
+      a.innerHTML="<span class='mm-code'>"+n.code+"</span><span>"+esc(n.title)+"</span>"+
+        (progress.done[n.code]?"<span class='mm-done' title='Đã hoàn thành'>✓</span>":"")+
+        "<button type='button' class='mm-tog' aria-expanded='false' "+
+        "aria-label='Mở hoặc ẩn nhánh con của "+esc(n.title)+"'>+</button>";
+      world.appendChild(a); leafEls.push(a);
+      var det=h("div","mm-node mm-detail mm-hidden");
+      det.style.setProperty("--c",d.color);
+      det.style.left=lx+"px"; det.style.top=(ly+66)+"px"; det.dataset.key=n.code;
+      det.innerHTML="Thuộc miền <b>"+d.id+". "+esc(d.name)+"</b><br>"+
+        (progress.done[n.code]?"Đã hoàn thành ✓":"Bấm tên nút để mở bài học");
+      world.appendChild(det); detailEls.push(det);
+      a.querySelector(".mm-tog").addEventListener("click",function(ev){
+        ev.preventDefault(); ev.stopPropagation(); toggleNode(n.code);
+      });
+    });
+  });
+  var center=h("a","mm-node mm-center"); center.href=rootHref();
+  center.style.left=CX+"px"; center.style.top=CY+"px";
+  center.innerHTML="<div class='mm-big'>COSPUTER</div><div class='mm-small'>Vũ Trụ Máy Tính</div>"+
+    "<span class='mm-stat'>"+DATA.domains.length+" miền · "+ALL_NODES.length+" nút</span>";
+  world.appendChild(center);
+
+  DATA.domains.forEach(function(d){
+    var c=h("div","mm-lcard"); c.style.setProperty("--c",d.color);
+    c.innerHTML="<h3><a href='"+hrefDomain(d.id)+"'>"+d.id+". "+esc(d.name)+"</a></h3>"+
+      d.nodes.map(function(n){
+        return "<a class='mm-node-link' data-name='"+
+          esc((n.code+" "+n.title+" "+d.name).toLowerCase())+"' href='"+hrefNode(n.code)+"'>"+
+          "<span class='mm-code'>"+n.code+"</span>"+esc(n.title)+
+          (progress.done[n.code]?" <span class='pill done'>Đã xong</span>":"")+"</a>";
+      }).join("");
+    list.appendChild(c);
+  });
+
+  var STORE="cosputer-mindmap-v1";
+  function saveState(){
+    save(STORE,{collapsed:Object.keys(collapsed).filter(function(k){return collapsed[k];}).map(Number),
+      expanded:Object.keys(expandedNodes).filter(function(k){return expandedNodes[k];}),
+      view:viewMap?"map":"list"});
+  }
+  function toggleNode(key,force){
+    var to=force!==undefined?force:!expandedNodes[key];
+    expandedNodes[key]=to;
+    detailEls.forEach(function(el){ if(el.dataset.key===key)el.classList.toggle("mm-hidden",!to); });
+    leafEls.forEach(function(a){ if(a.dataset.key===key){
+      var b=a.querySelector(".mm-tog"); b.textContent=to?"−":"+";
+      b.setAttribute("aria-expanded",to); } });
+    saveState();
+  }
+  function toggleCollapse(i,force){
+    var to=force!==undefined?force:!collapsed[i];
+    collapsed[i]=to;
+    var tb=domainEls[i].querySelector(".mm-tog");
+    tb.textContent=to?"+":"−"; tb.setAttribute("aria-expanded",!to);
+    leafEls.forEach(function(a){ if(+a.dataset.dom===i)a.classList.toggle("mm-hidden",to); });
+    detailEls.forEach(function(el){
+      var a=leafEls.filter(function(x){return x.dataset.key===el.dataset.key;})[0];
+      if(a&&+a.dataset.dom===i&&to)el.classList.add("mm-hidden");
+      else if(a&&+a.dataset.dom===i&&!to&&expandedNodes[el.dataset.key])
+        el.classList.remove("mm-hidden");
+    });
+    wireEls.forEach(function(w){ if(w.dom===i&&w.leaf)w.el.classList.toggle("mm-hidden",to); });
+    saveState();
+  }
+  bar.querySelector(".mm-btn-collapse").addEventListener("click",function(){
+    DATA.domains.forEach(function(_,i){ toggleCollapse(i,true); });
+    Object.keys(expandedNodes).forEach(function(k){ if(expandedNodes[k])toggleNode(k,false); });
+  });
+  bar.querySelector(".mm-btn-expand").addEventListener("click",function(){
+    DATA.domains.forEach(function(_,i){ toggleCollapse(i,false); });
+  });
+  var focusSel=bar.querySelector(".mm-focus-sel");
+  focusSel.innerHTML=DATA.domains.map(function(d,i){
+    return "<option value='"+i+"'>"+d.id+". "+esc(d.name)+"</option>"; }).join("");
+  bar.querySelector(".mm-btn-focus").addEventListener("click",function(){
+    focusDomain(+focusSel.value);
+  });
+
+  var scale=0.4,tx=0,ty=0;
+  function apply(){ world.style.transform="translate("+tx+"px,"+ty+"px) scale("+scale+")"; }
+  function fit(){
+    var r=stage.getBoundingClientRect(); if(!r.width)return;
+    scale=Math.min(r.width/W,r.height/H)*0.985;
+    tx=(r.width-W*scale)/2; ty=(r.height-H*scale)/2; apply();
+  }
+  function zoomAt(f,cxp,cyp){
+    var r=stage.getBoundingClientRect();
+    var px=cxp===undefined?r.width/2:cxp, py=cyp===undefined?r.height/2:cyp;
+    var ns=Math.min(2.2,Math.max(0.12,scale*f));
+    tx=px-(px-tx)*(ns/scale); ty=py-(py-ty)*(ns/scale); scale=ns; apply();
+  }
+  function focusDomain(i){
+    focusIdx=i;
+    var dim=i>=0;
+    domainEls.forEach(function(el,j){ el.classList.toggle("mm-dim",dim&&j!==i); });
+    leafEls.forEach(function(a){ a.classList.toggle("mm-dim",dim&&+a.dataset.dom!==i); });
+    wireEls.forEach(function(w){ w.el.classList.toggle("mm-dim",dim&&w.dom!==i); });
+    center.classList.toggle("mm-dim",dim);
+    detailEls.forEach(function(el){
+      var a=leafEls.filter(function(x){return x.dataset.key===el.dataset.key;})[0];
+      el.classList.toggle("mm-dim",dim&&a&&+a.dataset.dom!==i);
+    });
+    if(!dim){ fit(); return; }
+    if(collapsed[i])toggleCollapse(i,false);
+    var r=stage.getBoundingClientRect(),p=pos[i];
+    scale=Math.min(r.width/1250,r.height/620);
+    var fx=leafXY[i].reduce(function(t,q){return t+q.x;},0)/leafXY[i].length*0.55+p.x*0.45;
+    tx=r.width/2-fx*scale; ty=r.height/2-p.y*scale; apply();
+  }
+  bar.querySelector(".mm-btn-all").addEventListener("click",function(){ focusDomain(-1); });
+  stageWrap.querySelector(".mm-zoom-fit").addEventListener("click",function(){ focusDomain(-1); });
+  stageWrap.querySelector(".mm-zoom-in").addEventListener("click",function(){ zoomAt(1.25); });
+  stageWrap.querySelector(".mm-zoom-out").addEventListener("click",function(){ zoomAt(0.8); });
+  stage.addEventListener("wheel",function(e){
+    e.preventDefault();
+    var r=stage.getBoundingClientRect();
+    zoomAt(e.deltaY<0?1.12:0.89,e.clientX-r.left,e.clientY-r.top);
+  },{passive:false});
+  var pointers=new Map(),pinchD=0;
+  stage.addEventListener("pointerdown",function(e){
+    if(e.target.closest("a,button"))return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+    stage.classList.add("mm-drag");
+  });
+  stage.addEventListener("pointermove",function(e){
+    if(!pointers.has(e.pointerId))return;
+    var prev=pointers.get(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===1){ tx+=e.clientX-prev.x; ty+=e.clientY-prev.y; apply(); }
+    else if(pointers.size===2){
+      var pts=Array.from(pointers.values()),a=pts[0],b=pts[1];
+      var d=Math.hypot(a.x-b.x,a.y-b.y),r=stage.getBoundingClientRect();
+      if(pinchD)zoomAt(d/pinchD,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);
+      pinchD=d;
+    }
+  });
+  function endPointer(e){
+    pointers.delete(e.pointerId);
+    if(pointers.size<2)pinchD=0;
+    if(!pointers.size)stage.classList.remove("mm-drag");
+  }
+  stage.addEventListener("pointerup",endPointer);
+  stage.addEventListener("pointercancel",endPointer);
+
+  var q=bar.querySelector(".mm-q"),info=bar.querySelector(".mm-info");
+  q.addEventListener("input",function(){
+    var term=mmNorm(q.value),hits=0,first=null;
+    leafEls.forEach(function(a){
+      var hit=!!term&&mmNorm(a.dataset.name).indexOf(term)>=0;
+      a.classList.toggle("mm-hit",hit);
+      if(hit){ hits++; if(!first)first=a;
+        if(collapsed[+a.dataset.dom])toggleCollapse(+a.dataset.dom,false); }
+    });
+    list.querySelectorAll(".mm-node-link").forEach(function(a){
+      a.classList.toggle("mm-hit",!!term&&mmNorm(a.dataset.name).indexOf(term)>=0);
+    });
+    info.textContent=term?(hits?hits+" nút":"không thấy"):"";
+    if(first&&viewMap){
+      var r=stage.getBoundingClientRect();
+      scale=Math.max(scale,0.62);
+      tx=r.width/2-parseFloat(first.style.left)*scale;
+      ty=r.height/2-parseFloat(first.style.top)*scale; apply();
+    }
+  });
+
+  var btnMap=bar.querySelector(".mm-btn-map"),btnList=bar.querySelector(".mm-btn-list");
+  function setView(map,remember){
+    viewMap=map;
+    stageWrap.style.display=map?"":"none";
+    list.classList.toggle("mm-show",!map);
+    btnMap.classList.toggle("on",map); btnList.classList.toggle("on",!map);
+    if(map)requestAnimationFrame(fit);
+    if(remember)saveState();
+  }
+  btnMap.addEventListener("click",function(){ setView(true,true); });
+  btnList.addEventListener("click",function(){ setView(false,true); });
+  window.addEventListener("resize",function(){
+    if(document.body.contains(stage)&&focusIdx<0&&viewMap)fit();
+  });
+
+  var saved=store(STORE,null);
+  if(saved){
+    (saved.collapsed||[]).forEach(function(i){ if(domainEls[i])toggleCollapse(i,true); });
+    (saved.expanded||[]).forEach(function(k){ toggleNode(k,true); });
+  }
+  var startMap=saved&&saved.view?saved.view==="map":window.innerWidth>700;
+  requestAnimationFrame(function(){ setView(startMap,false); fit(); });
+  return sec;
+}
+
 /* ---------- trang gốc: bản đồ ---------- */
 function viewRoot(){
   document.title="COSPUTER — Vũ Trụ Máy Tính";
@@ -405,27 +702,7 @@ function viewRoot(){
   DATA.domains.forEach(function(d){ grid.appendChild(domainCard(d)); });
   mainEl.appendChild(grid);
 
-  var ts=h("section");
-  ts.innerHTML="<h2 class='sec'>Cây nhánh toàn vũ trụ</h2>"+
-    "<p class='secsub long'>Toàn bộ "+ALL_NODES.length+" nút theo địa chỉ nhánh. Bấm vào một nút để mở thẳng mô hình của nút đó.</p>";
-  var tree=h("div","tree");
-  DATA.domains.forEach(function(d){
-    var det=h("details"); if(d.id<=4)det.open=true;
-    var sum=h("summary",null,"<span class='dot' style='background:"+d.color+"'></span>"+
-      d.id+". "+esc(d.name)+"<span class='cnt'>"+d.nodes.length+" nút</span>"+
-      "<a class='tree-domain-link' href='"+hrefDomain(d.id)+"'>Mở miền →</a>");
-    sum.querySelector(".tree-domain-link").addEventListener("click",function(e){ e.stopPropagation(); });
-    det.appendChild(sum);
-    var ul=h("ul");
-    d.nodes.forEach(function(n){
-      var li=h("li",null,"<a href='"+hrefNode(n.code)+"'><span class='code'>"+n.code+"</span>"+esc(n.title)+
-        (progress.done[n.code]?" <span class='pill done'>Đã xong</span>":
-         n.status==="sau"?" <span class='pill deep'>Sâu</span>":"")+"</a>");
-      ul.appendChild(li);
-    });
-    det.appendChild(ul); tree.appendChild(det);
-  });
-  ts.appendChild(tree); mainEl.appendChild(ts);
+  mainEl.appendChild(mindmapSection());
 }
 
 /* ---------- trang miền ---------- */
