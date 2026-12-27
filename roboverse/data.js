@@ -840,7 +840,7 @@ window.ROBO_DATA = {
      "grades": [
       5
      ],
-     "model": "code",
+     "model": "motor",
      "goal": "Hiểu PWM bật tắt điện rất nhanh; tỉ lệ thời gian bật quyết định tốc độ trung bình của động cơ.",
      "scenario": "Đèn LED mờ đi khi PWM bật 30% thời gian minh họa; động cơ cũng chạy chậm lại tương tự mà vẫn giữ lực.",
      "predict": {
@@ -872,7 +872,7 @@ window.ROBO_DATA = {
       4,
       5
      ],
-     "model": "avoid",
+     "model": "motor",
      "goal": "Hiểu robot hai bánh quay tại chỗ khi hai bánh quay ngược chiều nhau.",
      "scenario": "Robot hút bụi tới góc phòng: bánh trái quay tới, bánh phải quay lui, thân xoay tròn tại chỗ rồi đi hướng mới.",
      "predict": {
@@ -936,7 +936,7 @@ window.ROBO_DATA = {
       4,
       5
      ],
-     "model": "safety",
+     "model": "avoid",
      "goal": "Hiểu robot cần quãng đường phanh: chạy càng nhanh, dừng càng xa điểm ngắt điện.",
      "scenario": "Robot chạy nhanh ngắt điện ngay vạch đích vẫn trôi thêm một đoạn minh họa; muốn dừng đúng vạch phải giảm tốc từ sớm.",
      "predict": {
@@ -1076,7 +1076,7 @@ window.ROBO_DATA = {
       4,
       5
      ],
-     "model": "safety",
+     "model": "battery",
      "goal": "Biết quy tắc sạc: đúng bộ sạc, nơi thoáng mát, không sạc pin phồng/hỏng, có người lớn giám sát.",
      "scenario": "Pin robot phồng lên bất thường: đội thi dừng sạc ngay, để xa vật dễ cháy và báo người lớn xử lí.",
      "predict": {
@@ -1235,7 +1235,7 @@ window.ROBO_DATA = {
      "grades": [
       5
      ],
-     "model": "safety",
+     "model": "motor",
      "goal": "Hiểu dòng điện (ampe) và quá tải: động cơ kẹt bánh hút dòng lớn làm nóng dây, cháy mạch.",
      "scenario": "Bánh robot kẹt vào thảm, động cơ gồng mình hút dòng gấp nhiều lần minh họa, dây điện nóng lên nhanh chóng.",
      "predict": {
@@ -1771,7 +1771,7 @@ window.ROBO_DATA = {
       4,
       5
      ],
-     "model": "avoid",
+     "model": "map",
      "goal": "Hiểu chiến thuật bám tường: luôn giữ tay phải chạm tường giúp thoát nhiều mê cung đơn giản.",
      "scenario": "Robot trong mê cung luôn rẽ phải khi có thể, đi thẳng khi không rẽ được, cuối cùng tìm thấy lối ra.",
      "predict": {
@@ -2099,7 +2099,7 @@ window.ROBO_DATA = {
      "grades": [
       5
      ],
-     "model": "code",
+     "model": "vision",
      "goal": "Hiểu học máy: cho máy nhiều ví dụ đã gắn nhãn để nó tự rút ra quy luật phân loại.",
      "scenario": "Cho robot xem hàng nghìn ảnh mèo và chó đã gắn nhãn minh họa, nó học dấu hiệu phân biệt rồi đoán ảnh mới chưa từng thấy.",
      "predict": {
@@ -2618,7 +2618,7 @@ window.ROBO_DATA = {
       4,
       5
      ],
-     "model": "safety",
+     "model": "talk",
      "goal": "Hiểu cách ứng xử văn minh với robot và vì sao thói quen lịch sự với máy ảnh hưởng cách ta đối xử với người.",
      "scenario": "Em nói 'cảm ơn robot' sau khi được giúp; bạn bè cười, nhưng thầy cô khen thói quen lịch sự đáng giữ.",
      "predict": {
@@ -3248,7 +3248,7 @@ window.ROBO_DATA = {
       4,
       5
      ],
-     "model": "safety",
+     "model": "battery",
      "goal": "Hiểu tinh thần thi đấu robot: luật rõ ràng, an toàn, tôn trọng đối thủ, học từ thất bại.",
      "scenario": "Robot đội em thua vì hết pin giữa trận; cả đội ghi lại bài học kiểm tra pin vào checklist trận sau.",
      "predict": {

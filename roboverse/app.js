@@ -50,10 +50,12 @@ function firstByModel(m){ var f=ALL_NODES.filter(function(n){return n.model===m;
   return f?f.code:"root"; }
 if(!Array.isArray(DATA.entries)||!DATA.entries.length){
   DATA.entries=[
+   {icon:"trophy",title:"Đấu trường Robotics ảo",desc:"Lập trình khối hoặc văn bản cho RB-X thi đấu 5 sân × 3 mức, 3 góc nhìn, điểm minh bạch — chạy offline.",target:"arena"},
    {icon:"bot",title:"Khám phá tự do",desc:"Mở bản đồ 10 miền, chọn bất kì nút nào em tò mò.",target:"root"},
    {icon:"radar",title:"Thử tránh vật cản",desc:"Cho RB-X chạy tới tường và tự phanh an toàn.",target:firstByModel("avoid")},
    {icon:"arm",title:"Điều khiển tay gắp",desc:"Chỉnh hai khớp tay để gắp đúng hộp hàng.",target:firstByModel("arm")},
-   {icon:"shield",title:"Robot an toàn",desc:"Học cách robot dừng lại khi có người ở gần.",target:firstByModel("safety")}];
+   {icon:"shield",title:"Robot an toàn",desc:"Học cách robot dừng lại khi có người ở gần.",target:firstByModel("safety")},
+    {icon:"trophy",title:"Đấu trường Robotics ảo",desc:"Lập trình khối hoặc văn bản cho RB-X thi đấu 5 sân × 3 mức, 3 góc nhìn, điểm minh bạch — chạy offline.",target:"arena"}];
 }
 if(!Array.isArray(DATA.orbits)||!DATA.orbits.length){
   function codesOf(ids){ var out=[]; ids.forEach(function(id){ var d=domainById[id];
@@ -142,6 +144,7 @@ function hrefDomain(id){ return BASE+domainById[id].slug+"/"+FILE_INDEX; }
 function gradeLabel(g){ return g&&g.length?("Tham khảo: thường phù hợp lớp "+g.join(" · ")):"Tự khám phá · không cổng lớp"; }
 function orbitById(id){ return (DATA.orbits||[]).filter(function(o){return o.id===+id;})[0]; }
 function orbitHref(id){ return rootHref()+"#quy-dao-"+id; }
+function arenaHref(){ return BASE+"dau-truong/"+FILE_INDEX; }
 var ICONS={
  leaf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 12-10 1 8-1 13-5 17Z"/><path d="M4 21c3-6 7-10 12-13"/></svg>',
  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
@@ -173,7 +176,8 @@ var ICONS={
  code:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>',
  mapPin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>',
  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>',
- wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>'
+ wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>',
+ trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v4M8.5 21h7M12 18c-1.8 0-3 1.2-3 3h6c0-1.8-1.2-3-3-3Z"/></svg>'
 };
 var DOMAIN_ICONS={1:"bot",2:"radar",3:"motor",4:"battery",5:"code",6:"mapPin",7:"ai",8:"chat",9:"shield",10:"wrench"};
 
@@ -359,7 +363,10 @@ function searchToolbar(){
       return norm(d.name+" "+d.slug.replace(/-/g," ")+" "+(d.tag||"")).indexOf(qn)>=0; });
     var hits=ALL_NODES.filter(function(n){
       return norm(n.code+" "+n.title+" "+n.slug.replace(/-/g," ")+" "+n.domain.name+" "+n.domain.slug.replace(/-/g," ")+" "+(n.goal||"")).indexOf(qn)>=0; }).slice(0,9);
-    var dhtml=dhits.map(function(d){
+    var arenaHit=("dau truong robotics ao thi dau lap trinh khoi san dau".indexOf(qn)>=0||qn.indexOf("dau truong")>=0)?
+      "<a href='"+arenaHref()+"'><span class='code' style='background:var(--accent)'>Đấu trường</span>"+
+      "<span>Đấu trường Robotics ảo</span><span style='color:var(--muted);font-size:13px'>/roboverse/dau-truong/</span></a>":"";
+    var dhtml=arenaHit+dhits.map(function(d){
       return "<a href='"+hrefDomain(d.id)+"'><span class='code' style='background:"+d.color+"'>Miền "+d.id+"</span>"+
         "<span>"+esc(d.name)+"</span><span style='color:var(--muted);font-size:13px'>/roboverse/"+d.slug+"/</span></a>";
     }).join("");
@@ -436,8 +443,8 @@ function orbitSvg(){
 function entryCards(){
   var grid=h("div","entrygrid");
   DATA.entries.forEach(function(e){
-    var a=h("a","entrycard");
-    a.href=(e.target==="root"||!nodeByCode[e.target])?rootHref():hrefNode(e.target);
+    var a=h("a","entrycard"+(e.target==="arena"?" arena":""));
+    a.href=e.target==="arena"?arenaHref():(e.target==="root"||!nodeByCode[e.target])?rootHref():hrefNode(e.target);
     a.innerHTML="<span class='entryicon'>"+(ICONS[e.icon]||ICONS.bot)+"</span><span><b>"+esc(e.title)+"</b><small class='long'>"+esc(e.desc)+"</small></span>";
     a.addEventListener("click",function(){ setEntered(true); });
     grid.appendChild(a);
@@ -490,6 +497,7 @@ function viewWelcome(){
   mainEl.appendChild(hero);
 }
 function routeTitle(){
+  if(ROUTE==="dau-truong")return "Đấu trường Robotics ảo";
   if(nodeByRoute[ROUTE])return nodeByRoute[ROUTE].code+" · "+nodeByRoute[ROUTE].title;
   if(domainBySlug[ROUTE])return "Miền "+domainBySlug[ROUTE].id+" · "+domainBySlug[ROUTE].name;
   if(ROUTE.indexOf("lo-trinh/")===0){var om={"3":1,"4":2,"5":4};var oo=orbitById(om[ROUTE.split("/")[1]]);return oo?("Quỹ đạo "+oo.id+" · "+oo.name):"";}
@@ -881,6 +889,47 @@ function viewRoot(){
   mainEl.appendChild(grid);
 
   mainEl.appendChild(mindmapSection());
+}
+
+/* ---------- trang Đấu trường Robotics ảo (slug dau-truong) ----------
+   Arena là một tệp offline độc lập (dau-truong/arena.html, nguồn
+   dau-truong/index.html) nhúng bằng iframe embed=1; sáng/tối đồng bộ
+   theo vỏ qua tham số theme. Không fetch, chạy file://. */
+function viewArena(){
+  document.title="Đấu trường Robotics ảo — ROBOVERSE";
+  mainEl.appendChild(crumbs([["Bản đồ vũ trụ",rootHref()],["Đấu trường Robotics ảo",null]]));
+  var head=h("div","nodehead");
+  head.innerHTML="<span class='codebig' style='background:var(--accent)'>Đấu trường</span>"+
+    "<h1>Đấu trường Robotics ảo</h1>"+
+    "<p class='lead long'>Sân thi đấu của kỹ sư robot tập sự: lập trình bằng khối hoặc văn bản "+
+    "(hai chiều đồng bộ), cho RB-X dò vạch, thoát mê cung, gắp phân loại và giao hàng. "+
+    "Cùng một chương trình luôn cho cùng kết quả — so sánh hai lần chạy A/B để cải tiến như đội thi thật.</p>"+
+    "<div class='meta'><span class='pill deep'>5 sân × 3 mức</span>"+
+    "<span class='pill'>3 góc nhìn: trên cao · isometric · cận cảnh</span>"+
+    "<span class='pill'>Khối ⇄ văn bản đồng bộ</span>"+
+    "<span class='pill'>Khám phá · Luyện tập · Thi thử</span>"+
+    "<span class='pill done'>Điểm minh bạch, không điểm ẩn</span>"+
+    "<span class='pill'>Địa chỉ: /roboverse/dau-truong/</span></div>";
+  mainEl.appendChild(head);
+  var dark=document.documentElement.getAttribute("data-mode")==="dark";
+  var wrap=h("div","arena-frame-wrap");
+  var frame=h("iframe","arena-frame");
+  frame.src=BASE+"dau-truong/arena.html?embed=1&arena=line&level=1&mode=practice&theme="+(dark?"dark":"light");
+  frame.title="Đấu trường Robotics ảo ROBOVERSE";
+  frame.setAttribute("loading","eager");
+  wrap.appendChild(frame); mainEl.appendChild(wrap);
+  var row=h("div","btnrow arena-actions");
+  var full=h("a","btn primary",ICONS.trophy+" Mở đấu trường toàn trang");
+  full.href=BASE+"dau-truong/arena.html?theme="+(dark?"dark":"light");
+  var back=h("a","btn","← Về bản đồ 10 miền"); back.href=rootHref();
+  var matchCode="10.9";
+  var match=h("a","btn","Bài học thi đấu robot (10.9) →"); match.href=hrefNode(matchCode);
+  row.appendChild(full); row.appendChild(match); row.appendChild(back);
+  mainEl.appendChild(row);
+  mainEl.appendChild(h("p","teachertip long",
+    "<b>Gợi ý giáo viên:</b> bắt đầu ở chế độ Khám phá sân Dò vạch mức 1; khi học sinh đã chạy được, "+
+    "chuyển Luyện tập để xem điểm từng hạng mục, rồi Thi thử có đếm ngược. Cấu hình giáo viên trong đấu trường "+
+    "giới hạn được thời gian, pin, số khối tối đa và khóa sân+mức cho cả lớp."));
 }
 
 /* ---------- trang miền ---------- */
@@ -1316,6 +1365,7 @@ function render(){
   var hm=window.location.hash.match(/^#quy-dao-([1-4])$/);
   if(ROUTE===""&&hm)viewOrbit(+hm[1]);
   else if(ROUTE==="")viewRoot();
+  else if(ROUTE==="dau-truong")viewArena();
   else if(nodeByRoute[ROUTE])viewNode(nodeByRoute[ROUTE]);
   else if(domainBySlug[ROUTE])viewDomain(domainBySlug[ROUTE]);
   else if(ROUTE.indexOf("lo-trinh/")===0)viewOrbit({"3":1,"4":2,"5":4}[ROUTE.split("/")[1]]||1);
