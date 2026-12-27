@@ -1481,11 +1481,11 @@ window.COS_DATA = {
      "goal": "Hiểu thuật toán loại bỏ một nửa khả năng sau mỗi lần so sánh khi dữ liệu đã sắp xếp.",
      "scenario": "Tìm một số trong 1–100 mà không cần đoán từng số từ đầu.",
      "predict": {
-      "q": "Tìm 73 trong 1–100, dãy đoán đúng là gì?",
+      "q": "Đoán một số bí mật trong 1–100, cách nào tìm nhanh nhất?",
       "options": [
-       "1, 2, 3, 4…",
-       "50, 75, 62, 68, 71, 73",
-       "100, 99, 98…"
+       "Đoán lần lượt 1, 2, 3, 4…",
+       "Luôn đoán giữa vùng còn lại, loại một nửa sau mỗi lần",
+       "Đoán ngược 100, 99, 98…"
       ],
       "answer": 1,
       "explain": "Mỗi lần đoán ở giữa vùng còn khả thi và loại bỏ một nửa không chứa đáp án."

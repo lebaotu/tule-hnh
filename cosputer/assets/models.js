@@ -2560,8 +2560,8 @@ M.scheduler=function(el){
 };
 /* 5.7 Tìm kiếm nhị phân */
 M.binarysearch=function(el){
- var lo=1,hi=100,target=73,steps=0,sorted=true,last=null;
- var L=labShell(el,"<b>Đoán số bí mật 73 trong 1–100</b> bằng cách luôn đoán giữa vùng còn khả thi.");
+ var lo=1,hi=100,target=1+Math.floor(Math.random()*100),steps=0,sorted=true,last=null,history=[];
+ var L=labShell(el,"<b>Đoán số bí mật trong 1–100</b> bằng cách luôn đoán giữa vùng còn khả thi. Số bí mật đổi ngẫu nhiên mỗi lượt chơi.");
  var fig=fig100("binarysearch"); el.insertBefore(fig,L.stage);
  var st=stats([["1–100","Vùng còn lại"],["0","Số lần đoán"],["7","Tối đa cần"]]); L.stage.appendChild(st.el);
  function render(){
@@ -2580,12 +2580,12 @@ M.binarysearch=function(el){
     (last!==null?'<path d="M'+X(last)+' 112 l-11 -18 h22 z" fill="#dc2626"/>'+T100(X(last),86,last,"cv-label"):"")+
     T100(X(lo),196,lo,"cv-label")+T100(X(hi),196,hi,"cv-label")+
     T100(70,196,"1","cv-small")+T100(690,196,"100","cv-small")+bars+
-    T100(380,262,last===target?"ĐÚNG! Tìm thấy 73 sau "+steps+" lần đoán":"Vùng còn khả thi: "+lo+"–"+hi+" ("+(hi-lo+1)+" số)","cv-label"),
+    T100(380,262,last===target?"ĐÚNG! Tìm thấy "+target+" sau "+steps+" lần đoán":"Vùng còn khả thi: "+lo+"–"+hi+" ("+(hi-lo+1)+" số)","cv-label"),
     sorted?"Thanh xanh là vùng còn lại; cột tăng dần cho thấy dãy đã sắp xếp":"Cột lộn xộn: đoán giữa không loại được nửa nào một cách chắc chắn");
-  L.say(sorted?"Dãy đã sắp xếp nên mỗi lần đoán loại được khoảng một nửa khả năng. Dãy đúng: <b>50 → 75 → 62 → 68 → 71 → 73</b>.":"Dãy chưa sắp xếp: loại nửa có thể loại luôn đáp án, thuật toán không còn bảo đảm.","good");
+  L.say(last===target?"Tìm thấy số bí mật <b>"+target+"</b> sau <b>"+steps+"</b> lần đoán. Đường đoán của em: <b>"+history.join(" → ")+"</b>. Bấm <b>Lượt mới</b> để đổi số bí mật khác.":sorted?"Dãy đã sắp xếp nên mỗi lần đoán loại được khoảng một nửa khả năng. Cứ đoán giữa vùng còn lại, tối đa 7 lần là tìm thấy.":"Dãy chưa sắp xếp: loại nửa có thể loại luôn đáp án, thuật toán không còn bảo đảm.","good");
  }
- var b=h("button","btn primary","Đoán giữa"); b.addEventListener("click",function(){if(lo>hi||last===target)return;last=Math.floor((lo+hi)/2);steps++;if(last<target)lo=last+1;else if(last>target)hi=last-1;render();});
- var r=h("button","btn","Từ đầu"); r.addEventListener("click",function(){lo=1;hi=100;steps=0;last=null;render();});
+ var b=h("button","btn primary","Đoán giữa"); b.addEventListener("click",function(){if(lo>hi||last===target)return;last=Math.floor((lo+hi)/2);steps++;history.push(last);if(last<target)lo=last+1;else if(last>target)hi=last-1;render();});
+ var r=h("button","btn","Lượt mới (đổi số bí mật)"); r.addEventListener("click",function(){var old=target;do{target=1+Math.floor(Math.random()*100);}while(target===old);lo=1;hi=100;steps=0;last=null;history=[];render();});
  L.ctl.appendChild(b);L.ctl.appendChild(r);
  L.ctl.appendChild(seg(["Đã sắp xếp","Chưa sắp xếp"],function(i){sorted=i===0;render();}));
  render();
