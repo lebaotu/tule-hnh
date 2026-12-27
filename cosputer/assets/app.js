@@ -15,9 +15,48 @@ var DEEP=ALL_NODES.filter(function(n){return n.status==="sau";});
 /* ---------- lưu trữ cục bộ ---------- */
 function store(key,fallback){ try{ var v=localStorage.getItem(key); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
 function save(key,v){ try{ localStorage.setItem(key,JSON.stringify(v)); }catch(e){} }
-var settings=Object.assign({theme:"bang",bg:"oli",mode:"auto",few:false,big:false,reduce:false},
+var settings=Object.assign({theme:"bang",bg:"oli",mode:"auto",few:false,big:false,reduce:false,lite:false},
   store("cosputer-settings-v1",{}));
-var progress=Object.assign({visited:{},done:{}},store("cosputer-progress-v1",{}));
+var progress=Object.assign({visited:{},practiced:{},done:{},steps:{}},store("cosputer-progress-v1",{}));
+["visited","practiced","done","steps"].forEach(function(k){
+  if(!progress[k]||typeof progress[k]!=="object")progress[k]={}; });
+Object.keys(progress.done).forEach(function(c){ if(progress.done[c])progress.practiced[c]=true; });
+var suppressVisitedOnce=false, currentFlow=null;
+function saveProgress(){ save("cosputer-progress-v1",progress); }
+/* Tiến trình 3 mức: đã xem (visited) -> đã thực hành (practiced: đã thao tác mô hình)
+   -> đã hoàn thành (done: dự đoán + thao tác + quan sát + vận dụng). */
+function nodeSteps(code){
+  if(!progress.steps[code])progress.steps[code]={};
+  var st=progress.steps[code];
+  if(progress.done[code]){ st.predict=st.acted=st.observed=st.applied=true; }
+  if(st.acted)progress.practiced[code]=true;
+  if(st.predict&&st.acted&&st.observed&&st.applied){
+    progress.done[code]=true; progress.practiced[code]=true; }
+  return st;
+}
+function levelOf(code){ return progress.done[code]?3:progress.practiced[code]?2:progress.visited[code]?1:0; }
+function levelLabel(code){
+  return ["Chưa khám phá","Đã xem","Đã thực hành","Đã hoàn thành"][levelOf(code)]; }
+function countLevels(codes){
+  var c={seen:0,practiced:0,done:0,total:codes.length};
+  codes.forEach(function(code){
+    if(progress.visited[code]||progress.practiced[code]||progress.done[code])c.seen++;
+    if(progress.practiced[code]||progress.done[code])c.practiced++;
+    if(progress.done[code])c.done++;
+  }); return c;
+}
+function levelPills(codes){
+  var c=countLevels(codes);
+  return "<span class='pill seen'>"+c.seen+"/"+c.total+" đã xem</span>"+
+    "<span class='pill practiced'>"+c.practiced+"/"+c.total+" đã thực hành</span>"+
+    "<span class='pill done'>"+c.done+"/"+c.total+" đã hoàn thành</span>";
+}
+function resetProgress(){
+  if(!window.confirm("Đặt lại toàn bộ tiến trình học trên máy này?\n"+
+    "Đã xem / đã thực hành / đã hoàn thành của cả 100 nút sẽ bị xóa."))return false;
+  progress={visited:{},practiced:{},done:{},steps:{}};
+  suppressVisitedOnce=true; saveProgress(); render(); return true;
+}
 function entered(){ try{ return sessionStorage.getItem("cosputer-entered")==="1"; }catch(e){ return false; } }
 function setEntered(v){ try{ v?sessionStorage.setItem("cosputer-entered","1"):sessionStorage.removeItem("cosputer-entered"); }catch(e){} }
 
@@ -30,7 +69,8 @@ function applySettings(){
   html.setAttribute("data-mode",dark?"dark":"light");
   document.body.classList.toggle("few-words",!!settings.few);
   document.body.classList.toggle("big-text",!!settings.big);
-  document.body.classList.toggle("reduce-motion",!!settings.reduce);
+  document.body.classList.toggle("reduce-motion",!!settings.reduce||!!settings.lite);
+  document.body.classList.toggle("lite",!!settings.lite);
   save("cosputer-settings-v1",settings);
 }
 
@@ -179,7 +219,8 @@ function settingsPanel(){
   p.appendChild(h("h4",null,"Ảnh đại diện"));
   p.appendChild(avatarSettings());
   p.appendChild(h("h4",null,"Hỗ trợ học tập"));
-  [["few","Ít chữ"],["big","Chữ lớn"],["reduce","Giảm chuyển động"]].forEach(function(it){
+  [["few","Ít chữ"],["big","Chữ lớn"],["reduce","Giảm chuyển động"],
+   ["lite","Chế độ nhẹ — tắt hiệu ứng/hoạt ảnh"]].forEach(function(it){
     var row=h("div","switchrow","<span>"+it[1]+"</span>");
     var sw=h("button","switch"+(settings[it[0]]?" on":""));
     sw.setAttribute("aria-label",it[1]);
@@ -187,10 +228,13 @@ function settingsPanel(){
       sw.className="switch"+(settings[it[0]]?" on":""); applySettings(); });
     row.appendChild(sw); p.appendChild(row);
   });
+  p.appendChild(h("p","teachertip","<b>Gợi ý giáo viên:</b> khoảng 3–5 phút cho mỗi nút — "+
+    "1 phút dự đoán, 2 phút thao tác + quan sát, 1–2 phút giải thích + vận dụng. "+
+    "Chế độ nhẹ giúp máy yếu chạy mượt hơn."));
   p.appendChild(h("h4",null,"Tiến trình học"));
-  var reset=h("button","btn","Xóa tiến trình trên máy này");
-  reset.addEventListener("click",function(){ progress={visited:{},done:{}};
-    save("cosputer-progress-v1",progress); render(); });
+  p.appendChild(h("div","meta",levelPills(ALL_NODES.map(function(n){return n.code;}))));
+  var reset=h("button","btn","Đặt lại tiến trình trên máy này");
+  reset.addEventListener("click",function(){ resetProgress(); });
   p.appendChild(reset);
   return p;
 }
@@ -235,7 +279,7 @@ function renderHeader(){
 function searchToolbar(){
   var bar=h("div","toolbar");
   var box=h("div","searchbox",ICONS.search);
-  var inp=h("input"); inp.type="search"; inp.placeholder="Tìm nút tri thức… (ví dụ: RAM, điểm ảnh, mật khẩu)";
+  var inp=h("input"); inp.type="search"; inp.placeholder="Tìm nút tri thức… (ví dụ: RAM, điện trở, vòng lặp, mật khẩu)";
   inp.setAttribute("aria-label","Tìm nút tri thức");
   var res=h("div","searchres");
   box.appendChild(inp); box.appendChild(res); bar.appendChild(box);
@@ -273,7 +317,10 @@ function crumbs(items){
   return c;
 }
 function statusPill(n){
-  if(progress.done[n.code])return "<span class='pill done'>Đã hoàn thành</span>";
+  var lv=levelOf(n.code);
+  if(lv===3)return "<span class='pill done'>Đã hoàn thành</span>";
+  if(lv===2)return "<span class='pill practiced'>Đã thực hành</span>";
+  if(lv===1)return "<span class='pill seen'>Đã xem</span>";
   return "<span class='pill deep'>Mô hình sâu</span>";
 }
 function nodeCard(n){
@@ -287,13 +334,12 @@ function nodeCard(n){
 function domainCard(d){
   var a=h("a","card"); a.href=hrefDomain(d.id);
   var deepCount=d.nodes.filter(function(n){return n.status==="sau";}).length;
-  var doneCount=d.nodes.filter(function(n){return progress.done[n.code];}).length;
   a.innerHTML="<div class='dicon' style='background:"+d.color+"'>"+ICONS[DOMAIN_ICONS[d.id]]+"</div>"+
     "<h3>"+d.id+". "+esc(d.name)+"</h3><div class='tag'>"+esc(d.tag)+"</div>"+
     "<p class='long'>"+esc(d.desc)+"</p>"+
     "<div class='meta'><span class='pill'>"+d.nodes.length+" nút</span>"+
     "<span class='pill deep'>"+deepCount+" mô hình sâu</span>"+
-    (doneCount?"<span class='pill done'>"+doneCount+" đã xong</span>":"")+"</div>";
+    levelPills(d.nodes.map(function(n){return n.code;}))+"</div>";
   return a;
 }
 function orbitSvg(){
@@ -333,12 +379,11 @@ function entryCards(){
 function orbitCards(){
   var grid=h("div","orbitgrid");
   DATA.orbits.forEach(function(o){
-    var done=o.steps.filter(function(c){return progress.done[c];}).length;
     var a=h("a","card orbitcard"); a.href=orbitHref(o.id);
     a.innerHTML="<span class='orbitnum'>Quỹ đạo "+o.id+"</span><h3>"+esc(o.name)+"</h3>"+
       "<p class='long'>"+esc(o.focus)+"</p><div class='meta'><span class='pill deep'>"+o.steps.length+" chặng</span>"+
       "<span class='pill'>"+esc(o.audience)+"</span><span class='pill'>"+esc(o.time)+"</span>"+
-      (done?"<span class='pill done'>"+done+" đã xong</span>":"")+"</div>";
+      levelPills(o.steps)+"</div>";
     grid.appendChild(a);
   });
   return grid;
@@ -402,7 +447,7 @@ function mindmapSection(){
     "<label class='mm-search'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' "+
     "stroke='currentColor' stroke-width='2.4' stroke-linecap='round'><circle cx='11' cy='11' r='7'/>"+
     "<path d='m20 20-3.8-3.8'/></svg>"+
-    "<input type='search' class='mm-q' placeholder='Tìm nút… ram, gói tin, mật khẩu' autocomplete='off'>"+
+    "<input type='search' class='mm-q' placeholder='Tìm nút… ram, điện trở, vòng lặp, gói tin' autocomplete='off'>"+
     "<span class='mm-info'></span></label>"+
     "<button type='button' class='btn mm-btn-map'>Sơ đồ</button>"+
     "<button type='button' class='btn mm-btn-list'>Danh sách</button>"+
@@ -414,7 +459,7 @@ function mindmapSection(){
   sec.appendChild(bar);
   var stageWrap=h("div","mm-stagewrap");
   stageWrap.innerHTML="<div class='mm-stage'><div class='mm-world'>"+
-    "<svg class='mm-wires' width='2780' height='1760' viewBox='0 0 2780 1760'></svg></div>"+
+    "<svg class='mm-wires' width='2780' height='2680' viewBox='0 0 2780 2680'></svg></div>"+
     "<div class='mm-hint'>Kéo để di chuyển · cuộn chuột để phóng · bấm miền để tập trung · "+
     "nút +/− thu gọn từng miền, từng nút</div>"+
     "<div class='mm-hud'><button type='button' class='mm-zoom-out' aria-label='Thu nhỏ'>−</button>"+
@@ -426,10 +471,10 @@ function mindmapSection(){
   var stage=stageWrap.querySelector(".mm-stage"),
       world=stageWrap.querySelector(".mm-world"),
       wires=stageWrap.querySelector(".mm-wires");
-  var W=2780,H=1760,CX=1390,CY=880,pos=[],leafXY=[];
+  var W=2780,H=2680,CX=1390,CY=1340,pos=[],leafXY=[];
   DATA.domains.forEach(function(d,i){
     var right=i<5,slot=right?i:9-i;
-    pos.push({right:right,x:CX+(right?470:-470),y:225+slot*320});
+    pos.push({right:right,x:CX+(right?470:-470),y:300+slot*520});
     leafXY.push(d.nodes.map(function(_,j){
       return {x:CX+(right?985:-985),y:pos[i].y+(j-(d.nodes.length-1)/2)*52}; }));
   });
@@ -443,7 +488,9 @@ function mindmapSection(){
     var d=Math.hypot(x2-x1,y2-y1)||1;
     return [x1+(x2-x1)/d*dist,y1+(y2-y1)/d*dist];
   }
-  var collapsed={},expandedNodes={},focusIdx=-1,viewMap=true;
+  /* Mặc định gọn: thu gọn cả 10 miền, chỉ hiện 10 miền + trung tâm. */
+  var collapsed={0:true,1:true,2:true,3:true,4:true,5:true,6:true,7:true,8:true,9:true},
+      expandedNodes={},focusIdx=-1,viewMap=true;
   var leafEls=[],wireEls=[],domainEls=[],detailEls=[];
   DATA.domains.forEach(function(d,i){
     var p=pos[i];
@@ -459,8 +506,8 @@ function mindmapSection(){
       "<span class='mm-nm'>"+d.id+". "+esc(d.name)+"</span>"+
       "<a class='mm-cnt' href='"+hrefDomain(d.id)+"' title='Mở miền "+esc(d.name)+"'>"+
       d.nodes.length+" nút ↗</a>"+
-      "<button type='button' class='mm-tog' aria-expanded='true' "+
-      "aria-label='Thu gọn hoặc mở miền "+esc(d.name)+"'>−</button>";
+      "<button type='button' class='mm-tog' aria-expanded='false' "+
+      "aria-label='Thu gọn hoặc mở miền "+esc(d.name)+"'>+</button>";
     el.title="Bấm để tập trung miền này";
     el.addEventListener("click",function(ev){
       if(ev.target.closest(".mm-tog,.mm-cnt"))return;
@@ -478,13 +525,15 @@ function mindmapSection(){
       w.setAttribute("d",curve(ws[0],ws[1],we[0],we[1]));
       w.setAttribute("class","mm-branch"); w.setAttribute("stroke",d.color);
       w.setAttribute("stroke-width","3.5"); w.setAttribute("opacity",".65");
-      wires.appendChild(w); wireEls.push({el:w,dom:i,leaf:true});
+      wires.appendChild(w); wireEls.push({el:w,dom:i,leaf:true,j:j});
       var a=h("a","mm-node mm-leaf"); a.href=hrefNode(n.code);
       a.style.left=lx+"px"; a.style.top=ly+"px"; a.style.setProperty("--c",d.color);
-      a.dataset.dom=i; a.dataset.key=n.code;
+      a.dataset.dom=i; a.dataset.key=n.code; a.dataset.j=j;
       a.dataset.name=(n.code+" "+n.title+" "+d.name+" "+n.slug.replace(/-/g," ")).toLowerCase();
       a.innerHTML="<span class='mm-code'>"+n.code+"</span><span>"+esc(n.title)+"</span>"+
-        (progress.done[n.code]?"<span class='mm-done' title='Đã hoàn thành'>✓</span>":"")+
+        (levelOf(n.code)===3?"<span class='mm-done' title='Đã hoàn thành'>✓</span>":
+         levelOf(n.code)===2?"<span class='mm-practiced' title='Đã thực hành'>◐</span>":
+         levelOf(n.code)===1?"<span class='mm-seen' title='Đã xem'>●</span>":"")+
         "<button type='button' class='mm-tog' aria-expanded='false' "+
         "aria-label='Mở hoặc ẩn nhánh con của "+esc(n.title)+"'>+</button>";
       world.appendChild(a); leafEls.push(a);
@@ -492,7 +541,7 @@ function mindmapSection(){
       det.style.setProperty("--c",d.color);
       det.style.left=lx+"px"; det.style.top=(ly+66)+"px"; det.dataset.key=n.code;
       det.innerHTML="Thuộc miền <b>"+d.id+". "+esc(d.name)+"</b><br>"+
-        (progress.done[n.code]?"Đã hoàn thành ✓":"Bấm tên nút để mở bài học");
+        levelLabel(n.code)+(levelOf(n.code)===3?" ✓":" — bấm tên nút để mở bài học");
       world.appendChild(det); detailEls.push(det);
       a.querySelector(".mm-tog").addEventListener("click",function(ev){
         ev.preventDefault(); ev.stopPropagation(); toggleNode(n.code);
@@ -501,8 +550,11 @@ function mindmapSection(){
   });
   var center=h("a","mm-node mm-center"); center.href=rootHref();
   center.style.left=CX+"px"; center.style.top=CY+"px";
+  var mmCounts=countLevels(ALL_NODES.map(function(n){return n.code;}));
   center.innerHTML="<div class='mm-big'>COSPUTER</div><div class='mm-small'>Vũ Trụ Máy Tính</div>"+
-    "<span class='mm-stat'>"+DATA.domains.length+" miền · "+ALL_NODES.length+" nút</span>";
+    "<span class='mm-stat'>"+DATA.domains.length+" miền · "+ALL_NODES.length+" nút</span>"+
+    "<span class='mm-stat mm-levels'>"+mmCounts.seen+" đã xem · "+mmCounts.practiced+
+    " đã thực hành · "+mmCounts.done+" đã hoàn thành</span>";
   world.appendChild(center);
 
   DATA.domains.forEach(function(d){
@@ -512,7 +564,8 @@ function mindmapSection(){
         return "<a class='mm-node-link' data-name='"+
           esc((n.code+" "+n.title+" "+d.name).toLowerCase())+"' href='"+hrefNode(n.code)+"'>"+
           "<span class='mm-code'>"+n.code+"</span>"+esc(n.title)+
-          (progress.done[n.code]?" <span class='pill done'>Đã xong</span>":"")+"</a>";
+          (levelOf(n.code)?" <span class='pill "+["","seen","practiced","done"][levelOf(n.code)]+
+            "'>"+levelLabel(n.code)+"</span>":"")+"</a>";
       }).join("");
     list.appendChild(c);
   });
@@ -545,7 +598,43 @@ function mindmapSection(){
         el.classList.remove("mm-hidden");
     });
     wireEls.forEach(function(w){ if(w.dom===i&&w.leaf)w.el.classList.toggle("mm-hidden",to); });
+    layoutMindmap();
+    if(focusIdx<0)fit();
     saveState();
+  }
+  /* Bố cục động: miền thu gọn xếp sát nhau (bản đồ gọn 10 miền đọc rõ),
+     miền mở ra giãn đủ chỗ cho 10 nút lá. Vẽ lại dây nối theo vị trí mới. */
+  function layoutMindmap(){
+    [true,false].forEach(function(right){
+      var idxs=DATA.domains.map(function(d,i){return i;})
+        .filter(function(i){return pos[i].right===right;})
+        .sort(function(a,b){return (right?a:9-a)-(right?b:9-b);});
+      var heights=idxs.map(function(i){return collapsed[i]?168:520;});
+      var total=heights.reduce(function(t,x){return t+x;},0), y=CY-total/2;
+      idxs.forEach(function(i,k){ pos[i].y=y+heights[k]/2; y+=heights[k]; });
+    });
+    DATA.domains.forEach(function(d,i){
+      var pp=pos[i];
+      domainEls[i].style.top=pp.y+"px";
+      var main=wireEls.filter(function(w){return w.dom===i&&!w.leaf;})[0];
+      if(main){
+        var ms=edge(CX,CY,pp.x,pp.y,150), me=edge(pp.x,pp.y,CX,CY,130);
+        main.el.setAttribute("d",curve(ms[0],ms[1],me[0],me[1]));
+      }
+      d.nodes.forEach(function(n,j){
+        var ly=pp.y+(j-(d.nodes.length-1)/2)*52, lx=leafXY[i][j].x;
+        leafXY[i][j].y=ly;
+        leafEls.forEach(function(a){
+          if(+a.dataset.dom===i&&+a.dataset.j===j)a.style.top=ly+"px"; });
+        detailEls.forEach(function(el){
+          if(el.dataset.key===n.code)el.style.top=(ly+66)+"px"; });
+        var w=wireEls.filter(function(x){return x.dom===i&&x.leaf&&x.j===j;})[0];
+        if(w){
+          var ws=edge(pp.x,pp.y,lx,ly,130), we=edge(lx,ly,pp.x,pp.y,120);
+          w.el.setAttribute("d",curve(ws[0],ws[1],we[0],we[1]));
+        }
+      });
+    });
   }
   bar.querySelector(".mm-btn-collapse").addEventListener("click",function(){
     DATA.domains.forEach(function(_,i){ toggleCollapse(i,true); });
@@ -565,8 +654,15 @@ function mindmapSection(){
   function apply(){ world.style.transform="translate("+tx+"px,"+ty+"px) scale("+scale+")"; }
   function fit(){
     var r=stage.getBoundingClientRect(); if(!r.width)return;
-    scale=Math.min(r.width/W,r.height/H)*0.985;
-    tx=(r.width-W*scale)/2; ty=(r.height-H*scale)/2; apply();
+    var anyOpen=DATA.domains.some(function(_,i){return !collapsed[i];});
+    var halfW=anyOpen?1180:720;
+    var minY=CY-190, maxY=CY+190;
+    pos.forEach(function(pp,i){
+      var pad=collapsed[i]?95:265;
+      minY=Math.min(minY,pp.y-pad); maxY=Math.max(maxY,pp.y+pad);
+    });
+    scale=Math.min(r.width/(halfW*2),r.height/(maxY-minY))*0.98;
+    tx=r.width/2-CX*scale; ty=r.height/2-((minY+maxY)/2)*scale; apply();
   }
   function zoomAt(f,cxp,cyp){
     var r=stage.getBoundingClientRect();
@@ -588,7 +684,7 @@ function mindmapSection(){
     if(!dim){ fit(); return; }
     if(collapsed[i])toggleCollapse(i,false);
     var r=stage.getBoundingClientRect(),p=pos[i];
-    scale=Math.min(r.width/1250,r.height/620);
+    scale=Math.min(r.width/1250,r.height/780);
     var fx=leafXY[i].reduce(function(t,q){return t+q.x;},0)/leafXY[i].length*0.55+p.x*0.45;
     tx=r.width/2-fx*scale; ty=r.height/2-p.y*scale; apply();
   }
@@ -665,10 +761,11 @@ function mindmapSection(){
   });
 
   var saved=store(STORE,null);
-  if(saved){
-    (saved.collapsed||[]).forEach(function(i){ if(domainEls[i])toggleCollapse(i,true); });
-    (saved.expanded||[]).forEach(function(k){ toggleNode(k,true); });
-  }
+  /* Mỗi lần mở bản đồ đều bắt đầu gọn 10 miền (thu gọn nút).
+     Mở từng miền, tập trung, tìm kiếm và danh sách vẫn giữ nguyên;
+     chỉ nhớ lựa chọn Sơ đồ/Danh sách của lần trước. */
+  DATA.domains.forEach(function(_,i){ toggleCollapse(i,true); });
+  layoutMindmap();
   var startMap=saved&&saved.view?saved.view==="map":window.innerWidth>700;
   requestAnimationFrame(function(){ setView(startMap,false); fit(); });
   return sec;
@@ -687,16 +784,23 @@ function viewRoot(){
     "<p class='secsub long'>Đi theo độ sâu và sự tò mò, không theo khối lớp. Mỗi quỹ đạo là một gợi ý, bạn có thể rẽ nhánh bất cứ lúc nào.</p>";
   orbits.appendChild(orbitCards()); mainEl.appendChild(orbits);
   var head=h("section");
-  var doneCount=Object.keys(progress.done).length;
   head.innerHTML="<h2 class='sec'>Bản đồ 10 miền</h2>"+
     "<p class='secsub long'>Mỗi miền là một vùng của vũ trụ máy tính, mỗi nút có địa chỉ riêng để mở thẳng bài cần dạy. "+
-    "Cả 10 miền đã có mô hình sâu: 69/69 nút đều bấm, thử và sửa lỗi được.</p>";
+    "Cả 10 miền đã có mô hình sâu: "+ALL_NODES.length+"/"+DEEP.length+" nút đều bấm, thử và sửa lỗi được.</p>";
   mainEl.appendChild(head);
   mainEl.appendChild(searchToolbar());
-  var prog=h("section");
+  var prog=h("section","progressbox");
+  var lc=countLevels(ALL_NODES.map(function(n){return n.code;}));
   prog.innerHTML="<div class='barlabel'><span>Tiến trình khám phá trên máy này</span><span>"+
-    doneCount+" / "+DEEP.length+" nút sâu đã hoàn thành</span></div>"+
-    "<div class='progress'><i style='width:"+(DEEP.length?doneCount/DEEP.length*100:0)+"%'></i></div>";
+    lc.done+" / "+lc.total+" nút đã hoàn thành</span></div>"+
+    "<div class='levelstats'>"+
+    "<div class='levelstat seen'><b>"+lc.seen+"</b><span>đã xem</span></div>"+
+    "<div class='levelstat practiced'><b>"+lc.practiced+"</b><span>đã thực hành</span></div>"+
+    "<div class='levelstat done'><b>"+lc.done+"</b><span>đã hoàn thành</span></div></div>"+
+    "<div class='progress'><i style='width:"+(lc.total?lc.done/lc.total*100:0)+"%'></i></div>";
+  var resetBtn=h("button","btn reset-progress","Đặt lại tiến trình");
+  resetBtn.addEventListener("click",function(){ resetProgress(); });
+  prog.appendChild(resetBtn);
   mainEl.appendChild(prog);
   var grid=h("div","grid domains");
   DATA.domains.forEach(function(d){ grid.appendChild(domainCard(d)); });
@@ -713,7 +817,8 @@ function viewDomain(d){
   head.innerHTML="<span class='codebig' style='background:"+d.color+"'>Miền "+d.id+"</span>"+
     "<h1>"+esc(d.name)+"</h1><p class='lead long'>"+esc(d.desc)+"</p>"+
     "<div class='meta'><span class='pill'>"+d.nodes.length+" nút</span>"+
-    "<span class='pill deep'>Miền mô hình sâu</span>"+"</div>";
+    "<span class='pill deep'>Miền mô hình sâu</span>"+
+    levelPills(d.nodes.map(function(n){return n.code;}))+"</div>";
   mainEl.appendChild(head);
   mainEl.appendChild(searchToolbar());
   var grid=h("div","grid nodes");
@@ -737,16 +842,29 @@ function viewOrbit(id){
     "<span class='pill'>Gợi ý tự khám phá · không bắt buộc</span></div>";
   mainEl.appendChild(head);
   mainEl.appendChild(searchToolbar());
-  var doneSteps=o.steps.filter(function(c){return progress.done[c];}).length;
-  var prog=h("section",null,"<div class='barlabel'><span>Tiến trình quỹ đạo</span><span>"+
-    doneSteps+" / "+o.steps.length+" chặng đã hoàn thành</span></div>"+
-    "<div class='progress'><i style='width:"+(doneSteps/o.steps.length*100)+"%'></i></div>");
+  var oc=countLevels(o.steps);
+  var prog=h("section","progressbox");
+  prog.innerHTML="<div class='barlabel'><span>Tiến trình quỹ đạo</span><span>"+
+    oc.done+" / "+oc.total+" chặng đã hoàn thành</span></div>"+
+    "<div class='meta'>"+levelPills(o.steps)+"</div>"+
+    "<div class='progress'><i style='width:"+(oc.total?oc.done/oc.total*100:0)+"%'></i></div>";
+  var nextCode=o.steps.filter(function(c){return !progress.done[c];})[0];
+  if(nextCode){
+    var cont=h("a","btn primary continue-orbit",
+      "Tiếp tục lộ trình: "+nextCode+" · "+esc(nodeByCode[nextCode].title)+" →");
+    cont.href=hrefNode(nextCode); prog.appendChild(cont);
+  } else {
+    prog.appendChild(h("p","orbit-done-note",
+      "Quỹ đạo này đã hoàn thành toàn bộ. Em có thể chọn quỹ đạo khác hoặc khám phá tự do theo bản đồ."));
+  }
   mainEl.appendChild(prog);
   var list=h("div","routesteps");
   o.steps.forEach(function(code,i){
     var n=nodeByCode[code];
-    var a=h("a","rstep"+(progress.done[code]?" done":"")); a.href=hrefNode(code);
-    a.innerHTML="<span class='num'>"+(progress.done[code]?"✓":(i+1))+"</span>"+
+    var a=h("a","rstep"+(progress.done[code]?" done":progress.practiced[code]?" practiced":
+      progress.visited[code]?" seen":"")); a.href=hrefNode(code);
+    a.innerHTML="<span class='num'>"+(progress.done[code]?"✓":
+      progress.practiced[code]?"◐":(i+1))+"</span>"+
       "<span><h3>"+code+" · "+esc(n.title)+"</h3><p class='long'>"+esc(n.goal||"")+"</p>"+
       "<span class='meta'>"+statusPill(n)+"<span class='pill'>"+esc(n.domain.name)+"</span></span></span>";
     list.appendChild(a);
@@ -761,78 +879,351 @@ function viewOrbit(id){
   mainEl.appendChild(others);
 }
 
-/* ---------- trang nút ---------- */
-function predictBlock(n){
-  var sec=h("section","lab predict");
-  sec.innerHTML="<h3>Dự đoán trước khi thử</h3><p><b>"+esc(n.predict.q)+"</b></p>";
-  var opts=h("div","opts"); var fb=h("div","explain");
-  var order=n.predict.options.map(function(o,i){return i;});
-  var seed=0; String(n.code).split("").forEach(function(c){seed+=c.charCodeAt(0);});
+/* ---------- trang nút: tiến trình 5 bước ----------
+   1 Dự đoán (trước mô hình, mô hình khóa/mờ, không lộ đáp án)
+   2 Thao tác mô hình -> 3 Quan sát (chọn/ghi điều thấy)
+   4 Giải thích (mở sau quan sát) -> 5 Vận dụng + nút hoàn thành.
+   Hoàn thành khi đủ: dự đoán + thao tác + quan sát + vận dụng. */
+function shuffledIdx(count,code,salt){
+  var order=[],seed=salt||0,i;
+  for(i=0;i<count;i++)order.push(i);
+  String(code).split("").forEach(function(c){seed+=c.charCodeAt(0);});
   order.sort(function(a,b){return ((seed*(a+3)*37)%11)-((seed*(b+3)*37)%11);});
-  order.forEach(function(i){
-    var b=h("button","opt",esc(n.predict.options[i]));
-    b.addEventListener("click",function(){
-      var right=i===n.predict.answer;
-      opts.querySelectorAll(".opt").forEach(function(x){x.classList.remove("right","wrongpick");});
-      b.classList.add(right?"right":"wrongpick");
-      fb.className="explain show";
-      fb.innerHTML=(right?"<b>Đúng rồi!</b> ":"<b>Chưa đúng — cứ thao tác mô hình rồi chọn lại.</b> ")+esc(n.predict.explain);
-      if(right)markDone(n.code);
-    });
-    opts.appendChild(b);
-  });
-  sec.appendChild(opts); sec.appendChild(fb); return sec;
+  return order;
 }
 function viewNode(n){
   var d=n.domain;
   document.title=n.code+" "+n.title+" — COSPUTER";
-  progress.visited[n.code]=true; save("cosputer-progress-v1",progress);
+  if(suppressVisitedOnce){ suppressVisitedOnce=false; }
+  else { progress.visited[n.code]=true; }
+  var st=nodeSteps(n.code);
+  saveProgress();
+  currentFlow={n:n,s:st};
   mainEl.appendChild(crumbs([["Bản đồ vũ trụ",rootHref()],[d.id+". "+d.name,hrefDomain(d.id)],[n.code+" · "+n.title,null]]));
   var head=h("div","nodehead");
   head.innerHTML="<span class='codebig' style='background:"+d.color+"'>"+n.code+" · "+esc(d.name)+"</span>"+
     "<h1>"+esc(n.title)+"</h1>"+
-    "<div class='meta'><span class='pill'>"+gradeLabel(n.grades)+"</span>"+statusPill(n)+
+    "<div class='meta'><span class='pill'>"+gradeLabel(n.grades)+"</span>"+
+    "<span class='node-status'>"+statusPill(n)+"</span>"+
     "<span class='pill'>Địa chỉ: /cosputer/"+d.slug+"/"+n.slug+"/</span></div>";
   mainEl.appendChild(head);
   mainEl.appendChild(searchToolbar());
-  var goal=h("div","goalbox","<b>Mục tiêu:</b> "+esc(n.goal||""));
-  mainEl.appendChild(goal);
+  mainEl.appendChild(h("div","goalbox","<b>Mục tiêu:</b> "+esc(n.goal||"")));
+  mainEl.appendChild(h("div","teachertip",
+    "<b>Gợi ý giáo viên:</b> khoảng 3–5 phút cho nút này — 1 phút dự đoán, "+
+    "2 phút thao tác + quan sát, 1–2 phút giải thích + vận dụng."));
 
-  if(MODELS[n.model]){
-    var lab=h("section","lab");
-    lab.innerHTML="<h3>"+ICONS.flask+" Mô hình tương tác</h3>"+
-      "<p class='scenario long'>"+esc(n.scenario||"")+"</p>";
-    var projectorBtn=h("button","btn projector-open","⛶ Chế độ máy chiếu"); projectorBtn.type="button";
-    projectorBtn.addEventListener("click",function(){toggleProjector(true);}); lab.appendChild(projectorBtn);
-    var mount=h("div","modelmount");
-    lab.appendChild(mount); mainEl.appendChild(lab);
-    MODELS[n.model](mount,{cases:DATA.diagnosisCases,href:hrefNode,
-      onDone:function(){ progress.done[n.code]=true; save("cosputer-progress-v1",progress); }});
-    mainEl.appendChild(predictBlock(n));
-    var mis=h("section","lab");
-    mis.innerHTML="<h3>"+ICONS.bulb+" Hiểu lầm thường gặp</h3>"+
-      "<div class='mis'><div class='box wrongbox'><h4>NHIỀU BẠN NGHĨ</h4><p>"+esc(n.misconception.wrong)+"</p></div>"+
-      "<div class='box rightbox'><h4>SỰ THẬT LÀ</h4><p>"+esc(n.misconception.right)+"</p></div></div>";
-    mainEl.appendChild(mis);
-    if(n.links&&n.links.length){
-      var lk=h("section","lab");
-      lk.innerHTML="<h3>"+ICONS.link+" Liên kết chéo — đi tiếp sang nút liên quan</h3>";
-      var chips=h("div","linkchips");
-      n.links.forEach(function(code){
-        var t=nodeByCode[code]; if(!t)return;
-        var a=h("a",null,"<span class='code' style='background:"+t.domain.color+"'>"+code+"</span>"+esc(t.title));
-        a.href=hrefNode(code); chips.appendChild(a);
-      });
-      lk.appendChild(chips); mainEl.appendChild(lk);
+  /* thanh 5 bước */
+  var stepDefs=[["predict","Dự đoán"],["acted","Thao tác"],["observed","Quan sát"],
+    ["explain","Giải thích"],["applied","Vận dụng"]];
+  var stepper=h("nav","flowstepper"); stepper.setAttribute("aria-label","Tiến trình 5 bước của nút");
+  var stepEls={};
+  stepDefs.forEach(function(sd,i){
+    var b=h("button","flowstep","<span class='stepnum'>"+(i+1)+"</span><span>"+sd[1]+"</span>");
+    b.type="button"; b.dataset.step=sd[0];
+    b.addEventListener("click",function(){
+      var t=sectionEls[sd[0]]; if(t)t.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    stepper.appendChild(b); stepEls[sd[0]]=b;
+  });
+  mainEl.appendChild(stepper);
+
+  function lockNote(txt){
+    return "<div class='locknote'>"+ICONS.lock+"<span>"+txt+"</span></div>";
+  }
+
+  /* Bước 1: Dự đoán — hiện trước mô hình, chưa lộ đúng/sai */
+  var predictSec=h("section","lab predict flow-sec");
+  predictSec.innerHTML="<h3><span class='stepbadge'>Bước 1</span> Dự đoán trước khi thử</h3>"+
+    "<p><b>"+esc(n.predict.q)+"</b></p>"+
+    "<p class='flowhint'>Chọn một dự đoán trước. Mô hình ở Bước 2 đang khóa và chưa lộ đáp án — "+
+    "dự đoán chưa đúng cũng không sao, mình sẽ kiểm chứng bằng thí nghiệm.</p>";
+  var predictOpts=h("div","opts"); var predictFb=h("div","explain");
+  var predictOrder=shuffledIdx(n.predict.options.length,n.code,0);
+  var predictBtns={};
+  predictOrder.forEach(function(i){
+    var b=h("button","opt",esc(n.predict.options[i])); b.type="button";
+    b.addEventListener("click",function(){
+      if(st.observed)return;
+      st.predict=true; st.predictChoice=i; saveProgress();
+      instantiateModel(); refreshFlow();
+      if(document.body.classList.contains("projector-predict"))toggleProjectorPredict(false);
+    });
+    predictBtns[i]=b; predictOpts.appendChild(b);
+  });
+  predictSec.appendChild(predictOpts); predictSec.appendChild(predictFb);
+  mainEl.appendChild(predictSec);
+
+  /* Bước 2: Thao tác — mô hình chỉ khởi tạo sau khi đã dự đoán */
+  var modelSec=h("section","lab model-lab flow-sec");
+  modelSec.innerHTML="<h3><span class='stepbadge'>Bước 2</span> "+ICONS.flask+" Thao tác mô hình</h3>"+
+    "<p class='scenario long'>"+esc(n.scenario||"")+"</p>";
+  var projectorBtn=h("button","btn projector-open","⛶ Chế độ máy chiếu"); projectorBtn.type="button";
+  projectorBtn.addEventListener("click",function(){toggleProjector(true);});
+  modelSec.appendChild(projectorBtn);
+  var mount=h("div","modelmount");
+  modelSec.appendChild(mount);
+  mainEl.appendChild(modelSec);
+  var modelStarted=false;
+  function markActed(){
+    if(!st.predict||st.acted)return;
+    st.acted=true; progress.practiced[n.code]=true;
+    nodeSteps(n.code); saveProgress(); refreshFlow();
+  }
+  function instantiateModel(){
+    if(modelStarted||!st.predict)return;
+    modelStarted=true; mount.innerHTML=""; mount.classList.remove("locked");
+    if(MODELS[n.model]){
+      MODELS[n.model](mount,{cases:DATA.diagnosisCases,href:hrefNode,
+        onDone:function(){ markActed(); }});
+    } else {
+      mount.innerHTML=lockNote("Nút này chưa có mô hình tương tác.");
     }
+  }
+  ["pointerdown","click","input","change"].forEach(function(evName){
+    mount.addEventListener(evName,function(e){
+      if(e.target===mount)return;
+      markActed();
+    },true);
+  });
+
+  /* Bước 3: Quan sát — mở sau khi thao tác */
+  var observeSec=h("section","lab observe flow-sec");
+  observeSec.innerHTML="<h3><span class='stepbadge'>Bước 3</span> Quan sát</h3>";
+  var observeBody=h("div"); observeSec.appendChild(observeBody);
+  mainEl.appendChild(observeSec);
+  var observeBuilt=false, observeSel=null, observeTextEl=null, observeSubmit=null;
+  function buildObserve(){
+    if(observeBuilt)return; observeBuilt=true; observeBody.innerHTML="";
+    if(st.observed){
+      var seen=st.observeChoice!=null?n.predict.options[st.observeChoice]:"";
+      observeBody.innerHTML="<div class='explain show'><b>Điều em đã quan sát:</b> "+
+        esc(seen||st.observeText||"")+
+        (seen&&st.observeText?"<br>"+esc(st.observeText):"")+"</div>";
+      return;
+    }
+    observeBody.appendChild(h("p",null,
+      "<b>Em thấy điều gì khi thao tác mô hình?</b> Chọn điều khớp nhất với điều em thấy, "+
+      "hoặc ghi lại bằng lời của em (làm một trong hai là đủ)."));
+    var opts=h("div","opts");
+    predictOrder.forEach(function(i){
+      var b=h("button","opt observe-opt",esc(n.predict.options[i])); b.type="button";
+      b.addEventListener("click",function(){
+        observeSel=(observeSel===i?null:i);
+        opts.querySelectorAll(".observe-opt").forEach(function(x){x.classList.remove("sel");});
+        if(observeSel!=null)b.classList.add("sel");
+        syncObserveSubmit();
+      });
+      opts.appendChild(b);
+    });
+    observeBody.appendChild(opts);
+    observeTextEl=h("textarea","observe-text");
+    observeTextEl.rows=2;
+    observeTextEl.placeholder="Ghi điều em quan sát được… (ví dụ: khi em bấm…, em thấy…)";
+    observeTextEl.setAttribute("aria-label","Ghi điều em quan sát được");
+    observeTextEl.addEventListener("input",syncObserveSubmit);
+    observeBody.appendChild(observeTextEl);
+    observeSubmit=h("button","btn primary","Ghi quan sát, mở giải thích"); observeSubmit.type="button";
+    observeSubmit.disabled=true;
+    observeSubmit.addEventListener("click",function(){
+      st.observed=true;
+      st.observeChoice=observeSel;
+      st.observeText=observeTextEl.value.trim();
+      nodeSteps(n.code); saveProgress();
+      observeBuilt=false; buildObserve(); refreshFlow();
+      if(!document.body.classList.contains("projector"))
+        explainSec.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    var row=h("div","btnrow"); row.appendChild(observeSubmit);
+    observeBody.appendChild(row);
+  }
+  function syncObserveSubmit(){
+    if(!observeSubmit)return;
+    var hasText=observeTextEl&&observeTextEl.value.trim().length>=3;
+    observeSubmit.disabled=!(observeSel!=null||hasText);
+  }
+
+  /* Bước 4: Giải thích — chỉ mở sau quan sát */
+  var explainSec=h("section","lab explain-sec flow-sec");
+  explainSec.innerHTML="<h3><span class='stepbadge'>Bước 4</span> "+ICONS.bulb+" Giải thích</h3>";
+  var explainBody=h("div"); explainSec.appendChild(explainBody);
+  mainEl.appendChild(explainSec);
+  var explainBuilt=false;
+  function buildExplain(){
+    if(explainBuilt||!st.observed)return; explainBuilt=true;
+    var right=n.predict.answer, chosen=st.predictChoice;
+    explainBody.innerHTML=
+      "<div class='explain show'>"+
+      (chosen===right?"<p><b class='ok'>Dự đoán của em đúng!</b></p>":
+        "<p><b class='no'>Dự đoán ban đầu chưa đúng — không sao, đó là lí do mình làm thí nghiệm.</b></p>")+
+      "<p><b>Đáp án đúng:</b> "+esc(n.predict.options[right])+"</p>"+
+      "<p>"+esc(n.predict.explain)+"</p></div>"+
+      "<div class='mis'><div class='box wrongbox'><h4>NHIỀU BẠN NGHĨ</h4><p>"+
+      esc(n.misconception.wrong)+"</p></div>"+
+      "<div class='box rightbox'><h4>SỰ THẬT LÀ</h4><p>"+
+      esc(n.misconception.right)+"</p></div></div>";
+  }
+
+  /* Bước 5: Vận dụng — tình huống ngắn + nút hoàn thành */
+  var applySec=h("section","lab apply flow-sec");
+  applySec.innerHTML="<h3><span class='stepbadge'>Bước 5</span> Vận dụng</h3>";
+  var applyBody=h("div"); applySec.appendChild(applyBody);
+  mainEl.appendChild(applySec);
+  var applyBuilt=false, applySel=null, applyDoneBtn=null, applyFb=null;
+  var applyOpts=[
+    {k:"right",t:n.misconception.right},
+    {k:"wrong",t:n.misconception.wrong},
+    {k:"generic",t:"Không cần kiểm chứng, cứ làm theo cảm tính là được."}];
+  function nextNode(){
+    var idx=d.nodes.indexOf(n);
+    if(idx<d.nodes.length-1)return d.nodes[idx+1];
+    if(d.id<10)return domainById[d.id+1].nodes[0];
+    return null;
+  }
+  function buildApply(){
+    if(applyBuilt||!st.observed)return; applyBuilt=true; applyBody.innerHTML="";
+    applyBody.appendChild(h("p",null,"<b>Tình huống:</b> "+esc(n.scenario||"")));
+    applyBody.appendChild(h("p",null,
+      "Dựa vào điều vừa khám phá, <b>cách hiểu / cách xử lí nào đúng nhất?</b> "+
+      "Chọn một cách rồi bấm nút hoàn thành."));
+    var opts=h("div","opts");
+    shuffledIdx(applyOpts.length,n.code,13).forEach(function(i){
+      var o=applyOpts[i];
+      var b=h("button","opt apply-opt",esc(o.t)); b.type="button"; b.dataset.k=o.k;
+      if(st.applied){
+        b.disabled=true;
+        if(o.k==="right")b.classList.add("right");
+      }
+      b.addEventListener("click",function(){
+        if(st.applied)return;
+        applySel=o.k;
+        opts.querySelectorAll(".apply-opt").forEach(function(x){x.classList.remove("sel");});
+        b.classList.add("sel");
+        if(applyDoneBtn)applyDoneBtn.disabled=false;
+      });
+      opts.appendChild(b);
+    });
+    applyBody.appendChild(opts);
+    applyFb=h("div","explain"); applyBody.appendChild(applyFb);
+    applyDoneBtn=h("button","btn primary complete-btn",
+      st.applied?"Đã hoàn thành nút này ✓":"Hoàn thành nút này");
+    applyDoneBtn.type="button"; applyDoneBtn.disabled=!st.applied;
+    if(st.applied)applyDoneBtn.disabled=true;
+    applyDoneBtn.addEventListener("click",function(){
+      if(st.applied||!applySel)return;
+      if(applySel!=="right"){
+        applyFb.className="explain show";
+        applyFb.innerHTML="<b class='no'>Chưa khớp với điều em vừa quan sát.</b> "+
+          "Đọc lại Bước 4 Giải thích rồi chọn lại nhé.";
+        return;
+      }
+      st.applied=true; nodeSteps(n.code); saveProgress();
+      applyBuilt=false; buildApply(); refreshFlow();
+    });
+    var row=h("div","btnrow"); row.appendChild(applyDoneBtn);
+    var nx=nextNode();
+    if(st.applied&&nx){
+      var na=h("a","btn","Nút tiếp theo: "+nx.code+" · "+esc(nx.title)+" →");
+      na.href=hrefNode(nx.code); row.appendChild(na);
+    }
+    applyBody.appendChild(row);
+    if(st.applied){
+      applyFb.className="explain show";
+      applyFb.innerHTML="<b class='ok'>Hoàn thành!</b> Em đã đi đủ 5 bước: "+
+        "dự đoán → thao tác → quan sát → giải thích → vận dụng. "+
+        "Tiến trình đã lưu trên máy này.";
+    }
+  }
+
+  var sectionEls={predict:predictSec,acted:modelSec,observed:observeSec,
+    explain:explainSec,applied:applySec};
+
+  function refreshFlow(){
+    nodeSteps(n.code);
+    /* thanh 5 bước */
+    var current=!st.predict?"predict":!st.acted?"acted":!st.observed?"observed":
+      !st.applied?"applied":null;
+    var doneMap={predict:!!st.predict,acted:!!st.acted,observed:!!st.observed,
+      explain:!!st.applied,applied:!!st.applied};
+    stepDefs.forEach(function(sd){
+      var el=stepEls[sd[0]], key=sd[0];
+      var isCurrent=(key===current)||(key==="explain"&&st.observed&&!st.applied);
+      el.className="flowstep"+(doneMap[key]?" done":isCurrent?" current":" locked");
+      el.querySelector(".stepnum").textContent=doneMap[key]?"✓":
+        (stepDefs.map(function(x){return x[0];}).indexOf(key)+1);
+    });
+    /* bước 1 */
+    predictOrder.forEach(function(i){
+      predictBtns[i].classList.toggle("sel",st.predict&&st.predictChoice===i);
+      predictBtns[i].disabled=!!st.observed;
+    });
+    if(st.predict){
+      predictFb.className="explain show";
+      predictFb.innerHTML=st.observed?
+        "<b>Đã ghi dự đoán.</b> Đối chiếu với đáp án ở Bước 4 Giải thích nhé.":
+        "<b>Đã ghi dự đoán của em.</b> Mô hình đã mở ở Bước 2 — hãy thao tác để kiểm chứng. "+
+        "Em vẫn đổi được dự đoán trước khi ghi quan sát.";
+    } else { predictFb.className="explain"; predictFb.innerHTML=""; }
+    /* bước 2: khóa/mờ tới khi chọn dự đoán */
+    if(!st.predict){
+      mount.classList.add("locked");
+      mount.innerHTML="<div class='model-locked'>"+ICONS.lock+
+        "<b>Mô hình đang khóa</b><span>Chọn dự đoán ở Bước 1 để mở mô hình. "+
+        "Khóa như vậy để đáp án không lộ trước khi em nghĩ.</span></div>";
+    }
+    /* bước 3 */
+    if(!st.acted){
+      observeBuilt=false;
+      observeBody.innerHTML=lockNote(
+        "Quan sát mở sau khi em thao tác mô hình ở Bước 2.");
+      observeSec.classList.add("flow-locked");
+    } else {
+      observeSec.classList.remove("flow-locked");
+      if(!observeBuilt)buildObserve();
+    }
+    /* bước 4 */
+    if(!st.observed){
+      explainBody.innerHTML=lockNote(
+        "Giải thích chỉ mở sau khi em ghi quan sát ở Bước 3 — để em tự thấy trước, hiểu sau.");
+      explainSec.classList.add("flow-locked");
+    } else {
+      explainSec.classList.remove("flow-locked");
+      buildExplain();
+    }
+    /* bước 5 */
+    if(!st.observed){
+      applyBody.innerHTML=lockNote(
+        "Vận dụng mở sau khi em ghi quan sát và đọc giải thích.");
+      applySec.classList.add("flow-locked");
+    } else {
+      applySec.classList.remove("flow-locked");
+      if(!applyBuilt)buildApply();
+    }
+    var pill=head.querySelector(".node-status");
+    if(pill)pill.innerHTML=statusPill(n);
+  }
+
+  if(st.predict)instantiateModel();
+  refreshFlow();
+
+  if(n.links&&n.links.length){
+    var lk=h("section","lab links-lab");
+    lk.innerHTML="<h3>"+ICONS.link+" Liên kết chéo — đi tiếp sang nút liên quan</h3>";
+    var chips=h("div","linkchips");
+    n.links.forEach(function(code){
+      var t=nodeByCode[code]; if(!t)return;
+      var a=h("a",null,"<span class='code' style='background:"+t.domain.color+"'>"+code+"</span>"+esc(t.title));
+      a.href=hrefNode(code); chips.appendChild(a);
+    });
+    lk.appendChild(chips); mainEl.appendChild(lk);
   }
   /* trước / sau trong miền */
   var idx=d.nodes.indexOf(n); var nav=h("div","prevnext");
   if(idx>0){ var p=h("a","btn","← "+d.nodes[idx-1].code+" "+d.nodes[idx-1].title);
     p.href=hrefNode(d.nodes[idx-1].code); nav.appendChild(p); }
   else { var pd=h("a","btn","← Về miền "+d.name); pd.href=hrefDomain(d.id); nav.appendChild(pd); }
-  if(idx<d.nodes.length-1){ var nx=h("a","btn",d.nodes[idx+1].code+" "+d.nodes[idx+1].title+" →");
-    nx.href=hrefNode(d.nodes[idx+1].code); nav.appendChild(nx); }
+  if(idx<d.nodes.length-1){ var nx2=h("a","btn",d.nodes[idx+1].code+" "+d.nodes[idx+1].title+" →");
+    nx2.href=hrefNode(d.nodes[idx+1].code); nav.appendChild(nx2); }
   else if(d.id<10){ var nd=h("a","btn","Sang miền "+(d.id+1)+". "+domainById[d.id+1].name+" →");
     nd.href=hrefDomain(d.id+1); nav.appendChild(nd); }
   mainEl.appendChild(nav);
@@ -855,10 +1246,13 @@ if(window.matchMedia)window.matchMedia("(prefers-color-scheme: dark)")
   .addEventListener("change",function(){ if(settings.mode==="auto")applySettings(); });
 window.addEventListener("hashchange",function(){ if(entered()&&ROUTE===""){ render(); window.scrollTo(0,0); } });
 
-/* ---------- chế độ máy chiếu (port từ ALGOVERSE, adapted cho COSPUTER) ---------- */
+/* ---------- chế độ máy chiếu ----------
+   Khung 1366×768: mô hình + thanh điều khiển cùng một khung hình,
+   thanh điều khiển nằm trong luồng trang (không phủ che mô hình).
+   Tạm dừng dự đoán: câu dự đoán hiện ngay trong khung, thay chỗ mô hình. */
 var projectorBar=null, projectorPredict=false;
 function projectorButtons(){
-  return Array.prototype.slice.call(mainEl.querySelectorAll(".lab:not(.predict) button")).filter(function(b){
+  return Array.prototype.slice.call(mainEl.querySelectorAll(".lab.model-lab button")).filter(function(b){
     return b.offsetParent!==null && !b.disabled && !b.classList.contains("projector-open");
   });
 }
@@ -880,7 +1274,8 @@ function refreshProjectorBar(){
   if(!projectorBar)return;
   ["prev","next","play"].forEach(function(k){
     var b=projectorBar.querySelector("[data-pj='"+k+"']");
-    if(b){var has=!!findStepButton(k); b.disabled=!has; b.classList.toggle("pj-off",!has);}
+    if(b){var has=!projectorPredict&&!!findStepButton(k);
+      b.disabled=!has; b.classList.toggle("pj-off",!has);}
   });
 }
 function ensureProjectorBar(){
@@ -905,19 +1300,28 @@ function toggleProjectorPredict(force){
   document.body.classList.toggle("projector-predict",projectorPredict);
   var b=projectorBar&&projectorBar.querySelector("[data-pj='predict']");
   if(b)b.textContent=projectorPredict?"▶ Chạy tiếp":"⏸ Dừng · Dự đoán";
-  if(projectorPredict){pauseProjectorAuto();
-    var p=mainEl.querySelector(".lab.predict"); if(p)p.scrollIntoView({behavior:"smooth",block:"center"});}
-  else {var l=mainEl.querySelector(".lab:not(.predict)"); if(l)l.scrollIntoView({behavior:"smooth",block:"start"});}
+  if(projectorPredict)pauseProjectorAuto();
+  refreshProjectorBar();
 }
 function toggleProjector(on){
   ensureProjectorBar();
   document.body.classList.toggle("projector",!!on);
-  if(on){refreshProjectorBar();
-    var l=mainEl.querySelector(".lab:not(.predict)"); if(l)l.scrollIntoView({block:"start"});
-    if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});
+  if(on){
+    window.scrollTo(0,0);
+    /* Chưa dự đoán thì mở ngay câu dự đoán trong khung máy chiếu. */
+    toggleProjectorPredict(!!(currentFlow&&!currentFlow.s.predict));
+    refreshProjectorBar();
+    try{
+      var fs=document.documentElement.requestFullscreen&&
+        document.documentElement.requestFullscreen();
+      if(fs&&fs.catch)fs.catch(function(){});
+    }catch(e){}
   } else {
     if(projectorPredict)toggleProjectorPredict(false);
-    if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});
+    try{
+      var ex=document.fullscreenElement&&document.exitFullscreen&&document.exitFullscreen();
+      if(ex&&ex.catch)ex.catch(function(){});
+    }catch(e){}
   }
 }
 document.addEventListener("fullscreenchange",function(){

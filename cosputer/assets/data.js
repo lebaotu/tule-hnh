@@ -1,4 +1,4 @@
-/* COSPUTER — dữ liệu nút tri thức (69 nút sâu, 10 miền)
+/* COSPUTER — dữ liệu nút tri thức (100 nút sâu, 10 miền, mỗi miền 10 nút)
    Mỗi nút: code, title, grades, goal, model, scenario,
    predict {q, options, answer, explain}, misconception {wrong, right}, links, slug. */
 window.COS_DATA = {
@@ -224,6 +224,97 @@ window.COS_DATA = {
       "1.4",
       "2.1"
      ]
+    },
+    {
+     "code": "1.8",
+     "title": "Điện trở và định luật Ôm",
+     "grades": [
+      5
+     ],
+     "model": "ohm",
+     "goal": "Tính dòng điện qua điện trở bằng I = V/R và hiểu điện trở bảo vệ linh kiện như LED.",
+     "scenario": "LED nhỏ chỉ chịu dòng vừa phải. Kéo điện áp và điện trở xem khi nào LED sáng đẹp, khi nào quá dòng.",
+     "predict": {
+      "q": "Giữ điện áp 5 V, tăng điện trở từ 100 Ω lên 500 Ω thì dòng điện thế nào?",
+      "options": [
+       "Tăng gấp 5 lần",
+       "Giảm còn một phần năm",
+       "Không đổi"
+      ],
+      "answer": 1,
+      "explain": "I = V/R: 5/100 = 50 mA, còn 5/500 = 10 mA. Điện trở càng lớn, dòng càng nhỏ."
+     },
+     "misconception": {
+      "wrong": "Điện trở làm mất điện nên mạch yếu đi vô ích.",
+      "right": "Điện trở giới hạn dòng đúng mức linh kiện chịu được và biến phần năng lượng thừa thành nhiệt."
+     },
+     "links": [
+      "1.2",
+      "1.3",
+      "1.10"
+     ],
+     "slug": "dien-tro-va-dinh-luat-om"
+    },
+    {
+     "code": "1.9",
+     "title": "Mạch nối tiếp và song song",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "seriesparallel",
+     "goal": "So sánh hai cách mắc đèn: nối tiếp chia điện áp, song song mỗi đèn nhận đủ điện áp.",
+     "scenario": "Hai đèn giống hệt nhau, một nguồn 6 V. Mắc nối tiếp đèn mờ, mắc song song đèn sáng hơn — và tháo một đèn thì sao?",
+     "predict": {
+      "q": "Tháo một đèn trong mạch song song, đèn còn lại thế nào?",
+      "options": [
+       "Tắt theo vì mạch hở",
+       "Vẫn sáng vì nhánh của nó vẫn kín",
+       "Sáng gấp đôi"
+      ],
+      "answer": 1,
+      "explain": "Mỗi nhánh song song là một vòng kín riêng nối thẳng tới nguồn, nên đèn còn lại vẫn đủ 6 V."
+     },
+     "misconception": {
+      "wrong": "Hai đèn mắc kiểu nào cũng sáng như nhau vì cùng một nguồn.",
+      "right": "Nối tiếp: điện áp chia đôi cho hai đèn. Song song: mỗi đèn nhận trọn điện áp nguồn nên sáng hơn và độc lập hơn."
+     },
+     "links": [
+      "1.2",
+      "1.8",
+      "1.1"
+     ],
+     "slug": "mach-noi-tiep-va-song-song"
+    },
+    {
+     "code": "1.10",
+     "title": "Công suất và điện năng",
+     "grades": [
+      5
+     ],
+     "model": "energy",
+     "goal": "Tính điện năng tiêu thụ theo kWh và tiền điện từ công suất, thời gian dùng và giá điện.",
+     "scenario": "Máy tính, quạt, điều hòa ăn điện khác nhau. Chọn thiết bị, số giờ dùng mỗi ngày và giá điện để tính tiền một tháng.",
+     "predict": {
+      "q": "Thiết bị 100 W chạy 10 giờ tiêu thụ bao nhiêu điện năng?",
+      "options": [
+       "1 kWh",
+       "10 kWh",
+       "100 kWh"
+      ],
+      "answer": 0,
+      "explain": "Điện năng = 100 W × 10 h = 1000 Wh = 1 kWh. Muốn ra kWh phải đổi W thành kW rồi nhân giờ."
+     },
+     "misconception": {
+      "wrong": "Thiết bị công suất lớn lúc nào cũng tốn tiền hơn thiết bị nhỏ.",
+      "right": "Tiền điện phụ thuộc cả công suất lẫn thời gian dùng: thiết bị nhỏ chạy cả ngày có thể tốn hơn thiết bị lớn chạy ít phút."
+     },
+     "links": [
+      "1.1",
+      "1.5",
+      "10.8"
+     ],
+     "slug": "cong-suat-va-dien-nang"
     }
    ],
    "slug": "dien-va-mach"
@@ -452,6 +543,98 @@ window.COS_DATA = {
       "2.2",
       "6.2"
      ]
+    },
+    {
+     "code": "2.8",
+     "title": "Cộng số nhị phân và tràn số",
+     "grades": [
+      5
+     ],
+     "model": "binaryadd",
+     "goal": "Cộng hai số nhị phân 4 bit có nhớ và nhận biết tràn số khi kết quả vượt sức chứa.",
+     "scenario": "Máy tính cộng bằng các bit 0 và 1. Bấm chọn hai số, cộng từng cột và xem bit nhớ chạy sang cột bên trái.",
+     "predict": {
+      "q": "Cộng 1111 (15) với 0001 (1) trong ô nhớ 4 bit thì sao?",
+      "options": [
+       "Được 16, ghi vừa 4 bit",
+       "Tràn số vì 16 cần 5 bit (10000)",
+       "Được 0 và không có gì xảy ra"
+      ],
+      "answer": 1,
+      "explain": "15 + 1 = 16 = 10000₂ cần 5 bit. Ô 4 bit chỉ chứa 0–15 nên xảy ra tràn số, bit nhớ cuối bị mất nếu không xử lí."
+     },
+     "misconception": {
+      "wrong": "Máy tính chứa số lớn vô hạn nên không bao giờ tràn.",
+      "right": "Mọi ô nhớ đều có độ dài cố định; vượt quá giới hạn sẽ tràn và phải dùng ô dài hơn."
+     },
+     "links": [
+      "2.1",
+      "1.4",
+      "3.1"
+     ],
+     "slug": "cong-so-nhi-phan-va-tran-so"
+    },
+    {
+     "code": "2.9",
+     "title": "Ngăn xếp và hàng đợi",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "stackqueue",
+     "goal": "Phân biệt ngăn xếp (vào sau ra trước) với hàng đợi (vào trước ra trước) và sức chứa có hạn.",
+     "scenario": "Chồng đĩa: lấy đĩa trên cùng trước. Hàng xếp mua vé: người đến trước được phục vụ trước. Thử thêm và lấy phần tử ở cả hai cấu trúc.",
+     "predict": {
+      "q": "Thêm A, B, C vào ngăn xếp rồi lấy ra một phần tử, nhận được phần tử nào?",
+      "options": [
+       "A",
+       "B",
+       "C"
+      ],
+      "answer": 2,
+      "explain": "Ngăn xếp theo nguyên tắc LIFO: vào sau ra trước, C vào cuối cùng nên ra đầu tiên. Hàng đợi thì ngược lại: A ra trước."
+     },
+     "misconception": {
+      "wrong": "Ngăn xếp và hàng đợi chỉ khác nhau ở tên gọi.",
+      "right": "Thứ tự lấy ra khác hẳn nhau: ngăn xếp LIFO, hàng đợi FIFO — chọn sai cấu trúc là chương trình chạy sai thứ tự."
+     },
+     "links": [
+      "2.10",
+      "4.3",
+      "5.10"
+     ],
+     "slug": "ngan-xep-va-hang-doi"
+    },
+    {
+     "code": "2.10",
+     "title": "Bảng dữ liệu và truy vấn",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "database",
+     "goal": "Hiểu bảng dữ liệu gồm hàng (bản ghi) và cột (trường), lọc bản ghi bằng điều kiện kết hợp.",
+     "scenario": "Danh sách câu lạc bộ của trường nằm trong một bảng. Lọc theo lớp và câu lạc bộ để tìm đúng nhóm em cần.",
+     "predict": {
+      "q": "Lọc đồng thời Lớp = 5 VÀ Câu lạc bộ = Robot cho kết quả thế nào so với chỉ lọc Lớp = 5?",
+      "options": [
+       "Nhiều hàng hơn",
+       "Ít hàng hơn hoặc bằng",
+       "Luôn bằng nhau"
+      ],
+      "answer": 1,
+      "explain": "Thêm điều kiện VÀ chỉ thu hẹp kết quả: hàng phải thỏa cả hai điều kiện mới được giữ lại."
+     },
+     "misconception": {
+      "wrong": "Bảng dữ liệu chỉ là bảng kẻ ô để trình bày cho đẹp.",
+      "right": "Bảng là cách tổ chức dữ liệu để máy tìm, lọc và đếm nhanh theo điều kiện — nền của mọi cơ sở dữ liệu."
+     },
+     "links": [
+      "2.9",
+      "4.2",
+      "8.1"
+     ],
+     "slug": "bang-du-lieu-va-truy-van"
     }
    ],
    "slug": "du-lieu"
@@ -679,6 +862,97 @@ window.COS_DATA = {
       "3.1",
       "3.4"
      ]
+    },
+    {
+     "code": "3.8",
+     "title": "Bộ nhớ đệm cache",
+     "grades": [
+      5
+     ],
+     "model": "cache",
+     "goal": "Hiểu cache giữ dữ liệu hay dùng ở gần CPU để giảm số lần phải chờ RAM.",
+     "scenario": "CPU cần một dãy dữ liệu lặp lại. Cache nhỏ nhưng nhanh: trúng cache thì nhanh, trượt phải xuống RAM chờ lâu hơn.",
+     "predict": {
+      "q": "Dữ liệu vừa dùng xong thường được CPU tìm thấy ở đâu nhanh nhất?",
+      "options": [
+       "Ổ cứng",
+       "Cache gần CPU",
+       "Mạng Internet"
+      ],
+      "answer": 1,
+      "explain": "Cache nằm sát CPU và giữ dữ liệu vừa dùng/hay dùng, nên truy cập nhanh hơn RAM nhiều lần."
+     },
+     "misconception": {
+      "wrong": "Cache càng lớn vô hạn thì máy càng nhanh mãi.",
+      "right": "Cache lớn hơn giúp trúng nhiều hơn nhưng đắt và chậm dần; máy thật dùng nhiều tầng cache cân bằng tốc độ và dung lượng."
+     },
+     "links": [
+      "3.1",
+      "3.2",
+      "4.8"
+     ],
+     "slug": "bo-nho-dem-cache"
+    },
+    {
+     "code": "3.9",
+     "title": "Màn hình và tần số quét",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "refresh",
+     "goal": "Hiểu tần số quét (Hz) là số khung hình màn hình vẽ lại mỗi giây và ảnh hưởng độ mượt chuyển động.",
+     "scenario": "Quả bóng bay ngang màn hình: 30 Hz nhảy từng nấc, 120 Hz mượt hơn. Đổi tần số và đo thời gian mỗi khung hình.",
+     "predict": {
+      "q": "Màn hình 60 Hz vẽ một khung hình trong bao lâu?",
+      "options": [
+       "Khoảng 16,7 mili giây",
+       "60 mili giây",
+       "1 giây"
+      ],
+      "answer": 0,
+      "explain": "Thời gian khung = 1000 ms / 60 ≈ 16,7 ms. Tần số càng cao, mỗi khung càng ngắn, chuyển động càng mượt."
+     },
+     "misconception": {
+      "wrong": "Hz của màn hình và FPS của trò chơi là một thứ giống hệt nhau.",
+      "right": "Hz là khả năng vẽ lại của màn hình; FPS là số khung máy tạo ra. Hai số này phối hợp mới cho hình mượt."
+     },
+     "links": [
+      "2.3",
+      "3.7",
+      "3.5"
+     ],
+     "slug": "man-hinh-va-tan-so-quet"
+    },
+    {
+     "code": "3.10",
+     "title": "Hệ thống trên một chip (SoC)",
+     "grades": [
+      5
+     ],
+     "model": "soc",
+     "goal": "Nhận biết SoC gom CPU, GPU, khối AI, xử lí ảnh và modem lên một chip, nhất là trong điện thoại.",
+     "scenario": "Điện thoại mỏng mà làm được nhiều việc: chụp ảnh, chơi game, gọi mạng. Bật từng khối trong SoC và xem nhiệm vụ nào cần khối nào.",
+     "predict": {
+      "q": "Chụp ảnh và làm đẹp ảnh nhanh trên điện thoại nhờ khối nào trong SoC?",
+      "options": [
+       "Khối xử lí tín hiệu ảnh (ISP) cùng CPU/GPU",
+       "Ổ cứng cơ học",
+       "Quạt tản nhiệt"
+      ],
+      "answer": 0,
+      "explain": "ISP chuyên xử lí dữ liệu từ cảm biến ảnh; CPU/GPU/NPU hỗ trợ thêm. Gom trên một chip giúp nhanh và tiết kiệm điện."
+     },
+     "misconception": {
+      "wrong": "Điện thoại chỉ có một CPU làm mọi việc như máy tính để bàn thu nhỏ.",
+      "right": "SoC là cả một hệ thống nhiều khối chuyên dụng trên một chip; mỗi khối giỏi một việc riêng."
+     },
+     "links": [
+      "3.1",
+      "3.7",
+      "1.6"
+     ],
+     "slug": "he-thong-tren-mot-chip"
     }
    ],
    "slug": "phan-cung"
@@ -907,6 +1181,98 @@ window.COS_DATA = {
       "4.3",
       "9.7"
      ]
+    },
+    {
+     "code": "4.8",
+     "title": "Bộ nhớ ảo và hoán đổi",
+     "grades": [
+      5
+     ],
+     "model": "virtualmem",
+     "goal": "Hiểu hệ điều hành dùng bộ nhớ ảo và hoán đổi trang với ổ cứng khi RAM không đủ chỗ.",
+     "scenario": "RAM chỉ có 4 khung trang mà chương trình cần nhiều trang hơn. Chạy dãy truy cập và đếm số lần lỗi trang.",
+     "predict": {
+      "q": "Khi trang cần dùng không có trong RAM, hệ điều hành làm gì?",
+      "options": [
+       "Tắt máy ngay",
+       "Nạp trang từ ổ cứng vào RAM (lỗi trang)",
+       "Xóa chương trình"
+      ],
+      "answer": 1,
+      "explain": "Đó là lỗi trang: hệ điều hành nạp trang cần thiết từ ổ cứng, có thể đẩy một trang ít dùng ra ngoài. Nhiều lỗi trang làm máy chậm rõ rệt."
+     },
+     "misconception": {
+      "wrong": "Bộ nhớ ảo làm RAM thật to lên vô hạn mà không tốn gì.",
+      "right": "Bộ nhớ ảo mượn ổ cứng chậm hơn RAM nhiều lần; dùng quá mức khiến máy ì ạch vì hoán đổi liên tục."
+     },
+     "links": [
+      "3.2",
+      "3.8",
+      "4.3"
+     ],
+     "slug": "bo-nho-ao-va-hoan-doi"
+    },
+    {
+     "code": "4.9",
+     "title": "Trình điều khiển thiết bị",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "driver",
+     "goal": "Hiểu driver là phiên dịch viên giữa hệ điều hành và thiết bị phần cứng.",
+     "scenario": "Cắm máy in mới mà máy không in được. Ghép đúng driver cho từng thiết bị và xem chuỗi lệnh đi qua đâu.",
+     "predict": {
+      "q": "Cài driver của máy in cho chuột thì điều gì xảy ra?",
+      "options": [
+       "Chuột chạy nhanh hơn",
+       "Thiết bị không hoạt động đúng vì driver không khớp",
+       "Máy tự sửa được"
+      ],
+      "answer": 1,
+      "explain": "Mỗi thiết bị cần driver đúng của nó. Driver sai khiến hệ điều hành không ra lệnh đúng cách cho thiết bị."
+     },
+     "misconception": {
+      "wrong": "Cắm thiết bị vào là máy tự hiểu mọi thiết bị trên đời.",
+      "right": "Hệ điều hành nói chuyện với thiết bị qua driver; thiếu hoặc sai driver là thiết bị không dùng được dù còn tốt."
+     },
+     "links": [
+      "3.5",
+      "3.4",
+      "4.5"
+     ],
+     "slug": "trinh-dieu-khien-thiet-bi"
+    },
+    {
+     "code": "4.10",
+     "title": "Cập nhật hệ điều hành",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "osupdate",
+     "goal": "Hiểu cập nhật vá lỗ hổng bảo mật, cần sao lưu trước và không ngắt điện giữa chừng.",
+     "scenario": "Bản cập nhật mới vá các lỗ hổng đã biết. Đi từng bước: sao lưu, tải, cài, khởi động lại — và thử tình huống mất điện giữa chừng trong mô phỏng an toàn.",
+     "predict": {
+      "q": "Vì sao nên cập nhật hệ điều hành khi có bản vá bảo mật?",
+      "options": [
+       "Để máy nặng hơn",
+       "Để bịt các lỗ hổng kẻ xấu đã biết cách khai thác",
+       "Để đổi màu màn hình"
+      ],
+      "answer": 1,
+      "explain": "Lỗ hổng đã công bố là đường kẻ xấu có thể lợi dụng; bản vá bịt các đường đó. Sao lưu trước giúp khôi phục nếu sự cố xảy ra."
+     },
+     "misconception": {
+      "wrong": "Cập nhật chỉ thêm tính năng mới, bỏ qua cũng không sao.",
+      "right": "Nhiều bản cập nhật là vá bảo mật quan trọng; trì hoãn lâu làm máy dễ bị tấn công hơn."
+     },
+     "links": [
+      "4.5",
+      "7.3",
+      "7.8"
+     ],
+     "slug": "cap-nhat-he-dieu-hanh"
     }
    ],
    "slug": "he-dieu-hanh"
@@ -1133,6 +1499,100 @@ window.COS_DATA = {
       "1.4",
       "2.1"
      ]
+    },
+    {
+     "code": "5.8",
+     "title": "Biến và gán giá trị",
+     "grades": [
+      3,
+      4,
+      5
+     ],
+     "model": "variables",
+     "goal": "Dùng biến để lưu và thay đổi giá trị như điểm số, số mạng trong trò chơi.",
+     "scenario": "Trò chơi cần nhớ điểm và số mạng. Chạy từng lệnh gán, cộng điểm, trừ mạng và xem giá trị biến thay đổi ra sao.",
+     "predict": {
+      "q": "Biến diem đang là 7, chạy lệnh diem = diem + 3 thì diem thành bao nhiêu?",
+      "options": [
+       "7",
+       "10",
+       "3"
+      ],
+      "answer": 1,
+      "explain": "Máy lấy giá trị cũ 7 cộng 3 được 10 rồi gán lại vào diem. Dấu = ở đây là lệnh gán, không phải phép so sánh."
+     },
+     "misconception": {
+      "wrong": "Biến là một số cố định không bao giờ thay đổi được.",
+      "right": "Biến là ô nhớ có tên, giá trị thay đổi được trong lúc chương trình chạy — đó là sức mạnh của nó."
+     },
+     "links": [
+      "5.9",
+      "5.10",
+      "2.1"
+     ],
+     "slug": "bien-va-gan-gia-tri"
+    },
+    {
+     "code": "5.9",
+     "title": "Điều kiện rẽ nhánh",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "condition",
+     "goal": "Dùng câu lệnh điều kiện để chương trình chọn đường đi khác nhau theo dữ kiện.",
+     "scenario": "Đạt từ 8 điểm thì nhận huy hiệu, chưa đạt thì luyện thêm. Kéo điểm số và xem chương trình rẽ theo nhánh nào.",
+     "predict": {
+      "q": "Điều kiện diem >= 8 đúng khi diem bằng bao nhiêu?",
+      "options": [
+       "Chỉ khi diem lớn hơn 8",
+       "Khi diem bằng 8 hoặc lớn hơn 8",
+       "Khi diem nhỏ hơn 8"
+      ],
+      "answer": 1,
+      "explain": "Kí hiệu >= nghĩa là lớn hơn hoặc bằng, nên diem = 8 vẫn đúng và đi nhánh nhận huy hiệu."
+     },
+     "misconception": {
+      "wrong": "Chương trình luôn chạy mọi dòng lệnh từ trên xuống dưới.",
+      "right": "Điều kiện cho chương trình rẽ nhánh: chỉ một trong các nhánh được chạy tùy dữ kiện lúc đó."
+     },
+     "links": [
+      "5.8",
+      "5.10",
+      "1.4"
+     ],
+     "slug": "dieu-kien-re-nhanh"
+    },
+    {
+     "code": "5.10",
+     "title": "Vòng lặp",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "loops",
+     "goal": "Dùng vòng lặp để lặp lại thao tác nhiều lần và tính tổng bằng công thức kiểm chứng.",
+     "scenario": "Vẽ 12 ngôi sao hay cộng các số 1 đến 12: viết một lần, lặp nhiều lần. Chạy từng vòng và đối chiếu tổng với công thức.",
+     "predict": {
+      "q": "Tổng các số từ 1 đến 10 bằng bao nhiêu?",
+      "options": [
+       "45",
+       "55",
+       "100"
+      ],
+      "answer": 1,
+      "explain": "Tổng 1..n = n(n+1)/2 nên 10×11/2 = 55. Vòng lặp cộng dồn cho cùng kết quả."
+     },
+     "misconception": {
+      "wrong": "Vòng lặp chạy mãi cũng không sao, máy tự dừng khi mệt.",
+      "right": "Vòng lặp không có điều kiện dừng sẽ chạy vô hạn và treo chương trình; luôn phải có cách kết thúc."
+     },
+     "links": [
+      "5.8",
+      "5.9",
+      "9.8"
+     ],
+     "slug": "vong-lap"
     }
    ],
    "slug": "phan-mem"
@@ -1359,6 +1819,96 @@ window.COS_DATA = {
       "6.2",
       "6.6"
      ]
+    },
+    {
+     "code": "6.8",
+     "title": "Địa chỉ IP và mạng con",
+     "grades": [
+      5
+     ],
+     "model": "ipaddress",
+     "goal": "Đọc địa chỉ IPv4 gồm 4 số 0–255 và kiểm tra hai máy có cùng mạng con /24 hay không.",
+     "scenario": "Mỗi máy trong mạng có một địa chỉ IP. Đặt địa chỉ cho hai máy và xem chúng có gửi trực tiếp cho nhau được không.",
+     "predict": {
+      "q": "Địa chỉ 192.168.1.300 có hợp lệ không?",
+      "options": [
+       "Hợp lệ",
+       "Không, mỗi phần chỉ từ 0 đến 255",
+       "Hợp lệ nếu mạng nhanh"
+      ],
+      "answer": 1,
+      "explain": "Mỗi octet của IPv4 là 8 bit nên chỉ chứa 0–255. Số 300 vượt quá giới hạn đó."
+     },
+     "misconception": {
+      "wrong": "Địa chỉ IP là địa chỉ nhà của người dùng máy tính.",
+      "right": "IP là địa chỉ logic của thiết bị trên mạng, có thể thay đổi khi đổi mạng; nó không phải địa chỉ nhà của con người."
+     },
+     "links": [
+      "6.1",
+      "6.3",
+      "6.2"
+     ],
+     "slug": "dia-chi-ip-va-mang-con"
+    },
+    {
+     "code": "6.9",
+     "title": "HTTPS và mã hóa",
+     "grades": [
+      5
+     ],
+     "model": "https",
+     "goal": "Phân biệt HTTP gửi chữ rõ với HTTPS mã hóa, và vai trò chứng chỉ xác thực máy chủ.",
+     "scenario": "Đăng nhập qua Wi-Fi công cộng: kẻ nghe lén trên đường truyền nhìn thấy gì? So sánh HTTP và HTTPS từng bước.",
+     "predict": {
+      "q": "HTTPS giúp điều gì trên đường truyền?",
+      "options": [
+       "Làm mạng nhanh gấp đôi",
+       "Mã hóa nội dung để kẻ nghe lén không đọc được",
+       "Xóa mọi quảng cáo"
+      ],
+      "answer": 1,
+      "explain": "HTTPS mã hóa dữ liệu giữa trình duyệt và máy chủ, đồng thời chứng chỉ giúp chắc chắn đang nói chuyện đúng máy chủ."
+     },
+     "misconception": {
+      "wrong": "Có ổ khóa HTTPS là trang web chắc chắn tốt, không lừa đảo.",
+      "right": "HTTPS chỉ bảo đảm đường truyền kín và đúng máy chủ; trang lừa đảo vẫn có thể có HTTPS. Vẫn phải kiểm tra tên miền và nội dung."
+     },
+     "links": [
+      "6.4",
+      "5.2",
+      "7.2"
+     ],
+     "slug": "https-va-ma-hoa"
+    },
+    {
+     "code": "6.10",
+     "title": "Cáp quang",
+     "grades": [
+      5
+     ],
+     "model": "fiber",
+     "goal": "Hiểu ánh sáng truyền trong sợi quang nhờ phản xạ toàn phần và tính độ trễ theo quãng đường.",
+     "scenario": "Internet qua biển đi trong sợi thủy tinh mảnh hơn sợi tóc. Đổi góc tia sáng và quãng đường để xem ánh sáng có ở lại trong sợi không.",
+     "predict": {
+      "q": "Ánh sáng trong sợi quang đi nhanh khoảng bao nhiêu?",
+      "options": [
+       "Khoảng 200.000 km mỗi giây",
+       "Khoảng 300 km mỗi giờ",
+       "Tức thời, không tốn thời gian"
+      ],
+      "answer": 0,
+      "explain": "Trong thủy tinh, ánh sáng chậm hơn trong chân không: v ≈ c/1,5 ≈ 200.000 km/s. Đi 10.000 km mất khoảng 50 mili giây."
+     },
+     "misconception": {
+      "wrong": "Cáp quang truyền điện như dây đồng nhưng nhanh hơn.",
+      "right": "Cáp quang truyền xung ánh sáng trong sợi thủy tinh; không có dòng điện chạy dọc sợi như dây đồng."
+     },
+     "links": [
+      "6.7",
+      "6.1",
+      "6.6"
+     ],
+     "slug": "cap-quang"
     }
    ],
    "slug": "mang-internet"
@@ -1590,6 +2140,99 @@ window.COS_DATA = {
       "7.2",
       "4.4"
      ]
+    },
+    {
+     "code": "7.8",
+     "title": "Phần mềm độc hại",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "malware",
+     "goal": "Phân biệt virus, sâu, trojan, mã độc tống tiền và các bước xử lí an toàn cùng người lớn.",
+     "scenario": "Một tệp lạ xuất hiện trên máy lớp học. Nhận diện loại mã độc theo cách nó lây lan, rồi quét, cách li và khôi phục từ bản sao lưu.",
+     "predict": {
+      "q": "Mã độc tự lây từ máy này sang máy khác qua mạng mà không cần người mở tệp gọi là gì?",
+      "options": [
+       "Sâu máy tính (worm)",
+       "Trojan",
+       "Phần mềm diệt virus"
+      ],
+      "answer": 0,
+      "explain": "Sâu tự nhân bản và lây qua mạng. Trojan thì giả dạng chương trình hữu ích để lừa người dùng cài đặt."
+     },
+     "misconception": {
+      "wrong": "Máy có phần mềm diệt virus là không bao giờ nhiễm mã độc.",
+      "right": "Phần mềm bảo vệ giảm rủi ro lớn nhưng không tuyệt đối; vẫn cần cập nhật, sao lưu và không mở tệp lạ."
+     },
+     "links": [
+      "7.3",
+      "4.10",
+      "7.2"
+     ],
+     "slug": "phan-mem-doc-hai"
+    },
+    {
+     "code": "7.9",
+     "title": "Tin giả và kiểm chứng nguồn",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "fakenews",
+     "goal": "Kiểm chứng một tin bằng nguồn gốc, ngày tháng, bằng chứng và đối chiếu nguồn độc lập.",
+     "scenario": "Một tin giật gân lan trong nhóm lớp. Chấm điểm kiểm chứng từng tiêu chí trước khi quyết định chia sẻ hay dừng lại.",
+     "predict": {
+      "q": "Việc đầu tiên nên làm khi gặp tin gây sốc trên mạng là gì?",
+      "options": [
+       "Chia sẻ ngay cho bạn bè",
+       "Dừng lại, kiểm tra nguồn và đối chiếu nơi khác",
+       "Tin vì nhiều người đã chia sẻ"
+      ],
+      "answer": 1,
+      "explain": "Tin càng gây sốc càng cần kiểm chứng: ai đăng, khi nào, bằng chứng đâu, nguồn độc lập có nói giống vậy không."
+     },
+     "misconception": {
+      "wrong": "Tin có nhiều lượt chia sẻ thì chắc chắn đúng.",
+      "right": "Độ lan truyền không chứng minh độ đúng; tin giả thường lan nhanh chính vì gây cảm xúc mạnh."
+     },
+     "links": [
+      "7.2",
+      "8.4",
+      "7.5"
+     ],
+     "slug": "tin-gia-va-kiem-chung-nguon"
+    },
+    {
+     "code": "7.10",
+     "title": "Quyền truy cập của ứng dụng",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "appperm",
+     "goal": "Cấp quyền tối thiểu cho ứng dụng: chỉ cho quyền thật cần cho chức năng của nó.",
+     "scenario": "Ứng dụng đèn pin xin quyền danh bạ và vị trí — có cần không? Bật tắt từng quyền và xem điểm rủi ro thay đổi.",
+     "predict": {
+      "q": "Ứng dụng đèn pin thật sự cần quyền nào nhất?",
+      "options": [
+       "Danh bạ",
+       "Đèn flash của máy",
+       "Vị trí mọi lúc"
+      ],
+      "answer": 1,
+      "explain": "Đèn pin chỉ cần bật đèn flash. Quyền danh bạ hay vị trí là thừa và làm tăng rủi ro lộ thông tin."
+     },
+     "misconception": {
+      "wrong": "Ứng dụng xin quyền gì cũng nên bấm đồng ý cho nhanh.",
+      "right": "Nguyên tắc quyền tối thiểu: chỉ cấp quyền ứng dụng thật cần; quyền thừa là rủi ro thừa."
+     },
+     "links": [
+      "7.4",
+      "4.4",
+      "7.1"
+     ],
+     "slug": "quyen-truy-cap-cua-ung-dung"
     }
    ],
    "slug": "an-toan-so"
@@ -1814,6 +2457,96 @@ window.COS_DATA = {
       "8.4",
       "8.6"
      ]
+    },
+    {
+     "code": "8.8",
+     "title": "Mạng nơ-ron và trọng số",
+     "grades": [
+      5
+     ],
+     "model": "neuralnet",
+     "goal": "Tính đầu ra của một nơ-ron nhân tạo từ đầu vào, trọng số, độ lệch và ngưỡng kích hoạt.",
+     "scenario": "Một nơ-ron nhân tạo cộng các tín hiệu có trọng số rồi quyết định bật hay tắt. Kéo trọng số để đổi quyết định của nó.",
+     "predict": {
+      "q": "Tổng có trọng số cộng độ lệch cho kết quả âm thì nơ-ron trong mô hình này làm gì?",
+      "options": [
+       "Bật (đầu ra 1)",
+       "Tắt (đầu ra 0)",
+       "Tự sửa trọng số ngay"
+      ],
+      "answer": 1,
+      "explain": "Mô hình ngưỡng: tổng ≥ 0 thì bật, tổng < 0 thì tắt. Trọng số được điều chỉnh trong lúc huấn luyện, không tự đổi khi đang dự đoán."
+     },
+     "misconception": {
+      "wrong": "Nơ-ron nhân tạo là tế bào thần kinh thật thu nhỏ trong máy.",
+      "right": "Nơ-ron nhân tạo là phép tính toán học lấy cảm hứng từ não, không phải tế bào sống."
+     },
+     "links": [
+      "8.2",
+      "8.1",
+      "1.4"
+     ],
+     "slug": "mang-no-ron-va-trong-so"
+    },
+    {
+     "code": "8.9",
+     "title": "AI tạo hình từ nhiễu",
+     "grades": [
+      5
+     ],
+     "model": "diffusion",
+     "goal": "Hiểu mô hình tạo hình khử nhiễu từng bước theo gợi ý chữ, và hình tạo ra không phải ảnh chụp thật.",
+     "scenario": "Bắt đầu từ màn nhiễu hạt, AI gọt dần thành hình theo câu gợi ý. Chạy từng bước khử nhiễu và đổi hạt giống để thấy hình khác nhau.",
+     "predict": {
+      "q": "Hình do AI tạo ra từ nhiễu có phải ảnh chụp một cảnh thật không?",
+      "options": [
+       "Phải, AI chụp lại cảnh thật",
+       "Không, AI dựng hình mới từ mẫu đã học",
+       "Phải nếu hình rất giống thật"
+      ],
+      "answer": 1,
+      "explain": "Mô hình tạo hình mới dựa trên mẫu thống kê đã học; hình trông thật không có nghĩa cảnh đó từng xảy ra."
+     },
+     "misconception": {
+      "wrong": "AI tạo hình sao chép nguyên một bức ảnh có sẵn trong kho.",
+      "right": "AI khử nhiễu dần để dựng hình mới; nó học mẫu chung chứ không lấy nguyên một ảnh cụ thể ra dán."
+     },
+     "links": [
+      "8.3",
+      "8.4",
+      "2.3"
+     ],
+     "slug": "ai-tao-hinh-tu-nhieu"
+    },
+    {
+     "code": "8.10",
+     "title": "Thiên kiến trong dữ liệu",
+     "grades": [
+      5
+     ],
+     "model": "aibias",
+     "goal": "Thấy dữ liệu huấn luyện lệch nhóm làm AI đúng với nhóm này nhưng sai nhiều với nhóm kia.",
+     "scenario": "AI nhận diện khuôn mặt học chủ yếu từ một nhóm người. Đổi mức cân bằng dữ liệu và so độ đúng giữa hai nhóm.",
+     "predict": {
+      "q": "Dữ liệu huấn luyện chỉ gồm một nhóm người thì AI dễ gặp vấn đề gì?",
+      "options": [
+       "Đúng đều cho mọi người",
+       "Kém chính xác với nhóm ít xuất hiện trong dữ liệu",
+       "Chạy nhanh hơn"
+      ],
+      "answer": 1,
+      "explain": "Mô hình học từ dữ liệu nó thấy; nhóm ít dữ liệu sẽ bị nhận diện kém hơn — đó là thiên kiến dữ liệu."
+     },
+     "misconception": {
+      "wrong": "AI là máy nên luôn công bằng, không thiên vị ai.",
+      "right": "AI kế thừa lệch lạc từ dữ liệu và cách con người thiết kế; công bằng phải được kiểm tra bằng số liệu từng nhóm."
+     },
+     "links": [
+      "8.1",
+      "8.4",
+      "8.5"
+     ],
+     "slug": "thien-kien-trong-du-lieu"
     }
    ],
    "slug": "tri-tue-nhan-tao"
@@ -2037,6 +2770,96 @@ window.COS_DATA = {
       "6.3",
       "6.7"
      ]
+    },
+    {
+     "code": "9.8",
+     "title": "Sa bàn sắp xếp nổi bọt",
+     "grades": [
+      5
+     ],
+     "model": "bubblesort",
+     "goal": "Chạy thuật toán sắp xếp nổi bọt từng bước, đếm số lần so sánh và hoán đổi.",
+     "scenario": "Dãy số lộn xộn cần xếp tăng dần. So sánh từng cặp kề nhau, số lớn nổi dần về cuối như bong bóng.",
+     "predict": {
+      "q": "Trong sắp xếp nổi bọt, sau một lượt quét trọn dãy, phần tử nào chắc chắn về đúng chỗ cuối?",
+      "options": [
+       "Phần tử nhỏ nhất",
+       "Phần tử lớn nhất",
+       "Phần tử ở giữa"
+      ],
+      "answer": 1,
+      "explain": "Mỗi lần so sánh, số lớn hơn bị đẩy sang phải, nên sau một lượt phần tử lớn nhất về cuối dãy."
+     },
+     "misconception": {
+      "wrong": "Máy tính sắp xếp bằng cách đoán vị trí đúng của từng số trong một lần.",
+      "right": "Thuật toán sắp xếp làm việc theo từng bước so sánh và hoán đổi có quy tắc; dãy càng dài càng nhiều bước."
+     },
+     "links": [
+      "5.7",
+      "5.10",
+      "9.6"
+     ],
+     "slug": "sa-ban-sap-xep-noi-bot"
+    },
+    {
+     "code": "9.9",
+     "title": "Xưởng mật mã Caesar",
+     "grades": [
+      5
+     ],
+     "model": "caesar",
+     "goal": "Mã hóa và giải mã bằng cách dịch chữ cái A–Z, thử mọi khóa để phá mã đơn giản.",
+     "scenario": "Hoàng đế Caesar dịch mỗi chữ đi vài bước trong bảng chữ cái. Chọn khóa dịch, mã hóa một từ và thử phá mã bằng cách quét mọi khóa.",
+     "predict": {
+      "q": "Mã Caesar dịch 3: chữ A thành chữ gì?",
+      "options": [
+       "B",
+       "D",
+       "X"
+      ],
+      "answer": 1,
+      "explain": "A dịch tiến 3 bước: B, C, D. Giải mã dịch ngược 3 bước. Chỉ có 25 khóa dịch khác 0 nên thử hết rất nhanh."
+     },
+     "misconception": {
+      "wrong": "Mật mã Caesar đủ mạnh để bảo vệ mật khẩu ngày nay.",
+      "right": "Caesar chỉ là trò chơi lịch sử: 25 khóa thử hết trong chớp mắt. Bảo mật thật dùng toán học phức tạp hơn nhiều."
+     },
+     "links": [
+      "7.1",
+      "6.9",
+      "2.2"
+     ],
+     "slug": "xuong-mat-ma-caesar"
+    },
+    {
+     "code": "9.10",
+     "title": "Xưởng trang web HTML",
+     "grades": [
+      5
+     ],
+     "model": "htmllab",
+     "goal": "Dựng trang web bằng các thẻ HTML tiêu đề, đoạn văn, ảnh có mô tả và nút bấm.",
+     "scenario": "Bật tắt từng thẻ và xem mã HTML cùng trang dựng ra thay đổi thế nào. Đừng quên mô tả alt cho ảnh để ai cũng tiếp cận được.",
+     "predict": {
+      "q": "Thuộc tính alt của thẻ ảnh dùng để làm gì?",
+      "options": [
+       "Làm ảnh to hơn",
+       "Mô tả ảnh cho trình đọc màn hình và khi ảnh không tải được",
+       "Đổi màu ảnh"
+      ],
+      "answer": 1,
+      "explain": "Alt là văn bản thay thế mô tả nội dung ảnh, giúp người khiếm thị dùng trình đọc màn hình hiểu được ảnh."
+     },
+     "misconception": {
+      "wrong": "Trang web là một bức ảnh lớn mà trình duyệt hiển thị.",
+      "right": "Trang web được dựng từ mã HTML mô tả cấu trúc; trình duyệt đọc mã và vẽ thành trang em nhìn thấy."
+     },
+     "links": [
+      "5.2",
+      "6.4",
+      "5.3"
+     ],
+     "slug": "xuong-trang-web-html"
     }
    ],
    "slug": "phong-thi-nghiem"
@@ -2235,6 +3058,131 @@ window.COS_DATA = {
       "10.4",
       "9.5"
      ]
+    },
+    {
+     "code": "10.7",
+     "title": "Tư thế và mắt khi dùng máy",
+     "grades": [
+      3,
+      4,
+      5
+     ],
+     "model": "ergonomics",
+     "goal": "Ngồi đúng tư thế, đặt màn hình hợp lí và nghỉ mắt theo quy tắc 20-20-20.",
+     "scenario": "Ngồi học máy lâu dễ mỏi mắt, đau cổ. Chỉnh khoảng cách màn hình, kiểm tra tư thế và hẹn giờ nghỉ mắt.",
+     "predict": {
+      "q": "Quy tắc 20-20-20 nghĩa là gì?",
+      "options": [
+       "20 phút nhìn màn hình, nhìn xa khoảng 6 mét trong 20 giây",
+       "Nhìn màn hình 20 giờ liên tục",
+       "Chớp mắt 20 lần mỗi phút"
+      ],
+      "answer": 0,
+      "explain": "Cứ 20 phút, nhìn ra xa khoảng 20 feet (gần 6 mét) trong 20 giây để mắt thư giãn."
+     },
+     "misconception": {
+      "wrong": "Màn hình càng gần mắt càng tốt vì nhìn rõ hơn.",
+      "right": "Màn hình nên cách mắt khoảng một cánh tay, ngang tầm mắt hoặc thấp hơn một chút, và cần nghỉ mắt đều đặn."
+     },
+     "links": [
+      "7.6",
+      "3.9",
+      "10.4"
+     ],
+     "slug": "tu-the-va-mat-khi-dung-may"
+    },
+    {
+     "code": "10.8",
+     "title": "Rác thải điện tử",
+     "grades": [
+      3,
+      4,
+      5
+     ],
+     "model": "ewaste",
+     "goal": "Phân loại rác điện tử, hiểu pin và linh kiện chứa chất nguy hại cần thu gom riêng.",
+     "scenario": "Điện thoại cũ, pin hỏng, cáp đứt: bỏ vào thùng rác thường hay xử lí riêng? Phân loại từng món và đi theo đường tái chế.",
+     "predict": {
+      "q": "Pin hỏng nên xử lí thế nào?",
+      "options": [
+       "Bỏ chung rác sinh hoạt",
+       "Đưa tới điểm thu gom pin/rác điện tử",
+       "Đốt cho gọn"
+      ],
+      "answer": 1,
+      "explain": "Pin chứa chất nguy hại, cần thu gom riêng để xử lí an toàn và thu hồi vật liệu, không bỏ chung rác thường hay đốt."
+     },
+     "misconception": {
+      "wrong": "Thiết bị điện tử cũ bỏ đâu cũng được vì chúng trơ như đá.",
+      "right": "Rác điện tử chứa cả chất nguy hại lẫn vật liệu quý; thu gom đúng cách bảo vệ môi trường và tái sử dụng tài nguyên."
+     },
+     "links": [
+      "1.5",
+      "1.10",
+      "10.6"
+     ],
+     "slug": "rac-thai-dien-tu"
+    },
+    {
+     "code": "10.9",
+     "title": "Máy tính lượng tử và qubit",
+     "grades": [
+      5
+     ],
+     "model": "qubit",
+     "goal": "Hiểu qubit khi đo cho kết quả 0 hoặc 1 theo xác suất, khác bit cổ điển luôn cố định.",
+     "scenario": "Bit thường chỉ là 0 hoặc 1. Qubit trước khi đo mang xác suất cho cả hai kết quả. Kéo xác suất và đo nhiều lần để vẽ biểu đồ.",
+     "predict": {
+      "q": "Đo một qubit có xác suất 70% ra 1, đo một lần chắc chắn được gì?",
+      "options": [
+       "Chắc chắn ra 1",
+       "Ra 1 với khả năng 70%, vẫn có thể ra 0",
+       "Ra cả 0 và 1 cùng lúc để đọc"
+      ],
+      "answer": 1,
+      "explain": "Một lần đo chỉ cho một kết quả: 1 với xác suất 70% hoặc 0 với xác suất 30%. Đo nhiều lần mới thấy tỉ lệ gần 70/30."
+     },
+     "misconception": {
+      "wrong": "Máy tính lượng tử nhanh hơn máy thường ở mọi việc.",
+      "right": "Máy lượng tử mạnh ở một số bài toán đặc biệt; việc thường ngày máy cổ điển vẫn phù hợp và phổ biến hơn."
+     },
+     "links": [
+      "2.1",
+      "1.3",
+      "10.2"
+     ],
+     "slug": "may-tinh-luong-tu-va-qubit"
+    },
+    {
+     "code": "10.10",
+     "title": "Tự học công nghệ an toàn",
+     "grades": [
+      4,
+      5
+     ],
+     "model": "selflearn",
+     "goal": "Lập kế hoạch tự học công nghệ: chọn nguồn tin cậy, thử nghiệm nhỏ, ghi chép và hỏi người lớn khi cần.",
+     "scenario": "Muốn học một điều mới về máy tính mà không lạc vào tin sai hay việc nguy hiểm. Dựng kế hoạch tự học và chấm điểm từng tiêu chí.",
+     "predict": {
+      "q": "Cách tự học công nghệ an toàn và hiệu quả nhất là gì?",
+      "options": [
+       "Làm theo bất kì video nào đầu tiên tìm thấy",
+       "Chọn nguồn tin cậy, thử nhỏ, ghi lại kết quả, hỏi người lớn khi bí",
+       "Tháo máy thật ra xem ngay"
+      ],
+      "answer": 1,
+      "explain": "Nguồn tin cậy, thử nghiệm nhỏ an toàn, ghi chép và người lớn hỗ trợ giúp học chắc mà tránh rủi ro."
+     },
+     "misconception": {
+      "wrong": "Tự học nghĩa là không bao giờ cần hỏi ai.",
+      "right": "Tự học giỏi vẫn biết lúc nào cần kiểm chứng nguồn và nhờ người có kinh nghiệm, nhất là việc liên quan điện và tài khoản."
+     },
+     "links": [
+      "10.4",
+      "7.9",
+      "9.5"
+     ],
+     "slug": "tu-hoc-cong-nghe-an-toan"
     }
    ],
    "slug": "kho-tri-thuc"
@@ -2286,7 +3234,9 @@ window.COS_DATA = {
     "2.3",
     "7.1",
     "7.5",
-    "7.7"
+    "7.7",
+    "10.7",
+    "7.10"
    ]
   },
   {
@@ -2305,7 +3255,11 @@ window.COS_DATA = {
     "6.4",
     "8.4",
     "6.7",
-    "4.7"
+    "4.7",
+    "1.8",
+    "5.8",
+    "5.9",
+    "5.10"
    ]
   },
   {
@@ -2323,7 +3277,10 @@ window.COS_DATA = {
     "7.2",
     "1.1",
     "7.3",
-    "2.7"
+    "2.7",
+    "7.8",
+    "4.9",
+    "4.10"
    ]
   },
   {
@@ -2342,7 +3299,11 @@ window.COS_DATA = {
     "9.2",
     "9.6",
     "9.7",
-    "3.7"
+    "3.7",
+    "3.8",
+    "3.10",
+    "8.8",
+    "6.8"
    ]
   }
  ],
@@ -2355,7 +3316,7 @@ window.COS_DATA = {
     "Mật khẩu sai"
    ],
    "answer": 1,
-   "fix": "Kiểm tra dây nguồn, ổ cắm và công tắc nguồn phía sau thùng máy trước khi nghĩ đến lỗi nặng.",
+   "fix": "Quan sát dấu hiệu rồi báo thầy cô kiểm tra nguồn điện — học sinh không tự chạm dây nguồn, ổ cắm hay công tắc sau thùng máy.",
    "link": "1.1"
   },
   {
