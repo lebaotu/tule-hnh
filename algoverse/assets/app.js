@@ -1309,10 +1309,17 @@ function verseUpdateDot(){
 (function(){
   var sw=h("span","verse-group verse-switch");
   sw.appendChild(h("span","verse-label","Vũ trụ:"));
-  /* Danh sách dự phòng nhúng sẵn: mở ngoại tuyến từng thư mục / file:// chặn
-     tệp gốc thì thanh chuyển nhanh vẫn đủ 3 vũ trụ. Khi tải được vu-tru.js
-     ở gốc tule-hnh, danh sách trong tệp đó thay thế — thêm sản phẩm thứ 4
-     chỉ cần thêm 1 dòng vào vu-tru.js, cả 3 trang cũ tự cập nhật. */
+  /* Danh sách Vũ trụ lấy từ tệp dùng chung ../vu-tru.js nhúng ở vỏ trang;
+     thêm sản phẩm mới chỉ cần thêm 1 dòng vào vu-tru.js. */
+  function cleanVerseList(list){
+    var seen={},clean=[];
+    (list||[]).forEach(function(it){
+      if(it&&/^[a-z0-9-]+$/.test(it.slug||"")&&it.name&&!seen[it.slug]){
+        seen[it.slug]=1;clean.push({slug:it.slug,name:String(it.name)});
+      }
+    });
+    return clean;
+  }
   function verseRenderSwitch(list){
     sw.querySelectorAll(".verse-link").forEach(function(a){a.remove();});
     list.forEach(function(it){
@@ -1322,22 +1329,13 @@ function verseUpdateDot(){
       sw.appendChild(a);
     });
   }
-  verseRenderSwitch([{slug:"cosputer",name:"COSPUTER"},
-                     {slug:"algoverse",name:"ALGOVERSE"},
-                     {slug:"roboverse",name:"ROBOVERSE"}]);
+  verseRenderSwitch(cleanVerseList(window.TULE_VU_TRU));
   (function(){
     var sc=document.createElement("script");
-    sc.src=BASE+"../vu-tru.js";
+    sc.src=BASE+"../vu-tru.js?v=20261227-verse-5";
     sc.onload=function(){
-      var list=window.TULE_VU_TRU;
-      if(!list||!list.length)return;
-      var seen={},clean=[];
-      list.forEach(function(it){
-        if(it&&/^[a-z0-9-]+$/.test(it.slug||"")&&it.name&&!seen[it.slug]){
-          seen[it.slug]=1;clean.push({slug:it.slug,name:String(it.name)});
-        }
-      });
-      if(clean.length&&seen[VERSE_CURRENT])verseRenderSwitch(clean);
+      var clean=cleanVerseList(window.TULE_VU_TRU);
+      if(clean.length)verseRenderSwitch(clean);
     };
     sc.onerror=function(){/* giữ danh sách dự phòng nhúng sẵn */};
     document.head.appendChild(sc);

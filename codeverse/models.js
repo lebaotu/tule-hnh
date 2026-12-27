@@ -804,12 +804,12 @@ function modelDebug(mount,ctx){
   render();
 }
 
-/* ===== 9. project — xưởng dự án: game hứng sao ===== */
+/* ===== 9. project — xưởng dự án: trò chơi hứng sao ===== */
 function modelProject(mount,ctx){
   var COLS=6,basket=2,starCol=3,starRow=0,score=0,lives=3,playing=false,timer=null;
   var rand=rng(seedOf(ctx.node.code));
   var api=scaffold(mount,ctx,{preset:true,
-    mission:"Dự án game hứng sao: di chuyển giỏ của mèo hứng đủ 5 ngôi sao rơi. Hụt một sao mất một mạng, hết 3 mạng là thua.",
+    mission:"Dự án trò chơi hứng sao: di chuyển giỏ của mèo hứng đủ 5 ngôi sao rơi. Hụt một sao mất một mạng, hết 3 mạng là thua.",
     hint:"Bấm ◀ ▶ hoặc bấm thẳng vào cột muốn tới. Chạy để sao tự rơi, Từng bước để rơi từng nấc."});
   var pal=h("div","cv-pal");
   var left=h("button","cv-blk","◀ Sang trái"); left.type="button"; left.style.background="#4c97ff";
@@ -843,14 +843,14 @@ function modelProject(mount,ctx){
       else { lives--; api.warn("Hụt sao ở cột "+(starCol+1)+" — còn "+lives+" mạng. Di chuyển giỏ sớm hơn nhé."); }
       spawn();
       if(score>=5){ stop(); render();
-        api.good("Hứng đủ 5 ngôi sao, dự án game hoàn thành. Nâng cấp ý tưởng: tăng tốc độ rơi hoặc thêm sao thưởng 2 điểm."); return; }
+        api.good("Hứng đủ 5 ngôi sao, dự án trò chơi hoàn thành. Nâng cấp ý tưởng: tăng tốc độ rơi hoặc thêm sao thưởng 2 điểm."); return; }
       if(lives<=0){ stop(); render();
         api.bad("Hết 3 mạng rồi. Đặt lại và thử chiến thuật: đứng giữa sân, chỉ di chuyển khi sao sắp chạm giỏ."); return; }
     }
     render();
   }
   api.bind({run:function(){
-      if(playing){ stop(); api.info("Đã dừng game. Bấm Chạy để sao rơi tiếp."); return; }
+      if(playing){ stop(); api.info("Đã dừng trò chơi. Bấm Chạy để sao rơi tiếp."); return; }
       if(score>=5||lives<=0){ api.info("Ván này đã kết thúc — bấm Đặt lại để chơi ván mới."); return; }
       playing=true; api.runBtn.textContent="⏸ Dừng";
       (function loop(){ if(!playing||!api.alive())return; tick();

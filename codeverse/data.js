@@ -76,18 +76,18 @@ window.CODE_DATA = {
      ],
      "model": "flow",
      "goal": "Chia một việc lớn thành nhiều việc nhỏ vừa sức, làm từng phần rồi ghép lại.",
-     "situation": "Cô giao làm game hứng táo, em nhìn màn hình trống và không biết bắt đầu từ đâu.",
+     "situation": "Cô giao làm trò chơi hứng táo, em nhìn màn hình trống và không biết bắt đầu từ đâu.",
      "predict": {
       "q": "Cách bắt đầu nào giúp em không bị choáng trước bài toán lớn?",
       "options": [
-       "Chia game thành: nhân vật giỏ, táo rơi, tính điểm, kết thúc game",
-       "Viết ngay toàn bộ game trong một mạch không dừng",
+       "Chia trò chơi thành: nhân vật giỏ, táo rơi, tính điểm, kết thúc trò chơi",
+       "Viết ngay toàn bộ trò chơi trong một mạch không dừng",
        "Chờ có cảm hứng rồi làm phần khó nhất trước"
       ],
       "answer": 0,
       "explain": "Chia nhỏ biến việc lớn thành các việc nhỏ kiểm tra được; xong từng phần là tiến bộ thật."
      },
-     "observe": "Kéo các thẻ việc nhỏ vào bốn hộp phần việc; mỗi hộp xong, thanh tiến độ của game nhích lên.",
+     "observe": "Kéo các thẻ việc nhỏ vào bốn hộp phần việc; mỗi hộp xong, thanh tiến độ của trò chơi nhích lên.",
      "explain": "Phân rã là kĩ năng đầu tiên của lập trình viên: máy chỉ làm từng lệnh nhỏ, nên người cũng phải nghĩ theo từng phần nhỏ.",
      "misconception": {
       "wrong": "Chia nhỏ là làm chậm, người giỏi làm một lần là xong.",
@@ -110,7 +110,7 @@ window.CODE_DATA = {
      "pyout": "Lam phan: gio hung\nLam phan: tao roi\nLam phan: tinh diem\nLam phan: ket thuc\nTong so phan: 4",
      "exercises": {
       "easy": "Chia việc rửa bát thành 4 bước nhỏ.",
-      "medium": "Phân rã game đua xe thành ít nhất 4 phần.",
+      "medium": "Phân rã trò chơi đua xe thành ít nhất 4 phần.",
       "hard": "Một phần việc vẫn còn to: chia tiếp phần đó thành 3 việc con.",
       "deep": "Vẽ sơ đồ phân rã cho dự án của em, đánh dấu phần làm trước và lí do."
      }
@@ -209,7 +209,7 @@ window.CODE_DATA = {
       "easy": "Liệt kê 3 thông tin quan trọng nhất của một quyển sách.",
       "medium": "Thiết kế thẻ học sinh: giữ trường nào, bỏ trường nào?",
       "hard": "Cùng một lớp học, làm hai bản tóm tắt cho hai mục đích khác nhau.",
-      "deep": "Tranh luận: bỏ chi tiết nào trong game của em mà game vẫn hay?"
+      "deep": "Tranh luận: bỏ chi tiết nào trong trò chơi của em mà trò chơi vẫn hay?"
      }
     },
     {
@@ -221,7 +221,7 @@ window.CODE_DATA = {
      ],
      "model": "flow",
      "goal": "Vẽ thuật toán bằng hình khối chuẩn: bắt đầu/kết thúc, xử lí, quyết định và mũi tên luồng.",
-     "situation": "Em giải thích luật game bằng lời, mỗi bạn hiểu một kiểu và cãi nhau.",
+     "situation": "Em giải thích luật trò chơi bằng lời, mỗi bạn hiểu một kiểu và cãi nhau.",
      "predict": {
       "q": "Hình thoi trong sơ đồ khối dùng để làm gì?",
       "options": [
@@ -463,13 +463,13 @@ window.CODE_DATA = {
      ],
      "model": "project",
      "goal": "Biến một ý tưởng mơ hồ thành dự án làm được: ai dùng, làm gì, phần nào làm trước.",
-     "situation": "Em muốn làm game hay nhất thế giới nhưng một tuần trôi qua vẫn chưa có gì chạy được.",
+     "situation": "Em muốn làm trò chơi hay nhất thế giới nhưng một tuần trôi qua vẫn chưa có gì chạy được.",
      "predict": {
       "q": "Kế hoạch dự án nào khả thi nhất cho hai tuần?",
       "options": [
-       "Game thế giới mở 100 màn, đồ họa 3D, chơi nhiều người",
+       "Trò chơi thế giới mở 100 màn, đồ họa 3D, chơi nhiều người",
        "Chờ học hết mọi lệnh Scratch rồi mới bắt đầu",
-       "Game hứng táo: giỏ di chuyển, táo rơi, tính điểm; xong phần lõi rồi mới thêm nhạc"
+       "Trò chơi hứng táo: giỏ di chuyển, táo rơi, tính điểm; xong phần lõi rồi mới thêm nhạc"
       ],
       "answer": 2,
       "explain": "Dự án khả thi có phần lõi nhỏ chạy được trước; tính năng thêm vào sau khi lõi vững."
@@ -490,7 +490,7 @@ window.CODE_DATA = {
      "scratch": [
       "khi bấm cờ xanh",
       "nói [Dự án: Hứng táo] trong 2 giây",
-      "phát tin [bắt đầu game]"
+      "phát tin [bắt đầu trò chơi]"
      ],
      "python": "du_an = 'Hung tao'\ntinh_nang = ['gio di chuyen', 'tao roi', 'tinh diem']\nprint('Du an:', du_an)\nfor t in tinh_nang:\n    print('-', t)",
      "pyout": "Du an: Hung tao\n- gio di chuyen\n- tao roi\n- tinh diem",
@@ -509,7 +509,7 @@ window.CODE_DATA = {
    "tag": "Sân khấu của mèo Scratch",
    "color": "#0ea5e9",
    "status": "sau",
-   "desc": "Làm chủ sân khấu Scratch: nhân vật, tọa độ, hướng, lời nói, âm thanh và sự kiện — nền tảng để mọi game và câu chuyện chạy được.",
+   "desc": "Làm chủ sân khấu Scratch: nhân vật, tọa độ, hướng, lời nói, âm thanh và sự kiện — nền tảng để mọi trò chơi và câu chuyện chạy được.",
    "slug": "khoi-lenh-scratch",
    "nodes": [
     {
@@ -718,7 +718,7 @@ window.CODE_DATA = {
      ],
      "model": "blocks",
      "goal": "Phát âm thanh đúng lúc: hiệu ứng ngắn cho sự kiện, nhạc nền lặp nhẹ, chỉnh âm lượng vừa tai.",
-     "situation": "Game của em im phăng phắc; bạn thêm nhạc thì nhạc át hết tiếng hiệu ứng và rè loa.",
+     "situation": "Trò chơi của em im phăng phắc; bạn thêm nhạc thì nhạc át hết tiếng hiệu ứng và rè loa.",
      "predict": {
       "q": "Khi nhân vật ăn điểm, cách dùng âm thanh nào hợp nhất?",
       "options": [
@@ -735,7 +735,7 @@ window.CODE_DATA = {
       "wrong": "Âm thanh càng to càng hay.",
       "right": "To quá rè loa và át nhau; cân bằng âm lượng mới nghe rõ từng lớp tiếng."
      },
-     "apply": "Thêm tiếng hiệu ứng khi nhân vật nhảy và khi thắng game.",
+     "apply": "Thêm tiếng hiệu ứng khi nhân vật nhảy và khi thắng trò chơi.",
      "links": [
       "2.4",
       "2.6",
@@ -753,7 +753,7 @@ window.CODE_DATA = {
      "pyout": "Nhac nen: 40 % - Hieu ung: 100 %",
      "exercises": {
       "easy": "Phát một tiếng trống khi bấm cờ xanh.",
-      "medium": "Nhạc nền lặp suốt game với âm lượng nhỏ.",
+      "medium": "Nhạc nền lặp suốt trò chơi với âm lượng nhỏ.",
       "hard": "Ba hiệu ứng khác nhau cho nhảy, ăn điểm, thua.",
       "deep": "Thiết kế âm thanh cho một màn chơi: liệt kê sự kiện và tiếng tương ứng."
      }
@@ -779,13 +779,13 @@ window.CODE_DATA = {
       "answer": 2,
       "explain": "Khởi tạo lại trạng thái giúp mỗi lượt chơi bắt đầu công bằng như nhau, không dính dữ liệu lượt trước."
      },
-     "observe": "Bấm cờ xanh hai lần liên tiếp: điểm và vị trí đều trở về mốc đầu, game sẵn sàng như mới.",
+     "observe": "Bấm cờ xanh hai lần liên tiếp: điểm và vị trí đều trở về mốc đầu, trò chơi sẵn sàng như mới.",
      "explain": "Cờ xanh khởi động mọi kịch bản cùng lúc. Việc đầu tiên của mỗi kịch bản là dọn sân: đặt biến, vị trí, hiện/ẩn đúng trạng thái đầu.",
      "misconception": {
       "wrong": "Bấm cờ xanh là Scratch tự xóa hết dữ liệu cũ.",
       "right": "Scratch không tự đặt lại biến hay vị trí; người viết phải tự khởi tạo trong kịch bản cờ xanh."
      },
-     "apply": "Thêm khối khởi tạo cho game của em: điểm, mạng, vị trí.",
+     "apply": "Thêm khối khởi tạo cho trò chơi của em: điểm, mạng, vị trí.",
      "links": [
       "2.5",
       "2.7",
@@ -803,7 +803,7 @@ window.CODE_DATA = {
      "exercises": {
       "easy": "Đặt lại điểm khi bấm cờ xanh.",
       "medium": "Khởi tạo điểm, mạng và vị trí cùng lúc.",
-      "hard": "Tìm xem biến nào trong game của em chưa được khởi tạo.",
+      "hard": "Tìm xem biến nào trong trò chơi của em chưa được khởi tạo.",
       "deep": "Giải thích vì sao chơi lần hai khác lần một nếu thiếu khởi tạo."
      }
     },
@@ -829,7 +829,7 @@ window.CODE_DATA = {
       "explain": "Kiểm tra liên tục trong vòng lặp biến việc giữ phím thành chuyển động đều, không giật."
      },
      "observe": "Giữ phím phải: mèo lướt đều; thả phím mèo dừng ngay. So với cách gõ từng lần giật cục.",
-     "explain": "Hai cách đọc phím: sự kiện 'khi bấm phím' chạy một lần mỗi lần gõ; vòng lặp + 'phím đang bấm?' cho chuyển động mượt khi giữ. Game hành động dùng cách thứ hai.",
+     "explain": "Hai cách đọc phím: sự kiện 'khi bấm phím' chạy một lần mỗi lần gõ; vòng lặp + 'phím đang bấm?' cho chuyển động mượt khi giữ. Trò chơi hành động dùng cách thứ hai.",
      "misconception": {
       "wrong": "Gõ phím nhanh hơn thì mèo chạy mượt hơn.",
       "right": "Độ mượt nằm ở cách chương trình kiểm tra phím, không nằm ở tốc độ gõ của người chơi."
@@ -855,7 +855,7 @@ window.CODE_DATA = {
       "easy": "Di chuyển mèo bằng phím phải và trái.",
       "medium": "Thêm phím lên/xuống cho đủ bốn hướng.",
       "hard": "Giới hạn mèo không đi ra khỏi mép sân khấu.",
-      "deep": "So sánh hai cách đọc phím và chọn cách cho game đua xe."
+      "deep": "So sánh hai cách đọc phím và chọn cách cho trò chơi đua xe."
      }
     },
     {
@@ -880,7 +880,7 @@ window.CODE_DATA = {
       "explain": "Chạm giỏ là sự kiện ăn điểm; chạm cạnh dưới là táo rơi mất, hai việc khác nhau."
      },
      "observe": "Táo rơi xuống: chạm giỏ thì điểm nhảy và táo biến mất; chạm sàn thì mất một mạng.",
-     "explain": "Va chạm là trái tim của game: chương trình liên tục hỏi 'có đang chạm không?' trong vòng lặp. Chạm đúng đối tượng mới xử lí đúng việc.",
+     "explain": "Va chạm là trái tim của trò chơi: chương trình liên tục hỏi 'có đang chạm không?' trong vòng lặp. Chạm đúng đối tượng mới xử lí đúng việc.",
      "misconception": {
       "wrong": "Hai hình vẽ chồng lên nhau trên màn hình là chương trình tự biết.",
       "right": "Chương trình chỉ biết khi em dùng khối chạm để hỏi; không hỏi thì không có va chạm nào được xử lí."
@@ -905,7 +905,7 @@ window.CODE_DATA = {
       "easy": "Mèo kêu khi chạm chó.",
       "medium": "Táo cộng điểm khi chạm giỏ, trừ mạng khi chạm sàn.",
       "hard": "Phân biệt chạm màu và chạm nhân vật trong một ví dụ.",
-      "deep": "Thiết kế va chạm cho game mê cung: chạm tường thì dừng."
+      "deep": "Thiết kế va chạm cho trò chơi mê cung: chạm tường thì dừng."
      }
     },
     {
@@ -917,7 +917,7 @@ window.CODE_DATA = {
      ],
      "model": "blocks",
      "goal": "Các nhân vật phối hợp bằng tin nhắn: một nhân vật phát tin, nhân vật khác nhận tin rồi hành động.",
-     "situation": "Mèo thắng game nhưng bảng 'Chúc mừng' không hiện vì không ai báo cho nó biết.",
+     "situation": "Mèo thắng trò chơi nhưng bảng 'Chúc mừng' không hiện vì không ai báo cho nó biết.",
      "predict": {
       "q": "Cách phối hợp nào gọn nhất giữa mèo và bảng chúc mừng?",
       "options": [
@@ -955,7 +955,7 @@ window.CODE_DATA = {
       "easy": "Bấm mèo, mèo phát tin cho chó nhảy.",
       "medium": "Chuyển cảnh bằng phát tin cho cả sân khấu.",
       "hard": "Phân biệt phát tin và phát tin và đợi.",
-      "deep": "Thiết kế hệ tin cho game ba màn: bắt đầu, qua màn, kết thúc."
+      "deep": "Thiết kế hệ tin cho trò chơi ba màn: bắt đầu, qua màn, kết thúc."
      }
     },
     {
@@ -1078,7 +1078,7 @@ window.CODE_DATA = {
      ],
      "model": "varbox",
      "goal": "Biến số dùng để tính toán: cộng, trừ, nhân, chia và tăng giảm dần theo sự kiện.",
-     "situation": "Điểm của em cứ nhảy từ 0 lên 100 sau một quả táo, bạn bè kêu game lỗi.",
+     "situation": "Điểm của em cứ nhảy từ 0 lên 100 sau một quả táo, bạn bè kêu trò chơi lỗi.",
      "predict": {
       "q": "Lệnh nào tăng điểm đúng một đơn vị mỗi quả táo?",
       "options": [
@@ -1212,7 +1212,7 @@ window.CODE_DATA = {
       "easy": "Tạo biến da_thang và in giá trị của nó.",
       "medium": "Nút bật/tắt bằng đảo trạng thái.",
       "hard": "Kết hợp hai biến đúng/sai bằng 'và'.",
-      "deep": "Thiết kế ba công tắc cho game: nhạc, hiệu ứng, chế độ khó."
+      "deep": "Thiết kế ba công tắc cho trò chơi: nhạc, hiệu ứng, chế độ khó."
      }
     },
     {
@@ -1274,11 +1274,11 @@ window.CODE_DATA = {
      ],
      "model": "varbox",
      "goal": "Quản lí điểm và mạng như hai biến có luật rõ: cộng khi đúng, trừ khi sai, hết mạng thì kết thúc.",
-     "situation": "Mạng sống xuống số âm -3 mà game vẫn chạy, nhân vật bất tử.",
+     "situation": "Mạng sống xuống số âm -3 mà trò chơi vẫn chạy, nhân vật bất tử.",
      "predict": {
       "q": "Luật nào làm hệ điểm/mạng hợp lí?",
       "options": [
-       "Mạng về 0 thì kết thúc game; điểm chỉ tăng khi làm đúng",
+       "Mạng về 0 thì kết thúc trò chơi; điểm chỉ tăng khi làm đúng",
        "Mạng âm vẫn chơi tiếp cho vui",
        "Điểm tự tăng theo thời gian dù không làm gì"
       ],
@@ -1288,10 +1288,10 @@ window.CODE_DATA = {
      "observe": "Thanh mạng rút dần mỗi lần sai; chạm 0, màn hình kết thúc hiện và điểm cuối được chốt.",
      "explain": "Điểm và mạng là hai biến kể câu chuyện của lượt chơi. Thiết kế luật cho chúng: tăng bao nhiêu, trừ bao nhiêu, ngưỡng nào kết thúc.",
      "misconception": {
-      "wrong": "Điểm càng tăng nhanh game càng hay.",
+      "wrong": "Điểm càng tăng nhanh trò chơi càng hay.",
       "right": "Điểm tăng quá dễ làm mất thử thách; luật điểm phải thưởng đúng kĩ năng."
      },
-     "apply": "Thêm hệ 3 mạng vào game hứng táo của em.",
+     "apply": "Thêm hệ 3 mạng vào trò chơi hứng táo của em.",
      "links": [
       "3.5",
       "3.7",
@@ -1306,13 +1306,13 @@ window.CODE_DATA = {
       "nếu <(mạng) = [0]> thì",
       "  phát tin [kết thúc]"
      ],
-     "python": "mang = 3\nfor lan_sai in range(3):\n    mang -= 1\n    print('Mang con lai:', mang)\nprint('Het mang - ket thuc game')",
-     "pyout": "Mang con lai: 2\nMang con lai: 1\nMang con lai: 0\nHet mang - ket thuc game",
+     "python": "mang = 3\nfor lan_sai in range(3):\n    mang -= 1\n    print('Mang con lai:', mang)\nprint('Het mang - ket thuc tro choi')",
+     "pyout": "Mang con lai: 2\nMang con lai: 1\nMang con lai: 0\nHet mang - ket thuc tro choi",
      "exercises": {
       "easy": "Hiển thị điểm và mạng trên sân khấu.",
       "medium": "Trừ mạng khi sai, cộng điểm khi đúng.",
       "hard": "Thưởng thêm mạng khi đạt 50 điểm.",
-      "deep": "Thiết kế luật điểm cho game trắc nghiệm và giải thích."
+      "deep": "Thiết kế luật điểm cho trò chơi trắc nghiệm và giải thích."
      }
     },
     {
@@ -1388,7 +1388,7 @@ window.CODE_DATA = {
      "explain": "Máy tính tạo số giả ngẫu nhiên trong khoảng em đặt. Khoảng càng rộng càng bất ngờ; chọn khoảng vừa với sân chơi.",
      "misconception": {
       "wrong": "Số ngẫu nhiên của máy là hoàn toàn không đoán được theo nghĩa tuyệt đối.",
-      "right": "Nó là giả ngẫu nhiên đủ tốt cho game; điều quan trọng là khoảng giá trị em chọn."
+      "right": "Nó là giả ngẫu nhiên đủ tốt cho trò chơi; điều quan trọng là khoảng giá trị em chọn."
      },
      "apply": "Làm xúc xắc điện tử: bấm vào xúc xắc hiện số 1 đến 6.",
      "links": [
@@ -1482,13 +1482,13 @@ window.CODE_DATA = {
       "answer": 1,
       "explain": "Lưu thứ người chơi đã gây dựng: kỉ lục và tiến trình; chi tiết thoáng qua không cần giữ."
      },
-     "observe": "Đóng game rồi mở lại: điểm cao và màn đã mở vẫn còn, game chào em quay lại.",
+     "observe": "Đóng trò chơi rồi mở lại: điểm cao và màn đã mở vẫn còn, trò chơi chào em quay lại.",
      "explain": "Biến thường mất khi đóng chương trình. Muốn giữ lâu phải ghi vào nơi lưu trữ: biến đám mây của Scratch, tệp, hoặc bộ nhớ trình duyệt.",
      "misconception": {
       "wrong": "Mọi biến đều tự được lưu khi tắt chương trình.",
       "right": "Chỉ dữ liệu ghi vào nơi lưu trữ mới còn; biến trong bộ nhớ tạm sẽ mất."
      },
-     "apply": "Thiết kế nút lưu điểm cao và hiện lại khi mở game.",
+     "apply": "Thiết kế nút lưu điểm cao và hiện lại khi mở trò chơi.",
      "links": [
       "3.9",
       "3.1",
@@ -1506,8 +1506,8 @@ window.CODE_DATA = {
      "exercises": {
       "easy": "So sánh điểm mới với điểm cao đã lưu.",
       "medium": "Lưu tên người chơi và chào lại lần sau.",
-      "hard": "Lưu màn đã mở khóa, khôi phục khi mở game.",
-      "deep": "Thiết kế dữ liệu lưu cho game của em: giữ gì, bỏ gì, vì sao?"
+      "hard": "Lưu màn đã mở khóa, khôi phục khi mở trò chơi.",
+      "deep": "Thiết kế dữ liệu lưu cho trò chơi của em: giữ gì, bỏ gì, vì sao?"
      }
     }
    ]
@@ -1630,7 +1630,7 @@ window.CODE_DATA = {
      ],
      "model": "branch",
      "goal": "Ba phép so sánh lớn hơn, nhỏ hơn, bằng nhau là câu hỏi cơ bản của mọi điều kiện.",
-     "situation": "Game báo thắng khi điểm bằng 10, nhưng người chơi đạt 12 điểm mà vẫn chưa thắng.",
+     "situation": "Trò chơi báo thắng khi điểm bằng 10, nhưng người chơi đạt 12 điểm mà vẫn chưa thắng.",
      "predict": {
       "q": "Điều kiện thắng nào đúng khi cần đạt ít nhất 10 điểm?",
       "options": [
@@ -1825,7 +1825,7 @@ window.CODE_DATA = {
       5
      ],
      "model": "branch",
-     "goal": "Dùng chạm màu để làm đường biên, vùng đích, chướng ngại trong mê cung và game đua.",
+     "goal": "Dùng chạm màu để làm đường biên, vùng đích, chướng ngại trong mê cung và trò chơi đua.",
      "situation": "Xe đua chạy xuyên qua vạch đích màu đỏ mà không tính thắng.",
      "predict": {
       "q": "Điều kiện nào nhận biết xe đã chạm vạch đích màu đỏ?",
@@ -1924,7 +1924,7 @@ window.CODE_DATA = {
      ],
      "model": "branch",
      "goal": "Chương trình có các trạng thái rõ ràng (chờ, chơi, thắng, thua) và chỉ chuyển trạng thái khi có sự kiện đúng.",
-     "situation": "Game vừa báo thắng vừa báo thua cùng lúc, nhân vật vẫn chạy khi đã hết mạng.",
+     "situation": "Trò chơi vừa báo thắng vừa báo thua cùng lúc, nhân vật vẫn chạy khi đã hết mạng.",
      "predict": {
       "q": "Cách tổ chức nào tránh được các mâu thuẫn trạng thái này?",
       "options": [
@@ -1935,13 +1935,13 @@ window.CODE_DATA = {
       "answer": 1,
       "explain": "Một biến trạng thái duy nhất đảm bảo chương trình ở đúng một trạng thái tại một thời điểm."
      },
-     "observe": "Sơ đồ bốn trạng thái sáng theo game: chờ, chơi, thắng; mũi tên chuyển trạng thái ghi rõ sự kiện.",
-     "explain": "Máy trạng thái là cách nghĩ của game chuyên nghiệp: liệt kê trạng thái, sự kiện chuyển, hành động mỗi trạng thái. Hết rối khi game lớn dần.",
+     "observe": "Sơ đồ bốn trạng thái sáng theo trò chơi: chờ, chơi, thắng; mũi tên chuyển trạng thái ghi rõ sự kiện.",
+     "explain": "Máy trạng thái là cách nghĩ của trò chơi chuyên nghiệp: liệt kê trạng thái, sự kiện chuyển, hành động mỗi trạng thái. Hết rối khi trò chơi lớn dần.",
      "misconception": {
-      "wrong": "Càng nhiều biến đúng/sai càng dễ quản lí game.",
+      "wrong": "Càng nhiều biến đúng/sai càng dễ quản lí trò chơi.",
       "right": "Nhiều công tắc chồng chéo tạo tổ hợp vô lí như vừa thắng vừa thua; một biến trạng thái gọn hơn."
      },
-     "apply": "Vẽ máy trạng thái cho game của em với ít nhất ba trạng thái.",
+     "apply": "Vẽ máy trạng thái cho trò chơi của em với ít nhất ba trạng thái.",
      "links": [
       "4.8",
       "4.10",
@@ -1960,7 +1960,7 @@ window.CODE_DATA = {
      "pyout": "Trang thai: dang choi\nTrang thai: thang",
      "exercises": {
       "easy": "Liệt kê trạng thái của đèn giao thông.",
-      "medium": "Chuyển trạng thái game bằng biến duy nhất.",
+      "medium": "Chuyển trạng thái trò chơi bằng biến duy nhất.",
       "hard": "Vẽ sơ đồ trạng thái cho máy bán nước.",
       "deep": "Tìm tổ hợp vô lí trong hệ nhiều công tắc và sửa bằng máy trạng thái."
      }
@@ -2087,20 +2087,20 @@ window.CODE_DATA = {
      "goal": "Vòng lặp liên tục giữ chương trình luôn canh sự kiện: điều khiển, va chạm, hoạt hình nền.",
      "situation": "Nhân vật chỉ kiểm tra va chạm một lần lúc đầu rồi đứng im, táo rơi xuyên qua.",
      "predict": {
-      "q": "Cấu trúc nào giúp chương trình luôn canh va chạm suốt game?",
+      "q": "Cấu trúc nào giúp chương trình luôn canh va chạm suốt trò chơi?",
       "options": [
        "Một khối nếu duy nhất ở đầu chương trình",
        "Vòng lặp liên tục chứa khối kiểm tra va chạm",
        "Đợi 100 giây rồi kiểm tra một lần"
       ],
       "answer": 1,
-      "explain": "Game sống nhờ vòng lặp liên tục: mỗi vòng kiểm tra phím, va chạm, cập nhật màn hình."
+      "explain": "Trò chơi sống nhờ vòng lặp liên tục: mỗi vòng kiểm tra phím, va chạm, cập nhật màn hình."
      },
-     "observe": "Vòng lặp quay không nghỉ, đèn kiểm tra nhấp nháy mỗi vòng; tắt vòng lặp, game đóng băng.",
-     "explain": "Liên tục là nhịp tim của game. Bên trong đặt mọi việc cần canh: phím bấm, chạm, đổi trang phục. Nhớ điều kiện dừng khi cần kết thúc.",
+     "observe": "Vòng lặp quay không nghỉ, đèn kiểm tra nhấp nháy mỗi vòng; tắt vòng lặp, trò chơi đóng băng.",
+     "explain": "Liên tục là nhịp tim của trò chơi. Bên trong đặt mọi việc cần canh: phím bấm, chạm, đổi trang phục. Nhớ điều kiện dừng khi cần kết thúc.",
      "misconception": {
       "wrong": "Vòng lặp mãi mãi làm hỏng máy tính.",
-      "right": "Vòng lặp liên tục là bình thường trong game; chỉ nguy hiểm khi không có cách dừng và chiếm hết sức máy."
+      "right": "Vòng lặp liên tục là bình thường trong trò chơi; chỉ nguy hiểm khi không có cách dừng và chiếm hết sức máy."
      },
      "apply": "Cho nhân vật liên tục đuổi theo con trỏ chuột.",
      "links": [
@@ -2121,7 +2121,7 @@ window.CODE_DATA = {
       "easy": "Nhân vật nhấp nháy liên tục.",
       "medium": "Canh phím bấm trong vòng lặp liên tục.",
       "hard": "Thêm điều kiện dừng cho vòng lặp liên tục.",
-      "deep": "Giải thích vòng lặp liên tục là nhịp tim của game."
+      "deep": "Giải thích vòng lặp liên tục là nhịp tim của trò chơi."
      }
     },
     {
@@ -2753,7 +2753,7 @@ window.CODE_DATA = {
       "wrong": "Chương trình dài một mạch chứng tỏ người viết giỏi.",
       "right": "Giỏi là người khác đọc hiểu và sửa được; dài một mạch là gánh nặng bảo trì."
      },
-     "apply": "Chia chương trình game của em thành bốn phần có tên.",
+     "apply": "Chia chương trình trò chơi của em thành bốn phần có tên.",
      "links": [
       "6.4",
       "6.6",
@@ -2767,12 +2767,12 @@ window.CODE_DATA = {
       "  điều khiển",
       "  tính điểm"
      ],
-     "python": "def khoi_tao():\n    print('Khoi tao game')\ndef dieu_khien():\n    print('Doc phim bam')\ndef tinh_diem():\n    print('Cap nhat diem')\nkhoi_tao()\ndieu_khien()\ntinh_diem()",
-     "pyout": "Khoi tao game\nDoc phim bam\nCap nhat diem",
+     "python": "def khoi_tao():\n    print('Khoi tao tro choi')\ndef dieu_khien():\n    print('Doc phim bam')\ndef tinh_diem():\n    print('Cap nhat diem')\nkhoi_tao()\ndieu_khien()\ntinh_diem()",
+     "pyout": "Khoi tao tro choi\nDoc phim bam\nCap nhat diem",
      "exercises": {
       "easy": "Đặt tên cho ba phần của một chương trình.",
       "medium": "Tách phần khởi tạo thành khối riêng.",
-      "hard": "Vẽ sơ đồ các phần của game của em.",
+      "hard": "Vẽ sơ đồ các phần của trò chơi của em.",
       "deep": "Đổi chương trình với bạn và tìm chỗ sửa trong 1 phút."
      }
     },
@@ -2877,7 +2877,7 @@ window.CODE_DATA = {
       "easy": "Nhân vật phản ứng khi bấm vào nó.",
       "medium": "Ba phím ba hành động khác nhau.",
       "hard": "Sự kiện nhận tin điều khiển nhân vật khác.",
-      "deep": "Liệt kê mọi sự kiện trong game của em và phản ứng của chúng."
+      "deep": "Liệt kê mọi sự kiện trong trò chơi của em và phản ứng của chúng."
      }
     },
     {
@@ -2888,7 +2888,7 @@ window.CODE_DATA = {
      ],
      "model": "func",
      "goal": "Mô-đun là gói chức năng độc lập có giao diện rõ: bên trong thay đổi không làm hỏng bên ngoài.",
-     "situation": "Sửa cách tính điểm trong game làm hỏng cả phần hiển thị và âm thanh.",
+     "situation": "Sửa cách tính điểm trong trò chơi làm hỏng cả phần hiển thị và âm thanh.",
      "predict": {
       "q": "Tổ chức mô-đun giúp tránh hỏng dây chuyền thế nào?",
       "options": [
@@ -2903,7 +2903,7 @@ window.CODE_DATA = {
      "explain": "Mô-đun là cấp độ tổ chức cao hơn hàm: cả một mảng chức năng đóng gói. Python có mô-đun sẵn như math, random; em cũng tự tạo được.",
      "misconception": {
       "wrong": "Mô-đun chỉ dành cho chương trình của công ty lớn.",
-      "right": "Game lớp học cũng hưởng lợi: tách điểm, âm thanh, điều khiển là sửa đâu yên đó."
+      "right": "Trò chơi lớp học cũng hưởng lợi: tách điểm, âm thanh, điều khiển là sửa đâu yên đó."
      },
      "apply": "Vẽ sơ đồ mô-đun cho dự án của em và mũi tên giao tiếp.",
      "links": [
@@ -3674,7 +3674,7 @@ window.CODE_DATA = {
      ],
      "model": "pyrun",
      "goal": "Lưu dữ liệu vào tệp để giữ qua các lần chạy: mở, ghi, đóng; đọc lại và xử lí từng dòng.",
-     "situation": "Điểm cao của game mất mỗi lần tắt chương trình vì chỉ nằm trong biến.",
+     "situation": "Điểm cao của trò chơi mất mỗi lần tắt chương trình vì chỉ nằm trong biến.",
      "predict": {
       "q": "Cách nào giữ điểm cao qua các lần chạy chương trình?",
       "options": [
@@ -3767,7 +3767,7 @@ window.CODE_DATA = {
      ],
      "model": "func",
      "goal": "class là khuôn, đối tượng là sản phẩm từ khuôn: mỗi đối tượng giữ dữ liệu riêng và hành vi chung.",
-     "situation": "Game có 20 kẻ địch, em tạo 20 bộ biến máu, vị trí riêng lẻ và rối tung.",
+     "situation": "Trò chơi có 20 kẻ địch, em tạo 20 bộ biến máu, vị trí riêng lẻ và rối tung.",
      "predict": {
       "q": "class KeDich giúp quản lí 20 kẻ địch gọn thế nào?",
       "options": [
@@ -4482,22 +4482,22 @@ window.CODE_DATA = {
    "tag": "Làm sản phẩm thật",
    "color": "#06b6d4",
    "status": "sau",
-   "desc": "Mọi kĩ năng hội tụ thành sản phẩm: game, truyện, nhạc, mô phỏng và triển lãm — nơi lập trình thành niềm vui chia sẻ.",
+   "desc": "Mọi kĩ năng hội tụ thành sản phẩm: trò chơi, truyện, nhạc, mô phỏng và triển lãm — nơi lập trình thành niềm vui chia sẻ.",
    "slug": "xuong-du-an",
    "nodes": [
     {
      "code": "10.1",
-     "title": "Game hứng vật",
+     "title": "Trò chơi hứng vật",
      "grades": [
       3,
       4,
       5
      ],
      "model": "project",
-     "goal": "Dự án game hoàn chỉnh: điều khiển giỏ, vật rơi ngẫu nhiên, điểm, mạng, thắng thua.",
-     "situation": "Game hứng táo của em táo rơi một chỗ, giỏ đứng yên cũng thắng.",
+     "goal": "Dự án trò chơi hoàn chỉnh: điều khiển giỏ, vật rơi ngẫu nhiên, điểm, mạng, thắng thua.",
+     "situation": "Trò chơi hứng táo của em táo rơi một chỗ, giỏ đứng yên cũng thắng.",
      "predict": {
-      "q": "Yếu tố nào làm game hứng vật thành thử thách thật?",
+      "q": "Yếu tố nào làm trò chơi hứng vật thành thử thách thật?",
       "options": [
        "Táo rơi đúng một chỗ cố định",
        "Giỏ to bằng cả sân khấu",
@@ -4507,12 +4507,12 @@ window.CODE_DATA = {
       "explain": "Thử thách đến từ bất ngờ và áp lực tăng dần, cân bằng để thắng được mà không dễ."
      },
      "observe": "Chơi thử một lượt: táo rơi khắp nơi, tốc độ nhích dần, điểm và mạng cập nhật liên tục.",
-     "explain": "Game hứng vật gói trọn kĩ năng: sự kiện phím, bản sao, va chạm, biến điểm/mạng, ngẫu nhiên, trạng thái thắng thua.",
+     "explain": "Trò chơi hứng vật gói trọn kĩ năng: sự kiện phím, bản sao, va chạm, biến điểm/mạng, ngẫu nhiên, trạng thái thắng thua.",
      "misconception": {
-      "wrong": "Game càng khó càng hay, cho táo rơi nhanh tối đa ngay từ đầu.",
+      "wrong": "Trò chơi càng khó càng hay, cho táo rơi nhanh tối đa ngay từ đầu.",
       "right": "Khó quá người chơi bỏ cuộc; độ khó tăng dần mới giữ người chơi ở lại."
      },
-     "apply": "Hoàn thiện game hứng táo với đủ điểm, mạng và màn kết thúc.",
+     "apply": "Hoàn thiện trò chơi hứng táo với đủ điểm, mạng và màn kết thúc.",
      "links": [
       "10.10",
       "10.2",
@@ -4540,7 +4540,7 @@ window.CODE_DATA = {
     },
     {
      "code": "10.2",
-     "title": "Game mê cung",
+     "title": "Trò chơi mê cung",
      "grades": [
       4,
       5
@@ -4984,8 +4984,8 @@ window.CODE_DATA = {
       "nói [Dùng phím mũi tên để chơi] trong 2 giây",
       "phát tin [bắt đầu]"
      ],
-     "python": "du_an = 'Game hung tao'\nhuong_dan = ['Dung phim mui ten de di chuyen gio', 'Hung tao duoc 1 diem', 'Hut 3 qua la thua']\nprint('Du an:', du_an)\nfor i, dong in enumerate(huong_dan, 1):\n    print(i, dong)",
-     "pyout": "Du an: Game hung tao\n1 Dung phim mui ten de di chuyen gio\n2 Hung tao duoc 1 diem\n3 Hut 3 qua la thua",
+     "python": "du_an = 'Tro choi hung tao'\nhuong_dan = ['Dung phim mui ten de di chuyen gio', 'Hung tao duoc 1 diem', 'Hut 3 qua la thua']\nprint('Du an:', du_an)\nfor i, dong in enumerate(huong_dan, 1):\n    print(i, dong)",
+     "pyout": "Du an: Tro choi hung tao\n1 Dung phim mui ten de di chuyen gio\n2 Hung tao duoc 1 diem\n3 Hut 3 qua la thua",
      "exercises": {
       "easy": "Viết hướng dẫn chơi ba dòng cho dự án.",
       "medium": "Nhờ bạn chơi thử và ghi chỗ bạn vấp.",

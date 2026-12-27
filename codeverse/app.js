@@ -57,7 +57,7 @@ function firstByModel(m){ var f=ALL_NODES.filter(function(n){return n.model===m;
 if(!Array.isArray(DATA.entries)||!DATA.entries.length){
   DATA.entries=[
    {icon:"app",title:"Em muốn khám phá",desc:"Xếp khối lệnh Scratch, cho mèo chạy và xem điều gì xảy ra.",target:firstByModel("stage")},
-   {icon:"bolt",title:"Em muốn thử thách",desc:"Gỡ lỗi Python, tối ưu vòng lặp, chế tạo game nhỏ của riêng em.",target:firstByModel("debug")},
+   {icon:"bolt",title:"Em muốn thử thách",desc:"Gỡ lỗi Python, tối ưu vòng lặp, chế tạo trò chơi nhỏ của riêng em.",target:firstByModel("debug")},
    {icon:"book",title:"Thầy cô muốn tìm hiểu",desc:"Lấy sa bàn 3–5 phút minh họa biến, điều kiện, vòng lặp, hàm ngay trong lớp.",target:"root"},
    {icon:"search",title:"Tra cứu lệnh nhanh",desc:"Khối Scratch tương ứng dòng Python nào, chạy ra kết quả gì.",target:firstByModel("pyrun")}];
 }
@@ -1596,10 +1596,17 @@ function verseUpdateDot(){
 (function(){
   var sw=h("span","verse-group verse-switch");
   sw.appendChild(h("span","verse-label","Vũ trụ:"));
-  /* Danh sách dự phòng nhúng sẵn: mở ngoại tuyến từng thư mục / file:// chặn
-     tệp gốc thì thanh chuyển nhanh vẫn đủ 5 vũ trụ. Khi tải được vu-tru.js
-     ở gốc tule-hnh và danh sách đó đã có CODEVERSE, danh sách dùng chung
-     thay thế — thêm sản phẩm mới chỉ cần thêm 1 dòng vào vu-tru.js. */
+  /* Danh sách Vũ trụ lấy từ tệp dùng chung ../vu-tru.js nhúng ở vỏ trang;
+     thêm sản phẩm mới chỉ cần thêm 1 dòng vào vu-tru.js. */
+  function cleanVerseList(list){
+    var seen={},clean=[];
+    (list||[]).forEach(function(it){
+      if(it&&/^[a-z0-9-]+$/.test(it.slug||"")&&it.name&&!seen[it.slug]){
+        seen[it.slug]=1;clean.push({slug:it.slug,name:String(it.name)});
+      }
+    });
+    return clean;
+  }
   function verseRenderSwitch(list){
     sw.querySelectorAll(".verse-link").forEach(function(a){a.remove();});
     list.forEach(function(it){
@@ -1609,24 +1616,13 @@ function verseUpdateDot(){
       sw.appendChild(a);
     });
   }
-  verseRenderSwitch([{slug:"cosputer",name:"COSPUTER"},
-                     {slug:"algoverse",name:"ALGOVERSE"},
-                     {slug:"roboverse",name:"ROBOVERSE"},
-                     {slug:"dataverse",name:"DATAVERSE"},
-                     {slug:"codeverse",name:"CODEVERSE"}]);
+  verseRenderSwitch(cleanVerseList(window.TULE_VU_TRU));
   (function(){
     var sc=document.createElement("script");
-    sc.src=BASE+"../vu-tru.js";
+    sc.src=BASE+"../vu-tru.js?v=20261227-verse-5";
     sc.onload=function(){
-      var list=window.TULE_VU_TRU;
-      if(!list||!list.length)return;
-      var seen={},clean=[];
-      list.forEach(function(it){
-        if(it&&/^[a-z0-9-]+$/.test(it.slug||"")&&it.name&&!seen[it.slug]){
-          seen[it.slug]=1;clean.push({slug:it.slug,name:String(it.name)});
-        }
-      });
-      if(clean.length&&seen[VERSE_CURRENT])verseRenderSwitch(clean);
+      var clean=cleanVerseList(window.TULE_VU_TRU);
+      if(clean.length)verseRenderSwitch(clean);
     };
     sc.onerror=function(){/* giữ danh sách dự phòng nhúng sẵn */};
     document.head.appendChild(sc);
