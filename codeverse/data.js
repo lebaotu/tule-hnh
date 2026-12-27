@@ -57,8 +57,8 @@ window.CODE_DATA = {
       "di chuyển 30 bước",
       "nói [Tới nơi rồi!] trong 2 giây"
      ],
-     "python": "buoc = ['di thang 5 buoc', 're phai', 'di tiep 3 buoc', 'dung lai']\nfor i, b in enumerate(buoc, 1):\n    print(i, b)",
-     "pyout": "1 di thang 5 buoc\n2 re phai\n3 di tiep 3 buoc\n4 dung lai",
+     "python": "buoc = ['đi thẳng 5 bước', 'rẽ phải', 'đi tiếp 3 bước', 'dừng lại']\nfor i, b in enumerate(buoc, 1):\n    print(i, b)",
+     "pyout": "1 đi thẳng 5 bước\n2 rẽ phải\n3 đi tiếp 3 bước\n4 dừng lại",
      "exercises": {
       "easy": "Liệt kê 4 bước buộc dây giày theo thứ tự.",
       "medium": "Viết thuật toán đưa robot từ cửa lớp tới bàn giáo viên.",
@@ -106,8 +106,8 @@ window.CODE_DATA = {
       "phát tin [bắt đầu tính điểm]",
       "phát tin [kiểm tra kết thúc]"
      ],
-     "python": "phan_viec = ['gio hung', 'tao roi', 'tinh diem', 'ket thuc']\nfor p in phan_viec:\n    print('Lam phan:', p)\nprint('Tong so phan:', len(phan_viec))",
-     "pyout": "Lam phan: gio hung\nLam phan: tao roi\nLam phan: tinh diem\nLam phan: ket thuc\nTong so phan: 4",
+     "python": "phan_viec = ['giỏ hứng', 'táo rơi', 'tính điểm', 'kết thúc']\nfor p in phan_viec:\n    print('Làm phần:', p)\nprint('Tổng số phần:', len(phan_viec))",
+     "pyout": "Làm phần: giỏ hứng\nLàm phần: táo rơi\nLàm phần: tính điểm\nLàm phần: kết thúc\nTổng số phần: 4",
      "exercises": {
       "easy": "Chia việc rửa bát thành 4 bước nhỏ.",
       "medium": "Phân rã trò chơi đua xe thành ít nhất 4 phần.",
@@ -155,8 +155,8 @@ window.CODE_DATA = {
       "  đóng dấu",
       "  thay đổi x một lượng 40"
      ],
-     "python": "for i in range(10):\n    print('Thanh rao', i + 1, 'o vi tri x =', i * 40)",
-     "pyout": "Thanh rao 1 o vi tri x = 0\nThanh rao 2 o vi tri x = 40\nThanh rao 3 o vi tri x = 80\nThanh rao 4 o vi tri x = 120\nThanh rao 5 o vi tri x = 160\nThanh rao 6 o vi tri x = 200\nThanh rao 7 o vi tri x = 240\nThanh rao 8 o vi tri x = 280\nThanh rao 9 o vi tri x = 320\nThanh rao 10 o vi tri x = 360",
+     "python": "for i in range(10):\n    print('Thanh rào', i + 1, 'ở vị trí x =', i * 40)",
+     "pyout": "Thanh rào 1 ở vị trí x = 0\nThanh rào 2 ở vị trí x = 40\nThanh rào 3 ở vị trí x = 80\nThanh rào 4 ở vị trí x = 120\nThanh rào 5 ở vị trí x = 160\nThanh rào 6 ở vị trí x = 200\nThanh rào 7 ở vị trí x = 240\nThanh rào 8 ở vị trí x = 280\nThanh rào 9 ở vị trí x = 320\nThanh rào 10 ở vị trí x = 360",
      "exercises": {
       "easy": "Tìm mẫu trong dãy 2, 4, 6, 8 và viết số tiếp theo.",
       "medium": "Vẽ dãy hình lặp bằng Scratch với một khối lặp.",
@@ -203,8 +203,8 @@ window.CODE_DATA = {
       "đặt [máu] thành [100]",
       "nói (kết hợp [Máu của ] [tên nhân vật]) trong 2 giây"
      ],
-     "python": "nhan_vat = {'ten': 'Meo', 'mau': 100, 'toc_do': 5}\nprint(nhan_vat['ten'], 'con', nhan_vat['mau'], 'mau')",
-     "pyout": "Meo con 100 mau",
+     "python": "nhan_vat = {'ten': 'Mèo', 'mau': 100, 'toc_do': 5}\nprint(nhan_vat['ten'], 'con', nhan_vat['mau'], 'mau')",
+     "pyout": "Mèo con 100 mau",
      "exercises": {
       "easy": "Liệt kê 3 thông tin quan trọng nhất của một quyển sách.",
       "medium": "Thiết kế thẻ học sinh: giữ trường nào, bỏ trường nào?",
@@ -252,8 +252,8 @@ window.CODE_DATA = {
       "không thì",
       "  nói [Chơi tiếp nhé!] trong 2 giây"
      ],
-     "python": "diem = 70\nif diem > 50:\n    print('Thang!')\nelse:\n    print('Choi tiep nhe!')",
-     "pyout": "Thang!",
+     "python": "diem = 70\nif diem > 50:\n    print('Thắng!')\nelse:\n    print('Chơi tiếp nhé!')",
+     "pyout": "Thắng!",
      "exercises": {
       "easy": "Vẽ sơ đồ khối pha một cốc trà với một hình thoi.",
       "medium": "Đọc sơ đồ khối cho sẵn và kể lại thuật toán bằng lời.",
@@ -299,8 +299,8 @@ window.CODE_DATA = {
       "đặt [trung bình] thành (((điểm 1) + (điểm 2)) / (2))",
       "nói (trung bình) trong 2 giây"
      ],
-     "python": "diem1 = 8\ndiem2 = 10\ntrung_binh = (diem1 + diem2) / 2\nprint('Trung binh:', trung_binh)",
-     "pyout": "Trung binh: 9.0",
+     "python": "diem1 = 8\ndiem2 = 10\ntrung_binh = (diem1 + diem2) / 2\nprint('Trung bình:', trung_binh)",
+     "pyout": "Trung bình: 9.0",
      "exercises": {
       "easy": "Viết mã giả tính chu vi hình chữ nhật.",
       "medium": "Dịch một đoạn mã giả cho sẵn thành Scratch.",
@@ -348,8 +348,8 @@ window.CODE_DATA = {
       "đặt [tuổi] thành ((2026) - (trả lời))",
       "nói (kết hợp [Bạn ] (tuổi)) trong 2 giây"
      ],
-     "python": "nam_sinh = 2016\ntuoi = 2026 - nam_sinh\nprint('Tuoi cua ban:', tuoi)",
-     "pyout": "Tuoi cua ban: 10",
+     "python": "nam_sinh = 2016\ntuoi = 2026 - nam_sinh\nprint('Tuổi của bạn:', tuoi)",
+     "pyout": "Tuổi của bạn: 10",
      "exercises": {
       "easy": "Kể đầu vào/đầu ra của đèn giao thông thông minh.",
       "medium": "Thiết kế chương trình đổi độ C sang độ F: nêu ba phần.",
@@ -397,8 +397,8 @@ window.CODE_DATA = {
       "  đặt [lớn nhất] thành [9]",
       "nói (lớn nhất) trong 2 giây"
      ],
-     "python": "so = [9, 2, 4]\nlon_nhat = so[0]\nfor x in so:\n    if x > lon_nhat:\n        lon_nhat = x\nprint('So lon nhat:', lon_nhat)",
-     "pyout": "So lon nhat: 9",
+     "python": "so = [9, 2, 4]\nlon_nhat = so[0]\nfor x in so:\n    if x > lon_nhat:\n        lon_nhat = x\nprint('Số lớn nhất:', lon_nhat)",
+     "pyout": "Số lớn nhất: 9",
      "exercises": {
       "easy": "Chạy tay thuật toán cộng dãy số với 3 số tự chọn.",
       "medium": "Nghĩ một bộ số làm thuật toán cho sẵn bị sai.",
@@ -444,8 +444,8 @@ window.CODE_DATA = {
       "đặt [tiền thừa] thành ((50000) - (47000))",
       "nói (tiền thừa) trong 2 giây"
      ],
-     "python": "tien_dua = 50000\ngia = 47000\ntien_thua = tien_dua - gia\nprint('Tien thua:', tien_thua)",
-     "pyout": "Tien thua: 3000",
+     "python": "tien_dua = 50000\ngia = 47000\ntien_thua = tien_dua - gia\nprint('Tiền thừa:', tien_thua)",
+     "pyout": "Tiền thừa: 3000",
      "exercises": {
       "easy": "Tìm bước sai trong bài tính tay cho sẵn.",
       "medium": "Truy vết chương trình Scratch chạy sai và chỉ ra khối gây lỗi.",
@@ -492,8 +492,8 @@ window.CODE_DATA = {
       "nói [Dự án: Hứng táo] trong 2 giây",
       "phát tin [bắt đầu trò chơi]"
      ],
-     "python": "du_an = 'Hung tao'\ntinh_nang = ['gio di chuyen', 'tao roi', 'tinh diem']\nprint('Du an:', du_an)\nfor t in tinh_nang:\n    print('-', t)",
-     "pyout": "Du an: Hung tao\n- gio di chuyen\n- tao roi\n- tinh diem",
+     "python": "du_an = 'Hứng táo'\ntinh_nang = ['giỏ di chuyển', 'táo rơi', 'tính điểm']\nprint('Dự án:', du_an)\nfor t in tinh_nang:\n    print('-', t)",
+     "pyout": "Dự án: Hứng táo\n- giỏ di chuyển\n- táo rơi\n- tính điểm",
      "exercises": {
       "easy": "Viết ý tưởng một ứng dụng giúp lớp em.",
       "medium": "Cắt một ý tưởng lớn thành bản đầu tiên làm trong một buổi.",
@@ -551,8 +551,8 @@ window.CODE_DATA = {
       "di chuyển 50 bước",
       "nói [Xin chào!] trong 2 giây"
      ],
-     "python": "nhan_vat = ['Meo', 'Cho', 'Chim']\nfor nv in nhan_vat:\n    print(nv, 'san sang len san khau')",
-     "pyout": "Meo san sang len san khau\nCho san sang len san khau\nChim san sang len san khau",
+     "python": "nhan_vat = ['Mèo', 'Chó', 'Chim']\nfor nv in nhan_vat:\n    print(nv, 'sẵn sàng lên sân khấu')",
+     "pyout": "Mèo sẵn sàng lên sân khấu\nChó sẵn sàng lên sân khấu\nChim sẵn sàng lên sân khấu",
      "exercises": {
       "easy": "Thêm nhân vật và đổi tên cho nó.",
       "medium": "Cho hai nhân vật hai kịch bản khác nhau cùng chạy.",
@@ -600,8 +600,8 @@ window.CODE_DATA = {
       "lướt trong 1 giây tới x: (150) y: (100)",
       "nói [Tới nơi!] trong 2 giây"
      ],
-     "python": "x, y = 0, 0\nx, y = 150, 100\nprint('Meo dang o x =', x, 'y =', y)",
-     "pyout": "Meo dang o x = 150 y = 100",
+     "python": "x, y = 0, 0\nx, y = 150, 100\nprint('Mèo đang ở x =', x, 'y =', y)",
+     "pyout": "Mèo đang ở x = 150 y = 100",
      "exercises": {
       "easy": "Đưa mèo về giữa sân khấu bằng một lệnh.",
       "medium": "Cho mèo lướt tới bốn góc theo thứ tự.",
@@ -650,8 +650,8 @@ window.CODE_DATA = {
       "xoay phải 90 độ",
       "di chuyển 80 bước"
      ],
-     "python": "huong = 0\nfor i in range(4):\n    print('Di theo huong', huong)\n    huong = (huong + 90) % 360",
-     "pyout": "Di theo huong 0\nDi theo huong 90\nDi theo huong 180\nDi theo huong 270",
+     "python": "huong = 0\nfor i in range(4):\n    print('Đi theo hướng', huong)\n    huong = (huong + 90) % 360",
+     "pyout": "Đi theo hướng 0\nĐi theo hướng 90\nĐi theo hướng 180\nĐi theo hướng 270",
      "exercises": {
       "easy": "Đặt hướng cho mèo đi sang trái.",
       "medium": "Vẽ tam giác bằng hướng và bước đi.",
@@ -699,8 +699,8 @@ window.CODE_DATA = {
       "nghĩ [Hôm nay chơi gì nhỉ?] trong 2 giây",
       "nói [Chơi hứng táo nhé!] trong 2 giây"
      ],
-     "python": "thoai = ['Chao ban!', 'Hom nay choi gi nhi?', 'Choi hung tao nhe!']\nfor cau in thoai:\n    print('Meo:', cau)",
-     "pyout": "Meo: Chao ban!\nMeo: Hom nay choi gi nhi?\nMeo: Choi hung tao nhe!",
+     "python": "thoai = ['Chào bạn!', 'Hôm nay chơi gì nhỉ?', 'Chơi hứng táo nhé!']\nfor cau in thoai:\n    print('Mèo:', cau)",
+     "pyout": "Mèo: Chào bạn!\nMèo: Hôm nay chơi gì nhỉ?\nMèo: Chơi hứng táo nhé!",
      "exercises": {
       "easy": "Cho mèo nói một câu trong 3 giây.",
       "medium": "Hội thoại hai nhân vật mỗi người hai câu.",
@@ -749,8 +749,8 @@ window.CODE_DATA = {
       "khi chạm táo",
       "phát âm thanh [Bíp]"
      ],
-     "python": "am_luong_nhac = 40\nam_luong_hieu_ung = 100\nprint('Nhac nen:', am_luong_nhac, '% - Hieu ung:', am_luong_hieu_ung, '%')",
-     "pyout": "Nhac nen: 40 % - Hieu ung: 100 %",
+     "python": "am_luong_nhac = 40\nam_luong_hieu_ung = 100\nprint('Nhạc nền:', am_luong_nhac, '% - Hiệu ứng:', am_luong_hieu_ung, '%')",
+     "pyout": "Nhạc nền: 40 % - Hiệu ứng: 100 %",
      "exercises": {
       "easy": "Phát một tiếng trống khi bấm cờ xanh.",
       "medium": "Nhạc nền lặp suốt trò chơi với âm lượng nhỏ.",
@@ -798,8 +798,8 @@ window.CODE_DATA = {
       "đi tới x: (0) y: (-120)",
       "hiện"
      ],
-     "python": "diem = 0\nx, y = 0, -120\nprint('Bat dau: diem =', diem, 'vi tri =', x, y)",
-     "pyout": "Bat dau: diem = 0 vi tri = 0 -120",
+     "python": "diem = 0\nx, y = 0, -120\nprint('Bắt đầu: điểm =', diem, 'vị trí =', x, y)",
+     "pyout": "Bắt đầu: điểm = 0 vị trí = 0 -120",
      "exercises": {
       "easy": "Đặt lại điểm khi bấm cờ xanh.",
       "medium": "Khởi tạo điểm, mạng và vị trí cùng lúc.",
@@ -899,8 +899,8 @@ window.CODE_DATA = {
       "    thay đổi [điểm] một lượng (1)",
       "    đi tới x: (số ngẫu nhiên từ (-200) đến (200)) y: (170)"
      ],
-     "python": "tao_x, gio_x = 30, 40\nif abs(tao_x - gio_x) < 20:\n    print('Tao vao gio! +1 diem')\nelse:\n    print('Tao roi mat')",
-     "pyout": "Tao vao gio! +1 diem",
+     "python": "tao_x, gio_x = 30, 40\nif abs(tao_x - gio_x) < 20:\n    print('Táo vào giỏ! +1 điểm')\nelse:\n    print('Táo rơi mất')",
+     "pyout": "Táo vào giỏ! +1 điểm",
      "exercises": {
       "easy": "Mèo kêu khi chạm chó.",
       "medium": "Táo cộng điểm khi chạm giỏ, trừ mạng khi chạm sàn.",
@@ -949,8 +949,8 @@ window.CODE_DATA = {
       "hiện",
       "nói [Chúc mừng!] trong 3 giây"
      ],
-     "python": "tin = 'thang'\nif tin == 'thang':\n    print('Bang chuc mung hien len!')",
-     "pyout": "Bang chuc mung hien len!",
+     "python": "tin = 'thắng'\nif tin == 'thắng':\n    print('Bảng chúc mừng hiện lên!')",
+     "pyout": "Bảng chúc mừng hiện lên!",
      "exercises": {
       "easy": "Bấm mèo, mèo phát tin cho chó nhảy.",
       "medium": "Chuyển cảnh bằng phát tin cho cả sân khấu.",
@@ -999,8 +999,8 @@ window.CODE_DATA = {
       "  đợi (0.1) giây",
       "  di chuyển 3 bước"
      ],
-     "python": "trang_phuc = ['chan trai', 'chan phai']\nfor i in range(6):\n    print('Khung hinh', i + 1, ':', trang_phuc[i % 2])",
-     "pyout": "Khung hinh 1 : chan trai\nKhung hinh 2 : chan phai\nKhung hinh 3 : chan trai\nKhung hinh 4 : chan phai\nKhung hinh 5 : chan trai\nKhung hinh 6 : chan phai",
+     "python": "trang_phuc = ['chân trái', 'chân phải']\nfor i in range(6):\n    print('Khung hình', i + 1, ':', trang_phuc[i % 2])",
+     "pyout": "Khung hình 1 : chân trái\nKhung hình 2 : chân phải\nKhung hình 3 : chân trái\nKhung hình 4 : chân phải\nKhung hình 5 : chân trái\nKhung hình 6 : chân phải",
      "exercises": {
       "easy": "Đổi trang phục mèo khi bấm phím cách.",
       "medium": "Hoạt hình bước đi hai trang phục.",
@@ -1059,8 +1059,8 @@ window.CODE_DATA = {
       "đặt [điểm] thành [8]",
       "nói (điểm) trong 2 giây"
      ],
-     "python": "diem = 5\ndiem = 8\nprint('Diem bay gio:', diem)",
-     "pyout": "Diem bay gio: 8",
+     "python": "diem = 5\ndiem = 8\nprint('Điểm bây giờ:', diem)",
+     "pyout": "Điểm bây giờ: 8",
      "exercises": {
       "easy": "Tạo biến tuổi và in ra.",
       "medium": "Gán lại biến hai lần, dự đoán giá trị cuối.",
@@ -1107,8 +1107,8 @@ window.CODE_DATA = {
       "thay đổi [số lần bấm] một lượng (1)",
       "nói (số lần bấm) trong 1 giây"
      ],
-     "python": "so_lan_bam = 0\nfor i in range(5):\n    so_lan_bam += 1\nprint('Da bam', so_lan_bam, 'lan')",
-     "pyout": "Da bam 5 lan",
+     "python": "so_lan_bam = 0\nfor i in range(5):\n    so_lan_bam += 1\nprint('Đã bấm', so_lan_bam, 'lan')",
+     "pyout": "Đã bấm 5 lan",
      "exercises": {
       "easy": "Tăng biến đếm mỗi lần bấm phím cách.",
       "medium": "Tính tổng tiền 3 món hàng bằng biến.",
@@ -1156,8 +1156,8 @@ window.CODE_DATA = {
       "đặt [tên] thành (trả lời)",
       "nói (kết hợp [Xin chào ] (tên)) trong 2 giây"
      ],
-     "python": "ten = 'An'\nloi_chao = 'Xin chao ' + ten + '!'\nprint(loi_chao)",
-     "pyout": "Xin chao An!",
+     "python": "ten = 'An'\nloi_chao = 'Xin chào ' + ten + '!'\nprint(loi_chao)",
+     "pyout": "Xin chào An!",
      "exercises": {
       "easy": "Lưu tên vào biến và in lời chào.",
       "medium": "Nối họ và tên thành tên đầy đủ.",
@@ -1206,8 +1206,8 @@ window.CODE_DATA = {
       "không thì",
       "  dừng mọi âm thanh"
      ],
-     "python": "dang_phat = False\nfor lan in range(3):\n    dang_phat = not dang_phat\n    print('Lan bam', lan + 1, '- nhac dang phat:', dang_phat)",
-     "pyout": "Lan bam 1 - nhac dang phat: True\nLan bam 2 - nhac dang phat: False\nLan bam 3 - nhac dang phat: True",
+     "python": "dang_phat = False\nfor lan in range(3):\n    dang_phat = not dang_phat\n    print('Lần bấm', lan + 1, '- nhạc đang phát:', dang_phat)",
+     "pyout": "Lần bấm 1 - nhạc đang phát: True\nLần bấm 2 - nhạc đang phát: False\nLần bấm 3 - nhạc đang phát: True",
      "exercises": {
       "easy": "Tạo biến da_thang và in giá trị của nó.",
       "medium": "Nút bật/tắt bằng đảo trạng thái.",
@@ -1255,8 +1255,8 @@ window.CODE_DATA = {
       "thêm [Bánh mì] vào [thực đơn]",
       "nói (mục (1) của [thực đơn]) trong 2 giây"
      ],
-     "python": "thuc_don = ['Pho', 'Banh mi', 'Com tam']\nprint('Mon dau tien:', thuc_don[0])\nprint('So mon:', len(thuc_don))",
-     "pyout": "Mon dau tien: Pho\nSo mon: 3",
+     "python": "thuc_don = ['Phở', 'Bánh mì', 'Cơm tấm']\nprint('Món đầu tiên:', thuc_don[0])\nprint('Số món:', len(thuc_don))",
+     "pyout": "Món đầu tiên: Phở\nSố món: 3",
      "exercises": {
       "easy": "Tạo danh sách 4 màu và in màu thứ hai.",
       "medium": "Thêm và xóa phần tử khỏi danh sách.",
@@ -1306,8 +1306,8 @@ window.CODE_DATA = {
       "nếu <(mạng) = [0]> thì",
       "  phát tin [kết thúc]"
      ],
-     "python": "mang = 3\nfor lan_sai in range(3):\n    mang -= 1\n    print('Mang con lai:', mang)\nprint('Het mang - ket thuc tro choi')",
-     "pyout": "Mang con lai: 2\nMang con lai: 1\nMang con lai: 0\nHet mang - ket thuc tro choi",
+     "python": "mang = 3\nfor lan_sai in range(3):\n    mang -= 1\n    print('Mạng còn lại:', mang)\nprint('Hết mạng - kết thúc trò chơi')",
+     "pyout": "Mạng còn lại: 2\nMạng còn lại: 1\nMạng còn lại: 0\nHết mạng - kết thúc trò chơi",
      "exercises": {
       "easy": "Hiển thị điểm và mạng trên sân khấu.",
       "medium": "Trừ mạng khi sai, cộng điểm khi đúng.",
@@ -1354,8 +1354,8 @@ window.CODE_DATA = {
       "đợi đến khi <(số lần bấm) = [10]>",
       "nói (đồng hồ bấm giờ) trong 3 giây"
      ],
-     "python": "import time\nbat_dau = time.time()\ntong = sum(range(100000))\nprint('Tong:', tong)\nprint('Thoi gian tinh (giay):', round(time.time() - bat_dau, 3))",
-     "pyout": "Tong: 4999950000\nThoi gian tinh (giay): 0.002",
+     "python": "import time\nbat_dau = time.time()\ntong = sum(range(100000))\nprint('Tổng:', tong)\nprint('Thời gian tính (giây):', round(time.time() - bat_dau, 3))",
+     "pyout": "Tổng: 4999950000\nThời gian tính (giây): 0.002",
      "exercises": {
       "easy": "Hiện đồng hồ bấm giờ trên sân khấu.",
       "medium": "Giới hạn 30 giây cho một lượt chơi.",
@@ -1402,8 +1402,8 @@ window.CODE_DATA = {
       "đặt [số xúc xắc] thành (số ngẫu nhiên từ (1) đến (6))",
       "chuyển sang trang phục (số xúc xắc)"
      ],
-     "python": "import random\nrandom.seed(7)\nfor lan in range(5):\n    print('Xuc xac:', random.randint(1, 6))",
-     "pyout": "Xuc xac: 3\nXuc xac: 2\nXuc xac: 4\nXuc xac: 6\nXuc xac: 1",
+     "python": "import random\nrandom.seed(7)\nfor lan in range(5):\n    print('Xúc xắc:', random.randint(1, 6))",
+     "pyout": "Xúc xắc: 3\nXúc xắc: 2\nXúc xắc: 4\nXúc xắc: 6\nXúc xắc: 1",
      "exercises": {
       "easy": "Tung xúc xắc và in kết quả.",
       "medium": "Táo rơi ở x ngẫu nhiên mỗi lần.",
@@ -1453,8 +1453,8 @@ window.CODE_DATA = {
       "không thì",
       "  nói [Tuổi chưa hợp lí, thử lại nhé!] trong 2 giây"
      ],
-     "python": "tuoi_nhap = '10'\nif tuoi_nhap.isdigit() and 5 <= int(tuoi_nhap) <= 15:\n    print('Tuoi hop li:', tuoi_nhap)\nelse:\n    print('Tuoi chua hop li, thu lai nhe!')",
-     "pyout": "Tuoi hop li: 10",
+     "python": "tuoi_nhap = '10'\nif tuoi_nhap.isdigit() and 5 <= int(tuoi_nhap) <= 15:\n    print('Tuổi hợp lí:', tuoi_nhap)\nelse:\n    print('Tuổi chưa hợp lí, thử lại nhé!')",
+     "pyout": "Tuổi hợp lí: 10",
      "exercises": {
       "easy": "Hỏi tên và chào lại.",
       "medium": "Hỏi tuổi, kiểm tra khoảng hợp lí.",
@@ -1501,8 +1501,8 @@ window.CODE_DATA = {
       "  đặt [điểm cao] thành (điểm)",
       "nói (kết hợp [Điểm cao nhất: ] (điểm cao)) trong 2 giây"
      ],
-     "python": "diem_cao = 85\ndiem_moi = 92\nif diem_moi > diem_cao:\n    diem_cao = diem_moi\nprint('Diem cao nhat da luu:', diem_cao)",
-     "pyout": "Diem cao nhat da luu: 92",
+     "python": "diem_cao = 85\ndiem_moi = 92\nif diem_moi > diem_cao:\n    diem_cao = diem_moi\nprint('Điểm cao nhất đã lưu:', diem_cao)",
+     "pyout": "Điểm cao nhất đã lưu: 92",
      "exercises": {
       "easy": "So sánh điểm mới với điểm cao đã lưu.",
       "medium": "Lưu tên người chơi và chào lại lần sau.",
@@ -1561,8 +1561,8 @@ window.CODE_DATA = {
       "  nếu <đang chạm [Con trỏ chuột]?> thì",
       "    phát âm thanh [Meo]"
      ],
-     "python": "cham_chuot = True\nif cham_chuot:\n    print('Meo!')\nprint('Chuong trinh tiep tuc')",
-     "pyout": "Meo!\nChuong trinh tiep tuc",
+     "python": "cham_chuot = True\nif cham_chuot:\n    print('Mèo!')\nprint('Chương trình tiếp tục')",
+     "pyout": "Mèo!\nChương trình tiếp tục",
      "exercises": {
       "easy": "Mèo nói khi chạm cạnh sân khấu.",
       "medium": "Cộng điểm nếu trả lời đúng.",
@@ -1611,8 +1611,8 @@ window.CODE_DATA = {
       "không thì",
       "  nói [Cố gắng thêm nhé!] trong 2 giây"
      ],
-     "python": "diem = 4\nif diem >= 5:\n    print('Dat roi!')\nelse:\n    print('Co gang them nhe!')",
-     "pyout": "Co gang them nhe!",
+     "python": "diem = 4\nif diem >= 5:\n    print('Đạt rồi!')\nelse:\n    print('Cố gắng thêm nhé!')",
+     "pyout": "Cố gắng thêm nhé!",
      "exercises": {
       "easy": "Báo chẵn/lẻ cho một số.",
       "medium": "Khen hoặc động viên tùy điểm số.",
@@ -1659,8 +1659,8 @@ window.CODE_DATA = {
       "nếu <(điểm) >= [10]> thì",
       "  nói [Thắng rồi!] trong 2 giây"
      ],
-     "python": "diem = 12\nif diem >= 10:\n    print('Thang roi!')\nelse:\n    print('Chua du diem')",
-     "pyout": "Thang roi!",
+     "python": "diem = 12\nif diem >= 10:\n    print('Thắng rồi!')\nelse:\n    print('Chưa đủ điểm')",
+     "pyout": "Thắng rồi!",
      "exercises": {
       "easy": "So sánh hai số và in số lớn hơn.",
       "medium": "Kiểm tra điểm đạt mốc 50 trở lên.",
@@ -1706,8 +1706,8 @@ window.CODE_DATA = {
       "nếu <<(điểm) >= [50]> và <(mạng) > [0]>> thì",
       "  nói [Qua màn!] trong 2 giây"
      ],
-     "python": "diem = 65\nmang = 2\nif diem >= 50 and mang > 0:\n    print('Qua man!')\nelse:\n    print('Chua qua man')",
-     "pyout": "Qua man!",
+     "python": "diem = 65\nmang = 2\nif diem >= 50 and mang > 0:\n    print('Qua màn!')\nelse:\n    print('Chưa qua màn')",
+     "pyout": "Qua màn!",
      "exercises": {
       "easy": "Kiểm tra số vừa chẵn vừa lớn hơn 10.",
       "medium": "Điều kiện giảm giá: học sinh hoặc người cao tuổi.",
@@ -1758,8 +1758,8 @@ window.CODE_DATA = {
       "  không thì",
       "    nói [Trung bình] trong 2 giây"
      ],
-     "python": "diem = 9\nif diem >= 9:\n    print('Gioi')\nelif diem >= 7:\n    print('Kha')\nelse:\n    print('Trung binh')",
-     "pyout": "Gioi",
+     "python": "diem = 9\nif diem >= 9:\n    print('Giỏi')\nelif diem >= 7:\n    print('Khá')\nelse:\n    print('Trung bình')",
+     "pyout": "Giỏi",
      "exercises": {
       "easy": "Xếp loại ba mức theo điểm.",
       "medium": "Giá vé theo độ tuổi ba nhóm.",
@@ -1808,8 +1808,8 @@ window.CODE_DATA = {
       "    đợi (0.3) giây",
       "    thay đổi y một lượng (-40)"
      ],
-     "python": "am_luong = 45\nnguong = 30\nif am_luong > nguong:\n    print('Nhan vat nhay!')\nelse:\n    print('Yen tinh')",
-     "pyout": "Nhan vat nhay!",
+     "python": "am_luong = 45\nnguong = 30\nif am_luong > nguong:\n    print('Nhân vật nhảy!')\nelse:\n    print('Yên tĩnh')",
+     "pyout": "Nhân vật nhảy!",
      "exercises": {
       "easy": "Hiện giá trị âm lượng trên sân khấu.",
       "medium": "Nhân vật nhảy khi vỗ tay.",
@@ -1858,8 +1858,8 @@ window.CODE_DATA = {
       "  nếu <đang chạm màu [#ff0000]?> thì",
       "    nói [Về đích!] trong 2 giây"
      ],
-     "python": "mau_cham = 'do'\nif mau_cham == 'do':\n    print('Ve dich!')\nelif mau_cham == 'den':\n    print('Cham tuong, quay ve xuat phat')",
-     "pyout": "Ve dich!",
+     "python": "mau_cham = 'đỏ'\nif mau_cham == 'đỏ':\n    print('Về đích!')\nelif mau_cham == 'đen':\n    print('Chạm tường, quay về xuất phát')",
+     "pyout": "Về đích!",
      "exercises": {
       "easy": "Nhân vật dừng khi chạm màu tường.",
       "medium": "Đích màu đỏ báo thắng, vùng xanh cộng điểm.",
@@ -1907,8 +1907,8 @@ window.CODE_DATA = {
       "  nếu <(vị trí x) > [220]> thì",
       "    đặt x thành (220)"
      ],
-     "python": "x = 235\nx = max(-220, min(220, x))\nprint('x sau khi kep bien:', x)",
-     "pyout": "x sau khi kep bien: 220",
+     "python": "x = 235\nx = max(-220, min(220, x))\nprint('x sau khi kẹp biên:', x)",
+     "pyout": "x sau khi kẹp biên: 220",
      "exercises": {
       "easy": "Kẹp điểm không xuống dưới 0.",
       "medium": "Giữ nhân vật trong bốn biên sân khấu.",
@@ -1956,8 +1956,8 @@ window.CODE_DATA = {
       "khi nhận tin [thắng]",
       "đặt [trạng thái] thành [thắng]"
      ],
-     "python": "trang_thai = 'cho'\nsu_kien = ['bat dau', 'thang']\nfor sk in su_kien:\n    if sk == 'bat dau':\n        trang_thai = 'dang choi'\n    elif sk == 'thang':\n        trang_thai = 'thang'\n    print('Trang thai:', trang_thai)",
-     "pyout": "Trang thai: dang choi\nTrang thai: thang",
+     "python": "trang_thai = 'cho'\nsu_kien = ['bat dau', 'thắng']\nfor sk in su_kien:\n    if sk == 'bat dau':\n        trang_thai = 'đang chơi'\n    elif sk == 'thắng':\n        trang_thai = 'thắng'\n    print('Trạng thái:', trang_thai)",
+     "pyout": "Trạng thái: đang chơi\nTrạng thái: thắng",
      "exercises": {
       "easy": "Liệt kê trạng thái của đèn giao thông.",
       "medium": "Chuyển trạng thái trò chơi bằng biến duy nhất.",
@@ -2006,8 +2006,8 @@ window.CODE_DATA = {
       "không thì",
       "  nói [Đó là chuối hoặc cam!] trong 2 giây"
      ],
-     "python": "mau_do = True\nco_hat_lon = False\nif mau_do and not co_hat_lon:\n    print('Do la dau tay!')\nelif mau_do:\n    print('Do la tao!')\nelse:\n    print('Do la chuoi hoac cam!')",
-     "pyout": "Do la dau tay!",
+     "python": "mau_do = True\nco_hat_lon = False\nif mau_do and not co_hat_lon:\n    print('Đó là dâu tây!')\nelif mau_do:\n    print('Đó là táo!')\nelse:\n    print('Đó là chuối hoặc cam!')",
+     "pyout": "Đó là dâu tây!",
      "exercises": {
       "easy": "Cây quyết định chọn trang phục theo trời mưa/nắng.",
       "medium": "Đoán 4 con vật bằng 2 câu hỏi chia đôi.",
@@ -2066,8 +2066,8 @@ window.CODE_DATA = {
       "  đóng dấu",
       "  thay đổi x một lượng (50)"
      ],
-     "python": "for i in range(8):\n    print('Ngoi sao thu', i + 1, 'o x =', i * 50)",
-     "pyout": "Ngoi sao thu 1 o x = 0\nNgoi sao thu 2 o x = 50\nNgoi sao thu 3 o x = 100\nNgoi sao thu 4 o x = 150\nNgoi sao thu 5 o x = 200\nNgoi sao thu 6 o x = 250\nNgoi sao thu 7 o x = 300\nNgoi sao thu 8 o x = 350",
+     "python": "for i in range(8):\n    print('Ngôi sao thứ', i + 1, 'ở x =', i * 50)",
+     "pyout": "Ngôi sao thứ 1 ở x = 0\nNgôi sao thứ 2 ở x = 50\nNgôi sao thứ 3 ở x = 100\nNgôi sao thứ 4 ở x = 150\nNgôi sao thứ 5 ở x = 200\nNgôi sao thứ 6 ở x = 250\nNgôi sao thứ 7 ở x = 300\nNgôi sao thứ 8 ở x = 350",
      "exercises": {
       "easy": "Lặp lại 5 lần câu chào.",
       "medium": "Vẽ 6 chấm tròn cách đều nhau.",
@@ -2164,8 +2164,8 @@ window.CODE_DATA = {
       "  hỏi [Đoán số từ 1 đến 10?] và đợi",
       "nói [Đúng rồi!] trong 2 giây"
      ],
-     "python": "so_bi_mat = 7\ndoan = 0\nlan = 0\nwhile doan != so_bi_mat:\n    lan += 1\n    doan = lan * 2 + 1\n    print('Lan', lan, 'doan', doan)\nprint('Dung roi sau', lan, 'lan!')",
-     "pyout": "Lan 1 doan 3\nLan 2 doan 5\nLan 3 doan 7\nDung roi sau 3 lan!",
+     "python": "so_bi_mat = 7\ndoan = 0\nlan = 0\nwhile doan != so_bi_mat:\n    lan += 1\n    doan = lan * 2 + 1\n    print('Lan', lan, 'đoán', doan)\nprint('Đúng rồi sau', lan, 'lần!')",
+     "pyout": "Lan 1 đoán 3\nLan 2 đoán 5\nLan 3 đoán 7\nĐúng rồi sau 3 lần!",
      "exercises": {
       "easy": "Lặp hỏi đến khi trả lời đúng.",
       "medium": "Đếm tăng đến khi đạt 100.",
@@ -2313,8 +2313,8 @@ window.CODE_DATA = {
       "  di chuyển 80 bước",
       "  xoay phải (60) độ"
      ],
-     "python": "so_canh = 6\ngoc_xoay = 360 / so_canh\nprint('Luc giac: moi lan xoay', goc_xoay, 'do')\nfor i in range(so_canh):\n    print('Canh', i + 1)",
-     "pyout": "Luc giac: moi lan xoay 60.0 do\nCanh 1\nCanh 2\nCanh 3\nCanh 4\nCanh 5\nCanh 6",
+     "python": "so_canh = 6\ngoc_xoay = 360 / so_canh\nprint('Lục giác: mỗi lần xoay', goc_xoay, 'độ')\nfor i in range(so_canh):\n    print('Cạnh', i + 1)",
+     "pyout": "Lục giác: mỗi lần xoay 60.0 độ\nCạnh 1\nCạnh 2\nCạnh 3\nCạnh 4\nCạnh 5\nCạnh 6",
      "exercises": {
       "easy": "Vẽ hình vuông bằng vòng lặp.",
       "medium": "Vẽ tam giác đều và ngũ giác đều.",
@@ -2363,8 +2363,8 @@ window.CODE_DATA = {
       "  di chuyển -60 bước",
       "  xoay phải (30) độ"
      ],
-     "python": "for canh in range(12):\n    print('Canh hoa', canh + 1, 'o goc', canh * 30, 'do')",
-     "pyout": "Canh hoa 1 o goc 0 do\nCanh hoa 2 o goc 30 do\nCanh hoa 3 o goc 60 do\nCanh hoa 4 o goc 90 do\nCanh hoa 5 o goc 120 do\nCanh hoa 6 o goc 150 do\nCanh hoa 7 o goc 180 do\nCanh hoa 8 o goc 210 do\nCanh hoa 9 o goc 240 do\nCanh hoa 10 o goc 270 do\nCanh hoa 11 o goc 300 do\nCanh hoa 12 o goc 330 do",
+     "python": "for canh in range(12):\n    print('Cánh hoa', canh + 1, 'ở góc', canh * 30, 'độ')",
+     "pyout": "Cánh hoa 1 ở góc 0 độ\nCánh hoa 2 ở góc 30 độ\nCánh hoa 3 ở góc 60 độ\nCánh hoa 4 ở góc 90 độ\nCánh hoa 5 ở góc 120 độ\nCánh hoa 6 ở góc 150 độ\nCánh hoa 7 ở góc 180 độ\nCánh hoa 8 ở góc 210 độ\nCánh hoa 9 ở góc 240 độ\nCánh hoa 10 ở góc 270 độ\nCánh hoa 11 ở góc 300 độ\nCánh hoa 12 ở góc 330 độ",
      "exercises": {
       "easy": "Hoa 8 cánh bằng xoay 45 độ.",
       "medium": "Đổi màu mỗi cánh hoa.",
@@ -2462,8 +2462,8 @@ window.CODE_DATA = {
       "  thay đổi [vị trí] một lượng (1)",
       "nói (vị trí) trong 2 giây"
      ],
-     "python": "lop = ['Binh', 'An', 'Chi', 'Dung']\nfor i, ten in enumerate(lop):\n    print('Kiem tra', ten)\n    if ten == 'An':\n        print('Tim thay An o vi tri', i + 1)\n        break",
-     "pyout": "Kiem tra Binh\nKiem tra An\nTim thay An o vi tri 2",
+     "python": "lop = ['Bình', 'An', 'Chi', 'Dũng']\nfor i, ten in enumerate(lop):\n    print('Kiểm tra', ten)\n    if ten == 'An':\n        print('Tìm thấy An ở vị trí', i + 1)\n        break",
+     "pyout": "Kiểm tra Bình\nKiểm tra An\nTìm thấy An ở vị trí 2",
      "exercises": {
       "easy": "Dừng đếm khi gặp số 7.",
       "medium": "Tìm tên trong danh sách, dừng khi thấy.",
@@ -2511,8 +2511,8 @@ window.CODE_DATA = {
       "    thay đổi [lượt] một lượng (1)",
       "nói (lượt) trong 2 giây"
      ],
-     "python": "so_ban = 40\nluot = so_ban * so_ban\nprint('So luot so sanh:', luot)",
-     "pyout": "So luot so sanh: 1600",
+     "python": "so_ban = 40\nluot = so_ban * so_ban\nprint('Số lượt so sánh:', luot)",
+     "pyout": "Số lượt so sánh: 1600",
      "exercises": {
       "easy": "Đếm lượt lặp của vòng đơn 100 lần.",
       "medium": "So sánh vòng đơn và vòng lồng nhau cùng dữ liệu.",
@@ -2572,8 +2572,8 @@ window.CODE_DATA = {
       "khi bấm phím [cách]",
       "nhảy"
      ],
-     "python": "def nhay():\n    print('Bat len cao 40')\n    print('Roi xuong')\nnhay()\nnhay()",
-     "pyout": "Bat len cao 40\nRoi xuong\nBat len cao 40\nRoi xuong",
+     "python": "def nhay():\n    print('Bật lên cao 40')\n    print('Rơi xuống')\nnhay()\nnhay()",
+     "pyout": "Bật lên cao 40\nRơi xuống\nBật lên cao 40\nRơi xuống",
      "exercises": {
       "easy": "Tạo khối riêng cho nhân vật cúi chào.",
       "medium": "Gọi khối riêng ở ba sự kiện khác nhau.",
@@ -2623,8 +2623,8 @@ window.CODE_DATA = {
       "vẽ hình vuông (50)",
       "vẽ hình vuông (100)"
      ],
-     "python": "def ve_hinh_vuong(canh):\n    print('Ve hinh vuong canh', canh, '- chu vi', canh * 4)\nve_hinh_vuong(50)\nve_hinh_vuong(100)",
-     "pyout": "Ve hinh vuong canh 50 - chu vi 200\nVe hinh vuong canh 100 - chu vi 400",
+     "python": "def ve_hinh_vuong(canh):\n    print('Vẽ hình vuông cạnh', canh, '- chu vi', canh * 4)\nve_hinh_vuong(50)\nve_hinh_vuong(100)",
+     "pyout": "Vẽ hình vuông cạnh 50 - chu vi 200\nVẽ hình vuông cạnh 100 - chu vi 400",
      "exercises": {
       "easy": "Khối chào nhận tham số tên.",
       "medium": "Khối vẽ hình chữ nhật hai tham số.",
@@ -2669,8 +2669,8 @@ window.CODE_DATA = {
       "đặt [diện tích] thành ((chiều dài) * (chiều rộng))",
       "nói (diện tích) trong 2 giây"
      ],
-     "python": "def dien_tich(dai, rong):\n    return dai * rong\nprint('Dien tich 1:', dien_tich(5, 3))\nprint('Dien tich 2:', dien_tich(10, 4))",
-     "pyout": "Dien tich 1: 15\nDien tich 2: 40",
+     "python": "def dien_tich(dai, rong):\n    return dai * rong\nprint('Diện tích 1:', dien_tich(5, 3))\nprint('Diện tích 2:', dien_tich(10, 4))",
+     "pyout": "Diện tích 1: 15\nDiện tích 2: 40",
      "exercises": {
       "easy": "Hàm trả về tổng hai số.",
       "medium": "Dùng kết quả trả về trong phép tính khác.",
@@ -2718,8 +2718,8 @@ window.CODE_DATA = {
       "chào (An)",
       "chào (Bình)"
      ],
-     "python": "def chao(ten):\n    print('Xin chao', ten)\nfor ten in ['An', 'Binh', 'Chi']:\n    chao(ten)",
-     "pyout": "Xin chao An\nXin chao Binh\nXin chao Chi",
+     "python": "def chao(ten):\n    print('Xin chào', ten)\nfor ten in ['An', 'Bình', 'Chi']:\n    chao(ten)",
+     "pyout": "Xin chào An\nXin chào Bình\nXin chào Chi",
      "exercises": {
       "easy": "Gom ba khối hay dùng vào một dự án mẫu.",
       "medium": "Xuất một nhân vật kèm khối riêng để dùng lại.",
@@ -2767,8 +2767,8 @@ window.CODE_DATA = {
       "  điều khiển",
       "  tính điểm"
      ],
-     "python": "def khoi_tao():\n    print('Khoi tao tro choi')\ndef dieu_khien():\n    print('Doc phim bam')\ndef tinh_diem():\n    print('Cap nhat diem')\nkhoi_tao()\ndieu_khien()\ntinh_diem()",
-     "pyout": "Khoi tao tro choi\nDoc phim bam\nCap nhat diem",
+     "python": "def khoi_tao():\n    print('Khởi tạo trò chơi')\ndef dieu_khien():\n    print('Đọc phím bấm')\ndef tinh_diem():\n    print('Cập nhật điểm')\nkhoi_tao()\ndieu_khien()\ntinh_diem()",
+     "pyout": "Khởi tạo trò chơi\nĐọc phím bấm\nCập nhật điểm",
      "exercises": {
       "easy": "Đặt tên cho ba phần của một chương trình.",
       "medium": "Tách phần khởi tạo thành khối riêng.",
@@ -2820,8 +2820,8 @@ window.CODE_DATA = {
       "  thay đổi y một lượng (-5)",
       "xóa bản sao này"
      ],
-     "python": "ban_sao = []\nfor i in range(5):\n    ban_sao.append('giot mua ' + str(i + 1))\nprint('Da tao', len(ban_sao), 'ban sao')\nfor b in ban_sao:\n    print(b, 'dang roi')",
-     "pyout": "Da tao 5 ban sao\ngiot mua 1 dang roi\ngiot mua 2 dang roi\ngiot mua 3 dang roi\ngiot mua 4 dang roi\ngiot mua 5 dang roi",
+     "python": "ban_sao = []\nfor i in range(5):\n    ban_sao.append('giọt mưa ' + str(i + 1))\nprint('Đã tạo', len(ban_sao), 'bản sao')\nfor b in ban_sao:\n    print(b, 'đang rơi')",
+     "pyout": "Đã tạo 5 bản sao\ngiọt mưa 1 đang rơi\ngiọt mưa 2 đang rơi\ngiọt mưa 3 đang rơi\ngiọt mưa 4 đang rơi\ngiọt mưa 5 đang rơi",
      "exercises": {
       "easy": "Tạo 10 bản sao ngôi sao.",
       "medium": "Bản sao rơi và tự xóa ở đáy.",
@@ -2871,8 +2871,8 @@ window.CODE_DATA = {
       "khi bấm vào nhân vật này",
       "phát âm thanh [Meo]"
      ],
-     "python": "su_kien = ['bam co xanh', 'bam phim cach', 'bam vao meo']\nfor sk in su_kien:\n    print('Su kien:', sk, '-> chay kich ban tuong ung')",
-     "pyout": "Su kien: bam co xanh -> chay kich ban tuong ung\nSu kien: bam phim cach -> chay kich ban tuong ung\nSu kien: bam vao meo -> chay kich ban tuong ung",
+     "python": "su_kien = ['bấm cờ xanh', 'bấm phím cách', 'bấm vào mèo']\nfor sk in su_kien:\n    print('Sự kiện:', sk, '-> chạy kịch bản tương ứng')",
+     "pyout": "Sự kiện: bấm cờ xanh -> chạy kịch bản tương ứng\nSự kiện: bấm phím cách -> chạy kịch bản tương ứng\nSự kiện: bấm vào mèo -> chạy kịch bản tương ứng",
      "exercises": {
       "easy": "Nhân vật phản ứng khi bấm vào nó.",
       "medium": "Ba phím ba hành động khác nhau.",
@@ -2918,8 +2918,8 @@ window.CODE_DATA = {
       "phát tin [khởi tạo âm thanh]",
       "phát tin [bắt đầu điều khiển]"
      ],
-     "python": "import math\nprint('Can bac hai cua 144 la', math.sqrt(144))\nprint('So pi xap xi', round(math.pi, 2))",
-     "pyout": "Can bac hai cua 144 la 12.0\nSo pi xap xi 3.14",
+     "python": "import math\nprint('Căn bậc hai của 144 là', math.sqrt(144))\nprint('Số pi xấp xỉ', round(math.pi, 2))",
+     "pyout": "Căn bậc hai của 144 là 12.0\nSố pi xấp xỉ 3.14",
      "exercises": {
       "easy": "Dùng mô-đun math tính căn bậc hai.",
       "medium": "Tách phần âm thanh thành mô-đun riêng bằng phát tin.",
@@ -2966,8 +2966,8 @@ window.CODE_DATA = {
       "  di chuyển (cạnh) bước",
       "  xoay phải (90) độ"
      ],
-     "python": "def ve_hinh_vuong(canh, mau):\n    print('Ve hinh vuong canh', canh, 'mau', mau)\nve_hinh_vuong(80, 'xanh')",
-     "pyout": "Ve hinh vuong canh 80 mau xanh",
+     "python": "def ve_hinh_vuong(canh, mau):\n    print('Vẽ hình vuông cạnh', canh, 'màu', mau)\nve_hinh_vuong(80, 'xanh')",
+     "pyout": "Vẽ hình vuông cạnh 80 màu xanh",
      "exercises": {
       "easy": "Đặt tên tham số dễ hiểu cho một khối.",
       "medium": "Viết ví dụ dùng kèm cho khối của em.",
@@ -3016,8 +3016,8 @@ window.CODE_DATA = {
       "vẽ đa giác (4) (80)",
       "vẽ đa giác (6) (60)"
      ],
-     "python": "def ve_da_giac(so_canh, canh):\n    goc = 360 / so_canh\n    print('Da giac', so_canh, 'canh, moi canh', canh, 'goc xoay', goc)\nve_da_giac(4, 80)\nve_da_giac(6, 60)",
-     "pyout": "Da giac 4 canh, moi canh 80 goc xoay 90.0\nDa giac 6 canh, moi canh 60 goc xoay 60.0",
+     "python": "def ve_da_giac(so_canh, canh):\n    goc = 360 / so_canh\n    print('Đa giác', so_canh, 'cạnh, mỗi cạnh', canh, 'góc xoay', goc)\nve_da_giac(4, 80)\nve_da_giac(6, 60)",
+     "pyout": "Đa giác 4 cạnh, mỗi cạnh 80 góc xoay 90.0\nĐa giác 6 cạnh, mỗi cạnh 60 góc xoay 60.0",
      "exercises": {
       "easy": "Gom hai đoạn lệnh giống nhau thành một khối.",
       "medium": "Nhận diện khối đang bị ép dùng chung quá mức.",
@@ -3073,8 +3073,8 @@ window.CODE_DATA = {
       "khi bấm cờ xanh",
       "nói [Xin chào các bạn] trong 2 giây"
      ],
-     "python": "print('Xin chao cac ban')\nprint('Toi la hoc sinh lop 5')",
-     "pyout": "Xin chao cac ban\nToi la hoc sinh lop 5",
+     "python": "print('Xin chào các bạn')\nprint('Tôi là học sinh lớp 5')",
+     "pyout": "Xin chào các bạn\nTôi là học sinh lớp 5",
      "exercises": {
       "easy": "In một câu chào bằng print.",
       "medium": "In ba dòng giới thiệu bản thân.",
@@ -3120,8 +3120,8 @@ window.CODE_DATA = {
       "đặt [điểm] thành [9]",
       "nói (điểm) trong 2 giây"
      ],
-     "python": "ten = 'An'\ntuoi = 10\ndiem = 9\nprint(ten, tuoi, 'tuoi, diem', diem)",
-     "pyout": "An 10 tuoi, diem 9",
+     "python": "ten = 'An'\ntuoi = 10\ndiem = 9\nprint(ten, tuoi, 'tuổi, điểm', diem)",
+     "pyout": "An 10 tuổi, điểm 9",
      "exercises": {
       "easy": "Gán biến và in giá trị.",
       "medium": "Đổi giá trị biến rồi in lại.",
@@ -3167,8 +3167,8 @@ window.CODE_DATA = {
       "hỏi [Bạn sinh năm nào?] và đợi",
       "nói ((2026) - (trả lời)) trong 2 giây"
      ],
-     "python": "# Ban chay mau: dung so san thay cho nhap tu ban phim\nnam_sinh = int('2016')\ntuoi = 2026 - nam_sinh\nprint('Tuoi cua ban:', tuoi)",
-     "pyout": "Tuoi cua ban: 10",
+     "python": "# Bản chạy mẫu: dùng số sẵn thay cho nhập từ bàn phím\nnam_sinh = int('2016')\ntuoi = 2026 - nam_sinh\nprint('Tuổi của bạn:', tuoi)",
+     "pyout": "Tuổi của bạn: 10",
      "exercises": {
       "easy": "Hỏi tên và chào lại bằng input.",
       "medium": "Hỏi tuổi, đổi int và cộng thêm 1.",
@@ -3214,8 +3214,8 @@ window.CODE_DATA = {
       "đặt [tổng] thành (((3) * (8000)) + ((2) * (5000)))",
       "nói (tổng) trong 2 giây"
      ],
-     "python": "tong = 3 * 8000 + 2 * 5000\nprint('Tong tien:', tong, 'dong')\nprint('17 chia 5 du:', 17 % 5)",
-     "pyout": "Tong tien: 34000 dong\n17 chia 5 du: 2",
+     "python": "tong = 3 * 8000 + 2 * 5000\nprint('Tổng tiền:', tong, 'đồng')\nprint('17 chia 5 dư:', 17 % 5)",
+     "pyout": "Tổng tiền: 34000 đồng\n17 chia 5 dư: 2",
      "exercises": {
       "easy": "Tính chu vi và diện tích hình chữ nhật.",
       "medium": "Dùng % kiểm tra số chẵn lẻ.",
@@ -3260,8 +3260,8 @@ window.CODE_DATA = {
       "khi bấm cờ xanh",
       "nói (kết hợp [Xin chào ] (tên)) trong 2 giây"
      ],
-     "python": "ten = 'An'\ntuoi = 10\nprint(f'Xin chao {ten}, ban {tuoi} tuoi')\nprint('Do dai ten:', len(ten))",
-     "pyout": "Xin chao An, ban 10 tuoi\nDo dai ten: 2",
+     "python": "ten = 'An'\ntuoi = 10\nprint(f'Xin chào {ten}, bạn {tuoi} tuổi')\nprint('Độ dài tên:', len(ten))",
+     "pyout": "Xin chào An, bạn 10 tuổi\nĐộ dài tên: 2",
      "exercises": {
       "easy": "In câu chào bằng f-string.",
       "medium": "Thẻ giới thiệu ba thông tin bằng f-string.",
@@ -3309,8 +3309,8 @@ window.CODE_DATA = {
       "không thì",
       "  nói [Cố gắng nhé] trong 2 giây"
      ],
-     "python": "diem = 8\nif diem >= 9:\n    print('Gioi')\nelif diem >= 7:\n    print('Kha')\nelse:\n    print('Co gang nhe')",
-     "pyout": "Kha",
+     "python": "diem = 8\nif diem >= 9:\n    print('Giỏi')\nelif diem >= 7:\n    print('Khá')\nelse:\n    print('Cố gắng nhé')",
+     "pyout": "Khá",
      "exercises": {
       "easy": "Kiểm tra số dương, âm hay bằng 0.",
       "medium": "Xếp loại bốn mức bằng elif.",
@@ -3407,8 +3407,8 @@ window.CODE_DATA = {
       "  nói (đếm) trong 1 giây",
       "  thay đổi [đếm] một lượng (-1)"
      ],
-     "python": "dem = 5\nwhile dem > 0:\n    print(dem)\n    dem -= 1\nprint('Phong!')",
-     "pyout": "5\n4\n3\n2\n1\nPhong!",
+     "python": "dem = 5\nwhile dem > 0:\n    print(dem)\n    dem -= 1\nprint('Phóng!')",
+     "pyout": "5\n4\n3\n2\n1\nPhóng!",
      "exercises": {
       "easy": "Đếm tăng bằng while đến 10.",
       "medium": "Cộng dồn đến khi tổng vượt 50.",
@@ -3455,8 +3455,8 @@ window.CODE_DATA = {
       "thêm [8] vào [điểm]",
       "nói (mục (1) của [điểm]) trong 2 giây"
      ],
-     "python": "diem = [9, 8, 10]\ndiem.append(7)\nprint('Danh sach diem:', diem)\nprint('Trung binh:', sum(diem) / len(diem))",
-     "pyout": "Danh sach diem: [9, 8, 10, 7]\nTrung binh: 8.5",
+     "python": "diem = [9, 8, 10]\ndiem.append(7)\nprint('Danh sách điểm:', diem)\nprint('Trung bình:', sum(diem) / len(diem))",
+     "pyout": "Danh sách điểm: [9, 8, 10, 7]\nTrung bình: 8.5",
      "exercises": {
       "easy": "Tạo list 4 môn học và in môn đầu tiên.",
       "medium": "Thêm, xóa phần tử khỏi list.",
@@ -3505,8 +3505,8 @@ window.CODE_DATA = {
       "  thay đổi [điểm] một lượng (1)",
       "nói (điểm) trong 2 giây"
      ],
-     "python": "cau_hoi = [('2 + 3 = ?', '5'), ('4 x 2 = ?', '8'), ('10 - 6 = ?', '4')]\ntra_loi = ['5', '8', '3']\ndiem = 0\nfor i in range(len(cau_hoi)):\n    print(cau_hoi[i][0], 'Ban tra loi:', tra_loi[i])\n    if tra_loi[i] == cau_hoi[i][1]:\n        diem += 1\nprint('Diem cua ban:', diem, '/', len(cau_hoi))",
-     "pyout": "2 + 3 = ? Ban tra loi: 5\n4 x 2 = ? Ban tra loi: 8\n10 - 6 = ? Ban tra loi: 3\nDiem cua ban: 2 / 3",
+     "python": "cau_hoi = [('2 + 3 = ?', '5'), ('4 x 2 = ?', '8'), ('10 - 6 = ?', '4')]\ntra_loi = ['5', '8', '3']\ndiem = 0\nfor i in range(len(cau_hoi)):\n    print(cau_hoi[i][0], 'Bạn trả lời:', tra_loi[i])\n    if tra_loi[i] == cau_hoi[i][1]:\n        diem += 1\nprint('Điểm của bạn:', diem, '/', len(cau_hoi))",
+     "pyout": "2 + 3 = ? Bạn trả lời: 5\n4 x 2 = ? Bạn trả lời: 8\n10 - 6 = ? Bạn trả lời: 3\nĐiểm của bạn: 2 / 3",
      "exercises": {
       "easy": "Trắc nghiệm 3 câu chạy trọn vẹn.",
       "medium": "Thêm phản hồi đúng/sai từng câu.",
@@ -3563,8 +3563,8 @@ window.CODE_DATA = {
       "khi bấm cờ xanh",
       "diện tích (5) (3)"
      ],
-     "python": "def dien_tich(dai, rong):\n    return dai * rong\nfor cap in [(5, 3), (10, 4), (7, 7)]:\n    print(cap, '-> dien tich', dien_tich(cap[0], cap[1]))",
-     "pyout": "(5, 3) -> dien tich 15\n(10, 4) -> dien tich 40\n(7, 7) -> dien tich 49",
+     "python": "def dien_tich(dai, rong):\n    return dai * rong\nfor cap in [(5, 3), (10, 4), (7, 7)]:\n    print(cap, '-> diện tích', dien_tich(cap[0], cap[1]))",
+     "pyout": "(5, 3) -> diện tích 15\n(10, 4) -> diện tích 40\n(7, 7) -> diện tích 49",
      "exercises": {
       "easy": "Hàm chào nhận tên và trả lời chào.",
       "medium": "Hàm kiểm tra số chẵn trả True/False.",
@@ -3610,8 +3610,8 @@ window.CODE_DATA = {
       "đặt [tuổi] thành [10]",
       "nói (tên) trong 2 giây"
      ],
-     "python": "hoc_sinh = {'ten': 'An', 'tuoi': 10, 'diem': 9}\nprint('Ten:', hoc_sinh['ten'])\nprint('Diem:', hoc_sinh['diem'])\nhoc_sinh['diem'] = 10\nprint('Diem sau khi sua:', hoc_sinh['diem'])",
-     "pyout": "Ten: An\nDiem: 9\nDiem sau khi sua: 10",
+     "python": "hoc_sinh = {'ten': 'An', 'tuoi': 10, 'diem': 9}\nprint('Tên:', hoc_sinh['ten'])\nprint('Điểm:', hoc_sinh['diem'])\nhoc_sinh['diem'] = 10\nprint('Điểm sau khi sửa:', hoc_sinh['diem'])",
+     "pyout": "Tên: An\nĐiểm: 9\nĐiểm sau khi sửa: 10",
      "exercises": {
       "easy": "Tạo dict thông tin một quyển sách.",
       "medium": "Thêm khóa mới vào dict.",
@@ -3657,8 +3657,8 @@ window.CODE_DATA = {
       "thêm [An] vào [đăng kí]",
       "thêm [An] vào [đăng kí]"
      ],
-     "python": "dang_ki = ['An', 'Binh', 'An', 'Chi', 'Binh']\nduy_nhat = set(dang_ki)\nprint('So ban dang ki that:', len(duy_nhat))\nprint(sorted(duy_nhat))\ntoa_do = (150, 100)\nprint('Toa do co dinh:', toa_do)",
-     "pyout": "So ban dang ki that: 3\n['An', 'Binh', 'Chi']\nToa do co dinh: (150, 100)",
+     "python": "dang_ki = ['An', 'Bình', 'An', 'Chi', 'Bình']\nduy_nhat = set(dang_ki)\nprint('Số bạn đăng kí thật:', len(duy_nhat))\nprint(sorted(duy_nhat))\ntoa_do = (150, 100)\nprint('Tọa độ cố định:', toa_do)",
+     "pyout": "Số bạn đăng kí thật: 3\n['An', 'Bình', 'Chi']\nTọa độ cố định: (150, 100)",
      "exercises": {
       "easy": "Tạo tuple tọa độ và in ra.",
       "medium": "Lọc trùng một list bằng set.",
@@ -3703,8 +3703,8 @@ window.CODE_DATA = {
       "đặt [điểm cao] thành (điểm)",
       "nói (điểm cao) trong 2 giây"
      ],
-     "python": "import io\ntep = io.StringIO()\ntep.write('An 9\\nBinh 8\\nChi 10\\n')\ntep.seek(0)\ntong = 0\nso_dong = 0\nfor dong in tep:\n    ten, diem = dong.split()\n    tong += int(diem)\n    so_dong += 1\n    print(ten, diem)\nprint('Trung binh:', tong / so_dong)",
-     "pyout": "An 9\nBinh 8\nChi 10\nTrung binh: 9.0",
+     "python": "import io\ntep = io.StringIO()\ntep.write('An 9\\nBình 8\\nChi 10\\n')\ntep.seek(0)\ntong = 0\nso_dong = 0\nfor dong in tep:\n    ten, diem = dong.split()\n    tong += int(diem)\n    so_dong += 1\n    print(ten, diem)\nprint('Trung bình:', tong / so_dong)",
+     "pyout": "An 9\nBình 8\nChi 10\nTrung bình: 9.0",
      "exercises": {
       "easy": "Ghi ba dòng chữ vào tệp.",
       "medium": "Đọc tệp và in từng dòng.",
@@ -3750,8 +3750,8 @@ window.CODE_DATA = {
       "nếu <(trả lời) là số> thì",
       "  nói [Cảm ơn!] trong 2 giây"
      ],
-     "python": "du_lieu = ['10', 'muoi', '7']\nfor x in du_lieu:\n    try:\n        so = int(x)\n        print(x, '-> so', so)\n    except ValueError:\n        print(x, 'khong phai so, bo qua')",
-     "pyout": "10 -> so 10\nmuoi khong phai so, bo qua\n7 -> so 7",
+     "python": "du_lieu = ['10', 'mười', '7']\nfor x in du_lieu:\n    try:\n        so = int(x)\n        print(x, '-> số', so)\n    except ValueError:\n        print(x, 'không phải số, bỏ qua')",
+     "pyout": "10 -> số 10\nmười không phải số, bỏ qua\n7 -> số 7",
      "exercises": {
       "easy": "Bắt lỗi chia cho 0.",
       "medium": "Đổi chuỗi thành số an toàn bằng try/except.",
@@ -3845,8 +3845,8 @@ window.CODE_DATA = {
       "lặp lại (số mục của [điểm]) lần",
       "  thay đổi [tổng] một lượng (mục (đếm) của [điểm])"
      ],
-     "python": "diem = [7, 9, 8, 10, 6, 9]\ntong = 0\nlon_nhat = diem[0]\nso_gioi = 0\nfor d in diem:\n    tong += d\n    if d > lon_nhat:\n        lon_nhat = d\n    if d >= 9:\n        so_gioi += 1\nprint('Tong:', tong, '- Cao nhat:', lon_nhat, '- So ban gioi:', so_gioi)",
-     "pyout": "Tong: 49 - Cao nhat: 10 - So ban gioi: 3",
+     "python": "diem = [7, 9, 8, 10, 6, 9]\ntong = 0\nlon_nhat = diem[0]\nso_gioi = 0\nfor d in diem:\n    tong += d\n    if d > lon_nhat:\n        lon_nhat = d\n    if d >= 9:\n        so_gioi += 1\nprint('Tổng:', tong, '- Cao nhất:', lon_nhat, '- Số bạn giỏi:', so_gioi)",
+     "pyout": "Tổng: 49 - Cao nhất: 10 - Số bạn giỏi: 3",
      "exercises": {
       "easy": "Tìm số nhỏ nhất trong dãy.",
       "medium": "Đếm số chẵn trong dãy.",
@@ -3893,8 +3893,8 @@ window.CODE_DATA = {
       "  nếu <(mục (đếm) của [điểm]) < (mục ((đếm) + (1)) của [điểm])> thì",
       "    đổi chỗ hai mục kề nhau"
      ],
-     "python": "diem = [7, 9, 8, 10, 6]\nn = len(diem)\nfor i in range(n):\n    for j in range(n - 1):\n        if diem[j] < diem[j + 1]:\n            diem[j], diem[j + 1] = diem[j + 1], diem[j]\nprint('Diem giam dan:', diem)\nprint('Ba ban dau bang:', diem[:3])",
-     "pyout": "Diem giam dan: [10, 9, 8, 7, 6]\nBa ban dau bang: [10, 9, 8]",
+     "python": "diem = [7, 9, 8, 10, 6]\nn = len(diem)\nfor i in range(n):\n    for j in range(n - 1):\n        if diem[j] < diem[j + 1]:\n            diem[j], diem[j + 1] = diem[j + 1], diem[j]\nprint('Điểm giảm dần:', diem)\nprint('Ba bạn đầu bảng:', diem[:3])",
+     "pyout": "Điểm giảm dần: [10, 9, 8, 7, 6]\nBa bạn đầu bảng: [10, 9, 8]",
      "exercises": {
       "easy": "Sắp xếp tăng dần bằng sorted.",
       "medium": "Mô phỏng nổi bọt một lượt bằng tay.",
@@ -3941,8 +3941,8 @@ window.CODE_DATA = {
       "lặp lại cho đến khi <(trái) > (phải)>",
       "  đặt [giữa] thành (((trái) + (phải)) / (2))"
      ],
-     "python": "day = [3, 7, 12, 19, 25, 31, 42, 56, 68, 77]\ncan_tim = 42\ntrai, phai = 0, len(day) - 1\nbuoc = 0\nwhile trai <= phai:\n    buoc += 1\n    giua = (trai + phai) // 2\n    if day[giua] == can_tim:\n        print('Tim thay', can_tim, 'o vi tri', giua, 'sau', buoc, 'buoc')\n        break\n    elif day[giua] < can_tim:\n        trai = giua + 1\n    else:\n        phai = giua - 1",
-     "pyout": "Tim thay 42 o vi tri 6 sau 4 buoc",
+     "python": "day = [3, 7, 12, 19, 25, 31, 42, 56, 68, 77]\ncan_tim = 42\ntrai, phai = 0, len(day) - 1\nbuoc = 0\nwhile trai <= phai:\n    buoc += 1\n    giua = (trai + phai) // 2\n    if day[giua] == can_tim:\n        print('Tìm thấy', can_tim, 'ở vị trí', giua, 'sau', buoc, 'buoc')\n        break\n    elif day[giua] < can_tim:\n        trai = giua + 1\n    else:\n        phai = giua - 1",
+     "pyout": "Tìm thấy 42 ở vị trí 6 sau 4 buoc",
      "exercises": {
       "easy": "Tìm tuần tự một tên trong danh sách.",
       "medium": "Tìm nhị phân một số và đếm bước.",
@@ -3987,8 +3987,8 @@ window.CODE_DATA = {
       "đặt [số] thành (số ngẫu nhiên từ (1) đến (6))",
       "nói (số) trong 2 giây"
      ],
-     "python": "import random\nimport math\nrandom.seed(3)\nket_qua = [random.randint(1, 6) for _ in range(10)]\nprint('10 lan tung:', ket_qua)\nprint('Trung binh:', sum(ket_qua) / len(ket_qua))\nprint('Can bac hai cua 2:', round(math.sqrt(2), 3))",
-     "pyout": "10 lan tung: [2, 5, 5, 2, 3, 5, 4, 6, 5, 1]\nTrung binh: 3.8\nCan bac hai cua 2: 1.414",
+     "python": "import random\nimport math\nrandom.seed(3)\nket_qua = [random.randint(1, 6) for _ in range(10)]\nprint('10 lần tung:', ket_qua)\nprint('Trung bình:', sum(ket_qua) / len(ket_qua))\nprint('Căn bậc hai của 2:', round(math.sqrt(2), 3))",
+     "pyout": "10 lần tung: [2, 5, 5, 2, 3, 5, 4, 6, 5, 1]\nTrung bình: 3.8\nCăn bậc hai của 2: 1.414",
      "exercises": {
       "easy": "Dùng math tính diện tích hình tròn.",
       "medium": "Dùng random chọn bạn trực nhật.",
@@ -4044,8 +4044,8 @@ window.CODE_DATA = {
       "khi bấm cờ xanh",
       "nói [Chạy thử và đọc lỗi] trong 2 giây"
      ],
-     "python": "code_sai = 'print(xin chao)'\nprint('Dong code:', code_sai)\ntry:\n    compile(code_sai, '<chuong trinh>', 'exec')\nexcept SyntaxError as e:\n    print('Loai loi:', type(e).__name__)\n    print('Dong loi:', e.lineno)",
-     "pyout": "Dong code: print(xin chao)\nLoai loi: SyntaxError\nDong loi: 1",
+     "python": "code_sai = 'print(xin chao)'\nprint('Dòng code:', code_sai)\ntry:\n    compile(code_sai, '<chuong trinh>', 'exec')\nexcept SyntaxError as e:\n    print('Loại lỗi:', type(e).__name__)\n    print('Dòng lỗi:', e.lineno)",
+     "pyout": "Dòng code: print(xin chao)\nLoại lỗi: SyntaxError\nDòng lỗi: 1",
      "exercises": {
       "easy": "Gây một lỗi cú pháp và đọc thông báo.",
       "medium": "Phân biệt ba loại lỗi thường gặp.",
@@ -4091,8 +4091,8 @@ window.CODE_DATA = {
       "nếu <(điểm) >= [5]> thì",
       "  nói [Đạt] trong 2 giây"
      ],
-     "python": "code = 'if True:\\nprint(\"Dat\")'\ntry:\n    compile(code, '<chuong trinh>', 'exec')\nexcept IndentationError:\n    print('Loi thut le: dong trong if phai thut vao')\ncode_dung = 'if True:\\n    print(\"Dat\")'\nexec(code_dung)",
-     "pyout": "Loi thut le: dong trong if phai thut vao\nDat",
+     "python": "code = 'if True:\\nprint(\"Đạt\")'\ntry:\n    compile(code, '<chuong trinh>', 'exec')\nexcept IndentationError:\n    print('Lỗi thụt lề: dòng trong if phải thụt vào')\ncode_dung = 'if True:\\n    print(\"Đạt\")'\nexec(code_dung)",
+     "pyout": "Lỗi thụt lề: dòng trong if phải thụt vào\nĐạt",
      "exercises": {
       "easy": "Sửa lỗi thụt lề trong if.",
       "medium": "Thụt đúng hai cấp lồng nhau.",
@@ -4138,8 +4138,8 @@ window.CODE_DATA = {
       "nếu <(điểm) >= [5]> thì",
       "  nói [Đạt, nhớ dấu hai chấm ở dòng if] trong 2 giây"
      ],
-     "python": "diem = 7\nif diem >= 5:\n    print('Dat')\nfor i in range(3):\n    print('Lan', i + 1)",
-     "pyout": "Dat\nLan 1\nLan 2\nLan 3",
+     "python": "diem = 7\nif diem >= 5:\n    print('Đạt')\nfor i in range(3):\n    print('Lan', i + 1)",
+     "pyout": "Đạt\nLan 1\nLan 2\nLan 3",
      "exercises": {
       "easy": "Sửa dòng if thiếu hai chấm.",
       "medium": "Viết vòng for đúng cú pháp.",
@@ -4185,8 +4185,8 @@ window.CODE_DATA = {
       "đặt [điểm] thành [9]",
       "nói (kết hợp [Điểm: ] (điểm)) trong 2 giây"
      ],
-     "python": "diem = 9\nprint('Diem cua ban:', diem)\ntry:\n    print(dien)\nexcept NameError:\n    print('Loi: bien dien chua duoc gan - co phai ban muon diem?')",
-     "pyout": "Diem cua ban: 9\nLoi: bien dien chua duoc gan - co phai ban muon diem?",
+     "python": "diem = 9\nprint('Điểm của bạn:', diem)\ntry:\n    print(dien)\nexcept NameError:\n    print('Lỗi: biến dien chưa được gán - có phải bạn muốn diem?')",
+     "pyout": "Điểm của bạn: 9\nLỗi: biến dien chưa được gán - có phải bạn muốn diem?",
      "exercises": {
       "easy": "Gây NameError rồi sửa.",
       "medium": "Kiểm tra thứ tự gán và dùng biến.",
@@ -4233,8 +4233,8 @@ window.CODE_DATA = {
       "lặp lại cho đến khi <(đếm) >= [10]>",
       "  thay đổi [đếm] một lượng (1)"
      ],
-     "python": "dem = 0\ngioi_han = 1000\nwhile dem < 10 and dem < gioi_han:\n    dem += 1\nprint('Dung sau', dem, 'vong')",
-     "pyout": "Dung sau 10 vong",
+     "python": "dem = 0\ngioi_han = 1000\nwhile dem < 10 and dem < gioi_han:\n    dem += 1\nprint('Dừng sau', dem, 'vòng')",
+     "pyout": "Dừng sau 10 vòng",
      "exercises": {
       "easy": "Nhận diện vòng while thiếu lệnh thay đổi.",
       "medium": "Thêm điều kiện dừng cho vòng lặp.",
@@ -4281,8 +4281,8 @@ window.CODE_DATA = {
       "không thì",
       "  nói [Chưa đạt] trong 2 giây"
      ],
-     "python": "def xep_loai(diem):\n    return 'Dat' if diem >= 5 else 'Chua dat'\nfor diem in [4, 5, 6]:\n    print(diem, '->', xep_loai(diem))",
-     "pyout": "4 -> Chua dat\n5 -> Dat\n6 -> Dat",
+     "python": "def xep_loai(diem):\n    return 'Đạt' if diem >= 5 else 'Chưa đạt'\nfor diem in [4, 5, 6]:\n    print(diem, '->', xep_loai(diem))",
+     "pyout": "4 -> Chưa đạt\n5 -> Đạt\n6 -> Đạt",
      "exercises": {
       "easy": "Thử biên 0 và số âm cho chương trình tuổi.",
       "medium": "Danh sách rỗng làm chương trình của em thế nào?",
@@ -4374,8 +4374,8 @@ window.CODE_DATA = {
       "thay đổi [tổng] một lượng (5)",
       "nói (tổng) trong 1 giây"
      ],
-     "python": "diem = [7, 9, 8]\ntong = 0\nfor d in diem:\n    tong += d\n    print('Cong', d, '- tong tam thoi:', tong)\nprint('Tong cuoi:', tong)",
-     "pyout": "Cong 7 - tong tam thoi: 7\nCong 9 - tong tam thoi: 16\nCong 8 - tong tam thoi: 24\nTong cuoi: 24",
+     "python": "diem = [7, 9, 8]\ntong = 0\nfor d in diem:\n    tong += d\n    print('Cộng', d, '- tổng tạm thời:', tong)\nprint('Tổng cuối:', tong)",
+     "pyout": "Cộng 7 - tổng tạm thời: 7\nCộng 9 - tổng tạm thời: 16\nCộng 8 - tổng tạm thời: 24\nTổng cuối: 24",
      "exercises": {
       "easy": "In biến giữa vòng lặp để truy vết.",
       "medium": "So print truy vết với tính tay.",
@@ -4420,8 +4420,8 @@ window.CODE_DATA = {
       "phát tin [kiểm tra nửa đầu]",
       "nói [Nửa đầu đúng, lỗi ở nửa sau] trong 2 giây"
      ],
-     "python": "cac_buoc = ['nhap lieu', 'loc du lieu', 'tinh tong', 'xep loai', 'in ket qua']\nprint('Kiem tra diem giua:', cac_buoc[len(cac_buoc) // 2])\nprint('Nua dau dung -> loi o nua sau:', cac_buoc[3:])",
-     "pyout": "Kiem tra diem giua: tinh tong\nNua dau dung -> loi o nua sau: ['xep loai', 'in ket qua']",
+     "python": "cac_buoc = ['nhập liệu', 'lọc dữ liệu', 'tính tổng', 'xếp loại', 'in kết quả']\nprint('Kiểm tra điểm giữa:', cac_buoc[len(cac_buoc) // 2])\nprint('Nửa đầu đúng -> lỗi ở nửa sau:', cac_buoc[3:])",
+     "pyout": "Kiểm tra điểm giữa: tính tổng\nNửa đầu đúng -> lỗi ở nửa sau: ['xếp loại', 'in kết quả']",
      "exercises": {
       "easy": "Tắt một nửa chương trình kiểm tra kết quả.",
       "medium": "Chia đôi hai lần khoanh đoạn lỗi.",
@@ -4465,8 +4465,8 @@ window.CODE_DATA = {
       "khi bấm cờ xanh",
       "nói [Nhật ký: lỗi thụt lề - kiểm tra 4 khoảng trắng] trong 3 giây"
      ],
-     "python": "nhat_ky = [\n    ('IndentationError', 'Thut le khong deu', 'Thut 4 khoang trang moi cap'),\n    ('NameError', 'Go sai ten bien', 'Kiem tra chinh ta ten bien'),\n    ('Thieu hai cham', 'Quen dau : sau if', 'Them : cuoi dong if'),\n]\nfor dau_hieu, nguyen_nhan, cach_sua in nhat_ky:\n    print(dau_hieu, '|', nguyen_nhan, '|', cach_sua)",
-     "pyout": "IndentationError | Thut le khong deu | Thut 4 khoang trang moi cap\nNameError | Go sai ten bien | Kiem tra chinh ta ten bien\nThieu hai cham | Quen dau : sau if | Them : cuoi dong if",
+     "python": "nhat_ky = [\n    ('IndentationError', 'Thụt lề không đều', 'Thụt 4 khoảng trắng mỗi cấp'),\n    ('NameError', 'Gõ sai tên biến', 'Kiểm tra chính tả tên biến'),\n    ('Thiếu hai chấm', 'Quên dấu : sau if', 'Thêm : cuối dòng if'),\n]\nfor dau_hieu, nguyen_nhan, cach_sua in nhat_ky:\n    print(dau_hieu, '|', nguyen_nhan, '|', cach_sua)",
+     "pyout": "IndentationError | Thụt lề không đều | Thụt 4 khoảng trắng mỗi cấp\nNameError | Gõ sai tên biến | Kiểm tra chính tả tên biến\nThiếu hai chấm | Quên dấu : sau if | Thêm : cuối dòng if",
      "exercises": {
       "easy": "Ghi một lỗi vừa sửa vào nhật ký.",
       "medium": "Phân loại nhật ký theo loại lỗi.",
@@ -4529,8 +4529,8 @@ window.CODE_DATA = {
       "  nếu <phím [mũi tên trái] đang được bấm?> thì",
       "    thay đổi x một lượng (-6)"
      ],
-     "python": "import random\nrandom.seed(5)\ndiem = 0\nmang = 3\nfor qua in range(8):\n    tao_x = random.randint(-200, 200)\n    gio_x = tao_x + random.choice([-10, 0, 30])\n    if abs(tao_x - gio_x) < 25:\n        diem += 1\n        print('Hung duoc! Diem:', diem)\n    else:\n        mang -= 1\n        print('Hut! Mang con:', mang)\nprint('Ket thuc - diem:', diem, 'mang:', mang)",
-     "pyout": "Hung duoc! Diem: 1\nHung duoc! Diem: 2\nHut! Mang con: 2\nHut! Mang con: 1\nHung duoc! Diem: 3\nHung duoc! Diem: 4\nHung duoc! Diem: 5\nHung duoc! Diem: 6\nKet thuc - diem: 6 mang: 1",
+     "python": "import random\nrandom.seed(5)\ndiem = 0\nmang = 3\nfor qua in range(8):\n    tao_x = random.randint(-200, 200)\n    gio_x = tao_x + random.choice([-10, 0, 30])\n    if abs(tao_x - gio_x) < 25:\n        diem += 1\n        print('Hứng được! Điểm:', diem)\n    else:\n        mang -= 1\n        print('Hụt! Mạng còn:', mang)\nprint('Kết thúc - điểm:', diem, 'mạng:', mang)",
+     "pyout": "Hứng được! Điểm: 1\nHứng được! Điểm: 2\nHụt! Mạng còn: 2\nHụt! Mạng còn: 1\nHứng được! Điểm: 3\nHứng được! Điểm: 4\nHứng được! Điểm: 5\nHứng được! Điểm: 6\nKết thúc - điểm: 6 mạng: 1",
      "exercises": {
       "easy": "Giỏ di chuyển bằng phím mượt.",
       "medium": "Táo rơi ngẫu nhiên bằng bản sao.",
@@ -4580,8 +4580,8 @@ window.CODE_DATA = {
       "    nếu <đang chạm màu [#000000]?> thì",
       "      thay đổi x một lượng (-4)"
      ],
-     "python": "me_cung = ['#####', '#...#', '#.#.#', '#..D#', '#####']\nfor dong in me_cung:\n    print(dong)\nprint('Di tu goc tren trai den D')",
-     "pyout": "#####\n#...#\n#.#.#\n#..D#\n#####\nDi tu goc tren trai den D",
+     "python": "me_cung = ['#####', '#...#', '#.#.#', '#..D#', '#####']\nfor dong in me_cung:\n    print(dong)\nprint('Đi từ góc trên trái đến D')",
+     "pyout": "#####\n#...#\n#.#.#\n#..D#\n#####\nĐi từ góc trên trái đến D",
      "exercises": {
       "easy": "Nhân vật di chuyển bốn hướng trong mê cung.",
       "medium": "Chạm tường thì lùi lại.",
@@ -4632,8 +4632,8 @@ window.CODE_DATA = {
       "không thì",
       "  phát tin [cảnh biển]"
      ],
-     "python": "lua_chon = 'rung'\nif lua_chon == 'rung':\n    print('Ban vao rung va gap chu tho trang.')\nelse:\n    print('Ban ra bien va thay thuyen buom xa.')",
-     "pyout": "Ban vao rung va gap chu tho trang.",
+     "python": "lua_chon = 'rừng'\nif lua_chon == 'rừng':\n    print('Bạn vào rừng và gặp chú thỏ trắng.')\nelse:\n    print('Bạn ra biển và thấy thuyền buồm xa.')",
+     "pyout": "Bạn vào rừng và gặp chú thỏ trắng.",
      "exercises": {
       "easy": "Truyện một điểm lựa chọn hai kết thúc.",
       "medium": "Chuyển cảnh bằng phát tin theo lựa chọn.",
@@ -4685,8 +4685,8 @@ window.CODE_DATA = {
       "  không thì",
       "    nhấc bút lên"
      ],
-     "python": "mau = ['do', 'xanh', 'vang', 'tim']\nco_net = [2, 5, 10]\nprint('Bang mau:', mau)\nprint('Co net:', co_net)",
-     "pyout": "Bang mau: ['do', 'xanh', 'vang', 'tim']\nCo net: [2, 5, 10]",
+     "python": "mau = ['đỏ', 'xanh', 'vàng', 'tím']\nco_net = [2, 5, 10]\nprint('Bảng màu:', mau)\nprint('Cỡ nét:', co_net)",
+     "pyout": "Bảng màu: ['đỏ', 'xanh', 'vàng', 'tím']\nCỡ nét: [2, 5, 10]",
      "exercises": {
       "easy": "Bút vẽ theo chuột khi bấm giữ.",
       "medium": "Nút chọn màu và cỡ nét.",
@@ -4735,8 +4735,8 @@ window.CODE_DATA = {
       "  chơi nốt (64) trong (0.5) nhịp",
       "  chơi nốt (67) trong (1) nhịp"
      ],
-     "python": "giai_dieu = [('Do', 60), ('Mi', 64), ('Sol', 67), ('Mi', 64)]\nfor vong in range(2):\n    for ten, not_nhac in giai_dieu:\n        print(ten, not_nhac, end=' ')\n    print()",
-     "pyout": "Do 60 Mi 64 Sol 67 Mi 64 \nDo 60 Mi 64 Sol 67 Mi 64 ",
+     "python": "giai_dieu = [('Đô', 60), ('Mi', 64), ('Sol', 67), ('Mi', 64)]\nfor vong in range(2):\n    for ten, not_nhac in giai_dieu:\n        print(ten, not_nhac, end=' ')\n    print()",
+     "pyout": "Đô 60 Mi 64 Sol 67 Mi 64 \nĐô 60 Mi 64 Sol 67 Mi 64 ",
      "exercises": {
       "easy": "Chơi ba nốt theo thứ tự.",
       "medium": "Giai điệu 8 nốt có nhịp.",
@@ -4787,8 +4787,8 @@ window.CODE_DATA = {
       "không thì",
       "  nói [Chưa đúng. Đáp án là Hà Nội.] trong 2 giây"
      ],
-     "python": "import random\nrandom.seed(2)\ncau_hoi = ['Thu do Viet Nam?', '2 + 3 = ?', 'Mau co Viet Nam?']\nrandom.shuffle(cau_hoi)\nfor i, cau in enumerate(cau_hoi, 1):\n    print('Cau', i, ':', cau)",
-     "pyout": "Cau 1 : 2 + 3 = ?\nCau 2 : Mau co Viet Nam?\nCau 3 : Thu do Viet Nam?",
+     "python": "import random\nrandom.seed(2)\ncau_hoi = ['Thủ đô Việt Nam?', '2 + 3 = ?', 'Màu cờ Việt Nam?']\nrandom.shuffle(cau_hoi)\nfor i, cau in enumerate(cau_hoi, 1):\n    print('Câu', i, ':', cau)",
+     "pyout": "Câu 1 : 2 + 3 = ?\nCâu 2 : Màu cờ Việt Nam?\nCâu 3 : Thủ đô Việt Nam?",
      "exercises": {
       "easy": "Trắc nghiệm 5 câu chấm điểm.",
       "medium": "Phản hồi giải thích từng câu.",
@@ -4835,8 +4835,8 @@ window.CODE_DATA = {
       "  nếu <chạm người bệnh> thì",
       "    thay đổi [số bệnh] một lượng (1)"
      ],
-     "python": "benh = 1\ntong = 100\nfor ngay in range(1, 8):\n    benh = min(tong, benh * 2)\n    print('Ngay', ngay, '- so benh:', benh)",
-     "pyout": "Ngay 1 - so benh: 2\nNgay 2 - so benh: 4\nNgay 3 - so benh: 8\nNgay 4 - so benh: 16\nNgay 5 - so benh: 32\nNgay 6 - so benh: 64\nNgay 7 - so benh: 100",
+     "python": "benh = 1\ntong = 100\nfor ngay in range(1, 8):\n    benh = min(tong, benh * 2)\n    print('Ngày', ngay, '- số bệnh:', benh)",
+     "pyout": "Ngày 1 - số bệnh: 2\nNgày 2 - số bệnh: 4\nNgày 3 - số bệnh: 8\nNgày 4 - số bệnh: 16\nNgày 5 - số bệnh: 32\nNgày 6 - số bệnh: 64\nNgày 7 - số bệnh: 100",
      "exercises": {
       "easy": "Mô phỏng tăng trưởng gấp đôi theo ngày.",
       "medium": "Thêm giới hạn tổng số cá thể.",
@@ -4885,8 +4885,8 @@ window.CODE_DATA = {
       "không thì",
       "  nói [Mình chưa hiểu, bạn hỏi khác nhé] trong 2 giây"
      ],
-     "python": "def tra_loi(cau_hoi):\n    cau = cau_hoi.lower()\n    if 'thoi khoa bieu' in cau:\n        return 'Tiet 1 hom nay la Tin hoc'\n    if 'truc nhat' in cau:\n        return 'Hom nay to 2 truc nhat'\n    return 'Minh chua hieu, ban hoi khac nhe'\nprint(tra_loi('Thoi khoa bieu hom nay the nao?'))\nprint(tra_loi('Ai truc nhat vay?'))\nprint(tra_loi('Troi co mua khong?'))",
-     "pyout": "Tiet 1 hom nay la Tin hoc\nHom nay to 2 truc nhat\nMinh chua hieu, ban hoi khac nhe",
+     "python": "def tra_loi(cau_hoi):\n    cau = cau_hoi.lower()\n    if 'thời khóa biểu' in cau:\n        return 'Tiết 1 hôm nay là Tin học'\n    if 'trực nhật' in cau:\n        return 'Hôm nay tổ 2 trực nhật'\n    return 'Mình chưa hiểu, bạn hỏi khác nhé'\nprint(tra_loi('Thời khóa biểu hôm nay thế nào?'))\nprint(tra_loi('Ai trực nhật vậy?'))\nprint(tra_loi('Trời có mưa không?'))",
+     "pyout": "Tiết 1 hôm nay là Tin học\nHôm nay tổ 2 trực nhật\nMình chưa hiểu, bạn hỏi khác nhé",
      "exercises": {
       "easy": "Trợ lí trả lời hai chủ đề theo từ khóa.",
       "medium": "Câu dự phòng khi không hiểu.",
@@ -4935,8 +4935,8 @@ window.CODE_DATA = {
       "thêm [Tin học] vào [phiếu]",
       "nói (số mục của [phiếu]) trong 2 giây"
      ],
-     "python": "phieu = ['Tin hoc', 'Toan', 'Tin hoc', 'Tieng Viet', 'Tin hoc', 'Toan']\ndem = {}\nfor mon in phieu:\n    dem[mon] = dem.get(mon, 0) + 1\nfor mon, so in dem.items():\n    print(mon, ':', '#' * so, so)\nprint('Tong phieu:', len(phieu))",
-     "pyout": "Tin hoc : ### 3\nToan : ## 2\nTieng Viet : # 1\nTong phieu: 6",
+     "python": "phieu = ['Tin học', 'Toan', 'Tin học', 'Tieng Viet', 'Tin học', 'Toan']\ndem = {}\nfor mon in phieu:\n    dem[mon] = dem.get(mon, 0) + 1\nfor mon, so in dem.items():\n    print(mon, ':', '#' * so, so)\nprint('Tong phieu:', len(phieu))",
+     "pyout": "Tin học : ### 3\nToan : ## 2\nTieng Viet : # 1\nTong phieu: 6",
      "exercises": {
       "easy": "Đếm phiếu khảo sát bằng dict.",
       "medium": "Vẽ biểu đồ cột bằng kí tự.",
@@ -4984,8 +4984,8 @@ window.CODE_DATA = {
       "nói [Dùng phím mũi tên để chơi] trong 2 giây",
       "phát tin [bắt đầu]"
      ],
-     "python": "du_an = 'Tro choi hung tao'\nhuong_dan = ['Dung phim mui ten de di chuyen gio', 'Hung tao duoc 1 diem', 'Hut 3 qua la thua']\nprint('Du an:', du_an)\nfor i, dong in enumerate(huong_dan, 1):\n    print(i, dong)",
-     "pyout": "Du an: Tro choi hung tao\n1 Dung phim mui ten de di chuyen gio\n2 Hung tao duoc 1 diem\n3 Hut 3 qua la thua",
+     "python": "du_an = 'Trò chơi hứng táo'\nhuong_dan = ['Dùng phím mũi tên để di chuyển giỏ', 'Hứng táo được 1 điểm', 'Hụt 3 quả là thua']\nprint('Dự án:', du_an)\nfor i, dong in enumerate(huong_dan, 1):\n    print(i, dong)",
+     "pyout": "Dự án: Trò chơi hứng táo\n1 Dùng phím mũi tên để di chuyển giỏ\n2 Hứng táo được 1 điểm\n3 Hụt 3 quả là thua",
      "exercises": {
       "easy": "Viết hướng dẫn chơi ba dòng cho dự án.",
       "medium": "Nhờ bạn chơi thử và ghi chỗ bạn vấp.",
