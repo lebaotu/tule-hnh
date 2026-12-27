@@ -1285,9 +1285,39 @@ function verseStore(k,v){
 var verseFilter=verseStore("verse-level-filter-v1")||"all";
 if(["all","basic","advanced"].indexOf(verseFilter)<0)verseFilter="all";
 var verseClassroom=verseStore("verse-classroom-v1")==="1";
+var verseOpen=verseStore("verse-bar-open-v1")==="1";
 
 var verseBar=h("nav","verse-bar");
 verseBar.setAttribute("aria-label","Chuyển nhanh giữa ba vũ trụ, lọc mức độ và chiếu lớp");
+var verseToggle=h("button","verse-toggle",
+  "<svg class='verse-orbit' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'><circle cx='12' cy='12' r='3.2' fill='currentColor' stroke='none'/><ellipse cx='12' cy='12' rx='10' ry='4.6' transform='rotate(-24 12 12)'/><circle cx='20.6' cy='7.4' r='1.7' fill='currentColor' stroke='none'/></svg>"+
+  "<span>Vũ trụ</span><span class='verse-dot' aria-hidden='true'></span>"+
+  "<svg class='verse-chev' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9.5 12 15.5 18 9.5'/></svg>");
+verseToggle.type="button";
+verseToggle.title="Mở liên thông Vũ trụ, lọc mức độ và Chiếu lớp";
+verseToggle.setAttribute("aria-expanded","false");
+verseToggle.setAttribute("aria-controls","verse-panel");
+var versePanel=h("div","verse-panel"); versePanel.id="verse-panel";
+var versePanelInner=h("div","verse-panel-inner");
+var versePanelCard=h("div","verse-panel-card");
+versePanelInner.appendChild(versePanelCard);
+versePanel.appendChild(versePanelInner);
+verseBar.appendChild(verseToggle);
+verseBar.appendChild(versePanel);
+verseToggle.addEventListener("click",function(){ verseApplyOpen(!verseOpen); });
+function verseApplyOpen(open){
+  verseOpen=!!open; verseStore("verse-bar-open-v1",verseOpen?"1":"0");
+  verseBar.classList.toggle("open",verseOpen);
+  verseToggle.setAttribute("aria-expanded",verseOpen?"true":"false");
+  verseToggle.title=verseOpen?"Thu gọn thanh Vũ trụ":
+    "Mở liên thông Vũ trụ, lọc mức độ và Chiếu lớp";
+  versePanel.setAttribute("aria-hidden",verseOpen?"false":"true");
+  if("inert" in versePanel)versePanel.inert=!verseOpen;
+}
+function verseUpdateDot(){
+  var dot=verseToggle.querySelector(".verse-dot");
+  if(dot)dot.classList.toggle("show",verseFilter!=="all"||verseClassroom);
+}
 (function(){
   var counts=verseCounts(ALL_NODES);
   var sw=h("span","verse-group verse-switch");
@@ -1325,7 +1355,7 @@ verseBar.setAttribute("aria-label","Chuyển nhanh giữa ba vũ trụ, lọc m�
     sc.onerror=function(){/* giữ danh sách dự phòng nhúng sẵn */};
     document.head.appendChild(sc);
   })();
-  verseBar.appendChild(sw);
+  versePanelCard.appendChild(sw);
   var fg=h("span","verse-group verse-filter");
   fg.setAttribute("role","group"); fg.setAttribute("aria-label","Lọc theo mức độ (chỉ tô sáng, không ẩn bài)");
   [["all","Tất cả ("+ALL_NODES.length+")"],
@@ -1339,13 +1369,16 @@ verseBar.setAttribute("aria-label","Chuyển nhanh giữa ba vũ trụ, lọc m�
     b.addEventListener("click",function(){ verseApplyFilter(it[0]); });
     fg.appendChild(b);
   });
-  verseBar.appendChild(fg);
+  versePanelCard.appendChild(fg);
   var cb=h("button","verse-chip verse-classroom-btn",
     "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><rect x='3' y='4' width='18' height='12' rx='2'/><path d='M12 16v3M8 21h8'/></svg><span>Chiếu lớp</span>");
   cb.type="button"; cb.title="Ẩn thanh phụ, phóng chữ và khung mô phỏng cho máy chiếu (Esc để thoát)";
-  cb.addEventListener("click",function(){ verseApplyClassroom(!verseClassroom); });
-  verseBar.appendChild(cb);
-  verseBar.appendChild(h("span","verse-note","Lọc chỉ tô sáng · không ẩn bài"));
+  cb.addEventListener("click",function(){
+    verseApplyClassroom(!verseClassroom);
+    if(verseClassroom)verseApplyOpen(false);
+  });
+  versePanelCard.appendChild(cb);
+  versePanelCard.appendChild(h("span","verse-note","Lọc chỉ tô sáng · không ẩn bài"));
 })();
 wrap.insertBefore(verseBar,mainEl);
 
@@ -1356,6 +1389,7 @@ function verseApplyFilter(f){
     var on=b.dataset.verseFilterBtn===f;
     b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false");
   });
+  verseUpdateDot();
 }
 function verseApplyClassroom(on){
   verseClassroom=!!on; verseStore("verse-classroom-v1",on?"1":"0");
@@ -1364,9 +1398,12 @@ function verseApplyClassroom(on){
   if(b){ b.classList.toggle("on",verseClassroom);
     b.setAttribute("aria-pressed",verseClassroom?"true":"false");
     b.querySelector("span").textContent=verseClassroom?"Thoát chiếu lớp":"Chiếu lớp"; }
+  verseUpdateDot();
 }
 document.addEventListener("keydown",function(ev){
-  if(ev.key==="Escape"&&verseClassroom&&!document.body.classList.contains("projector"))
+  if(ev.key!=="Escape")return;
+  if(verseOpen){ verseApplyOpen(false); verseToggle.focus(); }
+  else if(verseClassroom&&!document.body.classList.contains("projector"))
     verseApplyClassroom(false);
 });
 
@@ -1454,6 +1491,7 @@ function verseQueueTag(){
 if(window.MutationObserver){
   new MutationObserver(verseQueueTag).observe(mainEl,{childList:true,subtree:true});
 }
+verseApplyOpen(verseOpen);
 verseApplyFilter(verseFilter);
 verseApplyClassroom(verseClassroom);
 verseQueueTag();
