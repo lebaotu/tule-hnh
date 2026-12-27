@@ -2980,5 +2980,1463 @@ M.checkDigit=function(el,ctx){
 };
 
 
+/* ALGOVERSE mở rộng 100 nút — 44 mô hình mới, chạy thuật toán thật, đếm bước từ quá trình chạy */
+function mountChoice(el,ctx,labels,build){
+  var holder=h("div");
+  if(labels&&labels.length>1){
+    el.appendChild(seg(labels,function(i){ holder.innerHTML=""; holder.appendChild(player(build(i),ctx)); }));
+  }
+  el.appendChild(holder);
+  holder.appendChild(player(build(0),ctx));
+}
+function snapArr(ev,msg,items,hi,done,pointers,labels,extra){
+  var it=items.slice(),h2=(hi||[]).slice(),d2=(done||[]).slice(),p2=pointers||{},l2=labels;
+  ev.push({msg:msg,render:function(st){
+    st.appendChild(visualArray(it,h2,d2,p2,l2));
+    if(extra)extra(st);
+  }});
+}
+function snapBars(ev,msg,items,hi,done,extra){
+  var it=items.slice(),h2=(hi||[]).slice(),d2=(done||[]).slice();
+  ev.push({msg:msg,render:function(st){
+    st.appendChild(barsView(it,h2,d2));
+    if(extra)extra(st);
+  }});
+}
+function snapTable(ev,msg,head,rows,hi,extra){
+  var r2=rows.map(function(r){return r.slice();}),h2=(hi||[]).slice();
+  ev.push({msg:msg,render:function(st){
+    st.appendChild(visualTable(head,r2,h2));
+    if(extra)extra(st);
+  }});
+}
+function snapGraph(ev,msg,nodes,edges,opt,extra){
+  var o=JSON.parse(JSON.stringify(opt||{}));
+  ev.push({msg:msg,render:function(st){
+    st.appendChild(visualGraph(nodes,edges,o));
+    if(extra)extra(st);
+  }});
+}
+function snapTree(ev,msg,nodes,edges,opt,extra){
+  var o=JSON.parse(JSON.stringify(opt||{}));
+  ev.push({msg:msg,render:function(st){
+    st.appendChild(visualTree(nodes,edges,o));
+    if(extra)extra(st);
+  }});
+}
+function chipsExtra(list,hi,done){
+  return function(st){ st.appendChild(chipsView(list,hi||[],done||[])); };
+}
+
+/* ===== Miền 1 ===== */
+M.accumulator=function(el,ctx){
+  var sets=[[8,6,9,7,10,8],[5,3,9,2,6]];
+  mountChoice(el,ctx,["Điểm 6 bạn","Dãy 5 số"],function(si){
+    var a=sets[si],tong=0,ev=[],cum=[];
+    snapArr(ev,"Hình A — Biến <b>tong = 0</b>, chưa đọc số nào. Quét một lượt từ trái sang phải.",a,[0],[],{"đọc tiếp":0});
+    a.forEach(function(v,i){
+      tong+=v;cum.push(tong);
+      var c=cum.slice(),t=tong;
+      ev.push({msg:"Đọc <b>"+v+"</b>: tong = "+(t-v)+" + "+v+" = <b>"+t+"</b>.",
+        render:function(st){
+          st.appendChild(visualArray(a,[i],a.map(function(_,j){return j;}).filter(function(j){return j<i;}),{"đang đọc":i}));
+          st.appendChild(barsView(c,[c.length-1],[]));
+          st.appendChild(chipsView(["tong = "+t,"đã đọc "+(i+1)+"/"+a.length+" số"],[0],[]));
+        }});
+    });
+    var tb=tong/a.length;
+    snapBars(ev,"Hình Z — Tổng <b>"+tong+"</b>, trung bình "+tong+" / "+a.length+" = <b>"+String(tb).replace(".",",")+"</b>. Thêm số mới chỉ tốn một phép cộng.",
+      cum,[],cum.map(function(_,i){return i;}),chipsExtra(["Tổng: "+tong,"Trung bình: "+String(tb).replace(".",",")],[0],[1]));
+    return ev;
+  });
+};
+M.championScan=function(el,ctx){
+  var sets=[[72,85,79,91,88,91],[4,9,2,9,7,3]];
+  mountChoice(el,ctx,["Nhảy xa 6 bạn","Dãy 6 số"],function(si){
+    var a=sets[si],ev=[],xa=a[0],gan=a[0],px=0,pg=0,cmp=0;
+    snapBars(ev,"Hình A — Bạn đầu tiên giữ cả hai ngôi: xa nhất <b>"+xa+"</b>, gần nhất <b>"+gan+"</b>.",a,[0],[0]);
+    for(var i=1;i<a.length;i++){
+      cmp+=2;var msg="Thách đấu <b>"+a[i]+"</b>: ";
+      if(a[i]>xa){msg+="thắng ngôi xa nhất "+xa+" → lên ngôi. ";xa=a[i];px=i;}
+      else msg+="không thắng xa nhất "+xa+(a[i]===xa?" (hòa, giữ vị trí đầu)":"")+". ";
+      if(a[i]<gan){msg+="Thắng ngôi gần nhất "+gan+" → lên ngôi.";gan=a[i];pg=i;}
+      else msg+="Không thắng gần nhất "+gan+".";
+      snapBars(ev,msg+"<br><b>Đã so sánh: "+cmp+" lần</b>",a,[i],[px,pg]);
+    }
+    snapBars(ev,"Hình Z — Xa nhất <b>"+xa+"</b> ở vị trí "+px+", gần nhất <b>"+gan+"</b> ở vị trí "+pg+", sau "+cmp+" lần so sánh. Không cần sắp xếp cả dãy.",
+      a,[],[px,pg],chipsExtra(["Xa nhất: "+xa,"Gần nhất: "+gan,"So sánh: "+cmp],[0],[1]));
+    return ev;
+  });
+};
+M.prefixSum=function(el,ctx){
+  var a=[4,7,2,9,5,8],queries=[[2,4],[1,6],[3,3],[2,5]];
+  mountChoice(el,ctx,["Hỏi ngày 2–4","Hỏi cả 6 ngày","Hỏi ngày 3","Hỏi ngày 2–5"],function(qi){
+    var P=[0],ev=[];
+    snapBars(ev,"Hình A — Sách bán từng ngày: ["+a.join(", ")+"]. Lập bảng tiền tố P với P[0] = 0.",a,[0]);
+    a.forEach(function(v,i){
+      P.push(P[P.length-1]+v);
+      var p=P.slice();
+      ev.push({msg:"P["+(i+1)+"] = P["+i+"] + "+v+" = <b>"+p[p.length-1]+"</b> (tổng "+(i+1)+" ngày đầu).",
+        render:function(st){
+          st.appendChild(barsView(a,[i],[]));
+          st.appendChild(visualArray(p,[p.length-1],[],{},p.map(function(_,j){return "P"+j;})));
+        }});
+    });
+    var l=queries[qi][0],r=queries[qi][1],ans=P[r]-P[l-1];
+    var p2=P.slice(),ptr={};ptr["P["+r+"]"]=r;ptr["P["+(l-1)+"]"]=l-1;
+    ev.push({msg:"Hình Z — Tổng ngày "+l+"–"+r+" = P["+r+"] − P["+(l-1)+"] = "+P[r]+" − "+P[l-1]+" = <b>"+ans+"</b>. Một phép trừ, không cộng lại cả đoạn.",
+      render:function(st){
+        st.appendChild(visualArray(p2,[r,l-1],[r],ptr,p2.map(function(_,j){return "P"+j;})));
+        st.appendChild(barsView(a,a.map(function(_,j){return j;}).filter(function(j){return j>=l-1&&j<r;}),[]));
+        st.appendChild(chipsView(["Đáp án: "+ans],[0],[0]));
+      }});
+    return ev;
+  });
+};
+M.slidingWindow=function(el,ctx){
+  var a=[5,9,4,12,7,11,6];
+  mountChoice(el,ctx,["k = 3 ngày","k = 2 ngày","k = 4 ngày"],function(ki){
+    var k=[3,2,4][ki],ev=[],tong=0,i;
+    for(i=0;i<k;i++)tong+=a[i];
+    var best=tong,bp=0,tongs=[tong];
+    snapArr(ev,"Hình A — Cửa sổ đầu "+k+" ngày: tổng = <b>"+tong+"</b>. Cộng đầy đủ chỉ lần này.",
+      a,a.map(function(_,j){return j;}).filter(function(j){return j<k;}),[],{"cửa sổ":0});
+    for(i=k;i<a.length;i++){
+      var cu=tong;tong=tong-a[i-k]+a[i];tongs.push(tong);
+      if(tong>best){best=tong;bp=i-k+1;}
+      var t=tongs.slice(),b=best;
+      (function(i2,tong2,cu2){
+        ev.push({msg:"Trượt: bỏ "+a[i2-k]+", thêm "+a[i2]+" → tổng = "+cu2+" − "+a[i2-k]+" + "+a[i2]+" = <b>"+tong2+"</b>. Lớn nhất tạm thời "+b+".",
+          render:function(st){
+            st.appendChild(visualArray(a,a.map(function(_,j){return j;}).filter(function(j){return j>i2-k&&j<=i2;}),[],{"cửa sổ":i2-k+1}));
+            st.appendChild(barsView(t,[t.length-1],[]));
+          }});
+      })(i,tong,cu);
+    }
+    snapBars(ev,"Hình Z — Cửa sổ "+k+" ngày lớn nhất là <b>"+best+"</b> ở ngày "+(bp+1)+"–"+(bp+k)+". Mỗi bước trượt chỉ một trừ, một cộng.",
+      tongs,[],[bp],chipsExtra(["Lớn nhất: "+best,"Ngày "+(bp+1)+"–"+(bp+k)],[0],[1]));
+    return ev;
+  });
+};
+M.stateMachine=function(el,ctx){
+  var nodes=[{id:"Xanh",x:310,y:70},{id:"Vang",x:130,y:260},{id:"Do",x:490,y:260}];
+  var edges=[["Xanh","Vang","30s"],["Vang","Do","3s"],["Do","Xanh","25s"]];
+  var seq=["Xanh","Vang","Do","Xanh","Vang","Do","Xanh","Vang"];
+  var giu={"Xanh":30,"Vang":3,"Do":25};
+  mountChoice(el,ctx,["Chạy chu trình đèn","Thử chuyển đổi cấm"],function(mode){
+    var ev=[];
+    if(mode===1){
+      snapGraph(ev,"Hình A — Đèn đang <b>Xanh</b>. Bảng chuyển đổi chỉ có cạnh Xanh → Vàng.",nodes,edges,{hi:["Xanh"],sub:{"Xanh":"30 giây"}});
+      snapGraph(ev,"Yêu cầu chuyển Xanh → Đỏ: <b>bị từ chối</b> vì không có cạnh đó trong sơ đồ. Hệ thống không thể tới trạng thái nguy hiểm này.",
+        nodes,edges,{hi:["Xanh"],rejectedEdges:[["Xanh","Do"]],legend:"Cạnh Xanh → Đỏ không tồn tại trong bảng chuyển đổi."});
+      snapGraph(ev,"Hình Z — Chuyển đổi hợp lệ duy nhất: Xanh → <b>Vàng</b> 3 giây để xe chuẩn bị dừng.",
+        nodes,edges,{hi:["Vang"],activeEdges:[["Xanh","Vang"]],sub:{"Vang":"3 giây"}});
+      return ev;
+    }
+    seq.forEach(function(s,i){
+      var idx=["Xanh","Vang","Do"].indexOf(s);
+      var sub={};sub[s]=giu[s]+" giây";
+      snapGraph(ev,(i===0?"Hình A — Bắt đầu ở <b>Xanh</b> 30 giây.":"Bước "+i+": đèn <b>"+s+"</b> giữ "+giu[s]+" giây rồi chuyển theo cạnh hợp lệ duy nhất."),
+        nodes,edges,{hi:[s],sub:sub});
+    });
+    snapGraph(ev,"Hình Z — Một chu trình 30 + 3 + 25 = <b>58 giây</b>, chỉ đi theo ba cạnh hợp lệ.",
+      nodes,edges,{done:["Xanh","Vang","Do"],legend:"3 trạng thái, 3 chuyển đổi hợp lệ, mọi chuyển đổi khác bị từ chối."});
+    return ev;
+  });
+};
+M.allAny=function(el,ctx){
+  var a=[8,7,9,4,10,6];
+  mountChoice(el,ctx,["Mọi điểm ≥ 5?","Có điểm ≥ 9?","Mọi điểm ≥ 4?"],function(qi){
+    var ev=[],xet=0,ans=null;
+    var dieuKien=[function(d){return d<5;},function(d){return d>=9;},function(d){return d<4;}][qi];
+    var cauHoi=["Mọi bạn có đạt từ 5 trở lên không?","Có bạn nào đạt từ 9 trở lên không?","Mọi bạn có đạt từ 4 trở lên không?"][qi];
+    snapArr(ev,"Hình A — "+cauHoi+" Xét từng điểm, dừng ngay khi đáp án đã rõ.",a,[0]);
+    for(var i=0;i<a.length;i++){
+      xet++;
+      if(dieuKien(a[i])){
+        ans=(qi===1);
+        snapArr(ev,"Điểm <b>"+a[i]+"</b> ở vị trí "+(i+1)+" là "+(qi===1?"ví dụ quyết định: có bạn đạt từ 9 trở lên":"phản ví dụ: không phải mọi bạn đều đạt")+". <b>Dừng ngay</b> sau "+xet+" điểm, không xét phần còn lại.",
+          a,[i],[],{"quyết định":i});
+        break;
+      }
+      snapArr(ev,"Điểm "+a[i]+" chưa quyết định được đáp án, xét tiếp.",a,[i],a.map(function(_,j){return j;}).filter(function(j){return j<i;}));
+    }
+    if(ans===null)ans=(qi!==1);
+    snapBars(ev,"Hình Z — Đáp án: <b>"+(ans?"Đúng":"Sai")+"</b>, chỉ xét "+xet+" trên "+a.length+" điểm nhờ dừng sớm.",
+      [xet,a.length],[],[0],chipsExtra(["Đã xét: "+xet,"Đáp án: "+(ans?"Đúng":"Sai")],[0],[1]));
+    return ev;
+  });
+};
+
+/* ===== Miền 2 ===== */
+function heapTreeNodes(a){
+  var pos=[[310,50],[170,140],[450,140],[90,235],[250,235],[370,235],[530,235],[60,320],[150,320]];
+  return a.map(function(v,i){return {id:"n"+i,short:String(v),label:String(v),x:pos[i][0],y:pos[i][1],w:64};});
+}
+function heapEdges(n){
+  var e=[];for(var i=0;i<n;i++){if(2*i+1<n)e.push(["n"+i,"n"+(2*i+1)]);if(2*i+2<n)e.push(["n"+i,"n"+(2*i+2)]);}return e;
+}
+M.heapSort=function(el,ctx){
+  var sets=[[4,10,3,5,1,8,7],[6,2,11,5,9,1,4]];
+  mountChoice(el,ctx,["Dãy mẫu 7 số","Dãy khác"],function(si){
+    var a=sets[si].slice(),ev=[],cmp=0,swp=0;
+    function snap(msg,hi,done){
+      var c=a.slice(),cc=cmp,ss=swp;
+      ev.push({msg:msg+"<br><b>So sánh: "+cc+" · Đổi chỗ: "+ss+"</b>",render:function(st){
+        st.appendChild(visualTree(heapTreeNodes(c),heapEdges(c.length),
+          {hi:(hi||[]).map(function(i){return "n"+i;}),done:(done||[]).map(function(i){return "n"+i;}),viewBox:"0 0 620 290"}));
+        st.appendChild(barsView(c,hi||[],done||[]));
+      }});
+    }
+    function chim(n,i){
+      while(true){
+        var l=2*i+1,r=2*i+2,m=i;
+        if(l<n){cmp++;if(a[l]>a[m])m=l;}
+        if(r<n){cmp++;if(a[r]>a[m])m=r;}
+        if(m===i)break;
+        var t=a[i];a[i]=a[m];a[m]=t;swp++;i=m;
+      }
+    }
+    snap("Hình A — Dãy ban đầu ["+a.join(", ")+"], chưa có cấu trúc đống.",[0],[]);
+    for(var i=Math.floor(a.length/2)-1;i>=0;i--)chim(a.length,i);
+    snap("Đã vun thành <b>đống lớn nhất</b>: đỉnh "+a[0]+" là phần tử lớn nhất, mọi cha lớn hơn con.",[0],[]);
+    for(var end=a.length-1;end>0;end--){
+      var lon=a[0];a[0]=a[end];a[end]=lon;swp++;
+      chim(end,0);
+      snap("Lấy đỉnh <b>"+lon+"</b> về cuối phần chưa chốt, cho phần tử mới ở đỉnh chìm xuống. Đống còn lại đỉnh "+a[0]+".",
+        [0],a.map(function(_,j){return j;}).filter(function(j){return j>=end;}));
+    }
+    snap("Hình Z — Dãy tăng dần ["+a.join(", ")+"].",[],a.map(function(_,j){return j;}));
+    return ev;
+  });
+};
+M.radixSort=function(el,ctx){
+  var sets=[[170,45,75,90,802,24,2,66],[329,457,657,839,436,720,355,125]];
+  mountChoice(el,ctx,["Tám số hiệu sách","Tám số khác"],function(si){
+    var a=sets[si].slice(),ev=[];
+    snapArr(ev,"Hình A — Dãy ban đầu ["+a.join(", ")+"]. Đếm theo từng chữ số từ hàng đơn vị, mỗi lượt 10 thùng, không so sánh cặp nào.",a,[0]);
+    [1,10,100].forEach(function(exp,li){
+      var thung=[];for(var t=0;t<10;t++)thung.push([]);
+      a.forEach(function(x){thung[Math.floor(x/exp)%10].push(x);});
+      a=[];thung.forEach(function(b){b.forEach(function(x){a.push(x);});});
+      var ten=["hàng đơn vị","hàng chục","hàng trăm"][li];
+      var bins=thung.map(function(b,t){return {label:"Thùng "+t,items:b};}).filter(function(b){return b.items.length;});
+      var aa=a.slice();
+      ev.push({msg:"Sau lượt <b>"+ten+"</b>: ["+aa.join(", ")+"]. Thứ tự trong mỗi thùng giữ nguyên, tính ổn định này làm các lượt sau đúng.",
+        render:function(st){
+          var w=h("div","visual-bins");
+          bins.forEach(function(b){
+            var box=h("div","visual-bin");box.appendChild(h("b",null,b.label));
+            box.appendChild(chipsView(b.items,[],[]));w.appendChild(box);
+          });
+          st.appendChild(w);
+          st.appendChild(visualArray(aa,[],li===2?aa.map(function(_,j){return j;}):[]));
+        }});
+    });
+    snapArr(ev,"Hình Z — Ba lượt đếm xong, dãy tăng dần. Tổng "+(3*sets[si].length)+" lần đặt vào thùng, 0 lần so sánh cặp.",
+      a,[],a.map(function(_,j){return j;}));
+    return ev;
+  });
+};
+M.shellSort=function(el,ctx){
+  var sets=[[12,7,9,3,11,5,8,4],[15,6,10,3,12,8,14,2]];
+  mountChoice(el,ctx,["Dãy mẫu 8 số","Dãy khác"],function(si){
+    var a=sets[si].slice(),ev=[],cmp=0,dich=0;
+    snapBars(ev,"Hình A — Dãy ban đầu ["+a.join(", ")+"]. Số nhỏ nằm xa vị trí đúng, chèn thường phải dịch từng ô.",a,[3,7],[]);
+    [4,2,1].forEach(function(gap){
+      for(var i=gap;i<a.length;i++){
+        var key=a[i],j=i;
+        while(j>=gap){
+          cmp++;
+          if(a[j-gap]>key){a[j]=a[j-gap];dich++;j-=gap;}
+          else break;
+        }
+        a[j]=key;
+      }
+      var c=a.slice(),cc=cmp,dd=dich;
+      ev.push({msg:"Sau <b>gap = "+gap+"</b>: ["+c.join(", ")+"]. Các dãy con cách nhau "+gap+" ô đã có thứ tự."+
+        "<br><b>So sánh tích lũy: "+cc+" · Dịch chuyển: "+dd+"</b>",
+        render:function(st){st.appendChild(barsView(c,[],gap===1?c.map(function(_,j){return j;}):[]));}});
+    });
+    snapBars(ev,"Hình Z — Gap 1 là chèn thường trên dãy đã gần đúng thứ tự: dãy tăng dần.",
+      a,[],a.map(function(_,j){return j;}),chipsExtra(["So sánh: "+cmp,"Dịch chuyển: "+dich],[0],[1]));
+    return ev;
+  });
+};
+M.stableMultiKey=function(el,ctx){
+  var ds=[["An","4A",8],["Bình","4B",9],["Chi","4A",9],["Dũng","4B",7],["Em","4A",8],["Phúc","4B",9]];
+  mountChoice(el,ctx,["Lớp trước, điểm sau","Điểm trước, lớp sau (sai)"],function(mode){
+    var ev=[];
+    function bang(msg,rows,hi){
+      snapTable(ev,msg,["Tên","Lớp","Điểm"],rows.map(function(r){return [r[0],r[1],String(r[2])];}),hi||[]);
+    }
+    bang("Hình A — Danh sách gốc theo thứ tự đăng kí. An đăng kí trước Em, cùng lớp 4A cùng 8 điểm.",ds,[0,4]);
+    var a=ds.slice();
+    if(mode===0){
+      a.sort(function(x,y){return y[2]-x[2];});
+      bang("Lượt 1 — Xếp <b>ổn định theo điểm giảm dần</b> (khóa phụ): 9 điểm Bình, Chi, Phúc giữ thứ tự gốc; 8 điểm An trước Em.",a,[3,4]);
+      a.sort(function(x,y){return x[1]<y[1]?-1:1;});
+      bang("Hình Z — Lượt 2 xếp <b>ổn định theo lớp</b> (khóa chính): 4A gồm Chi, An, Em giữ thứ tự điểm; 4B gồm Bình, Phúc, Dũng. Đúng cả hai khóa.",a,[0,1,2]);
+    }else{
+      a.sort(function(x,y){return x[1]<y[1]?-1:1;});
+      bang("Lượt 1 — Xếp theo lớp trước: 4A gồm An, Chi, Em; 4B gồm Bình, Dũng, Phúc.",a,[0,1,2]);
+      a.sort(function(x,y){return y[2]-x[2];});
+      bang("Hình Z — Lượt 2 xếp theo điểm phá vỡ gom lớp: Bình 4B nhảy lên đầu. <b>Sai yêu cầu</b>: khóa chính phải xếp sau cùng.",a,[0]);
+    }
+    return ev;
+  });
+};
+M.sortingNetwork=function(el,ctx){
+  var sets=[[5,2,8,1,7,3,6,4],[8,7,6,5,4,3,2,1]];
+  var comps=[[0,1],[2,3],[0,2],[1,3],[1,2],[4,5],[6,7],[4,6],[5,7],[5,6],[0,4],[2,6],[2,4],[1,5],[3,7],[3,5],[1,2],[3,4],[5,6]];
+  var layers=[[[0,1],[2,3],[4,5],[6,7]],[[0,2],[1,3],[4,6],[5,7]],[[1,2],[5,6],[0,4],[3,7]],[[2,6],[1,5],[3,4]],[[2,4],[3,5]],[[1,2],[5,6]]];
+  mountChoice(el,ctx,["Dãy mẫu","Dãy ngược"],function(si){
+    var a=sets[si].slice(),ev=[];
+    snapArr(ev,"Hình A — Tám số vào tám dây. Mạng Batcher cố định 19 bộ so sánh, 6 tầng song song, không phụ thuộc dữ liệu.",a,[0,1]);
+    layers.forEach(function(layer,li){
+      var doi=[];
+      layer.forEach(function(c){
+        if(a[c[0]]>a[c[1]]){var t=a[c[0]];a[c[0]]=a[c[1]];a[c[1]]=t;doi.push(c[0]+"↔"+c[1]);}
+      });
+      var hi=[];layer.forEach(function(c){hi.push(c[0],c[1]);});
+      snapArr(ev,"Tầng "+(li+1)+" — "+layer.length+" bộ so sánh chạy đồng thời: "+
+        layer.map(function(c){return "("+c[0]+","+c[1]+")";}).join(" ")+
+        (doi.length?". Đổi chỗ tại dây "+doi.join(", ")+".":". Không đổi chỗ nào."),
+        a,hi,li===5?a.map(function(_,j){return j;}):[]);
+    });
+    snapArr(ev,"Hình Z — Ra khỏi mạng đã tăng dần ["+a.join(", ")+"]. Chạy tuần tự 19 phép so sánh, song song chỉ 6 nhịp.",
+      a,[],a.map(function(_,j){return j;}));
+    return ev;
+  });
+};
+M.quickselect=function(el,ctx){
+  var sets=[{a:[9,3,7,1,8,2,6,5],k:4},{a:[12,5,9,3,15,7,11,4],k:2}];
+  mountChoice(el,ctx,["Nhỏ thứ năm","Nhỏ thứ ba"],function(si){
+    var a=sets[si].a.slice(),k=sets[si].k,ev=[],cmp=0,lo=0,hi=a.length-1;
+    snapArr(ev,"Hình A — Cần phần tử nhỏ thứ "+(k+1)+" (vị trí "+k+"). Phân hoạch quanh trục là phần tử cuối "+a[hi]+", không sắp xếp toàn bộ.",
+      a,[hi],[],{"trục":hi});
+    while(true){
+      var truc=a[hi],i=lo;
+      for(var j=lo;j<hi;j++){
+        cmp++;
+        if(a[j]<truc){var t=a[i];a[i]=a[j];a[j]=t;i++;}
+      }
+      var t2=a[i];a[i]=a[hi];a[hi]=t2;
+      var dim=a.map(function(_,x){return x;}).filter(function(x){return x<lo||x>hi;});
+      if(i===k){
+        snapArr(ev,"Trục <b>"+truc+"</b> rơi đúng vị trí "+k+": đó là phần tử nhỏ thứ "+(k+1)+". Tổng "+cmp+" lần so sánh với trục.",
+          a,[i],[i],{"đáp án":i});
+        break;
+      }
+      snapArr(ev,"Phân hoạch đoạn vị trí "+lo+"–"+hi+" quanh trục "+truc+": trục về vị trí "+i+
+        (i<k?". Đáp án vị trí "+k+" ở phía phải, bỏ hẳn phía trái.":". Đáp án vị trí "+k+" ở phía trái, bỏ hẳn phía phải.")+
+        "<br><b>So sánh tích lũy: "+cmp+"</b>",
+        a,[i],[],{"trục":i});
+      if(i<k)lo=i+1;else hi=i-1;
+    }
+    snapArr(ev,"Hình Z — Phần tử nhỏ thứ "+(k+1)+" là <b>"+a[k]+"</b> sau "+cmp+" lần so sánh. Dãy chưa cần sắp xếp hoàn toàn.",
+      a,[],[k],{"đáp án":k});
+    return ev;
+  });
+};
+
+/* ===== Miền 3 ===== */
+M.jumpSearch=function(el,ctx){
+  var a=[2,5,8,12,16,23,38,45,56,72,91,105,120,138,155,180];
+  mountChoice(el,ctx,["Tìm 72","Tìm 38","Tìm 100 (không có)"],function(si){
+    var dich=[72,38,100][si],khoi=4,ev=[],kiem=0,cuoi=khoi;
+    snapArr(ev,"Hình A — Mười sáu số đã sắp xếp, khối 4 số. Tìm <b>"+dich+"</b>: chỉ kiểm tra cuối mỗi khối trước.",
+      a,[3,7,11,15]);
+    while(cuoi<=a.length){
+      kiem++;
+      if(a[cuoi-1]>=dich){
+        snapArr(ev,"Cuối khối a["+(cuoi-1)+"] = "+a[cuoi-1]+" ≥ "+dich+": đích nếu có nằm trong khối này. Quét ngắn trong khối.",
+          a,[cuoi-1],[],{"cuối khối":cuoi-1});
+        break;
+      }
+      snapArr(ev,"Cuối khối a["+(cuoi-1)+"] = "+a[cuoi-1]+" < "+dich+": nhảy qua cả khối.",
+        a,[cuoi-1],a.map(function(_,j){return j;}).filter(function(j){return j<cuoi;}));
+      cuoi+=khoi;
+    }
+    var found=-1;
+    for(var i=cuoi-khoi;i<Math.min(cuoi,a.length);i++){
+      kiem++;
+      if(a[i]===dich){found=i;
+        snapArr(ev,"Quét thấy <b>"+dich+"</b> ở vị trí "+i+". Tổng "+kiem+" lần kiểm tra.",
+          a,[i],[i],{"tìm thấy":i});
+        break;
+      }
+      snapArr(ev,"Quét a["+i+"] = "+a[i]+" chưa phải đích.",a,[i]);
+    }
+    snapBars(ev,found>=0?
+      "Hình Z — Tìm thấy "+dich+" ở vị trí "+found+" sau "+kiem+" lần kiểm tra. Tuần tự xấu nhất 16 lần, nhị phân khoảng 4 lần.":
+      "Hình Z — Quét hết khối mà không thấy "+dich+": đích không có trong dãy, sau "+kiem+" lần kiểm tra.",
+      [kiem,16],[],[0],chipsExtra(["Kiểm tra: "+kiem,found>=0?"Vị trí: "+found:"Không có"],[0],[1]));
+    return ev;
+  });
+};
+M.interpolationSearch=function(el,ctx){
+  var sets=[{a:[5,10,15,20,25,30,35,40,45,50],dich:35,ten:"Dữ liệu đều, tìm 35"},
+            {a:[2,4,6,8,10,12,14,100],dich:14,ten:"Dữ liệu lệch, tìm 14"}];
+  mountChoice(el,ctx,sets.map(function(s){return s.ten;}),function(si){
+    var a=sets[si].a,dich=sets[si].dich,ev=[],lo=0,hi=a.length-1,mo=0;
+    snapBars(ev,"Hình A — Dãy ["+a.join(", ")+"], đích <b>"+dich+"</b>. Đoán vị trí theo tỉ lệ giá trị, như mở từ điển theo chữ cái.",
+      a,[lo,hi],[]);
+    while(lo<=hi&&a[lo]<=dich&&dich<=a[hi]){
+      var pos=lo+Math.floor((dich-a[lo])*(hi-lo)/(a[hi]-a[lo]));
+      mo++;
+      if(a[pos]===dich){
+        snapBars(ev,"Đoán vị trí "+pos+": a["+pos+"] = <b>"+dich+"</b>, trúng sau "+mo+" lần mở ngăn.",
+          a,[pos],[pos]);
+        break;
+      }
+      snapBars(ev,"Đoán vị trí "+pos+": a["+pos+"] = "+a[pos]+(a[pos]<dich?" nhỏ hơn đích, thu hẹp phía trái.":" lớn hơn đích, thu hẹp phía phải."),
+        a,[pos],[]);
+      if(a[pos]<dich)lo=pos+1;else hi=pos-1;
+    }
+    snapBars(ev,si===0?
+      "Hình Z — Dữ liệu đều: nội suy trúng trong 1 lần mở, nhị phân cần 3 lần.":
+      "Hình Z — Dữ liệu lệch bị số 100 kéo ước lượng: nội suy mở "+mo+" lần, chậm hơn nhị phân. Đoán thông minh chỉ thắng khi dữ liệu đều.",
+      [mo,3],[],[0],chipsExtra(["Nội suy mở: "+mo,"Nhị phân khoảng: 3"],[0],[1]));
+    return ev;
+  });
+};
+M.boyerMoore=function(el,ctx){
+  var sets=[[2,2,1,1,1,2,2],[1,2,3,1,2],[5,5,3,5,3,5,5]];
+  mountChoice(el,ctx,["Phiếu cơm/phở","Không có đa số","Dãy có đa số 5"],function(si){
+    var a=sets[si],ev=[],ung=null,dem=0;
+    snapArr(ev,"Hình A — Dãy ["+a.join(", ")+"]. Chỉ giữ một ứng viên và một bộ đếm, phiếu khác nhau triệt tiêu từng cặp.",a,[0]);
+    a.forEach(function(x,i){
+      var msg;
+      if(dem===0){ung=x;dem=1;msg="Phiếu <b>"+x+"</b> thành ứng viên mới, bộ đếm 1.";}
+      else if(x===ung){dem++;msg="Phiếu <b>"+x+"</b> giống ứng viên, bộ đếm tăng thành "+dem+".";}
+      else{dem--;msg="Phiếu <b>"+x+"</b> khác ứng viên "+ung+", triệt tiêu một cặp, bộ đếm còn "+dem+".";}
+      var u=ung,d=dem;
+      ev.push({msg:msg,render:function(st){
+        st.appendChild(visualArray(a,[i],[],{"đang xét":i}));
+        st.appendChild(chipsView(["Ứng viên: "+u,"Bộ đếm: "+d],[0],[]));
+      }});
+    });
+    var so=a.filter(function(x){return x===ung;}).length;
+    var daSo=so*2>a.length;
+    snapArr(ev,"Hình Z — Ứng viên sống sót <b>"+ung+"</b>, kiểm chứng xuất hiện "+so+" trên "+a.length+
+      (daSo?": hơn một nửa, đúng là phần tử đa số.":": không hơn một nửa, <b>không có phần tử đa số</b>. Kiểm chứng là bắt buộc."),
+      a,[],a.map(function(x,j){return x===ung?j:-1;}).filter(function(j){return j>=0;}),
+      {},null,chipsExtra(["Ứng viên: "+ung,"Xuất hiện: "+so+"/"+a.length,daSo?"Đa số: đúng":"Đa số: sai"],[0],[2]));
+    return ev;
+  });
+};
+function textAlignView(text,pat,offset,textHi,patHi,note){
+  var wrap=h("div","visual-textalign");
+  function row(label,s,off,hi,cls){
+    var r=h("div","visual-text-row");
+    r.appendChild(h("span","visual-text-label",label));
+    for(var k=0;k<off;k++)r.appendChild(h("span","visual-char ghost","·"));
+    s.split("").forEach(function(ch,i){
+      r.appendChild(h("span","visual-char "+cls+((hi&&hi.indexOf(i)>=0)?" hi":""),ch));
+    });
+    return r;
+  }
+  wrap.appendChild(row("Văn bản",text,0,textHi,""));
+  wrap.appendChild(row("Mẫu",pat,offset,patHi,"pat"));
+  if(note)wrap.appendChild(h("p","visual-note",note));
+  return wrap;
+}
+M.kmpSearch=function(el,ctx){
+  var text="ABABDABACDABABCABAB",pat="ABABCABAB";
+  var lps=[0,0,1,2,0,1,2,3,4];
+  mountChoice(el,ctx,["KMP không quay lui","Cách ngây thơ"],function(mode){
+    var ev=[];
+    if(mode===1){
+      var cmp=0,found=-1;
+      ev.push({msg:"Hình A — Cách ngây thơ: mỗi vị trí bắt đầu so lại mẫu từ đầu.",render:function(st){
+        st.appendChild(textAlignView(text,pat,0,[0,1,2,3],[0,1,2,3],"Khớp ABAB rồi lệch D/C."));
+      }});
+      for(var s=0;s<=text.length-pat.length;s++){
+        var j=0;
+        while(j<pat.length){cmp++;if(text[s+j]!==pat[j])break;j++;}
+        if(j===pat.length){found=s;break;}
+        if(s<3||s===9){
+          (function(s2,j2,c2){
+            ev.push({msg:"Bắt đầu tại vị trí "+s2+": khớp "+j2+" ký tự rồi lệch, quay lui so lại từ đầu mẫu. So sánh tích lũy "+c2+".",
+              render:function(st){st.appendChild(textAlignView(text,pat,s2,
+                text.split("").map(function(_,x){return x;}).filter(function(x){return x>=s2&&x<s2+j2;}),
+                pat.split("").map(function(_,x){return x;}).filter(function(x){return x<j2;}),""));}});
+          })(s,j,cmp);
+        }
+      }
+      ev.push({msg:"Hình Z — Cách ngây thơ tìm thấy tại vị trí "+found+" sau <b>"+cmp+" lần so sánh</b>, nhiều lần so lại ký tự đã biết khớp.",
+        render:function(st){st.appendChild(textAlignView(text,pat,found,
+          text.split("").map(function(_,x){return x;}).filter(function(x){return x>=found;}),
+          pat.split("").map(function(_,x){return x;}),"KMP chỉ cần 23 lần trên cùng dữ liệu."));}});
+      return ev;
+    }
+    ev.push({msg:"Hình A — Mẫu "+pat+" có bảng LPS ["+lps.join(", ")+"]. Quét văn bản một lượt, con trỏ văn bản không bao giờ lùi.",
+      render:function(st){
+        st.appendChild(textAlignView(text,pat,0,[0,1,2,3],[0,1,2,3],"Khớp ABAB rồi lệch ở D gặp C."));
+        st.appendChild(visualArray(lps,[3],[],{},pat.split("")));
+      }});
+    var cmp2=0,j2=0;
+    for(var i=0;i<text.length;i++){
+      var truoc=j2;
+      while(true){
+        cmp2++;
+        if(text[i]===pat[j2]){j2++;break;}
+        if(j2===0)break;
+        j2=lps[j2-1];
+      }
+      if(i===4||i===8||i===9||j2===pat.length){
+        (function(i2,jj,cc,tr){
+          ev.push({msg:"Ký tự văn bản vị trí "+i2+" là "+text[i2]+": đã khớp "+jj+" ký tự mẫu"+
+            (tr>jj?" (trượt mẫu theo LPS, giữ tiền tố đã khớp, văn bản không lùi)":"")+
+            ". So sánh tích lũy "+cc+".",
+            render:function(st){
+              st.appendChild(textAlignView(text,pat,i2-jj+1,
+                text.split("").map(function(_,x){return x;}).filter(function(x){return x>i2-jj&&x<=i2;}),
+                pat.split("").map(function(_,x){return x;}).filter(function(x){return x<jj;}),""));
+            }});
+        })(i,j2,cmp2,truoc);
+      }
+      if(j2===pat.length)break;
+    }
+    ev.push({msg:"Hình Z — Tìm thấy mẫu tại vị trí 10 sau <b>"+cmp2+" lần so sánh</b>, ít hơn cách ngây thơ 29 lần và chênh lệch lớn dần khi mẫu tự lặp nhiều.",
+      render:function(st){st.appendChild(textAlignView(text,pat,10,
+        text.split("").map(function(_,x){return x;}).filter(function(x){return x>=10;}),
+        pat.split("").map(function(_,x){return x;}),""));}});
+    return ev;
+  });
+};
+M.bloomFilter=function(el,ctx){
+  function bam(tu,m){
+    var s=0,s2=0;
+    for(var i=0;i<tu.length;i++){s+=tu.charCodeAt(i);s2+=(i+1)*tu.charCodeAt(i);}
+    return [s%m,(s+s2)%m,(s+2*s2)%m];
+  }
+  mountChoice(el,ctx,["12 bit","24 bit"],function(si){
+    var m=si===0?12:24,bit=[],i;
+    for(i=0;i<m;i++)bit.push(0);
+    var ev=[];
+    snapArr(ev,"Hình A — Bộ lọc "+m+" bit toàn 0. Thêm từ bằng cách bật 3 bit theo ba hàm băm minh họa.",
+      bit.slice(),[],[],null,bit.map(function(_,j){return "bit "+j;}));
+    ["tao","cam","xoai"].forEach(function(tu){
+      var hs=bam(tu,m);
+      hs.forEach(function(x){bit[x]=1;});
+      snapArr(ev,"Thêm <b>"+tu+"</b>: băm tới bit "+hs.join(", ")+" và bật thành 1.",
+        bit.slice(),hs,[],null,bit.map(function(_,j){return "bit "+j;}));
+    });
+    ["cam","mit","sen"].forEach(function(tu){
+      var hs=bam(tu,m);
+      var coThe=hs.every(function(x){return bit[x]===1;});
+      snapArr(ev,"Kiểm tra <b>"+tu+"</b>: bit "+hs.join(", ")+" "+
+        (coThe?"đều bằng 1 → <b>có thể có</b>"+(tu==="sen"&&m===12?" (báo nhầm dương tính: sen chưa từng được thêm)":"")+"."
+              :"có bit 0 → <b>chắc chắn chưa thêm</b>."),
+        bit.slice(),hs,coThe?hs:[],null,bit.map(function(_,j){return "bit "+j;}));
+    });
+    snapBars(ev,"Hình Z — Bloom không bao giờ báo nhầm âm tính, nhưng có thể báo nhầm dương tính. Bộ lọc lớn hơn giảm báo nhầm, tốn bộ nhớ hơn.",
+      [bit.filter(function(b){return b;}).length,m],[],[0],
+      chipsExtra(["Bit đã bật: "+bit.filter(function(b){return b;}).length+"/"+m],[0],[0]));
+    return ev;
+  });
+};
+M.triePrefix=function(el,ctx){
+  var tu=["hoc","hop","hoa","tin","tinh"];
+  mountChoice(el,ctx,["Gợi ý ho","Gợi ý ti","Gợi ý xyz"],function(si){
+    var tienTo=["ho","ti","xyz"][si],ev=[];
+    var nodes=[{id:"goc",label:"(gốc)",x:310,y:40,w:90},
+      {id:"h",label:"h",x:170,y:125,w:70},{id:"t",label:"t",x:450,y:125,w:70},
+      {id:"ho",label:"ho",x:170,y:215,w:80},{id:"ti",label:"ti",x:450,y:215,w:80},
+      {id:"hoc",label:"hoc ✓",x:70,y:310,w:90},{id:"hop",label:"hop ✓",x:170,y:310,w:90},
+      {id:"hoa",label:"hoa ✓",x:270,y:310,w:90},{id:"tin",label:"tin ✓",x:450,y:310,w:90}];
+    var edges=[["goc","h"],["goc","t"],["h","ho"],["t","ti"],["ho","hoc"],["ho","hop"],["ho","hoa"],["ti","tin"]];
+    snapTree(ev,"Hình A — Trie của năm từ hoc, hop, hoa, tin, tinh: mỗi nút là một tiền tố, dấu ✓ là kết thúc từ. Tổng 10 nút kể cả gốc.",
+      nodes,edges,{hi:["goc"],viewBox:"0 0 620 360"});
+    if(tienTo==="xyz"){
+      snapTree(ev,"Gõ <b>xyz</b>: gốc không có cạnh x nên không từ nào bắt đầu bằng xyz. Dừng ngay sau một ký tự.",
+        nodes,edges,{hi:["goc"],viewBox:"0 0 620 360"});
+      snapBars(ev,"Hình Z — Không có gợi ý nào cho xyz.",[0,5],[],[0],chipsExtra(["Gợi ý: 0 từ"],[0],[0]));
+      return ev;
+    }
+    var nut=tienTo==="ho"?"ho":"ti";
+    snapTree(ev,"Gõ <b>"+tienTo+"</b>: đi theo cạnh "+tienTo.split("").join(" rồi ")+" tới nút tiền tố "+tienTo+".",
+      nodes,edges,{hi:[nut],viewBox:"0 0 620 360"});
+    var goiY=tienTo==="ho"?["hoa","hoc","hop"]:["tin","tinh"];
+    snapTree(ev,"Hình Z — Duyệt cây con dưới nút "+tienTo+" thu thập từ có dấu kết thúc: <b>"+goiY.join(", ")+"</b>."+
+      (tienTo==="ti"?" tin là tiền tố của tinh, dấu kết thúc phân biệt từ thật.":""),
+      nodes,edges,{done:tienTo==="ho"?["hoc","hop","hoa"]:["tin"],hi:[nut],viewBox:"0 0 620 360"},
+      chipsExtra(goiY,goiY.map(function(_,j){return j;}),[]));
+    return ev;
+  });
+};
+
+/* ===== Miền 4 ===== */
+M.callStack=function(el,ctx){
+  mountChoice(el,ctx,["Giai thừa 4","Giai thừa 6"],function(si){
+    var n=si===0?4:6,ev=[],stack=[];
+    for(var k=n;k>=0;k--){
+      stack.push(k===0?"giai_thua(0) = 1":"giai_thua("+k+"): chờ × "+k);
+      var s=stack.slice();
+      ev.push({msg:k===n?"Hình A — Khung giai_thua("+n+") nằm đáy ngăn xếp, chờ kết quả con rồi nhân với "+n+".":
+        k===0?"Trường hợp cơ sở giai_thua(0) = 1 ở đỉnh ngăn xếp, độ sâu lớn nhất "+(n+1)+" khung. Trả kết quả ngược lên.":
+        "Gọi sâu hơn: khung giai_thua("+k+") xếp lên đỉnh, mỗi khung nhớ n riêng của mình.",
+        render:function(st){
+          st.appendChild(visualStack(s,[s.length-1]));
+          st.appendChild(chipsView(["Độ sâu: "+s.length+" khung"],[0],[]));
+        }});
+    }
+    var ketQua=1;
+    for(var m=1;m<=n;m++){
+      ketQua*=m;stack.pop();
+      var s2=stack.slice(),kq=ketQua;
+      ev.push({msg:"Khung giai_thua("+m+") tính "+m+" × "+(kq/m)+" = <b>"+kq+"</b> rồi tháo khỏi ngăn xếp.",
+        render:function(st){
+          if(s2.length)st.appendChild(visualStack(s2,[s2.length-1]));
+          st.appendChild(chipsView(["Kết quả trả lên: "+kq,"Còn "+s2.length+" khung"],[0],[1]));
+        }});
+    }
+    snapBars(ev,"Hình Z — "+n+"! = <b>"+ketQua+"</b>, độ sâu lớn nhất "+(n+1)+" khung. Đệ quy quá sâu làm ngăn xếp tràn.",
+      [n+1],[],[0],chipsExtra([n+"! = "+ketQua,"Độ sâu: "+(n+1)],[0],[1]));
+    return ev;
+  });
+};
+M.permutations=function(el,ctx){
+  var sets=[["A","B","C"],["1","2","3"]];
+  mountChoice(el,ctx,["Ba bạn A B C","Ba số 1 2 3"],function(si){
+    var a=sets[si].slice(),ev=[],soHoanVi=0,soGoi=0;
+    snapArr(ev,"Hình A — Chọn phần tử đứng đầu có 3 cách, vị trí thứ hai 2 cách, cuối 1 cách: 3! = 6 thứ tự.",a,[0]);
+    function hoanVi(viTri){
+      soGoi++;
+      if(viTri===a.length){
+        soHoanVi++;
+        snapArr(ev,"Hoán vị "+soHoanVi+": <b>"+a.join("")+"</b>. Quay lui hoàn tác để thử lựa chọn khác.",
+          a.slice(),[],a.map(function(_,j){return j;}));
+        return;
+      }
+      for(var i=viTri;i<a.length;i++){
+        var t=a[viTri];a[viTri]=a[i];a[i]=t;
+        if(viTri===0)snapArr(ev,"Cố định vị trí đầu là <b>"+a[0]+"</b>, đệ quy xếp hai phần tử còn lại.",a.slice(),[0]);
+        hoanVi(viTri+1);
+        t=a[viTri];a[viTri]=a[i];a[i]=t;
+      }
+    }
+    hoanVi(0);
+    snapBars(ev,"Hình Z — Đủ <b>"+soHoanVi+" hoán vị</b> sau "+soGoi+" lần gọi hàm. Thêm một phần tử nhân số hoán vị với số phần tử mới.",
+      [1,2,6,24,120],[],[2],chipsExtra(["Hoán vị: "+soHoanVi,"Lần gọi: "+soGoi],[0],[1]));
+    return ev;
+  });
+};
+function boardView(rows,hiRow){
+  var wrap=h("div","visual-board");
+  wrap.style.gridTemplateColumns="repeat("+rows[0].length+",1fr)";
+  rows.forEach(function(row,r){
+    row.forEach(function(v,c){
+      var queen=String(v).indexOf("♛")>=0;
+      wrap.appendChild(h("span",((r+c)%2?"dark":"light")+(queen?" queen":"")+(hiRow===r?" hi":""),v));
+    });
+  });
+  return wrap;
+}
+M.nQueens=function(el,ctx){
+  mountChoice(el,ctx,["Bàn 4 × 4","Bàn 5 × 5"],function(si){
+    var n=si===0?4:5,ev=[],nghiem=[],thu=0;
+    function ban(cols){
+      var rows=[];
+      for(var r=0;r<n;r++){
+        var row=[];
+        for(var c=0;c<n;c++)row.push(cols[r]===c?"♛":"·");
+        rows.push(row);
+      }
+      return rows;
+    }
+    ev.push({msg:"Hình A — Bàn "+n+" × "+n+" trống. Đặt quân theo từng hàng, cột bị cột hoặc chéo đe dọa thì bỏ qua ngay.",
+      render:function(st){st.appendChild(boardView(ban([]),-1));}});
+    function dat(hang,cols){
+      if(hang===n){
+        nghiem.push(cols.slice());
+        var b=ban(cols);
+        ev.push({msg:"Nghiệm "+nghiem.length+": cột theo hàng <b>["+cols.join(", ")+"]</b>. Khác cột, khác chéo, không quân nào ăn quân nào.",
+          render:function(st){st.appendChild(boardView(b,-1));}});
+        return;
+      }
+      for(var cot=0;cot<n;cot++){
+        thu++;
+        var anToan=true;
+        for(var r=0;r<hang;r++)if(cols[r]===cot||Math.abs(cols[r]-cot)===hang-r)anToan=false;
+        if(anToan){
+          cols.push(cot);
+          if(hang<2||nghiem.length===0){
+            var b2=ban(cols),h2=hang,c2=cot;
+            ev.push({msg:"Đặt quân hàng "+h2+" cột "+c2+" (an toàn), đi sâu xuống hàng tiếp theo.",
+              render:function(st){st.appendChild(boardView(b2,h2));}});
+          }
+          dat(hang+1,cols);
+          cols.pop();
+        }
+      }
+    }
+    dat(0,[]);
+    snapBars(ev,"Hình Z — Bàn "+n+" × "+n+" có <b>"+nghiem.length+" nghiệm</b> sau "+thu+" lần thử cột nhờ cắt tỉa ràng buộc từ sớm.",
+      [nghiem.length,thu],[],[0],chipsExtra(["Nghiệm: "+nghiem.length,"Lần thử cột: "+thu],[0],[1]));
+    return ev;
+  });
+};
+function sierpinskiSvg(muc){
+  var tris=[];
+  function chia(x,y,size,level){
+    if(level===0){tris.push([x,y,size]);return;}
+    var hgt=size*Math.sqrt(3)/2;
+    chia(x,y,size/2,level-1);
+    chia(x+size/2,y,size/2,level-1);
+    chia(x+size/4,y-hgt/2,size/2,level-1);
+  }
+  chia(60,300,500,muc);
+  var parts="";
+  tris.forEach(function(t){
+    var x=t[0],y=t[1],s=t[2],hgt=s*Math.sqrt(3)/2;
+    parts+="<polygon points='"+x+","+y+" "+(x+s)+","+y+" "+(x+s/2)+","+(y-hgt)+
+      "' style='fill:var(--accent);fill-opacity:.75;stroke:var(--surface);stroke-width:1'/>";
+  });
+  var wrap=h("div","visual-wrap");
+  wrap.innerHTML="<svg viewBox='0 0 620 340' role='img' aria-label='Tam giác Sierpinski mức "+muc+"'>"+parts+"</svg>";
+  return wrap;
+}
+M.fractalTree=function(el,ctx){
+  mountChoice(el,ctx,["Mức 0","Mức 1","Mức 2","Mức 3","Mức 4"],function(muc){
+    var ev=[];
+    for(var k=0;k<=muc;k++){
+      (function(k2){
+        ev.push({msg:(k2===0?"Hình A — Mức 0: một tam giác đặc, diện tích tính là 1.":
+          "Mức "+k2+": mỗi tam giác bỏ phần giữa, còn <b>"+Math.pow(3,k2)+" tam giác</b>, diện tích còn (3/4)^"+k2+
+          " = "+Math.pow(3,k2)+"/"+Math.pow(4,k2)+"."),
+          render:function(st){
+            st.appendChild(sierpinskiSvg(k2));
+            st.appendChild(chipsView(["Mức "+k2,"Tam giác: "+Math.pow(3,k2),
+              "Diện tích: "+Math.pow(3,k2)+"/"+Math.pow(4,k2)],[0],[1]));
+          }});
+      })(k);
+    }
+    snapBars(ev,"Hình Z — Số tam giác nhân 3 mỗi mức, diện tích nhân 3/4 mỗi mức. Đệ quy vẽ hình tự đồng dạng.",
+      [1,3,9,27,81].slice(0,muc+1),[],[muc]);
+    return ev;
+  });
+};
+M.fastPow=function(el,ctx){
+  var sets=[{x:3,n:13},{x:2,n:20}];
+  mountChoice(el,ctx,["3^13","2^20"],function(si){
+    var x=sets[si].x,n=sets[si].n,ev=[],nhan=0;
+    var duong=[];var m=n;
+    while(m>0){duong.push(m);m=Math.floor(m/2);}
+    duong.push(0);
+    snapArr(ev,"Hình A — Số mũ "+n+" chia đôi dần: "+duong.join(" → ")+". Chỉ các số mũ trên đường này cần tính.",
+      duong,[0],[],{"bắt đầu":0});
+    function luyThua(mu){
+      if(mu===0)return 1;
+      var nua=luyThua(Math.floor(mu/2));
+      nhan++;var kq=nua*nua;
+      var le=mu%2===1;
+      if(le){nhan++;kq*=x;}
+      var nn=nhan;
+      ev.push({msg:"Tính "+x+"^"+mu+" = "+(le?x+" × ("+x+"^"+Math.floor(mu/2)+")²":"("+x+"^"+Math.floor(mu/2)+")²")+
+        " = <b>"+fmt(kq)+"</b>. Phép nhân tích lũy: "+nn+".",
+        render:function(st){
+          st.appendChild(barsView([Math.min(kq,1000000)],[0],[0]));
+          st.appendChild(chipsView([x+"^"+mu+" = "+fmt(kq),"Phép nhân: "+nn],[0],[1]));
+        }});
+      return kq;
+    }
+    var kq=luyThua(n);
+    snapBars(ev,"Hình Z — "+x+"^"+n+" = <b>"+fmt(kq)+"</b> với "+nhan+" phép nhân, nhân lặp cần "+(n-1)+" phép.",
+      [nhan,n-1],[],[0],chipsExtra(["Lũy thừa nhanh: "+nhan+" nhân","Nhân lặp: "+(n-1)+" nhân"],[0],[1]));
+    return ev;
+  });
+};
+
+/* ===== Miền 5 ===== */
+M.topoSort=function(el,ctx){
+  var nodes=[{id:"A",x:90,y:90},{id:"B",x:250,y:90},{id:"C",x:410,y:90},{id:"D",x:250,y:260},{id:"E",x:530,y:175}];
+  var edges=[["A","B"],["B","C"],["C","E"],["D","E"]];
+  mountChoice(el,ctx,["Năm việc buổi tối","Thêm vòng phụ thuộc"],function(mode){
+    var canh={"A":["B"],"B":["C"],"C":["E"],"D":["E"],"E":[]};
+    if(mode===1)canh["E"]=["A"];
+    var bac={};Object.keys(canh).forEach(function(v){bac[v]=0;});
+    Object.keys(canh).forEach(function(u){canh[u].forEach(function(v){bac[v]++;});});
+    var ev=[],hangDoi=Object.keys(canh).filter(function(v){return bac[v]===0;}),thuTu=[];
+    function subBac(){
+      var s={};Object.keys(bac).forEach(function(v){s[v]="vào "+bac[v];});return s;
+    }
+    snapGraph(ev,"Hình A — Đồ thị phụ thuộc"+(mode===1?" có thêm cạnh E → A tạo vòng":"")+
+      ". Bậc vào ban đầu, hàng đợi sẵn sàng: "+(hangDoi.join(", ")||"trống")+".",
+      nodes,mode===1?edges.concat([["E","A"]]):edges,{hi:hangDoi.slice(),sub:subBac()});
+    while(hangDoi.length){
+      var u=hangDoi.shift();thuTu.push(u);
+      canh[u].forEach(function(v){bac[v]--;if(bac[v]===0)hangDoi.push(v);});
+      snapGraph(ev,"Lấy việc <b>"+u+"</b> (bậc vào 0), giảm bậc vào các việc chờ nó. Thứ tự đã chốt: "+thuTu.join(", ")+
+        ". Sẵn sàng tiếp: "+(hangDoi.join(", ")||"không còn")+".",
+        nodes,mode===1?edges.concat([["E","A"]]):edges,
+        {done:thuTu.slice(),sub:subBac()});
+    }
+    if(thuTu.length<5){
+      snapGraph(ev,"Hình Z — Còn việc sót mà hàng đợi trống: các việc còn lại phụ thuộc <b>vòng tròn</b>, không thứ tự nào thỏa được.",
+        nodes,edges.concat([["E","A"]]),{hi:["A","B","C","E"],rejectedEdges:[["E","A"]],
+        legend:"Vòng A → B → C → E → A làm mọi việc trong vòng chờ nhau."});
+    }else{
+      snapGraph(ev,"Hình Z — Thứ tự hợp lệ <b>"+thuTu.join(", ")+"</b>: mọi mũi tên đi từ việc trước tới việc sau. Thứ tự không duy nhất.",
+        nodes,edges,{done:["A","B","C","D","E"]});
+    }
+    return ev;
+  });
+};
+M.components=function(el,ctx){
+  var nodes=[{id:"1",x:110,y:90},{id:"2",x:250,y:60},{id:"3",x:180,y:200},
+    {id:"4",x:400,y:90},{id:"5",x:520,y:90},{id:"6",x:400,y:260},{id:"7",x:520,y:260}];
+  var sets=[{edges:[["1","2"],["2","3"],["1","3"],["4","5"],["6","7"]],ten:"Ba cụm tách rời"},
+            {edges:[["1","2"],["2","3"],["1","3"],["3","4"],["4","5"],["6","7"]],ten:"Thêm cáp 3–4"}];
+  mountChoice(el,ctx,sets.map(function(s){return s.ten;}),function(si){
+    var edges=sets[si].edges,ke={};
+    nodes.forEach(function(n){ke[n.id]=[];});
+    edges.forEach(function(e){ke[e[0]].push(e[1]);ke[e[1]].push(e[0]);});
+    var ev=[],daTham={},cacCum=[];
+    snapGraph(ev,"Hình A — Bảy máy tính và các cáp nối. Lan từ một máy chưa thăm để lấy trọn một cụm.",nodes,edges,{});
+    nodes.forEach(function(n){
+      if(daTham[n.id])return;
+      var cum=[],hangDoi=[n.id];daTham[n.id]=true;
+      while(hangDoi.length){
+        var u=hangDoi.shift();cum.push(u);
+        ke[u].forEach(function(v){if(!daTham[v]){daTham[v]=true;hangDoi.push(v);}});
+      }
+      cacCum.push(cum.slice());
+      var doneIdx=Object.keys(daTham);
+      snapGraph(ev,"Bắt đầu mới ở máy <b>"+n.id+"</b>, lan theo cáp thăm hết cụm {"+cum.join(", ")+
+        "}. Không cáp nào dẫn ra ngoài cụm.",
+        nodes,edges,{done:doneIdx,hi:[n.id],
+        selectedEdges:edges.filter(function(e){return cum.indexOf(e[0])>=0&&cum.indexOf(e[1])>=0;})});
+    });
+    snapGraph(ev,"Hình Z — <b>"+cacCum.length+" thành phần liên thông</b>: "+
+      cacCum.map(function(c){return "{"+c.join(", ")+"}";}).join(", ")+
+      ". Số lần bắt đầu mới bằng số thành phần.",
+      nodes,edges,{done:["1","2","3","4","5","6","7"]});
+    return ev;
+  });
+};
+M.eulerTrail=function(el,ctx){
+  var nodes=[{id:"A",x:150,y:80},{id:"B",x:470,y:80},{id:"C",x:470,y:270},{id:"D",x:150,y:270}];
+  var sets=[{edges:[["A","B"],["B","C"],["C","D"],["D","A"],["A","C"]],ten:"Hình vuông + chéo"},
+            {edges:[["A","B"],["B","C"],["C","D"],["D","A"],["A","C"],["B","D"]],ten:"Thêm chéo thứ hai"}];
+  mountChoice(el,ctx,sets.map(function(s){return s.ten;}),function(si){
+    var edges=sets[si].edges,bac={A:0,B:0,C:0,D:0};
+    edges.forEach(function(e){bac[e[0]]++;bac[e[1]]++;});
+    var le=Object.keys(bac).filter(function(v){return bac[v]%2===1;});
+    var ev=[];
+    var sub={};Object.keys(bac).forEach(function(v){sub[v]="bậc "+bac[v];});
+    snapGraph(ev,"Hình A — Đếm bậc các đỉnh: "+Object.keys(bac).map(function(v){return v+"="+bac[v];}).join(", ")+
+      ". Đỉnh bậc lẻ: "+(le.join(", ")||"không có")+".",nodes,edges,{sub:sub,hi:le.slice()});
+    if(le.length===2){
+      var duong=["A","B","C","D","A","C"];
+      for(var i=2;i<=duong.length;i++){
+        var phan=duong.slice(0,i);
+        snapGraph(ev,"Đi "+phan.join(" → ")+": đã qua "+(i-1)+" cạnh, mỗi cạnh đúng một lần.",
+          nodes,edges,{path:phan,hi:[phan[phan.length-1]]});
+      }
+      snapGraph(ev,"Hình Z — Đường Euler <b>A-B-C-D-A-C</b> qua đủ năm cạnh, bắt đầu và kết thúc tại hai đỉnh bậc lẻ.",
+        nodes,edges,{path:duong,done:["A","B","C","D"]});
+    }else{
+      snapGraph(ev,"Hình Z — Có <b>"+le.length+" đỉnh bậc lẻ</b>, nhiều hơn hai, nên không có đường đi qua mỗi cạnh đúng một lần. Mọi đường đi đều lặp cạnh hoặc bỏ sót cạnh.",
+        nodes,edges,{hi:le.slice(),sub:sub,
+        legend:"Điều kiện Euler: liên thông và 0 hoặc 2 đỉnh bậc lẻ."});
+    }
+    return ev;
+  });
+};
+M.maxFlow=function(el,ctx){
+  var nodes=[{id:"S",x:80,y:175},{id:"A",x:300,y:80},{id:"B",x:300,y:270},{id:"T",x:540,y:175}];
+  mountChoice(el,ctx,["B→T chứa 10","B→T chứa 14"],function(si){
+    var capBT=si===0?10:14;
+    var cap={"S-A":10,"S-B":8,"A-B":2,"A-T":6,"B-T":capBT};
+    var luong={"S-A":0,"S-B":0,"A-B":0,"A-T":0,"B-T":0};
+    var duongTang=si===0?[["S","A","T"],["S","A","B","T"],["S","B","T"]]
+                        :[["S","A","T"],["S","A","B","T"],["S","B","T"],["S","A","B","T"]];
+    var ev=[],tong=0;
+    function edgesNhan(){
+      return [["S","A",luong["S-A"]+"/"+cap["S-A"]],["S","B",luong["S-B"]+"/"+cap["S-B"]],
+        ["A","B",luong["A-B"]+"/"+cap["A-B"]],["A","T",luong["A-T"]+"/"+cap["A-T"]],
+        ["B","T",luong["B-T"]+"/"+cap["B-T"]]];
+    }
+    snapGraph(ev,"Hình A — Mạng ống từ nguồn S tới đích T, số trên cạnh là sức chứa. Tổng ống vào T là "+(6+capBT)+
+      ", tổng ống ra khỏi S là 18.",nodes,edgesNhan(),{});
+    duongTang.forEach(function(duong){
+      var coChai=Infinity;
+      for(var i=0;i<duong.length-1;i++){
+        var khoa=duong[i]+"-"+duong[i+1];
+        coChai=Math.min(coChai,cap[khoa]-luong[khoa]);
+      }
+      if(coChai<=0)return;
+      for(var j=0;j<duong.length-1;j++)luong[duong[j]+"-"+duong[j+1]]+=coChai;
+      tong+=coChai;
+      snapGraph(ev,"Đường tăng <b>"+duong.join("-")+"</b> đẩy thêm "+coChai+" theo cổ chai nhỏ nhất. Luồng tích lũy "+tong+".",
+        nodes,edgesNhan(),{path:duong});
+    });
+    snapGraph(ev,"Hình Z — Luồng cực đại <b>"+tong+"</b>. "+
+      (si===0?"Hai ống vào T đều đầy: lát cắt {S,A,B} | {T} sức chứa 16 chặn mọi luồng."
+             :"Phía nguồn S cấp tối đa 18 đã thành cổ chai mới, tăng B→T không tăng thêm luồng."),
+      nodes,edgesNhan(),{done:["T"],legend:"Luồng cực đại bằng lát cắt nhỏ nhất."});
+    return ev;
+  });
+};
+M.graphColoring=function(el,ctx){
+  var nodes=[{id:"A",x:180,y:80},{id:"B",x:440,y:80},{id:"C",x:440,y:250},{id:"D",x:250,y:300},{id:"E",x:90,y:220}];
+  var edges=[["A","B"],["B","C"],["C","D"],["D","E"],["E","A"],["A","C"]];
+  var ke={A:["B","E","C"],B:["A","C"],C:["B","D","A"],D:["C","E"],E:["D","A"]};
+  mountChoice(el,ctx,["Thứ tự A B C D E","Thứ tự C A E B D"],function(si){
+    var thuTu=si===0?["A","B","C","D","E"]:["C","A","E","B","D"];
+    var mau={},ev=[];
+    snapGraph(ev,"Hình A — Năm câu lạc bộ, cạnh nối hai câu lạc bộ có học sinh chung không được cùng buổi. Tô tham lam theo thứ tự "+thuTu.join(", ")+".",
+      nodes,edges,{});
+    thuTu.forEach(function(v){
+      var daDung={};
+      ke[v].forEach(function(u){if(mau[u])daDung[mau[u]]=true;});
+      var c=1;while(daDung[c])c++;
+      mau[v]=c;
+      var sub={};Object.keys(mau).forEach(function(x){sub[x]="màu "+mau[x];});
+      snapGraph(ev,"Tô <b>"+v+"</b>: màu kề đã dùng "+(Object.keys(daDung).join(", ")||"chưa có")+
+        " → chọn màu nhỏ nhất còn trống là <b>"+c+"</b>.",
+        nodes,edges,{hi:[v],sub:sub});
+    });
+    var soMau=Math.max.apply(null,Object.keys(mau).map(function(v){return mau[v];}));
+    snapGraph(ev,"Hình Z — Dùng <b>"+soMau+" màu</b>, mọi cạnh nối hai đỉnh khác màu. Tam giác A-B-C cần ba màu riêng nên ba màu là tối thiểu.",
+      nodes,edges,{done:["A","B","C","D","E"],sub:Object.keys(mau).reduce(function(s,v){s[v]=String(mau[v]);return s;},{})});
+    return ev;
+  });
+};
+M.bellmanFord=function(el,ctx){
+  var nodes=[{id:"S",x:80,y:175},{id:"A",x:300,y:80},{id:"B",x:300,y:270},{id:"C",x:540,y:175}];
+  var sets=[{edges:[["S","A",2],["S","B",4],["B","A",-3],["A","C",2],["B","C",5]],ten:"Cạnh âm B→A"},
+            {edges:[["S","A",2],["S","B",4],["B","A",-3],["A","C",2],["B","C",5],["C","B",-6]],ten:"Thêm chu trình âm"}];
+  mountChoice(el,ctx,sets.map(function(s){return s.ten;}),function(si){
+    var edges=sets[si].edges;
+    var dist={S:0,A:999,B:999,C:999},ev=[];
+    function sub(){var s={};Object.keys(dist).forEach(function(v){s[v]=dist[v]>=999?"∞":String(dist[v]);});return s;}
+    snapGraph(ev,"Hình A — Đồ thị có cạnh âm. Khoảng cách ban đầu: S bằng 0, còn lại vô cực. Nới lỏng mọi cạnh lặp lại tối đa V − 1 = 3 vòng.",
+      nodes,edges,{sub:sub()});
+    for(var vong=1;vong<=4;vong++){
+      var doi=[];
+      edges.forEach(function(e){
+        if(dist[e[0]]+e[2]<dist[e[1]]){
+          dist[e[1]]=dist[e[0]]+e[2];doi.push(e[0]+"→"+e[1]+" thành "+dist[e[1]]);
+        }
+      });
+      snapGraph(ev,"Vòng "+vong+": "+(doi.length?"nới lỏng "+doi.join("; ")+".":"không cạnh nào nới lỏng được, khoảng cách đã ổn định."),
+        nodes,edges,{sub:sub(),activeEdges:doi.length?edges.filter(function(e){return doi.join(" ").indexOf(e[0]+"→"+e[1])>=0;}):[]});
+      if(!doi.length)break;
+      if(vong===4){
+        snapGraph(ev,"Hình Z — Vòng 4 vẫn nới lỏng được: có <b>chu trình âm</b> tới được, khoảng cách giảm vô hạn, không tồn tại đường ngắn nhất.",
+          nodes,edges,{sub:sub(),hi:["A","B","C"],legend:"Chu trình B → A → C → B tổng trọng số âm."});
+        return ev;
+      }
+    }
+    snapGraph(ev,"Hình Z — Khoảng cách ngắn nhất: S=0, A=1, B=4, C=3. Đường tới C là S-B-A-C dài 4 − 3 + 2 = 3, Dijkstra sẽ chốt A sai vì cạnh âm.",
+      nodes,edges,{path:["S","B","A","C"],sub:sub(),done:["S","A","B","C"]});
+    return ev;
+  });
+};
+
+/* ===== Miền 6 ===== */
+M.lis=function(el,ctx){
+  var sets=[[3,1,4,1,5,9,2,6],[10,9,2,5,3,7,101,18]];
+  mountChoice(el,ctx,["Dãy mẫu","Dãy khác"],function(si){
+    var a=sets[si],dp=a.map(function(){return 1;}),cha=a.map(function(){return -1;}),ev=[];
+    snapArr(ev,"Hình A — Dãy ["+a.join(", ")+"]. Tìm dãy con tăng dài nhất, không cần liên tiếp, chỉ giữ thứ tự.",a,[0]);
+    for(var i=0;i<a.length;i++){
+      for(var j=0;j<i;j++){
+        if(a[j]<a[i]&&dp[j]+1>dp[i]){dp[i]=dp[j]+1;cha[i]=j;}
+      }
+      var d=dp.slice(0,i+1);
+      ev.push({msg:"Tại a["+i+"] = "+a[i]+": dãy con tăng dài nhất kết thúc tại đây dài <b>"+dp[i]+"</b>"+
+        (cha[i]>=0?", nối sau a["+cha[i]+"] = "+a[cha[i]]+".":", không nối sau phần tử nào."),
+        render:function(st){
+          st.appendChild(visualArray(a,[i],[]));
+          st.appendChild(barsView(d,[d.length-1],[]));
+        }});
+    }
+    var best=Math.max.apply(null,dp),pos=dp.indexOf(best),day=[];
+    while(pos>=0){day.unshift(a[pos]);pos=cha[pos];}
+    snapBars(ev,"Hình Z — Bảng dp ["+dp.join(", ")+"], lớn nhất <b>"+best+"</b>. Một dãy con đạt được: "+day.join(", ")+".",
+      dp,[],dp.map(function(v,j){return v===best?j:-1;}).filter(function(j){return j>=0;}),
+      chipsExtra(["Độ dài: "+best,"Dãy con: "+day.join(", ")],[0],[1]));
+    return ev;
+  });
+};
+M.editDistance=function(el,ctx){
+  var sets=[["sach","sao"],["hoc","hop"],["meo","keo"]];
+  mountChoice(el,ctx,["sach → sao","hoc → hop","meo → keo"],function(si){
+    var s=sets[si][0],t=sets[si][1],ev=[];
+    var d=[];
+    for(var i=0;i<=s.length;i++){d.push([]);for(var j=0;j<=t.length;j++)d[i].push(0);}
+    for(i=0;i<=s.length;i++)d[i][0]=i;
+    for(j=0;j<=t.length;j++)d[0][j]=j;
+    function bang(msg,hiRow,dayDu){
+      var head=["","∅"].concat(t.split(""));
+      var rows=d.map(function(row,r){
+        return [r===0?"∅":s[r-1]].concat(row.map(function(v,c){
+          return (!dayDu&&r>hiRow)?"·":String(v);
+        }));
+      });
+      snapTable(ev,msg,head,rows,hiRow>=0?[hiRow]:[]);
+    }
+    bang("Hình A — Bảng khoảng cách giữa các tiền tố của "+s+" và "+t+". Hàng và cột đầu là chèn/xóa thuần túy.",0,false);
+    for(i=1;i<=s.length;i++){
+      for(j=1;j<=t.length;j++){
+        d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(s[i-1]!==t[j-1]?1:0));
+      }
+      bang("Điền hàng "+s[i-1]+": khoảng cách từ tiền tố "+s.slice(0,i)+" tới các tiền tố của "+t+" là ["+d[i].join(", ")+"].",
+        i,i===s.length);
+    }
+    snapBars(ev,"Hình Z — Khoảng cách chỉnh sửa giữa "+s+" và "+t+" là <b>"+d[s.length][t.length]+"</b> phép chèn, xóa hoặc thay ký tự.",
+      [d[s.length][t.length]],[],[0],chipsExtra(["Khoảng cách: "+d[s.length][t.length]],[0],[0]));
+    return ev;
+  });
+};
+M.bipartiteMatching=function(el,ctx){
+  var nodes=[{id:"An",x:120,y:70},{id:"Binh",x:120,y:175},{id:"Chi",x:120,y:280},
+    {id:"V1",x:500,y:70},{id:"V2",x:500,y:175},{id:"V3",x:500,y:280}];
+  var edges=[["An","V1"],["An","V2"],["Binh","V1"],["Chi","V2"],["Chi","V3"]];
+  var dangKi={"An":["V1","V2"],"Binh":["V1"],"Chi":["V2","V3"]};
+  mountChoice(el,ctx,["Ghép tối đa bằng đường tăng"],function(){
+    var viecCua={},ev=[];
+    snapGraph(ev,"Hình A — Đồ thị hai phía: An làm việc 1, 2; Bình chỉ việc 1; Chi việc 2, 3.",nodes,edges,{});
+    function thu(ban,daTham,duong){
+      for(var k=0;k<dangKi[ban].length;k++){
+        var viec=dangKi[ban][k];
+        if(daTham[viec])continue;
+        daTham[viec]=true;
+        if(!viecCua[viec]||thu(viecCua[viec],daTham,duong)){
+          viecCua[viec]=ban;duong.push(ban+"-"+viec);return true;
+        }
+      }
+      return false;
+    }
+    ["An","Binh","Chi"].forEach(function(ban){
+      var duong=[];
+      var ok=thu(ban,{},duong);
+      var cap=Object.keys(viecCua).map(function(v){return [viecCua[v],v];});
+      snapGraph(ev,ban+" tới: "+(ok?"ghép được, các cặp hiện tại "+cap.map(function(c){return c[0]+"-"+c[1];}).join(", ")+
+        (ban==="Binh"?". An đã nhường việc 1, chuyển sang việc 2 nhờ đường tăng.":"."):"không ghép được."),
+        nodes,edges,{selectedEdges:cap,hi:[ban]});
+    });
+    var capCuoi=Object.keys(viecCua).map(function(v){return [viecCua[v],v];});
+    snapGraph(ev,"Hình Z — <b>"+capCuoi.length+" cặp hoàn hảo</b>: "+capCuoi.map(function(c){return c[0]+"-"+c[1];}).join(", ")+
+      ". Đường tăng giúp người tới trước nhường việc để tối ưu toàn cục.",
+      nodes,edges,{selectedEdges:capCuoi,done:["An","Binh","Chi","V1","V2","V3"]});
+    return ev;
+  });
+};
+M.simulatedAnnealing=function(el,ctx){
+  var h=[6,4,2,3,5,3,1,4,7];
+  function rng(seed){
+    var s=seed>>>0;
+    return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};
+  }
+  mountChoice(el,ctx,["Leo đồi tham lam","Ủ mô phỏng hạt giống 4","Ủ mô phỏng hạt giống khác"],function(mode){
+    var ev=[];
+    snapBars(ev,"Hình A — Địa hình hai thung lũng: cục bộ vị trí 2 cao 2, toàn cục vị trí 6 cao 1, ngăn bởi đồi cao 5. Bắt đầu vị trí 0.",
+      h,[0,2,6],[]);
+    if(mode===0){
+      var x=0;
+      while(true){
+        var nxt=-1;
+        [x-1,x+1].forEach(function(y){if(y>=0&&y<h.length&&h[y]<h[x])nxt=y;});
+        if(nxt<0)break;
+        x=nxt;
+        snapBars(ev,"Leo đồi tham lam xuống vị trí "+x+" cao "+h[x]+", chỉ nhận bước tốt hơn.",h,[x],[]);
+      }
+      snapBars(ev,"Hình Z — Tham lam kẹt ở thung lũng cục bộ vị trí "+x+" cao "+h[x]+", hai bên đều cao hơn. Không tới được điểm thấp nhất vị trí 6.",
+        h,[x],[x],chipsExtra(["Kẹt tại: "+x,"Cao: "+h[x]],[0],[1]));
+      return ev;
+    }
+    var rand=rng(mode===1?4:11),x2=0,totNhat=0,T=2.5,duongDi=[0];
+    for(var step=0;step<60;step++){
+      var y=Math.max(0,Math.min(8,x2+(rand()<0.5?-1:1)));
+      var dE=h[y]-h[x2];
+      if(dE<=0||rand()<Math.exp(-dE/T))x2=y;
+      if(h[x2]<h[totNhat])totNhat=x2;
+      duongDi.push(x2);T*=0.92;
+    }
+    snapBars(ev,"Còn nóng T = 2,5: chấp nhận bước lên với xác suất exp(−ΔE/T) để thoát thung lũng cục bộ. Hành trình bắt đầu "+duongDi.slice(0,12).join(" → ")+"…",
+      h,[2],[]);
+    snapBars(ev,"Nguội dần, bước xấu ngày càng bị từ chối, thuật toán ổn định quanh vùng tốt nhất đã thấy.",
+      h,[totNhat],[]);
+    snapBars(ev,"Hình Z — Vị trí tốt nhất tìm được: <b>"+totNhat+"</b> cao "+h[totNhat]+
+      (totNhat===6?", đúng thung lũng toàn cục.":", vẫn kẹt thung lũng cục bộ. Ủ mô phỏng là phương pháp xác suất, chạy lại nhiều lần tăng cơ hội."),
+      h,[totNhat],[totNhat],chipsExtra(["Tốt nhất: vị trí "+totNhat,"Cao: "+h[totNhat]],[0],[1]));
+    return ev;
+  });
+};
+M.binPacking=function(el,ctx){
+  var sets=[{mon:[6,5,4,3,3,2,2],cap:10},{mon:[8,6,5,4,3,2,2],cap:12}];
+  mountChoice(el,ctx,["Thùng chứa 10","Thùng chứa 12"],function(si){
+    var mon=sets[si].mon.slice().sort(function(a,b){return b-a;}),cap=sets[si].cap;
+    var thung=[],ev=[];
+    ev.push({msg:"Hình A — Món đã xếp giảm dần ["+mon.join(", ")+"], thùng sức chứa "+cap+
+      ". Tổng kích thước "+mon.reduce(function(s,x){return s+x;},0)+
+      " cần ít nhất "+Math.ceil(mon.reduce(function(s,x){return s+x;},0)/cap)+" thùng.",
+      render:function(st){st.appendChild(chipsView(mon.map(String),[0],[]));}});
+    mon.forEach(function(m){
+      var idx=-1;
+      for(var i=0;i<thung.length;i++){
+        if(thung[i].reduce(function(s,x){return s+x;},0)+m<=cap){idx=i;break;}
+      }
+      if(idx<0){thung.push([m]);idx=thung.length-1;}
+      else thung[idx].push(m);
+      var bins=thung.map(function(t,i2){
+        return {label:"Thùng "+(i2+1),items:t.slice(),total:t.reduce(function(s,x){return s+x;},0)};
+      });
+      ev.push({msg:"Đóng món <b>"+m+"</b> vào thùng "+(idx+1)+" (thùng đầu tiên còn đủ chỗ).",
+        render:function(st){
+          var w=h("div","visual-bins");
+          bins.forEach(function(b,bi){
+            var box=h("div","visual-bin"+(bi===idx?" hi":""));
+            box.appendChild(h("b",null,b.label));
+            box.appendChild(chipsView(b.items,[],[]));
+            box.appendChild(h("span","visual-bin-total","Tổng "+b.total+"/"+cap));
+            w.appendChild(box);
+          });
+          st.appendChild(w);
+        }});
+    });
+    var tong=mon.reduce(function(s,x){return s+x;},0),chanDuoi=Math.ceil(tong/cap);
+    snapBars(ev,"Hình Z — Đóng xong trong <b>"+thung.length+" thùng</b>"+
+      (thung.length===chanDuoi?", bằng chặn dưới trần("+tong+"/"+cap+") nên tối ưu.":", chặn dưới là "+chanDuoi+" thùng."),
+      [thung.length,chanDuoi],[],[0],chipsExtra(["Số thùng: "+thung.length,"Chặn dưới: "+chanDuoi],[0],[1]));
+    return ev;
+  });
+};
+
+/* ===== Miền 7 ===== */
+function linkedView(items,hi,done){
+  var wrap=h("div","visual-wrap");
+  var parts="<svg viewBox='0 0 620 130' role='img' aria-label='Danh sách liên kết'>";
+  items.forEach(function(v,i){
+    var x=20+i*118;
+    var fill=(done||[]).indexOf(i)>=0?"var(--good)":((hi||[]).indexOf(i)>=0?"var(--accent)":"var(--surface)");
+    var textFill=(hi||[]).indexOf(i)>=0||(done||[]).indexOf(i)>=0?"var(--on-accent)":"var(--text)";
+    parts+="<rect x='"+x+"' y='35' width='84' height='56' rx='10' style='fill:"+fill+";stroke:var(--border);stroke-width:2'/>";
+    parts+="<text x='"+(x+42)+"' y='70' text-anchor='middle' style='fill:"+textFill+";font-size:22px;font-weight:700'>"+v+"</text>";
+    if(i<items.length-1){
+      parts+="<path d='M"+(x+84)+" 63 H"+(x+112)+" M"+(x+104)+" 55 L"+(x+112)+" 63 L"+(x+104)+" 71' style='stroke:var(--accent);stroke-width:3;fill:none'/>";
+    }else{
+      parts+="<text x='"+(x+42)+"' y='112' text-anchor='middle' style='fill:var(--muted);font-size:15px'>next = rỗng</text>";
+    }
+  });
+  parts+="</svg>";
+  wrap.innerHTML=parts;
+  return wrap;
+}
+M.linkedList=function(el,ctx){
+  mountChoice(el,ctx,["Chèn đầu","Xóa nút giữa","Đọc phần tử thứ ba"],function(mode){
+    var a=[5,8,3],ev=[];
+    ev.push({msg:"Hình A — Danh sách 5 → 8 → 3, mỗi nút giữ dữ liệu và con trỏ next tới nút sau.",
+      render:function(st){st.appendChild(linkedView(a,[0],[]));}});
+    if(mode===0){
+      ev.push({msg:"Tạo nút 9, cho next của 9 trỏ tới nút đầu cũ 5.",
+        render:function(st){st.appendChild(linkedView([9,5,8,3],[0],[]));}});
+      ev.push({msg:"Hình Z — Đầu danh sách trỏ sang 9: <b>9 → 5 → 8 → 3</b>. Chèn đầu chỉ đổi hai con trỏ, không dịch phần tử nào.",
+        render:function(st){st.appendChild(linkedView([9,5,8,3],[],[0]));}});
+    }else if(mode===1){
+      ev.push({msg:"Tìm nút trước nút cần xóa: nút 5, nút sau của nó là 8.",
+        render:function(st){st.appendChild(linkedView(a,[0,1],[]));}});
+      ev.push({msg:"Hình Z — Cho next của 5 nhảy thẳng sang 3: <b>5 → 3</b>. Nút 8 rời danh sách, không phần tử nào dịch chuyển.",
+        render:function(st){st.appendChild(linkedView([5,3],[],[0,1]));}});
+    }else{
+      [5,8,3].forEach(function(v,i){
+        ev.push({msg:"Nhảy theo next lần "+(i+1)+": tới nút <b>"+v+"</b>."+(i===2?" Đúng phần tử thứ ba.":""),
+          render:function(st){st.appendChild(linkedView(a,[i],[]));}});
+      });
+      snapBars(ev,"Hình Z — Đọc phần tử thứ ba cần ba lần nhảy theo con trỏ. Mảng đọc thẳng theo chỉ số, danh sách liên kết phải đi bộ.",
+        [3,1],[],[0],chipsExtra(["Danh sách: 3 bước nhảy","Mảng: 1 lần đọc"],[0],[1]));
+    }
+    return ev;
+  });
+};
+M.priorityQueue=function(el,ctx){
+  var sets=[[5,1,8,3,7,2],[9,4,6,2,8]];
+  mountChoice(el,ctx,["Sáu việc","Năm việc"],function(si){
+    var h2=[],ev=[],cmp=0,swp=0;
+    function dayLen(i){
+      while(i>0){
+        var cha=Math.floor((i-1)/2);cmp++;
+        if(h2[i]<h2[cha]){var t=h2[i];h2[i]=h2[cha];h2[cha]=t;swp++;i=cha;}
+        else break;
+      }
+      return i;
+    }
+    function chim(i){
+      while(true){
+        var l=2*i+1,r=2*i+2,m=i;
+        if(l<h2.length){cmp++;if(h2[l]<h2[m])m=l;}
+        if(r<h2.length){cmp++;if(h2[r]<h2[m])m=r;}
+        if(m===i)break;
+        var t=h2[i];h2[i]=h2[m];h2[m]=t;swp++;i=m;
+      }
+      return i;
+    }
+    function snap(msg,hi){
+      var c=h2.slice(),cc=cmp,ss=swp;
+      ev.push({msg:msg+"<br><b>So sánh: "+cc+" · Đổi chỗ: "+ss+"</b>",render:function(st){
+        if(c.length){
+          st.appendChild(visualTree(heapTreeNodes(c),heapEdges(c.length),
+            {hi:(hi||[]).map(function(i){return "n"+i;}),viewBox:"0 0 620 290"}));
+        }
+        st.appendChild(visualArray(c,hi||[],[]));
+      }});
+    }
+    snap("Hình A — Hàng đợi ưu tiên rỗng, việc nhỏ nhất (khẩn nhất) luôn ở đỉnh đống nhỏ nhất.",[]);
+    sets[si].forEach(function(v){
+      h2.push(v);var pos=dayLen(h2.length-1);
+      snap("Thêm việc mức <b>"+v+"</b>: gắn cuối đống rồi đẩy lên tới vị trí "+pos+". Đỉnh hiện tại "+h2[0]+".",[pos]);
+    });
+    var ra=[];
+    while(h2.length){
+      var lon=h2[0];ra.push(lon);
+      var cuoi=h2.pop();
+      if(h2.length){h2[0]=cuoi;chim(0);}
+      snap("Lấy việc khẩn nhất <b>"+lon+"</b> ra. Đã ra: "+ra.join(", ")+"."+(h2.length?" Đỉnh mới "+h2[0]+".":" Hàng đợi rỗng."),h2.length?[0]:[]);
+    }
+    snapBars(ev,"Hình Z — Thứ tự ra tăng dần <b>"+ra.join(", ")+"</b>. Thêm và lấy đều leo một đường cao logarit.",
+      ra,[],ra.map(function(_,j){return j;}));
+    return ev;
+  });
+};
+M.unionFind=function(el,ctx){
+  var nodes=[{id:"1",x:110,y:90},{id:"2",x:250,y:90},{id:"3",x:390,y:90},
+    {id:"4",x:180,y:260},{id:"5",x:330,y:260},{id:"6",x:500,y:175}];
+  mountChoice(el,ctx,["Hợp 1-2, 3-4, 2-4","Thêm hợp 5-6 rồi hỏi"],function(mode){
+    var cha={1:1,2:2,3:3,4:4,5:5,6:6},ev=[];
+    function tim(x){
+      var duong=[];
+      while(cha[x]!==x){duong.push(x);x=cha[x];}
+      duong.forEach(function(v){cha[v]=x;});
+      return x;
+    }
+    function canhCha(){
+      return Object.keys(cha).filter(function(v){return cha[v]!=v;})
+        .map(function(v){return [String(v),String(cha[v])];});
+    }
+    function subGoc(){
+      var s={};Object.keys(cha).forEach(function(v){s[v]="gốc "+tim(Number(v));});return s;
+    }
+    snapGraph(ev,"Hình A — Sáu phần tử, mỗi phần tử là một cụm riêng, cha của chính mình.",nodes,[],{sub:subGoc()});
+    var cap=mode===0?[[1,2],[3,4],[2,4]]:[[1,2],[3,4],[2,4],[5,6]];
+    cap.forEach(function(c){
+      var ra=tim(c[0]),rb=tim(c[1]);
+      if(ra!==rb)cha[rb]=ra;
+      snapGraph(ev,"Hợp cụm <b>"+c[0]+" và "+c[1]+"</b>: gốc "+ra+" và "+rb+" → gắn gốc này dưới gốc kia. Hai phần tử giờ cùng cụm.",
+        nodes,canhCha(),{hi:[String(c[0]),String(c[1])],sub:subGoc()});
+    });
+    var g1=tim(1),g3=tim(3),g5=tim(5);
+    snapGraph(ev,"Hình Z — Hỏi 1 và 3 cùng cụm? Gốc "+g1+" và "+g3+" → <b>"+(g1===g3?"cùng cụm":"khác cụm")+"</b>. Hỏi 1 và 5: gốc "+g1+" và "+g5+" → "+
+      (g1===g5?"cùng cụm":"khác cụm")+". Nén đường đi làm lần tìm sau gần một bước.",
+      nodes,canhCha(),{sub:subGoc(),done:["1","2","3","4"]});
+    return ev;
+  });
+};
+M.fenwick=function(el,ctx){
+  mountChoice(el,ctx,["Tổng đoạn 2–4","Cập nhật rồi hỏi"],function(mode){
+    var a=[3,2,5,1,4],bit=[0,3,5,5,11,4],ev=[];
+    snapArr(ev,"Hình A — Dãy [3, 2, 5, 1, 4], cây Fenwick BIT = [3, 5, 5, 11, 4] theo chỉ số 1 tới 5. Mỗi ô BIT giữ tổng một khối lũy thừa hai.",
+      bit.slice(1),[1,3],[],null,["BIT1","BIT2","BIT3","BIT4","BIT5"]);
+    if(mode===1){
+      a[2]+=2;
+      [3,4].forEach(function(i){bit[i]+=2;});
+      snapArr(ev,"Cập nhật a[3] tăng 2: nhảy i += i & (−i) sửa BIT[3] thành 7 và BIT[4] thành 13. Hai ô, không sửa cả dãy.",
+        bit.slice(1),[2,3],[],null,["BIT1","BIT2","BIT3","BIT4","BIT5"]);
+    }
+    var tong4=bit[4],tong1=bit[1];
+    snapArr(ev,"Hỏi tổng tiền tố 4 = BIT[4] = <b>"+tong4+"</b>. Tổng tiền tố 1 = BIT[1] = "+tong1+".",
+      bit.slice(1),[3,0],[],null,["BIT1","BIT2","BIT3","BIT4","BIT5"]);
+    snapBars(ev,"Hình Z — Tổng đoạn 2–4 = "+tong4+" − "+tong1+" = <b>"+(tong4-tong1)+"</b>. Cập nhật và hỏi đều nhảy logarit bước.",
+      [tong4-tong1],[],[0],chipsExtra(["Tổng đoạn 2–4: "+(tong4-tong1)],[0],[0]));
+    return ev;
+  });
+};
+M.sparseMatrix=function(el,ctx){
+  var dayDu=[[0,0,5,0,0],[0,0,0,0,8],[7,0,0,0,0],[0,0,0,3,0],[0,9,0,0,0]];
+  mountChoice(el,ctx,["Lưu COO","Nhân với vector"],function(mode){
+    var boBa=[];
+    dayDu.forEach(function(row,r){row.forEach(function(v,c){if(v)boBa.push([r,c,v]);});});
+    var ev=[];
+    ev.push({msg:"Hình A — Ma trận 5 × 5 chỉ có năm ô khác không, hai mươi ô không. Lưu đầy đủ tốn 25 số.",
+      render:function(st){
+        st.appendChild(visualTable(["","c0","c1","c2","c3","c4"],
+          dayDu.map(function(row,r){return ["h"+r].concat(row.map(String));}),[]));
+      }});
+    snapTable(ev,"Lưu dạng bộ ba (hàng, cột, giá trị): năm bộ ba thay 25 số, tiết kiệm "+Math.round((1-15/25)*100)+"% số phải lưu.",
+      ["Hàng","Cột","Giá trị"],boBa.map(function(b){return b.map(String);}),[0,1,2,3,4]);
+    if(mode===1){
+      var x=[1,2,3,4,5],y=[0,0,0,0,0];
+      boBa.forEach(function(b){y[b[0]]+=b[2]*x[b[1]];});
+      snapArr(ev,"Nhân ma trận với vector [1, 2, 3, 4, 5]: chỉ duyệt năm bộ ba, mỗi bộ ba cộng giá trị × x[cột] vào y[hàng].",
+        y,[0,1,2,3,4],y.map(function(_,j){return j;}));
+      snapBars(ev,"Hình Z — Kết quả y = ["+y.join(", ")+"] sau năm phép nhân thay 25 phép.",
+        y,[],y.map(function(_,j){return j;}));
+    }else{
+      snapBars(ev,"Hình Z — Năm bộ ba khôi phục đúng ma trận gốc. Ma trận thưa thắng khi ô khác không rất ít.",
+        [15,25],[],[0],chipsExtra(["COO: 15 số","Đầy đủ: 25 số"],[0],[1]));
+    }
+    return ev;
+  });
+};
+
+/* ===== Miền 8 ===== */
+M.hammingCode=function(el,ctx){
+  mountChoice(el,ctx,["Dữ liệu 1011, lật bit 5","Dữ liệu 0101, không lỗi"],function(mode){
+    var data=mode===0?[1,0,1,1]:[0,1,0,1];
+    var code=[0,0,data[0],0,data[1],data[2],data[3]];
+    code[0]=code[2]^code[4]^code[6];
+    code[1]=code[2]^code[5]^code[6];
+    code[3]=code[4]^code[5]^code[6];
+    var ev=[];
+    snapArr(ev,"Hình A — Dữ liệu "+data.join("")+" đặt vào vị trí 3, 5, 6, 7; ba bit chẵn lẻ ở vị trí lũy thừa hai 1, 2, 4.",
+      code.slice(),[0,1,3],[],null,["p1","p2","d3","p4","d5","d6","d7"]);
+    snapArr(ev,"Mã Hamming (7,4) là <b>"+code.join("")+"</b>. Mỗi bit kiểm tra phủ một nhóm vị trí theo biểu diễn nhị phân.",
+      code.slice(),[],code.map(function(_,j){return j;}),null,["1","2","3","4","5","6","7"]);
+    var nhan=code.slice();
+    if(mode===0){
+      nhan[4]^=1;
+      snapArr(ev,"Truyền bị lật bit 5: nhận <b>"+nhan.join("")+"</b>.",
+        nhan.slice(),[4],[],{"lỗi":4},["1","2","3","4","5","6","7"]);
+    }
+    var hoiChung=0;
+    [1,2,4].forEach(function(p){
+      var parity=0;
+      for(var i=1;i<=7;i++)if(i&p)parity^=nhan[i-1];
+      if(parity)hoiChung+=p;
+    });
+    snapArr(ev,"Tính hội chứng: ba nhóm kiểm tra cho số <b>"+hoiChung+"</b>"+
+      (hoiChung?(", đúng vị trí bit lỗi. Lật lại bit "+hoiChung+" để sửa."):", không lỗi."),
+      nhan.slice(),hoiChung?[hoiChung-1]:[],[],null,["1","2","3","4","5","6","7"]);
+    if(hoiChung)nhan[hoiChung-1]^=1;
+    snapArr(ev,"Hình Z — Mã đúng <b>"+nhan.join("")+"</b>, dữ liệu khôi phục "+nhan[2]+nhan[4]+nhan[5]+nhan[6]+
+      ". Ba bit kiểm tra sửa được một bit lỗi ở bảy vị trí.",
+      nhan.slice(),[],[2,4,5,6],null,["1","2","3","4","5","6","7"]);
+    return ev;
+  });
+};
+function gpsView(diem,tron){
+  var wrap=h("div","visual-wrap");
+  function X(x){return 70+x*52;}
+  function Y(y){return 330-y*28;}
+  var parts="<svg viewBox='0 0 620 360' role='img' aria-label='Định vị GPS bằng ba vòng tròn'>";
+  parts+="<line x1='70' y1='330' x2='560' y2='330' style='stroke:var(--border);stroke-width:2'/>";
+  parts+="<line x1='70' y1='330' x2='70' y2='30' style='stroke:var(--border);stroke-width:2'/>";
+  var tram=[["A",0,0,5],["B",8,0,Math.sqrt(41)],["C",3,10,6]];
+  var mau=["#e11d48","#2563eb","#059669"];
+  tram.forEach(function(t,i){
+    if(i<tron){
+      parts+="<circle cx='"+X(t[1])+"' cy='"+Y(t[2])+"' r='"+(t[3]*40)+
+        "' style='fill:none;stroke:"+mau[i]+";stroke-width:2.5;stroke-dasharray:7 5;opacity:.85'/>";
+    }
+    parts+="<circle cx='"+X(t[1])+"' cy='"+Y(t[2])+"' r='8' style='fill:"+mau[i]+"'/>";
+    parts+="<text x='"+(X(t[1])+14)+"' y='"+(Y(t[2])+5)+"' style='fill:var(--text);font-size:19px;font-weight:700'>"+t[0]+"</text>";
+  });
+  if(diem){
+    parts+="<circle cx='"+X(3)+"' cy='"+Y(4)+"' r='10' style='fill:var(--accent);stroke:var(--surface);stroke-width:3'/>";
+    parts+="<text x='"+(X(3)+16)+"' y='"+(Y(4)-10)+"' style='fill:var(--text);font-size:19px;font-weight:800'>Máy (3, 4)</text>";
+  }
+  parts+="</svg>";
+  wrap.innerHTML=parts;
+  return wrap;
+}
+M.gpsTrilateration=function(el,ctx){
+  mountChoice(el,ctx,["Ba trạm","Chỉ hai trạm"],function(mode){
+    var ev=[];
+    ev.push({msg:"Hình A — Trạm A(0,0) đo khoảng cách 5: máy nằm đâu đó trên vòng tròn bán kính 5 quanh A.",
+      render:function(st){st.appendChild(gpsView(false,1));}});
+    ev.push({msg:"Trạm B(8,0) đo √41: hai vòng tròn giao nhau tại hai điểm đối xứng qua AB.",
+      render:function(st){st.appendChild(gpsView(false,2));}});
+    if(mode===1){
+      ev.push({msg:"Hình Z — Chỉ hai trạm còn hai ứng viên (3,4) và (3,−4). Cần trạm thứ ba để loại điểm sai.",
+        render:function(st){st.appendChild(gpsView(false,2));}});
+      return ev;
+    }
+    ev.push({msg:"Trạm C(3,10) đo 6: vòng tròn thứ ba chỉ đi qua một trong hai ứng viên.",
+      render:function(st){st.appendChild(gpsView(true,3));}});
+    snapBars(ev,"Hình Z — Giao ba vòng tròn là <b>(3, 4)</b>. Giải hệ phương trình khoảng cách cho cùng kết quả, GPS thật dùng thêm vệ tinh và hiệu chỉnh đồng hồ.",
+      [5,6],[],[0],chipsExtra(["Vị trí: (3, 4)"],[0],[0]));
+    return ev;
+  });
+};
+M.naiveBayes=function(el,ctx){
+  var demRac={"trung":8,"thuong":9,"hop":1};
+  var demThuong={"trung":1,"thuong":1,"hop":7};
+  mountChoice(el,ctx,["Thư: trúng thưởng","Thư: họp lớp"],function(mode){
+    var tu=mode===0?["trung","thuong"]:["hop","lop"];
+    var ev=[],dRac=0.5,dThuong=0.5;
+    snapTable(ev,"Hình A — Huấn luyện 10 thư rác, 10 thư thường. Đếm từ: trúng 8 rác/1 thường, thưởng 9/1, họp 1/7. Làm mịn cộng một.",
+      ["Từ","Thư rác","Thư thường"],
+      [["trúng","8","1"],["thưởng","9","1"],["họp","1","7"]],[]);
+    tu.forEach(function(w){
+      var pRac=((demRac[w]||0)+1)/13,pThuong=((demThuong[w]||0)+1)/13;
+      dRac*=pRac;dThuong*=pThuong;
+      var dr=dRac,dt=dThuong;
+      ev.push({msg:"Từ <b>"+w+"</b>: nhân điểm rác với "+pRac.toFixed(3).replace(".",",")+
+        ", điểm thường với "+pThuong.toFixed(3).replace(".",",")+".",
+        render:function(st){
+          st.appendChild(barsView([Math.round(dr*10000),Math.round(dt*10000)],[0],[]));
+          st.appendChild(chipsView(["Điểm rác: "+dr.toFixed(4).replace(".",","),
+            "Điểm thường: "+dt.toFixed(4).replace(".",",")],[0],[]));
+        }});
+    });
+    var laRac=dRac>dThuong;
+    snapBars(ev,"Hình Z — Điểm rác "+dRac.toFixed(4).replace(".",",")+" so điểm thường "+dThuong.toFixed(4).replace(".",",")+
+      ": thư bị xếp <b>"+(laRac?"thư rác":"thư thường")+"</b>. Naive Bayes nhân xác suất các từ như thể chúng độc lập.",
+      [Math.round(dRac*10000),Math.round(dThuong*10000)],[],[laRac?0:1],
+      chipsExtra([laRac?"Kết luận: thư rác":"Kết luận: thư thường"],[0],[0]));
+    return ev;
+  });
+};
+M.hashFingerprint=function(el,ctx){
+  var mau=[
+    ["ALGOVERSE","212d5dd1e98f5a2b…"],
+    ["ALGOVERSF","75bd83a00852cc76…"],
+    ["algoverse","băm khác hẳn vì đổi chữ hoa thường"]
+  ];
+  mountChoice(el,ctx,["ALGOVERSE","ALGOVERSF (đổi 1 ký tự)"],function(mode){
+    var ev=[];
+    snapTable(ev,"Hình A — SHA-256 biến văn bản bất kỳ thành dấu vân tay 256 bit. Cùng đầu vào luôn cho cùng dấu vân tay.",
+      ["Văn bản","16 ký tự hex đầu của SHA-256"],
+      [[mau[0][0],mau[0][1]]],[]);
+    if(mode===1){
+      snapTable(ev,"Đổi một ký tự cuối E thành F: dấu vân tay thay đổi hoàn toàn, khác nhau 126 trên 256 bit.",
+        ["Văn bản","16 ký tự hex đầu của SHA-256"],
+        [[mau[0][0],mau[0][1]],[mau[1][0],mau[1][1]]],[1]);
+      snapBars(ev,"Hình Z — Hiệu ứng tuyết lở: thay đổi nhỏ ở đầu vào làm khoảng nửa số bit đầu ra đổi. Không tính ngược được văn bản từ dấu vân tay.",
+        [126,256],[],[0],chipsExtra(["Bit khác: 126/256"],[0],[1]));
+    }else{
+      snapBars(ev,"Hình Z — Dấu vân tay cố định 256 bit bất kể văn bản dài bao nhiêu. Băm mật mã một chiều, khác mã hóa hai chiều có khóa giải.",
+        [256],[],[0],chipsExtra(["Độ dài: 256 bit"],[0],[0]));
+    }
+    return ev;
+  });
+};
+M.decisionTree=function(el,ctx){
+  var nodes=[{id:"goc",label:"Trời mưa?",x:310,y:45,w:170},
+    {id:"gio",label:"Gió mạnh?",x:160,y:150,w:170},{id:"am",label:"Độ ẩm cao?",x:460,y:150,w:190},
+    {id:"khong1",label:"Không chơi",x:80,y:265,w:150},{id:"choi1",label:"Chơi",x:250,y:265,w:130},
+    {id:"khong2",label:"Không chơi",x:400,y:265,w:150},{id:"choi2",label:"Chơi",x:545,y:265,w:130}];
+  var edges=[["goc","gio","Có"],["goc","am","Không"],["gio","khong1","Có"],["gio","choi1","Không"],
+    ["am","khong2","Có"],["am","choi2","Không"]];
+  var mau=[{ten:"Mưa, gió nhẹ",duong:["goc","gio","choi1"],kq:"Chơi"},
+           {ten:"Không mưa, ẩm cao",duong:["goc","am","khong2"],kq:"Không chơi"},
+           {ten:"Mưa, gió mạnh",duong:["goc","gio","khong1"],kq:"Không chơi"}];
+  mountChoice(el,ctx,mau.map(function(m){return m.ten;}),function(si){
+    var m=mau[si],ev=[];
+    snapTree(ev,"Hình A — Cây quyết định chơi ngoài trời: mỗi nút trong là một câu hỏi, mỗi lá là một kết luận.",
+      nodes,edges,{hi:["goc"],viewBox:"0 0 620 320"});
+    snapTree(ev,"Trường hợp <b>"+m.ten+"</b>: trả lời câu hỏi ở gốc rồi đi theo cạnh tương ứng.",
+      nodes,edges,{hi:[m.duong[1]],viewBox:"0 0 620 320"});
+    snapTree(ev,"Hình Z — Tới lá <b>"+m.kq+"</b> sau hai câu hỏi. Cây học từ dữ liệu chọn câu hỏi chia nhóm tinh khiết nhất ở mỗi nút.",
+      nodes,edges,{done:[m.duong[2]],hi:m.duong.slice(0,2),viewBox:"0 0 620 320"});
+    return ev;
+  });
+};
+
 window.ALG_MODELS=M;
 })();

@@ -1,4 +1,4 @@
-/* ALGOVERSE — vỏ ứng dụng hoàn thiện 56 nút (offline file://, không fetch) */
+/* ALGOVERSE — vỏ ứng dụng hoàn thiện 100 nút (offline file://, không fetch) */
 (function(){
 "use strict";
 var DATA=window.ALG_DATA, MODELS=window.ALG_MODELS;
@@ -411,7 +411,7 @@ function mindmapSection(){
   sec.appendChild(bar);
   var stageWrap=h("div","mm-stagewrap");
   stageWrap.innerHTML="<div class='mm-stage'><div class='mm-world'>"+
-    "<svg class='mm-wires' width='2860' height='1660' viewBox='0 0 2860 1660'></svg></div>"+
+    "<svg class='mm-wires' width='2860' height='3140' viewBox='0 0 2860 3140'></svg></div>"+
     "<div class='mm-hint'>Kéo để di chuyển · cuộn chuột để phóng · bấm miền để tập trung · "+
     "nút +/− thu gọn từng miền, từng nút</div>"+
     "<div class='mm-hud'><button type='button' class='mm-zoom-out' aria-label='Thu nhỏ'>−</button>"+
@@ -423,12 +423,12 @@ function mindmapSection(){
   var stage=stageWrap.querySelector(".mm-stage"),
       world=stageWrap.querySelector(".mm-world"),
       wires=stageWrap.querySelector(".mm-wires");
-  var W=2860,H=1660,CX=1430,CY=830,pos=[],leafXY=[];
+  var W=2860,H=3140,CX=1430,CY=1570,pos=[],leafXY=[];
   DATA.domains.forEach(function(d,i){
     var right=i<4,slot=right?i:7-i;
-    pos.push({right:right,x:CX+(right?480:-480),y:255+slot*385});
+    pos.push({right:right,x:CX+(right?480:-480),y:430+slot*760});
     leafXY.push(d.nodes.map(function(_,j){
-      return {x:CX+(right?1010:-1010),y:pos[i].y+(j-(d.nodes.length-1)/2)*54}; }));
+      return {x:CX+(right?1010:-1010),y:pos[i].y+(j-(d.nodes.length-1)/2)*56}; }));
   });
   function curve(x1,y1,x2,y2){
     var mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1;
@@ -482,7 +482,7 @@ function mindmapSection(){
       a.style.left=lx+"px"; a.style.top=ly+"px"; a.style.setProperty("--c",d.color);
       a.dataset.dom=i; a.dataset.key=n.code;
       a.dataset.name=(n.code+" "+n.title+" "+d.name+" "+n.slug.replace(/-/g," ")).toLowerCase();
-      a.innerHTML="<span class='mm-code'>"+n.code+"</span><span>"+esc(n.title)+"</span>"+
+      a.innerHTML="<span class='mm-code'>"+n.code+"</span><span>"+esc(n.title.split(" — ")[0])+"</span>"+
         (progress.done[n.code]?"<span class='mm-done' title='Đã hoàn thành'>✓</span>":"")+
         "<button type='button' class='mm-tog' aria-expanded='false' "+
         "aria-label='Mở hoặc ẩn nhánh con của "+esc(n.title)+"'>+</button>";
@@ -590,7 +590,7 @@ function mindmapSection(){
     if(!dim){ fit(); return; }
     if(collapsed[i])toggleCollapse(i,false);
     var r=stage.getBoundingClientRect(),p=pos[i];
-    scale=Math.min(r.width/1250,r.height/620);
+    scale=Math.min(r.width/1250,r.height/800);
     var fx=leafXY[i].reduce(function(t,q){return t+q.x;},0)/leafXY[i].length*0.55+p.x*0.45;
     tx=r.width/2-fx*scale; ty=r.height/2-p.y*scale; apply();
   }

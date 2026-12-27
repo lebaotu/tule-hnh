@@ -416,7 +416,7 @@ body.reduce-motion .alg-bar,body.reduce-motion .alg-track i,body.reduce-motion .
   radial-gradient(700px 420px at 50% 50%,var(--glow),transparent 65%),var(--surface);
  background-size:34px 34px,34px 34px,auto,auto;touch-action:none;cursor:grab}
 .mm-stage.mm-drag{cursor:grabbing}
-.mm-world{position:absolute;left:0;top:0;width:2860px;height:1660px;
+.mm-world{position:absolute;left:0;top:0;width:2860px;height:3760px;
  transform-origin:0 0;will-change:transform}
 .mm-world svg{position:absolute;inset:0;overflow:visible}
 .mm-branch{fill:none;stroke-linecap:round;transition:opacity .3s}
