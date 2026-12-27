@@ -1263,5 +1263,200 @@ if(window.matchMedia)window.matchMedia("(prefers-color-scheme: dark)")
   .addEventListener&&window.matchMedia("(prefers-color-scheme: dark)")
   .addEventListener("change",function(){ if(settings.mode==="auto")applySettings(); });
 window.addEventListener("hashchange",function(){ if(entered()&&ROUTE===""){ render(); window.scrollTo(0,0); } });
+
+/* ===== MG 4 tiện ích đồng bộ COSPUTER/ALGOVERSE/ROBOVERSE (27/12/2026) =====
+   1) Thanh chuyển nhanh 3 vũ trụ (đúng độ sâu route con qua BASE + "../").
+   2) Nhãn/lọc Cơ bản (Lớp 3–5, gần SGK Tin học KNTT) và Bồi dưỡng–STEM:
+      chỉ tô sáng/mờ thẻ, KHÔNG ẩn hay xóa bài nào.
+   3) Chiếu lớp bật/tắt: ẩn thanh phụ, phóng chữ + khung mô phỏng.
+   Giữ nguyên giao diện/hiệu ứng/nội dung gốc; lớp này chỉ gắn thêm. */
+var VERSE_CURRENT="algoverse";
+var VERSE_ADVANCED={}; "1.10 1.11 1.12 2.4 2.5 2.6 2.7 2.8 2.9 2.10 2.11 2.12 2.13 3.2 3.3 3.4 3.6 3.7 3.8 3.9 3.10 3.11 3.12 3.13 4.1 4.2 4.3 4.4 4.5 4.6 4.7 4.8 4.9 4.10 4.11 4.12 5.2 5.3 5.4 5.5 5.7 5.8 5.9 5.10 5.11 5.12 5.13 6.1 6.2 6.3 6.4 6.5 6.6 6.7 6.8 6.9 6.10 6.11 6.12 7.2 7.5 7.6 7.8 7.9 7.10 7.11 7.12 8.2 8.3 8.6 8.7 8.8 8.9 8.10 8.11 8.12".split(" ").forEach(function(c){VERSE_ADVANCED[c]=1;});
+function verseLevel(n){ return VERSE_ADVANCED[n.code]?"advanced":"basic"; }
+function verseLevelText(lv){ return lv==="advanced"?"Bồi dưỡng–STEM":"Cơ bản · Lớp 3–5"; }
+function verseCounts(nodes){
+  var b=0; nodes.forEach(function(n){ if(verseLevel(n)==="basic")b++; });
+  return {basic:b,advanced:nodes.length-b};
+}
+function verseStore(k,v){
+  try{ if(v===undefined)return localStorage.getItem(k); localStorage.setItem(k,v); }
+  catch(e){ return null; }
+}
+var verseFilter=verseStore("verse-level-filter-v1")||"all";
+if(["all","basic","advanced"].indexOf(verseFilter)<0)verseFilter="all";
+var verseClassroom=verseStore("verse-classroom-v1")==="1";
+
+var verseBar=h("nav","verse-bar");
+verseBar.setAttribute("aria-label","Chuyển nhanh giữa ba vũ trụ, lọc mức độ và chiếu lớp");
+(function(){
+  var counts=verseCounts(ALL_NODES);
+  var sw=h("span","verse-group verse-switch");
+  sw.appendChild(h("span","verse-label","Vũ trụ:"));
+  /* Danh sách dự phòng nhúng sẵn: mở ngoại tuyến từng thư mục / file:// chặn
+     tệp gốc thì thanh chuyển nhanh vẫn đủ 3 vũ trụ. Khi tải được vu-tru.js
+     ở gốc tule-hnh, danh sách trong tệp đó thay thế — thêm sản phẩm thứ 4
+     chỉ cần thêm 1 dòng vào vu-tru.js, cả 3 trang cũ tự cập nhật. */
+  function verseRenderSwitch(list){
+    sw.querySelectorAll(".verse-link").forEach(function(a){a.remove();});
+    list.forEach(function(it){
+      var a=h("a","verse-link"+(it.slug===VERSE_CURRENT?" on":""),it.name);
+      a.href=BASE+"../"+it.slug+"/"+FILE_INDEX;
+      if(it.slug===VERSE_CURRENT)a.setAttribute("aria-current","page");
+      sw.appendChild(a);
+    });
+  }
+  verseRenderSwitch([{slug:"cosputer",name:"COSPUTER"},
+                     {slug:"algoverse",name:"ALGOVERSE"},
+                     {slug:"roboverse",name:"ROBOVERSE"}]);
+  (function(){
+    var sc=document.createElement("script");
+    sc.src=BASE+"../vu-tru.js";
+    sc.onload=function(){
+      var list=window.TULE_VU_TRU;
+      if(!list||!list.length)return;
+      var seen={},clean=[];
+      list.forEach(function(it){
+        if(it&&/^[a-z0-9-]+$/.test(it.slug||"")&&it.name&&!seen[it.slug]){
+          seen[it.slug]=1;clean.push({slug:it.slug,name:String(it.name)});
+        }
+      });
+      if(clean.length&&seen[VERSE_CURRENT])verseRenderSwitch(clean);
+    };
+    sc.onerror=function(){/* giữ danh sách dự phòng nhúng sẵn */};
+    document.head.appendChild(sc);
+  })();
+  verseBar.appendChild(sw);
+  var fg=h("span","verse-group verse-filter");
+  fg.setAttribute("role","group"); fg.setAttribute("aria-label","Lọc theo mức độ (chỉ tô sáng, không ẩn bài)");
+  [["all","Tất cả ("+ALL_NODES.length+")"],
+   ["basic","Cơ bản · Lớp 3–5 ("+counts.basic+")"],
+   ["advanced","Bồi dưỡng–STEM ("+counts.advanced+")"]].forEach(function(it){
+    var b=h("button","verse-chip",it[1]); b.type="button";
+    b.dataset.verseFilterBtn=it[0];
+    b.title=it[0]==="basic"?"Gần SGK Tin học KNTT lớp 3–5 — lọc chỉ tô sáng, không ẩn bài":
+            it[0]==="advanced"?"Nâng cao: đệ quy, đồ thị, tham lam, AI, robot tự hành… — lọc chỉ tô sáng, không ẩn bài":
+            "Hiện rõ mọi nút";
+    b.addEventListener("click",function(){ verseApplyFilter(it[0]); });
+    fg.appendChild(b);
+  });
+  verseBar.appendChild(fg);
+  var cb=h("button","verse-chip verse-classroom-btn",
+    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><rect x='3' y='4' width='18' height='12' rx='2'/><path d='M12 16v3M8 21h8'/></svg><span>Chiếu lớp</span>");
+  cb.type="button"; cb.title="Ẩn thanh phụ, phóng chữ và khung mô phỏng cho máy chiếu (Esc để thoát)";
+  cb.addEventListener("click",function(){ verseApplyClassroom(!verseClassroom); });
+  verseBar.appendChild(cb);
+  verseBar.appendChild(h("span","verse-note","Lọc chỉ tô sáng · không ẩn bài"));
+})();
+wrap.insertBefore(verseBar,mainEl);
+
+function verseApplyFilter(f){
+  verseFilter=f; verseStore("verse-level-filter-v1",f);
+  document.body.dataset.verseFilter=f;
+  verseBar.querySelectorAll("[data-verse-filter-btn]").forEach(function(b){
+    var on=b.dataset.verseFilterBtn===f;
+    b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false");
+  });
+}
+function verseApplyClassroom(on){
+  verseClassroom=!!on; verseStore("verse-classroom-v1",on?"1":"0");
+  document.body.classList.toggle("verse-classroom",verseClassroom);
+  var b=verseBar.querySelector(".verse-classroom-btn");
+  if(b){ b.classList.toggle("on",verseClassroom);
+    b.setAttribute("aria-pressed",verseClassroom?"true":"false");
+    b.querySelector("span").textContent=verseClassroom?"Thoát chiếu lớp":"Chiếu lớp"; }
+}
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape"&&verseClassroom&&!document.body.classList.contains("projector"))
+    verseApplyClassroom(false);
+});
+
+function verseMark(el,matchBasic,matchAdvanced,level){
+  el.dataset.verseLevel=level;
+  el.dataset.verseMatchBasic=matchBasic?"1":"0";
+  el.dataset.verseMatchAdvanced=matchAdvanced?"1":"0";
+}
+function versePillInto(el,level){
+  if(el.querySelector(".verse-pill"))return;
+  var meta=el.querySelector(".meta")||el;
+  meta.appendChild(h("span","pill verse-pill "+level,verseLevelText(level)));
+}
+function verseCountsPillInto(el,nodes){
+  if(el.querySelector(".verse-pill"))return;
+  var c=verseCounts(nodes), meta=el.querySelector(".meta")||el;
+  meta.appendChild(h("span","pill verse-pill basic",c.basic+" Cơ bản"));
+  meta.appendChild(h("span","pill verse-pill advanced",c.advanced+" Bồi dưỡng–STEM"));
+}
+function verseNodeFromEl(el){
+  if(el.dataset.key&&nodeByCode[el.dataset.key])return nodeByCode[el.dataset.key];
+  var h3=el.querySelector("h3");
+  var m=h3&&h3.textContent.match(/^\s*(\d+\.\d+)\b/);
+  if(m&&nodeByCode[m[1]])return nodeByCode[m[1]];
+  try{
+    var seg=decodeURIComponent(new URL(el.href,window.location.href).pathname)
+      .split("/").filter(Boolean);
+    for(var i=0;i+1<seg.length;i++){
+      var n=nodeByRoute[seg[i]+"/"+seg[i+1]];
+      if(n)return n;
+    }
+  }catch(e){}
+  return null;
+}
+function verseTag(){
+  mainEl.querySelectorAll("a.card,a.rstep,a.mm-leaf,.searchres a").forEach(function(el){
+    if(el.dataset.verseTagged)return;
+    var n=verseNodeFromEl(el);
+    if(n){
+      var lv=verseLevel(n);
+      verseMark(el,lv==="basic",lv==="advanced",lv);
+      el.dataset.verseTagged="1";
+      if(el.classList.contains("mm-leaf")){
+        el.title=(el.title?el.title+" · ":"")+verseLevelText(lv);
+      } else if(el.closest(".searchres")){
+        el.appendChild(h("span","verse-search-pill "+lv,verseLevelText(lv)));
+      } else versePillInto(el,lv);
+      return;
+    }
+    var h3=el.querySelector("h3"); if(!h3)return;
+    var dm=h3.textContent.match(/^\s*(\d+)\.\s/);
+    if(dm&&domainById[+dm[1]]){
+      var d=domainById[+dm[1]], c=verseCounts(d.nodes);
+      verseMark(el,c.basic>0,c.advanced>0,"mixed");
+      el.dataset.verseTagged="1"; verseCountsPillInto(el,d.nodes); return;
+    }
+    if(/Quỹ đạo\s+\d+/.test(h3.textContent)&&DATA.orbits){
+      var om=h3.textContent.match(/Quỹ đạo\s+(\d+)/), o=om&&orbitById(+om[1]);
+      if(o){
+        var nodes=o.steps.map(function(code){return nodeByCode[code];}).filter(Boolean);
+        var oc=verseCounts(nodes);
+        verseMark(el,oc.basic>0,oc.advanced>0,"mixed");
+        el.dataset.verseTagged="1"; verseCountsPillInto(el,nodes);
+      }
+    }
+  });
+  /* Nhãn ở đầu trang nút / miền / đấu trường */
+  var head=mainEl.querySelector(".nodehead");
+  if(head&&!head.dataset.verseTagged){
+    var routeNode=nodeByRoute[ROUTE];
+    if(routeNode){
+      versePillInto(head,verseLevel(routeNode)); head.dataset.verseTagged="1";
+    } else if(domainBySlug[ROUTE]){
+      verseCountsPillInto(head,domainBySlug[ROUTE].nodes); head.dataset.verseTagged="1";
+    } else if(ROUTE==="dau-truong"){
+      versePillInto(head,"advanced"); head.dataset.verseTagged="1";
+    }
+  }
+}
+var verseTagQueued=false;
+function verseQueueTag(){
+  if(verseTagQueued)return; verseTagQueued=true;
+  requestAnimationFrame(function(){ verseTagQueued=false; verseTag(); });
+}
+if(window.MutationObserver){
+  new MutationObserver(verseQueueTag).observe(mainEl,{childList:true,subtree:true});
+}
+verseApplyFilter(verseFilter);
+verseApplyClassroom(verseClassroom);
+verseQueueTag();
+
 render();
 })();

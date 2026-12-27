@@ -1110,5 +1110,90 @@ window.RoboArena={
   checks:[...S.checks],objects:S.objects.map(o=>({id:o.id,color:o.color,x:Math.round(o.x),y:Math.round(o.y),state:o.state})),delivered:S.delivered,gripped:S.gripped,trail:S.trail.map(p=>[...p]),sensors:sensors(),running,paused})};
 init();
 </script>
+
+<style>
+/* MG 4 tiện ích đồng bộ verse — đấu trường mở toàn trang (embed=1 thì vỏ ROBOVERSE đã có thanh này) */
+.verse-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px auto 4px;
+ max-width:1440px;padding:8px 12px;border:1px solid var(--border,rgba(0,0,0,.15));border-radius:20px 20px 20px 8px;
+ background:var(--surface,rgba(255,255,255,.8));font:700 14px "Baloo 2",system-ui,sans-serif}
+.verse-group{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+.verse-label{opacity:.65;font-size:13px}
+.verse-link,.verse-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border,rgba(0,0,0,.15));
+ background:var(--surface2,#fff);color:inherit;border-radius:999px;padding:5px 12px;
+ font:inherit;font-size:13.5px;font-weight:800;text-decoration:none;cursor:pointer}
+.verse-link.on,.verse-chip.on{background:linear-gradient(120deg,#9a3412,#ea580c 55%,#f59e0b);color:#fff;border-color:transparent}
+.verse-note{opacity:.65;font-size:12.5px;margin-left:auto}
+body.verse-classroom{font-size:19px}
+body.verse-classroom .below,body.verse-classroom #teacherBox,
+body.verse-classroom .verse-switch,body.verse-classroom .verse-filter,
+body.verse-classroom .verse-note{display:none!important}
+body.verse-classroom .verse-bar{background:transparent;border-color:transparent;justify-content:flex-end}
+body.verse-classroom main{max-width:1600px}
+body.verse-classroom canvas#stage{width:100%;height:auto}
+body.verse-classroom .btn{font-size:1.06em;padding-top:14px;padding-bottom:14px}
+@media(max-width:640px){.verse-note,.verse-label{display:none}.verse-link,.verse-chip{font-size:11.5px;padding:4px 8px}}
+</style>
+<script>
+(function(){
+"use strict";
+if(/[?&]embed=1(&|$)/.test(window.location.search))return;
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+var filter=store("verse-level-filter-v1")||"all";
+var classroom=store("verse-classroom-v1")==="1";
+var bar=document.createElement("nav");bar.className="verse-bar";
+bar.setAttribute("aria-label","Chuyển nhanh giữa ba vũ trụ, lọc mức độ và chiếu lớp");
+bar.innerHTML="<span class='verse-group verse-switch'><span class='verse-label'>Vũ trụ:</span></span>"+
+ "<span class='verse-group verse-filter' role='group' aria-label='Lọc theo mức độ (chỉ tô sáng, không ẩn bài)'>"+
+ "<button type='button' class='verse-chip' data-f='all'>Tất cả</button>"+
+ "<button type='button' class='verse-chip' data-f='basic'>Cơ bản · Lớp 3–5</button>"+
+ "<button type='button' class='verse-chip' data-f='advanced'>Bồi dưỡng–STEM</button></span>"+
+ "<button type='button' class='verse-chip verse-classroom-btn' aria-pressed='false'><span>Chiếu lớp</span></button>"+
+ "<span class='verse-note'>Đấu trường: Bồi dưỡng–STEM · lọc chỉ tô sáng, không ẩn bài</span>";
+/* Danh sách dự phòng nhúng sẵn + vu-tru.js ở gốc tule-hnh (thêm 1 dòng là tự cập nhật) */
+(function(){
+ var sw=bar.querySelector(".verse-switch");
+ function renderSwitch(list){
+  sw.querySelectorAll(".verse-link").forEach(function(a){a.remove();});
+  list.forEach(function(it){
+   var a=document.createElement("a");
+   a.className="verse-link"+(it.slug==="roboverse"?" on":"");
+   a.href="../../"+it.slug+"/";a.textContent=it.name;
+   if(it.slug==="roboverse")a.setAttribute("aria-current","page");
+   sw.appendChild(a);
+  });
+ }
+ renderSwitch([{slug:"cosputer",name:"COSPUTER"},{slug:"algoverse",name:"ALGOVERSE"},
+               {slug:"roboverse",name:"ROBOVERSE"}]);
+ var sc=document.createElement("script");sc.src="../../vu-tru.js";
+ sc.onload=function(){
+  var list=window.TULE_VU_TRU;if(!list||!list.length)return;
+  var seen={},clean=[];
+  list.forEach(function(it){
+   if(it&&/^[a-z0-9-]+$/.test(it.slug||"")&&it.name&&!seen[it.slug]){
+    seen[it.slug]=1;clean.push({slug:it.slug,name:String(it.name)});}});
+  if(clean.length&&seen.roboverse)renderSwitch(clean);
+ };
+ sc.onerror=function(){/* giữ danh sách dự phòng nhúng sẵn */};
+ document.head.appendChild(sc);
+})();
+var main=document.querySelector("main");
+if(main&&main.parentNode)main.parentNode.insertBefore(bar,main);else document.body.insertBefore(bar,document.body.firstChild);
+function applyFilter(f){filter=f;store("verse-level-filter-v1",f);document.body.dataset.verseFilter=f;
+ bar.querySelectorAll("[data-f]").forEach(function(b){var on=b.dataset.f===f;
+  b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");});}
+function applyClassroom(on){classroom=!!on;store("verse-classroom-v1",on?"1":"0");
+ document.body.classList.toggle("verse-classroom",classroom);
+ var b=bar.querySelector(".verse-classroom-btn");
+ b.classList.toggle("on",classroom);b.setAttribute("aria-pressed",classroom?"true":"false");
+ b.querySelector("span").textContent=classroom?"Thoát chiếu lớp":"Chiếu lớp";}
+bar.querySelectorAll("[data-f]").forEach(function(b){
+ b.addEventListener("click",function(){applyFilter(b.dataset.f);});});
+bar.querySelector(".verse-classroom-btn").addEventListener("click",function(){applyClassroom(!classroom);});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&classroom)applyClassroom(false);});
+applyFilter(["all","basic","advanced"].indexOf(filter)>=0?filter:"all");
+applyClassroom(classroom);
+})();
+</script>
+
 </body>
 </html>
