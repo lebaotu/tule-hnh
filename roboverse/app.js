@@ -121,8 +121,8 @@ function entered(){ try{ return sessionStorage.getItem("roboverse-entered")==="1
 function setEntered(v){ try{ v?sessionStorage.setItem("roboverse-entered","1"):sessionStorage.removeItem("roboverse-entered"); }catch(e){} }
 
 function applySettings(){
-  var dark=settings.mode==="dark"||(settings.mode==="auto"&&window.matchMedia&&
-    window.matchMedia("(prefers-color-scheme: dark)").matches);
+  var dark=(typeof verseClassroom!=="undefined"&&verseClassroom)?false:(settings.mode==="dark"||(settings.mode==="auto"&&window.matchMedia&&
+    window.matchMedia("(prefers-color-scheme: dark)").matches));
   var html=document.documentElement;
   html.setAttribute("data-theme",settings.theme);
   html.setAttribute("data-bg",settings.bg);
@@ -914,13 +914,13 @@ function viewArena(){
   var dark=document.documentElement.getAttribute("data-mode")==="dark";
   var wrap=h("div","arena-frame-wrap");
   var frame=h("iframe","arena-frame");
-  frame.src=BASE+"dau-truong/arena.html?v=20261227-verse-gon&embed=1&arena=line&level=1&mode=practice&theme="+(dark?"dark":"light");
+  frame.src=BASE+"dau-truong/arena.html?v=20261227-mg7&embed=1&arena=line&level=1&mode=practice&theme="+(dark?"dark":"light");
   frame.title="Đấu trường Robotics ảo ROBOVERSE";
   frame.setAttribute("loading","eager");
   wrap.appendChild(frame); mainEl.appendChild(wrap);
   var row=h("div","btnrow arena-actions");
   var full=h("a","btn primary",ICONS.trophy+" Mở đấu trường toàn trang");
-  full.href=BASE+"dau-truong/arena.html?v=20261227-verse-gon&theme="+(dark?"dark":"light");
+  full.href=BASE+"dau-truong/arena.html?v=20261227-mg7&theme="+(dark?"dark":"light");
   var back=h("a","btn","← Về bản đồ 10 miền"); back.href=rootHref();
   var matchCode="10.9";
   var match=h("a","btn","Bài học thi đấu robot (10.9) →"); match.href=hrefNode(matchCode);
@@ -1525,6 +1525,9 @@ function verseUpdateDot(){
   sw.appendChild(h("span","verse-label","Vũ trụ:"));
   /* Danh sách Vũ trụ lấy từ tệp dùng chung ../vu-tru.js nhúng ở vỏ trang;
      thêm sản phẩm mới chỉ cần thêm 1 dòng vào vu-tru.js. */
+  var VERSE_FALLBACK=[{slug:"cosputer",name:"COSPUTER"},{slug:"algoverse",name:"ALGOVERSE"},
+    {slug:"roboverse",name:"ROBOVERSE"},{slug:"dataverse",name:"DATAVERSE"},
+    {slug:"codeverse",name:"CODEVERSE"}];
   function cleanVerseList(list){
     var seen={},clean=[];
     (list||[]).forEach(function(it){
@@ -1543,10 +1546,10 @@ function verseUpdateDot(){
       sw.appendChild(a);
     });
   }
-  verseRenderSwitch(cleanVerseList(window.TULE_VU_TRU));
+  verseRenderSwitch(cleanVerseList(window.TULE_VU_TRU).length?cleanVerseList(window.TULE_VU_TRU):VERSE_FALLBACK);
   (function(){
     var sc=document.createElement("script");
-    sc.src=BASE+"../vu-tru.js?v=20261227-verse-5";
+    sc.src=BASE+"../vu-tru.js?v=20261227-mg7";
     sc.onload=function(){
       var clean=cleanVerseList(window.TULE_VU_TRU);
       if(clean.length)verseRenderSwitch(clean);
@@ -1569,6 +1572,8 @@ wrap.insertBefore(verseBar,mainEl);
 function verseApplyClassroom(on){
   verseClassroom=!!on; verseStore("verse-classroom-v1",on?"1":"0");
   document.body.classList.toggle("verse-classroom",verseClassroom);
+  if(verseClassroom)document.documentElement.setAttribute("data-mode","light");
+  else if(typeof applySettings==="function")applySettings();
   var b=verseBar.querySelector(".verse-classroom-btn");
   if(b){ b.classList.toggle("on",verseClassroom);
     b.setAttribute("aria-pressed",verseClassroom?"true":"false");

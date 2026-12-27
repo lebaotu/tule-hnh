@@ -2664,7 +2664,7 @@ window.ROBO_DATA = {
      ],
      "model": "safety",
      "goal": "Hiểu nút dừng khẩn cấp cắt điện động cơ ngay lập tức, đặt nơi dễ thấy dễ bấm.",
-     "scenario": "Tay áo bạn vướng vào bánh robot thi đấu, trọng tài đập nút đỏ lớn: mọi động cơ dừng ngay trong tích tắc.",
+     "scenario": "Tay áo bạn vướng vào bánh robot thi đấu, trọng tài nhấn nút đỏ lớn: mọi động cơ dừng ngay trong tích tắc.",
      "predict": {
       "q": "Nút dừng khẩn cấp khác nút tắt thường ở điểm nào?",
       "options": [
