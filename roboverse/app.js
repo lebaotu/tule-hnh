@@ -914,13 +914,13 @@ function viewArena(){
   var dark=document.documentElement.getAttribute("data-mode")==="dark";
   var wrap=h("div","arena-frame-wrap");
   var frame=h("iframe","arena-frame");
-  frame.src=BASE+"dau-truong/arena.html?v=20261227-verse-cuon-tron&embed=1&arena=line&level=1&mode=practice&theme="+(dark?"dark":"light");
+  frame.src=BASE+"dau-truong/arena.html?v=20261227-verse-gon&embed=1&arena=line&level=1&mode=practice&theme="+(dark?"dark":"light");
   frame.title="Đấu trường Robotics ảo ROBOVERSE";
   frame.setAttribute("loading","eager");
   wrap.appendChild(frame); mainEl.appendChild(wrap);
   var row=h("div","btnrow arena-actions");
   var full=h("a","btn primary",ICONS.trophy+" Mở đấu trường toàn trang");
-  full.href=BASE+"dau-truong/arena.html?v=20261227-verse-cuon-tron&theme="+(dark?"dark":"light");
+  full.href=BASE+"dau-truong/arena.html?v=20261227-verse-gon&theme="+(dark?"dark":"light");
   var back=h("a","btn","← Về bản đồ 10 miền"); back.href=rootHref();
   var matchCode="10.9";
   var match=h("a","btn","Bài học thi đấu robot (10.9) →"); match.href=hrefNode(matchCode);
@@ -1478,37 +1478,25 @@ document.addEventListener("keydown",function(ev){
 });
 
 
-/* ===== MG 4 tiện ích đồng bộ COSPUTER/ALGOVERSE/ROBOVERSE (27/12/2026) =====
-   1) Thanh chuyển nhanh 3 vũ trụ (đúng độ sâu route con qua BASE + "../").
-   2) Nhãn/lọc Cơ bản (Lớp 3–5, gần SGK Tin học KNTT) và Bồi dưỡng–STEM:
-      chỉ tô sáng/mờ thẻ, KHÔNG ẩn hay xóa bài nào.
-   3) Chiếu lớp bật/tắt: ẩn thanh phụ, phóng chữ + khung mô phỏng.
-   Giữ nguyên giao diện/hiệu ứng/nội dung gốc; lớp này chỉ gắn thêm. */
+/* ===== Thanh Vũ trụ gọn COSPUTER/ALGOVERSE/ROBOVERSE (27/12/2026) =====
+   Chỉ hiện cần thiết: liên thông sản phẩm + Chiếu lớp. Thầy Tú bỏ cụm lọc
+   Tất cả/Cơ bản/Bồi dưỡng và dòng phụ bên phải; vào trong tự khám phá. */
 var VERSE_CURRENT="roboverse";
-var VERSE_ADVANCED={}; "1.5 1.8 2.8 2.9 2.10 3.2 3.3 3.5 3.6 3.9 3.10 4.2 4.7 4.8 4.9 4.10 5.5 5.9 6.2 6.6 6.7 6.8 6.9 6.10 7.2 7.4 7.5 7.6 7.8 8.8 8.9 9.4 9.5 9.6 9.9 9.10 10.3 10.6 10.7 10.8 10.9".split(" ").forEach(function(c){VERSE_ADVANCED[c]=1;});
-function verseLevel(n){ return VERSE_ADVANCED[n.code]?"advanced":"basic"; }
-function verseLevelText(lv){ return lv==="advanced"?"Bồi dưỡng–STEM":"Cơ bản · Lớp 3–5"; }
-function verseCounts(nodes){
-  var b=0; nodes.forEach(function(n){ if(verseLevel(n)==="basic")b++; });
-  return {basic:b,advanced:nodes.length-b};
-}
 function verseStore(k,v){
   try{ if(v===undefined)return localStorage.getItem(k); localStorage.setItem(k,v); }
   catch(e){ return null; }
 }
-var verseFilter=verseStore("verse-level-filter-v1")||"all";
-if(["all","basic","advanced"].indexOf(verseFilter)<0)verseFilter="all";
 var verseClassroom=verseStore("verse-classroom-v1")==="1";
 var verseOpen=verseStore("verse-bar-open-v1")==="1";
 
 var verseBar=h("nav","verse-bar");
-verseBar.setAttribute("aria-label","Chuyển nhanh giữa ba vũ trụ, lọc mức độ và chiếu lớp");
+verseBar.setAttribute("aria-label","Chuyển nhanh giữa các vũ trụ và chiếu lớp");
 var verseToggle=h("button","verse-toggle",
   "<svg class='verse-orbit' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'><circle cx='12' cy='12' r='3.2' fill='currentColor' stroke='none'/><ellipse cx='12' cy='12' rx='10' ry='4.6' transform='rotate(-24 12 12)'/><circle cx='20.6' cy='7.4' r='1.7' fill='currentColor' stroke='none'/></svg>"+
   "<span>Vũ trụ</span><span class='verse-dot' aria-hidden='true'></span>"+
   "<svg class='verse-chev' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9.5 12 15.5 18 9.5'/></svg>");
 verseToggle.type="button";
-verseToggle.title="Mở liên thông Vũ trụ, lọc mức độ và Chiếu lớp";
+verseToggle.title="Mở liên thông Vũ trụ và Chiếu lớp";
 verseToggle.setAttribute("aria-expanded","false");
 verseToggle.setAttribute("aria-controls","verse-panel");
 var versePanel=h("div","verse-panel"); versePanel.id="verse-panel";
@@ -1524,16 +1512,15 @@ function verseApplyOpen(open){
   verseBar.classList.toggle("open",verseOpen);
   verseToggle.setAttribute("aria-expanded",verseOpen?"true":"false");
   verseToggle.title=verseOpen?"Thu gọn thanh Vũ trụ":
-    "Mở liên thông Vũ trụ, lọc mức độ và Chiếu lớp";
+    "Mở liên thông Vũ trụ và Chiếu lớp";
   versePanel.setAttribute("aria-hidden",verseOpen?"false":"true");
   if("inert" in versePanel)versePanel.inert=!verseOpen;
 }
 function verseUpdateDot(){
   var dot=verseToggle.querySelector(".verse-dot");
-  if(dot)dot.classList.toggle("show",verseFilter!=="all"||verseClassroom);
+  if(dot)dot.classList.toggle("show",verseClassroom);
 }
 (function(){
-  var counts=verseCounts(ALL_NODES);
   var sw=h("span","verse-group verse-switch");
   sw.appendChild(h("span","verse-label","Vũ trụ:"));
   /* Danh sách dự phòng nhúng sẵn: mở ngoại tuyến từng thư mục / file:// chặn
@@ -1570,20 +1557,6 @@ function verseUpdateDot(){
     document.head.appendChild(sc);
   })();
   versePanelCard.appendChild(sw);
-  var fg=h("span","verse-group verse-filter");
-  fg.setAttribute("role","group"); fg.setAttribute("aria-label","Lọc theo mức độ (chỉ tô sáng, không ẩn bài)");
-  [["all","Tất cả ("+ALL_NODES.length+")"],
-   ["basic","Cơ bản · Lớp 3–5 ("+counts.basic+")"],
-   ["advanced","Bồi dưỡng–STEM ("+counts.advanced+")"]].forEach(function(it){
-    var b=h("button","verse-chip",it[1]); b.type="button";
-    b.dataset.verseFilterBtn=it[0];
-    b.title=it[0]==="basic"?"Gần SGK Tin học KNTT lớp 3–5 — lọc chỉ tô sáng, không ẩn bài":
-            it[0]==="advanced"?"Nâng cao: đệ quy, đồ thị, tham lam, AI, robot tự hành… — lọc chỉ tô sáng, không ẩn bài":
-            "Hiện rõ mọi nút";
-    b.addEventListener("click",function(){ verseApplyFilter(it[0]); });
-    fg.appendChild(b);
-  });
-  versePanelCard.appendChild(fg);
   var cb=h("button","verse-chip verse-classroom-btn",
     "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><rect x='3' y='4' width='18' height='12' rx='2'/><path d='M12 16v3M8 21h8'/></svg><span>Chiếu lớp</span>");
   cb.type="button"; cb.title="Ẩn thanh phụ, phóng chữ và khung mô phỏng cho máy chiếu (Esc để thoát)";
@@ -1592,19 +1565,9 @@ function verseUpdateDot(){
     if(verseClassroom)verseApplyOpen(false);
   });
   versePanelCard.appendChild(cb);
-  versePanelCard.appendChild(h("span","verse-note","Lọc chỉ tô sáng · không ẩn bài"));
 })();
 wrap.insertBefore(verseBar,mainEl);
 
-function verseApplyFilter(f){
-  verseFilter=f; verseStore("verse-level-filter-v1",f);
-  document.body.dataset.verseFilter=f;
-  verseBar.querySelectorAll("[data-verse-filter-btn]").forEach(function(b){
-    var on=b.dataset.verseFilterBtn===f;
-    b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false");
-  });
-  verseUpdateDot();
-}
 function verseApplyClassroom(on){
   verseClassroom=!!on; verseStore("verse-classroom-v1",on?"1":"0");
   document.body.classList.toggle("verse-classroom",verseClassroom);
@@ -1620,95 +1583,8 @@ document.addEventListener("keydown",function(ev){
   else if(verseClassroom&&!document.body.classList.contains("projector"))
     verseApplyClassroom(false);
 });
-
-function verseMark(el,matchBasic,matchAdvanced,level){
-  el.dataset.verseLevel=level;
-  el.dataset.verseMatchBasic=matchBasic?"1":"0";
-  el.dataset.verseMatchAdvanced=matchAdvanced?"1":"0";
-}
-function versePillInto(el,level){
-  if(el.querySelector(".verse-pill"))return;
-  var meta=el.querySelector(".meta")||el;
-  meta.appendChild(h("span","pill verse-pill "+level,verseLevelText(level)));
-}
-function verseCountsPillInto(el,nodes){
-  if(el.querySelector(".verse-pill"))return;
-  var c=verseCounts(nodes), meta=el.querySelector(".meta")||el;
-  meta.appendChild(h("span","pill verse-pill basic",c.basic+" Cơ bản"));
-  meta.appendChild(h("span","pill verse-pill advanced",c.advanced+" Bồi dưỡng–STEM"));
-}
-function verseNodeFromEl(el){
-  if(el.dataset.key&&nodeByCode[el.dataset.key])return nodeByCode[el.dataset.key];
-  var h3=el.querySelector("h3");
-  var m=h3&&h3.textContent.match(/^\s*(\d+\.\d+)\b/);
-  if(m&&nodeByCode[m[1]])return nodeByCode[m[1]];
-  try{
-    var seg=decodeURIComponent(new URL(el.href,window.location.href).pathname)
-      .split("/").filter(Boolean);
-    for(var i=0;i+1<seg.length;i++){
-      var n=nodeByRoute[seg[i]+"/"+seg[i+1]];
-      if(n)return n;
-    }
-  }catch(e){}
-  return null;
-}
-function verseTag(){
-  mainEl.querySelectorAll("a.card,a.rstep,a.mm-leaf,.searchres a").forEach(function(el){
-    if(el.dataset.verseTagged)return;
-    var n=verseNodeFromEl(el);
-    if(n){
-      var lv=verseLevel(n);
-      verseMark(el,lv==="basic",lv==="advanced",lv);
-      el.dataset.verseTagged="1";
-      if(el.classList.contains("mm-leaf")){
-        el.title=(el.title?el.title+" · ":"")+verseLevelText(lv);
-      } else if(el.closest(".searchres")){
-        el.appendChild(h("span","verse-search-pill "+lv,verseLevelText(lv)));
-      } else versePillInto(el,lv);
-      return;
-    }
-    var h3=el.querySelector("h3"); if(!h3)return;
-    var dm=h3.textContent.match(/^\s*(\d+)\.\s/);
-    if(dm&&domainById[+dm[1]]){
-      var d=domainById[+dm[1]], c=verseCounts(d.nodes);
-      verseMark(el,c.basic>0,c.advanced>0,"mixed");
-      el.dataset.verseTagged="1"; verseCountsPillInto(el,d.nodes); return;
-    }
-    if(/Quỹ đạo\s+\d+/.test(h3.textContent)&&DATA.orbits){
-      var om=h3.textContent.match(/Quỹ đạo\s+(\d+)/), o=om&&orbitById(+om[1]);
-      if(o){
-        var nodes=o.steps.map(function(code){return nodeByCode[code];}).filter(Boolean);
-        var oc=verseCounts(nodes);
-        verseMark(el,oc.basic>0,oc.advanced>0,"mixed");
-        el.dataset.verseTagged="1"; verseCountsPillInto(el,nodes);
-      }
-    }
-  });
-  /* Nhãn ở đầu trang nút / miền / đấu trường */
-  var head=mainEl.querySelector(".nodehead");
-  if(head&&!head.dataset.verseTagged){
-    var routeNode=nodeByRoute[ROUTE];
-    if(routeNode){
-      versePillInto(head,verseLevel(routeNode)); head.dataset.verseTagged="1";
-    } else if(domainBySlug[ROUTE]){
-      verseCountsPillInto(head,domainBySlug[ROUTE].nodes); head.dataset.verseTagged="1";
-    } else if(ROUTE==="dau-truong"){
-      versePillInto(head,"advanced"); head.dataset.verseTagged="1";
-    }
-  }
-}
-var verseTagQueued=false;
-function verseQueueTag(){
-  if(verseTagQueued)return; verseTagQueued=true;
-  requestAnimationFrame(function(){ verseTagQueued=false; verseTag(); });
-}
-if(window.MutationObserver){
-  new MutationObserver(verseQueueTag).observe(mainEl,{childList:true,subtree:true});
-}
 verseApplyOpen(verseOpen);
-verseApplyFilter(verseFilter);
 verseApplyClassroom(verseClassroom);
-verseQueueTag();
 
 render();
 })();
