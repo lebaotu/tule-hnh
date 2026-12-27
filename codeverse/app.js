@@ -82,7 +82,7 @@ function save(key,v){ try{ localStorage.setItem(key,JSON.stringify(v)); }catch(e
 var settings=Object.assign({theme:"bang",bg:"oli",mode:"auto",few:false,big:false,reduce:false,lite:false},
   store("codeverse-settings-v1",{}));
 var progress=Object.assign({visited:{},practiced:{},done:{},steps:{}},store("codeverse-progress-v1",{}));
-["visited","practiced","done","steps"].forEach(function(k){
+["visited","practiced","done","steps","exercises"].forEach(function(k){
   if(!progress[k]||typeof progress[k]!=="object")progress[k]={}; });
 Object.keys(progress.done).forEach(function(c){ if(progress.done[c])progress.practiced[c]=true; });
 var suppressVisitedOnce=false, currentFlow=null;
@@ -118,7 +118,7 @@ function levelPills(codes){
 function resetProgress(){
   if(!window.confirm("Đặt lại toàn bộ tiến trình học trên máy này?\n"+
     "Đã xem / đã thực hành / đã hoàn thành của cả "+ALL_NODES.length+" nút sẽ bị xóa."))return false;
-  progress={visited:{},practiced:{},done:{},steps:{}};
+  progress={visited:{},practiced:{},done:{},steps:{},exercises:{}};
   suppressVisitedOnce=true; saveProgress(); render(); return true;
 }
 function entered(){ try{ return sessionStorage.getItem("codeverse-entered")==="1"; }catch(e){ return false; } }
@@ -1288,45 +1288,1678 @@ function viewNode(n){
     if(typeof v==="object")return [v.title,v.task||v.desc||v.text].filter(Boolean).join(" — ");
     return String(v);
   }
+/* Bộ chạy Python mini cho CODEVERSE: chạy thật trong trình duyệt, offline.
+   Hỗ trợ tập con Python Tiểu học: biến, if/elif/else, for/while, def, class đơn giản,
+   list/tuple/dict/set, f-string, try/except, import math/random/time/io,
+   compile/exec, lỗi có số dòng. random khớp CPython (Mersenne Twister). */
+function pyRun(code, opts){
+  opts = opts || {};
+  var out = [], steps = 0, STEP_LIMIT = 300000;
+  function tick(line){ if(++steps > STEP_LIMIT) throw pyErr("RuntimeError","Chương trình chạy quá lâu (có thể vòng lặp vô hạn) — đã dừng để bảo vệ máy.",line); }
+  function pyErr(name,msg,line){ return {__exc:true,name:name,msg:msg,lineno:line||1}; }
+  function F(v){ return {__f:v}; }
+  function isF(v){ return v && typeof v==="object" && "__f" in v; }
+  function num(v){ return isF(v)?v.__f:(v===true?1:v===false?0:v); }
+  function isNum(v){ return typeof v==="number"||isF(v)||typeof v==="boolean"; }
+  function truthy(v){
+    if(v===null||v===undefined||v===false) return false;
+    if(isNum(v)) return num(v)!==0;
+    if(typeof v==="string") return v.length>0;
+    if(Array.isArray(v)) return v.length>0;
+    if(v.__t) return v.__t.length>0;
+    if(v.__s) return v.__s.length>0;
+    if(v.__d) return v.__d.size>0;
+    return true;
+  }
+  function typeName(v){
+    if(v===null||v===undefined) return "NoneType";
+    if(typeof v==="boolean") return "bool";
+    if(isF(v)) return "float";
+    if(typeof v==="number") return "int";
+    if(typeof v==="string") return "str";
+    if(Array.isArray(v)) return "list";
+    if(v.__t) return "tuple";
+    if(v.__s) return "set";
+    if(v.__d) return "dict";
+    if(v.__exc) return v.name;
+    if(v.__cls) return "type";
+    if(v.__inst) return v.cls.name;
+    if(v.__fn||v.__bi) return "function";
+    if(v.__mod) return "module";
+    if(v.__type) return "type";
+    return "object";
+  }
+  function floatStr(x){
+    if(x!==x) return "nan";
+    if(x===Infinity) return "inf";
+    if(x===-Infinity) return "-inf";
+    var s = String(x);
+    if(/^-?\d+$/.test(s)) s += ".0";
+    return s;
+  }
+  function pyStr(v){
+    if(v===null||v===undefined) return "None";
+    if(v===true) return "True";
+    if(v===false) return "False";
+    if(isF(v)) return floatStr(v.__f);
+    if(typeof v==="number") return String(v);
+    if(typeof v==="string") return v;
+    if(Array.isArray(v)||v.__t||v.__s||v.__d) return pyRepr(v);
+    if(v.__exc) return v.msg;
+    if(v.__type) return "<class '"+v.__type+"'>";
+    if(v.__inst) return "<"+v.cls.name+" object>";
+    if(v.__fn) return "<function "+v.name+">";
+    if(v.__mod) return "<module '"+v.name+"'>";
+    return String(v);
+  }
+  function pyRepr(v){
+    if(typeof v==="string") return "'"+v.replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/\n/g,"\\n").replace(/\t/g,"\\t")+"'";
+    if(Array.isArray(v)) return "["+v.map(pyRepr).join(", ")+"]";
+    if(v&&v.__t) return "("+v.__t.map(pyRepr).join(", ")+(v.__t.length===1?",":"")+")";
+    if(v&&v.__s) return v.__s.length?("{"+v.__s.map(pyRepr).join(", ")+"}"):"set()";
+    if(v&&v.__d){ var p=[]; v.__d.forEach(function(val){ p.push(pyRepr(val[0])+": "+pyRepr(val[1])); }); return "{"+p.join(", ")+"}"; }
+    return pyStr(v);
+  }
+  function keyOf(v){ return typeName(v)+":"+pyRepr(v); }
+  function pyEq(a,b){
+    if(isNum(a)&&isNum(b)) return num(a)===num(b);
+    if(typeof a==="string"&&typeof b==="string") return a===b;
+    if(a===null||b===null) return a===b;
+    if(Array.isArray(a)&&Array.isArray(b)) return a.length===b.length&&a.every(function(x,i){return pyEq(x,b[i]);});
+    if(a&&b&&a.__t&&b.__t) return pyEq(a.__t,b.__t);
+    if(a&&b&&a.__s&&b.__s) return a.__s.length===b.__s.length&&a.__s.every(function(x){return b.__s.some(function(y){return pyEq(x,y);});});
+    return a===b;
+  }
+  function pyCmp(a,b,line){
+    if(isNum(a)&&isNum(b)) return num(a)<num(b)?-1:num(a)>num(b)?1:0;
+    if(typeof a==="string"&&typeof b==="string") return a<b?-1:a>b?1:0;
+    if(Array.isArray(a)&&Array.isArray(b)){
+      for(var i=0;i<Math.min(a.length,b.length);i++){ var c=pyCmp(a[i],b[i],line); if(c) return c; }
+      return a.length<b.length?-1:a.length>b.length?1:0;
+    }
+    throw pyErr("TypeError","Không so sánh được '"+typeName(a)+"' với '"+typeName(b)+"'",line);
+  }
+  function toList(v,line){
+    if(Array.isArray(v)) return v.slice();
+    if(v&&v.__t) return v.__t.slice();
+    if(v&&v.__s) return v.__s.slice();
+    if(v&&v.__d){ var a=[]; v.__d.forEach(function(val){a.push(val[0]);}); return a; }
+    if(typeof v==="string") return v.split("");
+    if(v&&v.__range) return v.__range.slice();
+    if(v&&v.__iter) return v.__iter();
+    throw pyErr("TypeError","'"+typeName(v)+"' không lặp qua được",line);
+  }
+  /* ---------- random khớp CPython ---------- */
+  function makeRandom(){
+    var N=624,M=397,mt=new Array(N),idx=N+1;
+    function initGenrand(s){
+      mt[0]=s>>>0;
+      for(var i=1;i<N;i++) mt[i]=(Math.imul(1812433253,(mt[i-1]^(mt[i-1]>>>30)))+i)>>>0;
+      idx=N;
+    }
+    function initByArray(key){
+      initGenrand(19650218);
+      var i=1,j=0,k=Math.max(N,key.length),t;
+      for(;k>0;k--){
+        t=mt[i-1]^(mt[i-1]>>>30);
+        mt[i]=((mt[i]^Math.imul(t,1664525))+key[j]+j)>>>0;
+        i++; j++;
+        if(i>=N){ mt[0]=mt[N-1]; i=1; }
+        if(j>=key.length) j=0;
+      }
+      for(k=N-1;k>0;k--){
+        t=mt[i-1]^(mt[i-1]>>>30);
+        mt[i]=((mt[i]^Math.imul(t,1566083941))-i)>>>0;
+        i++;
+        if(i>=N){ mt[0]=mt[N-1]; i=1; }
+      }
+      mt[0]=0x80000000;
+    }
+    function genrand(){
+      var mag01=[0,0x9908b0df],y,kk;
+      if(idx>=N){
+        for(kk=0;kk<N-M;kk++){ y=(mt[kk]&0x80000000)|(mt[kk+1]&0x7fffffff); mt[kk]=(mt[kk+M]^(y>>>1)^mag01[y&1])>>>0; }
+        for(;kk<N-1;kk++){ y=(mt[kk]&0x80000000)|(mt[kk+1]&0x7fffffff); mt[kk]=(mt[kk+(M-N)]^(y>>>1)^mag01[y&1])>>>0; }
+        y=(mt[N-1]&0x80000000)|(mt[0]&0x7fffffff);
+        mt[N-1]=(mt[M-1]^(y>>>1)^mag01[y&1])>>>0;
+        idx=0;
+      }
+      y=mt[idx++];
+      y^=y>>>11; y^=(y<<7)&0x9d2c5680; y^=(y<<15)&0xefc60000; y^=y>>>18;
+      return y>>>0;
+    }
+    function getrandbits(k){
+      if(k<=32) return genrand()>>>(32-k);
+      var words=Math.ceil(k/32),val=0n;
+      for(var i=0;i<words;i++){ var w=genrand(); if(i===words-1&&k%32) w>>>=32-(k%32); val|=BigInt(w)<<BigInt(32*i); }
+      return Number(val);
+    }
+    function randbelow(n){
+      if(n<=0) throw pyErr("ValueError","Khoảng ngẫu nhiên rỗng",1);
+      var k=n.toString(2).length,r=getrandbits(k);
+      while(r>=n) r=getrandbits(k);
+      return r;
+    }
+    var seeded=false;
+    return {
+      seed:function(s){
+        s=Math.abs(Math.trunc(num(s)||0));
+        var key=[]; if(s===0) key=[0];
+        while(s>0){ key.push(s%4294967296); s=Math.floor(s/4294967296); }
+        initByArray(key); seeded=true;
+      },
+      randint:function(a,b){ if(!seeded) this.seed(Date.now()%100000); return a+randbelow(b-a+1); },
+      randrange:function(a,b){ if(b===undefined){b=a;a=0;} return a+randbelow(b-a); },
+      choice:function(seq){ return seq[randbelow(seq.length)]; },
+      shuffle:function(arr){ for(var i=arr.length-1;i>0;i--){ var j=randbelow(i+1),t=arr[i];arr[i]=arr[j];arr[j]=t; } },
+      random:function(){ var a=genrand()>>>5,b=genrand()>>>6; return F((a*67108864+b)/9007199254740992); }
+    };
+  }
+  var randomObj = makeRandom();
+  /* ---------- tokenizer biểu thức ---------- */
+  function tokenizeExpr(src,line){
+    var toks=[],i=0,c;
+    while(i<src.length){
+      c=src[i];
+      if(c===" "||c==="\t"){ i++; continue; }
+      if(c==="#") break;
+      if((c==="f"||c==="F")&&(src[i+1]==="'"||src[i+1]==='"')){
+        var q=src[i+1],j=i+2,buf="";
+        while(j<src.length&&src[j]!==q){ if(src[j]==="\\"){buf+=src[j]+src[j+1];j+=2;} else {buf+=src[j];j++;} }
+        if(j>=src.length) throw pyErr("SyntaxError","Chuỗi f-string chưa đóng dấu nháy",line);
+        toks.push({t:"fstr",v:buf}); i=j+1; continue;
+      }
+      if(c==="'"||c==='"'){
+        var q2=c,j2=i+1,buf2="";
+        while(j2<src.length&&src[j2]!==q2){
+          if(src[j2]==="\\"){
+            var e=src[j2+1];
+            buf2+= e==="n"?"\n":e==="t"?"\t":e==="r"?"\r":e==="\\"?"\\":e==="'"?"'":e==='"'?'"':("\\"+e);
+            j2+=2;
+          } else { buf2+=src[j2]; j2++; }
+        }
+        if(j2>=src.length) throw pyErr("SyntaxError","Chuỗi chưa đóng dấu nháy — kiểm tra dấu ' hoặc \"",line);
+        toks.push({t:"str",v:buf2}); i=j2+1; continue;
+      }
+      if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(src[i+1]||""))){
+        var m=src.slice(i).match(/^\d+\.\d*(?:[eE][+-]?\d+)?|^\.\d+(?:[eE][+-]?\d+)?|^\d+(?:[eE][+-]?\d+)?/)[0];
+        toks.push({t:"num",v:m.indexOf(".")>=0||/[eE]/.test(m)?F(parseFloat(m)):parseInt(m,10)});
+        i+=m.length; continue;
+      }
+      if(/[A-Za-z_]/.test(c)||c.charCodeAt(0)>127){
+        var m2=src.slice(i).match(/^[A-Za-z_\u0080-\uFFFF][A-Za-z0-9_\u0080-\uFFFF]*/)[0];
+        toks.push({t:"name",v:m2}); i+=m2.length; continue;
+      }
+      var three=src.slice(i,i+3),two=src.slice(i,i+2);
+      if(three==="**="||three==="//="){ toks.push({t:"op",v:three}); i+=3; continue; }
+      if(["**","//","==","!=","<=",">=","+=","-=","*=","/=","%="].indexOf(two)>=0){ toks.push({t:"op",v:two}); i+=2; continue; }
+      if("+-*/%()[]{},:.<>=|&^~".indexOf(c)>=0){ toks.push({t:"op",v:c}); i++; continue; }
+      throw pyErr("SyntaxError","Kí tự lạ '"+c+"' trong code",line);
+    }
+    toks.push({t:"end",v:""});
+    return toks;
+  }
+  /* ---------- parser biểu thức (Pratt) ---------- */
+  function ExprParser(toks,line){
+    this.toks=toks; this.i=0; this.line=line;
+  }
+  ExprParser.prototype.peek=function(){ return this.toks[this.i]; };
+  ExprParser.prototype.next=function(){ return this.toks[this.i++]; };
+  ExprParser.prototype.expect=function(v){
+    var t=this.next();
+    if(t.v!==v) throw pyErr("SyntaxError","Thiếu '"+v+"' (đang gặp '"+(t.v||"hết dòng")+"')",this.line);
+  };
+  ExprParser.prototype.atOp=function(v){ var t=this.peek(); return t.t==="op"&&t.v===v; };
+  ExprParser.prototype.atName=function(v){ var t=this.peek(); return t.t==="name"&&t.v===v; };
+  ExprParser.prototype.parse=function(){
+    var e=this.parseTernary();
+    if(this.peek().t!=="end") throw pyErr("SyntaxError","Phần thừa sau biểu thức: '"+this.peek().v+"'",this.line);
+    return e;
+  };
+  ExprParser.prototype.parseTernary=function(){
+    var e=this.parseOr();
+    if(this.atName("if")){
+      this.next(); var cond=this.parseOr();
+      if(!this.atName("else")) throw pyErr("SyntaxError","Biểu thức điều kiện thiếu 'else'",this.line);
+      this.next(); var alt=this.parseTernary();
+      return {k:"tern",cond:cond,yes:e,no:alt,line:this.line};
+    }
+    return e;
+  };
+  ExprParser.prototype.parseOr=function(){
+    var e=this.parseAnd();
+    while(this.atName("or")){ this.next(); e={k:"or",a:e,b:this.parseAnd(),line:this.line}; }
+    return e;
+  };
+  ExprParser.prototype.parseAnd=function(){
+    var e=this.parseNot();
+    while(this.atName("and")){ this.next(); e={k:"and",a:e,b:this.parseNot(),line:this.line}; }
+    return e;
+  };
+  ExprParser.prototype.parseNot=function(){
+    if(this.atName("not")&&!(this.toks[this.i+1]&&this.toks[this.i+1].v==="in")){
+      this.next(); return {k:"not",a:this.parseNot(),line:this.line};
+    }
+    return this.parseCmp();
+  };
+  ExprParser.prototype.parseCmp=function(){
+    var e=this.parseAdd(),ops=[];
+    while(true){
+      var t=this.peek(),op=null;
+      if(t.t==="op"&&["==","!=","<",">","<=",">="].indexOf(t.v)>=0){ op=t.v; this.next(); }
+      else if(this.atName("in")){ op="in"; this.next(); }
+      else if(this.atName("not")&&this.toks[this.i+1]&&this.toks[this.i+1].v==="in"){ op="not in"; this.i+=2; }
+      else if(this.atName("is")){
+        this.next();
+        if(this.atName("not")){ this.next(); op="is not"; } else op="is";
+      }
+      else break;
+      ops.push({op:op,b:this.parseAdd()});
+    }
+    if(ops.length) return {k:"cmp",a:e,ops:ops,line:this.line};
+    return e;
+  };
+  ExprParser.prototype.parseAdd=function(){
+    var e=this.parseMul();
+    while(this.atOp("+")||this.atOp("-")){ var op=this.next().v; e={k:"bin",op:op,a:e,b:this.parseMul(),line:this.line}; }
+    return e;
+  };
+  ExprParser.prototype.parseMul=function(){
+    var e=this.parseUnary();
+    while(this.atOp("*")||this.atOp("/")||this.atOp("//")||this.atOp("%")){
+      var op=this.next().v; e={k:"bin",op:op,a:e,b:this.parseUnary(),line:this.line};
+    }
+    return e;
+  };
+  ExprParser.prototype.parseUnary=function(){
+    if(this.atOp("-")){ this.next(); return {k:"neg",a:this.parseUnary(),line:this.line}; }
+    if(this.atOp("+")){ this.next(); return this.parseUnary(); }
+    return this.parsePow();
+  };
+  ExprParser.prototype.parsePow=function(){
+    var e=this.parsePostfix();
+    if(this.atOp("**")){ this.next(); e={k:"bin",op:"**",a:e,b:this.parseUnary(),line:this.line}; }
+    return e;
+  };
+  ExprParser.prototype.parsePostfix=function(){
+    var e=this.parseAtom();
+    while(true){
+      if(this.atOp("(")){
+        this.next(); var args=[],kwargs={};
+        if(!this.atOp(")")){
+          while(true){
+            if(this.peek().t==="name"&&this.toks[this.i+1]&&this.toks[this.i+1].v==="="){
+              var kn=this.next().v; this.next(); kwargs[kn]=this.parseTernary();
+            } else args.push(this.parseTernary());
+            if(this.atOp(",")){ this.next(); if(this.atOp(")")) break; continue; }
+            break;
+          }
+        }
+        this.expect(")");
+        e={k:"call",fn:e,args:args,kwargs:kwargs,line:this.line};
+      } else if(this.atOp("[")){
+        this.next();
+        var lo=null,hi=null,step=null,isSlice=false,idx=null;
+        if(this.atOp(":")){ isSlice=true; }
+        else { idx=this.parseTernary(); if(this.atOp(":")){ isSlice=true; lo=idx; idx=null; } }
+        if(isSlice){
+          this.expect(":");
+          if(!this.atOp(":")&&!this.atOp("]")) hi=this.parseTernary();
+          if(this.atOp(":")){ this.next(); if(!this.atOp("]")) step=this.parseTernary(); }
+          this.expect("]");
+          e={k:"slice",obj:e,lo:lo,hi:hi,step:step,line:this.line};
+        } else { this.expect("]"); e={k:"index",obj:e,idx:idx,line:this.line}; }
+      } else if(this.atOp(".")){
+        this.next(); var nm=this.next();
+        if(nm.t!=="name") throw pyErr("SyntaxError","Sau dấu . phải là tên thuộc tính",this.line);
+        e={k:"attr",obj:e,name:nm.v,line:this.line};
+      } else break;
+    }
+    return e;
+  };
+  ExprParser.prototype.parseAtom=function(){
+    var t=this.next();
+    if(t.t==="num") return {k:"lit",v:t.v,line:this.line};
+    if(t.t==="str"){
+      var s=t.v;
+      while(this.peek().t==="str") s+=this.next().v;
+      return {k:"lit",v:s,line:this.line};
+    }
+    if(t.t==="fstr") return {k:"fstr",v:t.v,line:this.line};
+    if(t.t==="name"){
+      if(t.v==="True") return {k:"lit",v:true,line:this.line};
+      if(t.v==="False") return {k:"lit",v:false,line:this.line};
+      if(t.v==="None") return {k:"lit",v:null,line:this.line};
+      if(t.v==="lambda"){
+        var params=[];
+        if(!this.atOp(":")){ while(true){ params.push(this.next().v); if(this.atOp(",")){this.next();continue;} break; } }
+        this.expect(":");
+        return {k:"lambda",params:params,body:this.parseTernary(),line:this.line};
+      }
+      return {k:"name",v:t.v,line:this.line};
+    }
+    if(t.v==="("){
+      if(this.atOp(")")){ this.next(); return {k:"tuple",items:[],line:this.line}; }
+      var first=this.parseTernary();
+      if(this.atOp(",")){
+        var items=[first];
+        while(this.atOp(",")){ this.next(); if(this.atOp(")")) break; items.push(this.parseTernary()); }
+        this.expect(")");
+        return {k:"tuple",items:items,line:this.line};
+      }
+      this.expect(")");
+      return first;
+    }
+    if(t.v==="["){
+      if(this.atOp("]")){ this.next(); return {k:"list",items:[],line:this.line}; }
+      var firstEl=this.parseTernary();
+      if(this.atName("for")){
+        this.next(); var varName=this.next().v;
+        if(!this.atName("in")) throw pyErr("SyntaxError","List comprehension thiếu 'in'",this.line);
+        this.next(); var iter=this.parseOr(),cond=null;
+        if(this.atName("if")){ this.next(); cond=this.parseOr(); }
+        this.expect("]");
+        return {k:"listcomp",elt:firstEl,varName:varName,iter:iter,cond:cond,line:this.line};
+      }
+      var els=[firstEl];
+      while(this.atOp(",")){ this.next(); if(this.atOp("]")) break; els.push(this.parseTernary()); }
+      this.expect("]");
+      return {k:"list",items:els,line:this.line};
+    }
+    if(t.v==="{"){
+      if(this.atOp("}")){ this.next(); return {k:"dict",pairs:[],line:this.line}; }
+      var k1=this.parseTernary();
+      if(this.atOp(":")){
+        var pairs=[];
+        while(true){
+          this.expect(":"); var v1=this.parseTernary(); pairs.push([k1,v1]);
+          if(this.atOp(",")){ this.next(); if(this.atOp("}")) break; k1=this.parseTernary(); continue; }
+          break;
+        }
+        this.expect("}");
+        return {k:"dict",pairs:pairs,line:this.line};
+      }
+      var sels=[k1];
+      while(this.atOp(",")){ this.next(); if(this.atOp("}")) break; sels.push(this.parseTernary()); }
+      this.expect("}");
+      return {k:"set",items:sels,line:this.line};
+    }
+    throw pyErr("SyntaxError","Không đọc được biểu thức gần '"+(t.v||"hết dòng")+"'",this.line);
+  };
+  function parseExpr(src,line){ return new ExprParser(tokenizeExpr(src,line),line).parse(); }
+  function parseExprList(src,line){
+    var p=new ExprParser(tokenizeExpr(src,line),line),items=[p.parseTernary()];
+    while(p.atOp(",")){ p.next(); if(p.peek().t==="end") break; items.push(p.parseTernary()); }
+    if(p.peek().t!=="end") throw pyErr("SyntaxError","Phần thừa: '"+p.peek().v+"'",line);
+    return items;
+  }
+  /* ---------- tách dòng logic + thụt lề ---------- */
+  function logicalLines(src){
+    var raw=String(src).replace(/\r\n?/g,"\n").split("\n"),lines=[],buf=null,depth=0,startLine=1;
+    function stripComment(s){
+      var q=null;
+      for(var i=0;i<s.length;i++){
+        var c=s[i];
+        if(q){ if(c==="\\") i++; else if(c===q) q=null; }
+        else if(c==="'"||c==='"') q=c;
+        else if(c==="#") return s.slice(0,i);
+      }
+      return s;
+    }
+    function bracketDepth(s){
+      var q=null,d=0;
+      for(var i=0;i<s.length;i++){
+        var c=s[i];
+        if(q){ if(c==="\\") i++; else if(c===q) q=null; }
+        else if(c==="'"||c==='"') q=c;
+        else if("([{".indexOf(c)>=0) d++;
+        else if(")]}".indexOf(c)>=0) d--;
+      }
+      return d;
+    }
+    for(var ln=0;ln<raw.length;ln++){
+      var text=stripComment(raw[ln]);
+      if(buf===null){
+        if(!text.trim()) continue;
+        var indent=text.match(/^ */)[0].length;
+        if(/^\t/.test(text)) indent=4;
+        buf=text.trim(); startLine=ln+1; depth=bracketDepth(text);
+        var curIndent=indent;
+        if(depth<=0){ lines.push({indent:curIndent,text:buf,line:startLine}); buf=null; }
+        else lines._pendingIndent=curIndent;
+      } else {
+        buf+=" "+text.trim(); depth+=bracketDepth(text);
+        if(depth<=0){ lines.push({indent:lines._pendingIndent||0,text:buf,line:startLine}); buf=null; }
+      }
+    }
+    if(buf!==null) lines.push({indent:lines._pendingIndent||0,text:buf,line:startLine});
+    return lines;
+  }
+  /* ---------- parser câu lệnh ---------- */
+  function splitTopLevel(s,sep){
+    var parts=[],depth=0,q=null,cur="";
+    for(var i=0;i<s.length;i++){
+      var c=s[i];
+      if(q){ cur+=c; if(c==="\\"){cur+=s[++i]||"";} else if(c===q) q=null; continue; }
+      if(c==="'"||c==='"'){ q=c; cur+=c; continue; }
+      if("([{".indexOf(c)>=0) depth++;
+      if(")]}".indexOf(c)>=0) depth--;
+      if(c===sep&&depth===0){ parts.push(cur); cur=""; continue; }
+      cur+=c;
+    }
+    parts.push(cur);
+    return parts;
+  }
+  function findAssign(s){
+    var depth=0,q=null;
+    for(var i=0;i<s.length;i++){
+      var c=s[i];
+      if(q){ if(c==="\\") i++; else if(c===q) q=null; continue; }
+      if(c==="'"||c==='"'){ q=c; continue; }
+      if("([{".indexOf(c)>=0) depth++;
+      if(")]}".indexOf(c)>=0) depth--;
+      if(depth===0){
+        var three=s.slice(i,i+3),two=s.slice(i,i+2);
+        if(three==="**="||three==="//=") return {idx:i,op:three};
+        if(["+=","-=","*=","/=","%="].indexOf(two)>=0) return {idx:i,op:two};
+        if(c==="="&&s[i+1]!=="="&&s[i-1]!=="="&&s[i-1]!=="!"&&s[i-1]!=="<"&&s[i-1]!==">")
+          return {idx:i,op:"="};
+      }
+    }
+    return null;
+  }
+  function parseProgram(src){
+    var lines=logicalLines(src),pos=0;
+    function parseBlock(indent){
+      var stmts=[];
+      while(pos<lines.length){
+        var L=lines[pos];
+        if(L.indent<indent) break;
+        if(L.indent>indent) throw pyErr("IndentationError","Thụt lề không đều: dòng này thụt sâu hơn dòng trên mà không có if/for/while/def mở khối",L.line);
+        stmts.push(parseStmt(indent));
+      }
+      return stmts;
+    }
+    function expectBlock(parentLine,indent){
+      if(pos>=lines.length||lines[pos].indent<=indent)
+        throw pyErr("IndentationError","Thiếu khối lệnh thụt lề sau dấu hai chấm",parentLine);
+      return parseBlock(lines[pos].indent);
+    }
+    function headerRest(text,kw,line){
+      var rest=text.slice(kw.length).trim();
+      if(!rest.endsWith(":"))
+        throw pyErr("SyntaxError","Thiếu dấu hai chấm ':' ở cuối dòng '"+kw+" ...'",line);
+      return rest.slice(0,-1).trim();
+    }
+    function parseStmt(indent){
+      var L=lines[pos],text=L.text,line=L.line;
+      var m;
+      if(/^if\s/.test(text)||text==="if:"||/^if\(/.test(text)){
+        pos++;
+        var branches=[{cond:parseExpr(headerRest(text,"if",line),line),body:expectBlock(line,indent)}];
+        var elseBody=null;
+        while(pos<lines.length&&lines[pos].indent===indent&&/^elif\s/.test(lines[pos].text)){
+          var el=lines[pos]; pos++;
+          branches.push({cond:parseExpr(headerRest(el.text,"elif",el.line),el.line),body:expectBlock(el.line,indent)});
+        }
+        if(pos<lines.length&&lines[pos].indent===indent&&/^else\s*:/.test(lines[pos].text)){
+          pos++; elseBody=expectBlock(line,indent);
+        }
+        return {k:"if",branches:branches,elseBody:elseBody,line:line};
+      }
+      if(/^for\s/.test(text)){
+        pos++;
+        var rest=headerRest(text,"for",line);
+        var fm=rest.match(/^(.+?)\s+in\s+(.+)$/);
+        if(!fm) throw pyErr("SyntaxError","Vòng for phải có dạng: for biến in dãy:",line);
+        return {k:"for",target:parseTupleOrExpr(fm[1].trim(),line),iter:parseExpr(fm[2],line),body:expectBlock(line,indent),line:line};
+      }
+      if(/^while\s/.test(text)||/^while\(/.test(text)){
+        pos++;
+        return {k:"while",cond:parseExpr(headerRest(text,"while",line),line),body:expectBlock(line,indent),line:line};
+      }
+      if(/^def\s/.test(text)){
+        pos++;
+        var dm=text.match(/^def\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*:$/);
+        if(!dm) throw pyErr("SyntaxError","Hàm phải có dạng: def tên(tham_số):",line);
+        var params=dm[2].trim()?splitTopLevel(dm[2],",").map(function(s){
+          var eq=s.indexOf("=");
+          if(eq>=0) return {name:s.slice(0,eq).trim(),def:parseExpr(s.slice(eq+1),line)};
+          return {name:s.trim(),def:null};
+        }):[];
+        return {k:"def",name:dm[1],params:params,body:expectBlock(line,indent),line:line};
+      }
+      if(/^class\s/.test(text)){
+        pos++;
+        var cm=text.match(/^class\s+([A-Za-z_]\w*)(\s*\([^)]*\))?\s*:$/);
+        if(!cm) throw pyErr("SyntaxError","Lớp phải có dạng: class Tên:",line);
+        return {k:"class",name:cm[1],body:expectBlock(line,indent),line:line};
+      }
+      if(/^try\s*:/.test(text)){
+        pos++;
+        var tryBody=expectBlock(line,indent),handlers=[];
+        while(pos<lines.length&&lines[pos].indent===indent&&/^except\b/.test(lines[pos].text)){
+          var hl=lines[pos]; pos++;
+          var hm=hl.text.match(/^except\s*([A-Za-z_][\w\s,()]*?)?(\s+as\s+([A-Za-z_]\w*))?\s*:$/);
+          if(!hm) throw pyErr("SyntaxError","except phải có dạng: except TênLỗi:",hl.line);
+          var types=hm[1]?hm[1].replace(/[()]/g,"").split(",").map(function(s){return s.trim();}).filter(Boolean):null;
+          handlers.push({types:types,as:hm[3]||null,body:expectBlock(hl.line,indent)});
+        }
+        var finBody=null;
+        if(pos<lines.length&&lines[pos].indent===indent&&/^finally\s*:/.test(lines[pos].text)){
+          pos++; finBody=expectBlock(line,indent);
+        }
+        if(!handlers.length&&!finBody) throw pyErr("SyntaxError","try phải đi cùng except hoặc finally",line);
+        return {k:"try",body:tryBody,handlers:handlers,fin:finBody,line:line};
+      }
+      if(/^(elif|else|except|finally)\b/.test(text))
+        throw pyErr("SyntaxError","'"+text.split(/\s|:/)[0]+"' đứng một mình, thiếu khối if/try phía trên",line);
+      pos++;
+      /* nhiều câu lệnh ngăn bằng ; */
+      var parts=splitTopLevel(text,";");
+      if(parts.length>1){
+        return {k:"seq",body:parts.filter(function(s){return s.trim();}).map(function(s){
+          return parseSimple(s.trim(),line);
+        }),line:line};
+      }
+      return parseSimple(text,line);
+    }
+    function parseSimple(text,line){
+      var m;
+      if(text==="pass") return {k:"pass",line:line};
+      if(text==="break") return {k:"break",line:line};
+      if(text==="continue") return {k:"continue",line:line};
+      if(/^return\b/.test(text)){
+        var rest=text.slice(6).trim();
+        return {k:"return",value:rest?parseTupleOrExpr(rest,line):null,line:line};
+      }
+      if(/^import\s/.test(text)){
+        return {k:"import",mods:text.slice(7).split(",").map(function(s){
+          var p=s.trim().split(/\s+as\s+/); return {name:p[0].trim(),as:(p[1]||p[0]).trim()};
+        }),line:line};
+      }
+      if(/^from\s/.test(text)){
+        m=text.match(/^from\s+([\w.]+)\s+import\s+(.+)$/);
+        if(!m) throw pyErr("SyntaxError","from ... import ... chưa đúng dạng",line);
+        return {k:"fromimport",mod:m[1],names:m[2].replace(/[()]/g,"").split(",").map(function(s){
+          var p=s.trim().split(/\s+as\s+/); return {name:p[0].trim(),as:(p[1]||p[0]).trim()};
+        }).filter(function(x){return x.name;}),line:line};
+      }
+      if(/^global\s/.test(text)) return {k:"pass",line:line};
+      if(/^del\s/.test(text)) return {k:"del",target:parseExpr(text.slice(4).trim(),line),line:line};
+      if(/^assert\s/.test(text)){
+        var ap=splitTopLevel(text.slice(7),",");
+        return {k:"assert",cond:parseExpr(ap[0],line),msg:ap[1]?parseExpr(ap[1],line):null,line:line};
+      }
+      var asg=findAssign(text);
+      if(asg){
+        var lhs=text.slice(0,asg.idx).trim(),rhs=text.slice(asg.idx+asg.op.length).trim();
+        if(!rhs) throw pyErr("SyntaxError","Thiếu giá trị sau dấu "+asg.op,line);
+        var targetExpr=parseTupleOrExpr(lhs,line);
+        return {k:"assign",op:asg.op,targets:[targetExpr],value:parseTupleOrExpr(rhs,line),line:line};
+      }
+      return {k:"expr",value:parseExpr(text,line),line:line};
+    }
+    function parseTupleOrExpr(src,line){
+      var items=parseExprList(src,line);
+      return items.length===1?items[0]:{k:"tuple",items:items,line:line};
+    }
+    var body=parseBlock(lines.length?lines[0].indent:0);
+    if(pos<lines.length) throw pyErr("IndentationError","Thụt lề không đều ở dòng này",lines[pos].line);
+    return body;
+  }
+  /* ---------- môi trường ---------- */
+  function Env(parent){ this.vars={}; this.parent=parent||null; }
+  Env.prototype.get=function(name,line){
+    if(name in this.vars) return this.vars[name];
+    if(this.parent) return this.parent.get(name,line);
+    throw pyErr("NameError","Tên '"+name+"' chưa được gán — kiểm tra chính tả hoặc gán giá trị trước khi dùng",line);
+  };
+  Env.prototype.set=function(name,v){ this.vars[name]=v; };
+  /* ---------- builtins / modules ---------- */
+  function builtin(name,fn){ return {__bi:name,fn:fn}; }
+  function makeModules(env){
+    var math={__mod:"math",attrs:{
+      pi:F(Math.PI),e:F(Math.E),
+      sqrt:builtin("sqrt",function(a,kw,line){ if(num(a[0])<0) throw pyErr("ValueError","Không lấy căn bậc hai của số âm",line); return F(Math.sqrt(num(a[0]))); }),
+      floor:builtin("floor",function(a){ return Math.floor(num(a[0])); }),
+      ceil:builtin("ceil",function(a){ return Math.ceil(num(a[0])); }),
+      fabs:builtin("fabs",function(a){ return F(Math.abs(num(a[0]))); }),
+      pow:builtin("pow",function(a){ return F(Math.pow(num(a[0]),num(a[1]))); })
+    }};
+    var random={__mod:"random",attrs:{
+      seed:builtin("seed",function(a){ randomObj.seed(a[0]); return null; }),
+      randint:builtin("randint",function(a){ return randomObj.randint(num(a[0]),num(a[1])); }),
+      randrange:builtin("randrange",function(a){ return randomObj.randrange(num(a[0]),a[1]!==undefined?num(a[1]):undefined); }),
+      choice:builtin("choice",function(a,kw,line){ return randomObj.choice(toList(a[0],line)); }),
+      shuffle:builtin("shuffle",function(a){ randomObj.shuffle(a[0]); return null; }),
+      random:builtin("random",function(){ return randomObj.random(); })
+    }};
+    var time={__mod:"time",attrs:{
+      time:builtin("time",function(){ return F(Date.now()/1000); }),
+      sleep:builtin("sleep",function(){ return null; })
+    }};
+    var io={__mod:"io",attrs:{
+      StringIO:builtin("StringIO",function(a){
+        return {__stringio:true,buf:a[0]?pyStr(a[0]):"",pos:0};
+      })
+    }};
+    return {math:math,random:random,time:time,io:io};
+  }
+  var MODULES=null;
+  function makeBuiltins(){
+    var b={};
+    b.print=builtin("print",function(args,kw){
+      var sep=kw.sep!==undefined?pyStr(kw.sep):" ";
+      var end=kw.end!==undefined?pyStr(kw.end):"\n";
+      out.push(args.map(pyStr).join(sep)+end);
+      if(out.join("").length>20000) throw pyErr("RuntimeError","In ra quá nhiều — đã dừng.",1);
+      return null;
+    });
+    b.input=builtin("input",function(args){
+      var prompt=args.length?pyStr(args[0]):"";
+      if(opts.input) return String(opts.input(prompt));
+      if(typeof window!=="undefined"&&window.prompt){
+        var v=window.prompt(prompt||"Nhập dữ liệu:");
+        return v===null?"":v;
+      }
+      throw pyErr("EOFError","Chưa có dữ liệu nhập",1);
+    });
+    b.len=builtin("len",function(a,kw,line){ return toList(a[0],line).length; });
+    b.range=builtin("range",function(a){
+      var start=0,stop,step=1;
+      if(a.length===1) stop=num(a[0]);
+      else { start=num(a[0]); stop=num(a[1]); if(a[2]!==undefined) step=num(a[2]); }
+      if(step===0) throw pyErr("ValueError","range() bước nhảy không được bằng 0",1);
+      var arr=[];
+      if(step>0) for(var i=start;i<stop;i+=step) arr.push(i);
+      else for(var j=start;j>stop;j+=step) arr.push(j);
+      if(arr.length>100000) throw pyErr("RuntimeError","range quá lớn",1);
+      return {__range:arr};
+    });
+    b.enumerate=builtin("enumerate",function(a,kw,line){
+      var start=a[1]!==undefined?num(a[1]):0;
+      return toList(a[0],line).map(function(v,i){ return {__t:[start+i,v]}; });
+    });
+    b.zip=builtin("zip",function(a,kw,line){
+      var lists=a.map(function(x){return toList(x,line);});
+      var n=Math.min.apply(null,lists.map(function(l){return l.length;}));
+      var res=[];
+      for(var i=0;i<n;i++) res.push({__t:lists.map(function(l){return l[i];})});
+      return res;
+    });
+    b.sum=builtin("sum",function(a,kw,line){
+      var total=a[1]!==undefined?a[1]:0,hasFloat=isF(total);
+      toList(a[0],line).forEach(function(v){ if(isF(v))hasFloat=true; total=num(total)+num(v); });
+      return hasFloat?F(total):total;
+    });
+    b.min=builtin("min",function(a,kw,line){
+      var items=a.length===1?toList(a[0],line):a;
+      return items.reduce(function(m,v){ return pyCmp(v,m,line)<0?v:m; });
+    });
+    b.max=builtin("max",function(a,kw,line){
+      var items=a.length===1?toList(a[0],line):a;
+      return items.reduce(function(m,v){ return pyCmp(v,m,line)>0?v:m; });
+    });
+    b.abs=builtin("abs",function(a){ return isF(a[0])?F(Math.abs(a[0].__f)):Math.abs(num(a[0])); });
+    b.round=builtin("round",function(a){
+      var x=num(a[0]);
+      if(a[1]===undefined){
+        var r=Math.round(Math.abs(x));
+        if(Math.abs(x)%1===0.5&&r%2===1) r-=1;
+        return x<0?-r:r;
+      }
+      var p=Math.pow(10,num(a[1]));
+      return F(Math.round(x*p)/p);
+    });
+    b.int=builtin("int",function(a,kw,line){
+      var v=a[0];
+      if(typeof v==="string"){
+        var s=v.trim();
+        if(!/^[+-]?\d+$/.test(s)) throw pyErr("ValueError","Không đổi '"+v+"' thành số nguyên được",line);
+        return parseInt(s,10);
+      }
+      if(isNum(v)) return Math.trunc(num(v));
+      throw pyErr("TypeError","Không đổi '"+typeName(v)+"' thành số nguyên",line);
+    });
+    b.float=builtin("float",function(a,kw,line){
+      var v=a[0];
+      if(typeof v==="string"){
+        var x=parseFloat(v.trim());
+        if(isNaN(x)) throw pyErr("ValueError","Không đổi '"+v+"' thành số thập phân được",line);
+        return F(x);
+      }
+      if(isNum(v)) return F(num(v));
+      throw pyErr("TypeError","Không đổi '"+typeName(v)+"' thành số thập phân",line);
+    });
+    b.str=builtin("str",function(a){ return a.length?pyStr(a[0]):""; });
+    b.bool=builtin("bool",function(a){ return a.length?truthy(a[0]):false; });
+    b.list=builtin("list",function(a,kw,line){ return a.length?toList(a[0],line):[]; });
+    b.tuple=builtin("tuple",function(a,kw,line){ return {__t:a.length?toList(a[0],line):[]}; });
+    b.set=builtin("set",function(a,kw,line){
+      var res=[];
+      (a.length?toList(a[0],line):[]).forEach(function(v){
+        if(!res.some(function(x){return pyEq(x,v);})) res.push(v);
+      });
+      return {__s:res};
+    });
+    b.dict=builtin("dict",function(){ return {__d:new Map()}; });
+    b.sorted=builtin("sorted",function(a,kw,line){
+      var arr=toList(a[0],line).slice();
+      arr.sort(function(x,y){ return pyCmp(x,y,line); });
+      if(kw.reverse&&truthy(kw.reverse)) arr.reverse();
+      return arr;
+    });
+    b.reversed=builtin("reversed",function(a,kw,line){ return toList(a[0],line).slice().reverse(); });
+    b.type=builtin("type",function(a){ return {__type:typeName(a[0])}; });
+    b.compile=builtin("compile",function(a,kw,line){
+      var src=pyStr(a[0]);
+      var body=parseProgram(src);
+      return {__code:body,src:src};
+    });
+    b.exec=builtin("exec",function(a,kw,line,env){
+      if(a[0]&&a[0].__code) execBlock(a[0].__code,env);
+      else execBlock(parseProgram(pyStr(a[0])),env);
+      return null;
+    });
+    b.chr=builtin("chr",function(a){ return String.fromCharCode(num(a[0])); });
+    b.ord=builtin("ord",function(a){ return pyStr(a[0]).charCodeAt(0); });
+    ["ValueError","TypeError","NameError","SyntaxError","IndentationError","ZeroDivisionError",
+     "IndexError","KeyError","AttributeError","RuntimeError"].forEach(function(nm){
+      b[nm]={__type:nm};
+    });
+    b.True=true; b.False=false; b.None=null;
+    return b;
+  }
+  /* ---------- đánh giá biểu thức ---------- */
+  function binOp(op,a,b,line){
+    tick(line);
+    if(op==="+"){
+      if(typeof a==="string"&&typeof b==="string") return a+b;
+      if(Array.isArray(a)&&Array.isArray(b)) return a.concat(b);
+      if(a&&b&&a.__t&&b.__t) return {__t:a.__t.concat(b.__t)};
+      if(isNum(a)&&isNum(b)){ var s=num(a)+num(b); return (isF(a)||isF(b))?F(s):s; }
+      throw pyErr("TypeError","Không cộng được '"+typeName(a)+"' với '"+typeName(b)+"'",line);
+    }
+    if(op==="-"){
+      if(a&&b&&a.__s&&b.__s) return {__s:a.__s.filter(function(x){return !b.__s.some(function(y){return pyEq(x,y);});})};
+      if(isNum(a)&&isNum(b)){ var d=num(a)-num(b); return (isF(a)||isF(b))?F(d):d; }
+      throw pyErr("TypeError","Không trừ được '"+typeName(a)+"' với '"+typeName(b)+"'",line);
+    }
+    if(op==="*"){
+      if(typeof a==="string"&&isNum(b)) return a.repeat(Math.max(0,num(b)));
+      if(isNum(a)&&typeof b==="string") return b.repeat(Math.max(0,num(a)));
+      if(Array.isArray(a)&&isNum(b)){ var r=[]; for(var i=0;i<num(b);i++) r=r.concat(a); return r; }
+      if(isNum(a)&&isNum(b)){ var p=num(a)*num(b); return (isF(a)||isF(b))?F(p):p; }
+      throw pyErr("TypeError","Không nhân được '"+typeName(a)+"' với '"+typeName(b)+"'",line);
+    }
+    if(op==="/"){
+      if(!isNum(a)||!isNum(b)) throw pyErr("TypeError","Phép chia cần hai số",line);
+      if(num(b)===0) throw pyErr("ZeroDivisionError","Chia cho 0 — mẫu số phải khác 0",line);
+      return F(num(a)/num(b));
+    }
+    if(op==="//"){
+      if(num(b)===0) throw pyErr("ZeroDivisionError","Chia nguyên cho 0",line);
+      var q=Math.floor(num(a)/num(b));
+      return (isF(a)||isF(b))?F(q):q;
+    }
+    if(op==="%"){
+      if(typeof a==="string"){
+        var vals=b&&b.__t?b.__t:[b],vi=0;
+        return a.replace(/%[sdif%]/g,function(m){
+          if(m==="%%") return "%";
+          var v=vals[vi++];
+          return m==="%d"||m==="%i"?String(Math.trunc(num(v))):m==="%f"?num(v).toFixed(6):pyStr(v);
+        });
+      }
+      if(num(b)===0) throw pyErr("ZeroDivisionError","Chia lấy dư cho 0",line);
+      var r2=((num(a)%num(b))+num(b))%num(b);
+      return (isF(a)||isF(b))?F(r2):r2;
+    }
+    if(op==="**"){
+      var pw=Math.pow(num(a),num(b));
+      return (isF(a)||isF(b)||num(b)<0)?F(pw):pw;
+    }
+    throw pyErr("SyntaxError","Toán tử lạ "+op,line);
+  }
+  function getAttr(obj,name,line){
+    if(obj&&obj.__exc){
+      if(name==="lineno") return obj.lineno;
+      if(name==="msg") return obj.msg;
+      if(name==="__class__") return {__type:obj.name};
+    }
+    if(obj&&obj.__type&&name==="__name__") return obj.__type;
+    if(obj&&obj.__mod){
+      if(name in obj.attrs) return obj.attrs[name];
+      throw pyErr("AttributeError","Mô-đun '"+obj.name+"' không có '"+name+"'",line);
+    }
+    if(obj&&obj.__inst){
+      if(name in obj.attrs) return obj.attrs[name];
+      var meth=obj.cls.methods[name];
+      if(meth) return {__bound:meth,self:obj};
+      throw pyErr("AttributeError","Đối tượng '"+obj.cls.name+"' không có thuộc tính '"+name+"'",line);
+    }
+    if(obj&&obj.__stringio){
+      if(name==="write") return builtin("write",function(a){ obj.buf+=pyStr(a[0]); return pyStr(a[0]).length; });
+      if(name==="seek") return builtin("seek",function(a){ obj.pos=num(a[0]); return obj.pos; });
+      if(name==="read") return builtin("read",function(){ var s=obj.buf.slice(obj.pos); obj.pos=obj.buf.length; return s; });
+      if(name==="readlines") return builtin("readlines",function(){ return obj.buf.slice(obj.pos).split("\n").filter(Boolean).map(function(s){return s+"\n";}); });
+    }
+    if(typeof obj==="string"){
+      var sm={
+        isdigit:function(){ return /^\d+$/.test(obj); },
+        isalpha:function(){ return /^[A-Za-zÀ-ỹ]+$/.test(obj); },
+        lower:function(){ return obj.toLowerCase(); },
+        upper:function(){ return obj.toUpperCase(); },
+        title:function(){ return obj.replace(/\S+/g,function(w){return w[0].toUpperCase()+w.slice(1).toLowerCase();}); },
+        capitalize:function(){ return obj?obj[0].toUpperCase()+obj.slice(1).toLowerCase():""; },
+        strip:function(a){ return a.length?obj.replace(new RegExp("^["+pyStr(a[0])+"]+|["+pyStr(a[0])+"]+$","g"),""):obj.trim(); },
+        split:function(a){ return a.length?obj.split(pyStr(a[0])):obj.trim().split(/\s+/).filter(Boolean); },
+        join:function(a,kw,l){ return toList(a[0],l).map(pyStr).join(obj); },
+        replace:function(a){ return obj.split(pyStr(a[0])).join(pyStr(a[1])); },
+        startswith:function(a){ return obj.indexOf(pyStr(a[0]))===0; },
+        endswith:function(a){ return obj.slice(-pyStr(a[0]).length)===pyStr(a[0]); },
+        count:function(a){ return obj.split(pyStr(a[0])).length-1; },
+        find:function(a){ return obj.indexOf(pyStr(a[0])); },
+        format:function(a){ return obj.replace(/\{(\d*)\}/g,function(m,i){ return pyStr(a[i===""?0:+i]); }); }
+      };
+      if(sm[name]) return builtin(name,function(a,kw,l){ return sm[name](a,kw,l); });
+    }
+    if(Array.isArray(obj)){
+      var lm={
+        append:function(a){ obj.push(a[0]); return null; },
+        extend:function(a,kw,l){ toList(a[0],l).forEach(function(v){obj.push(v);}); return null; },
+        insert:function(a){ obj.splice(num(a[0]),0,a[1]); return null; },
+        remove:function(a,kw,l){
+          var i=obj.findIndex(function(v){return pyEq(v,a[0]);});
+          if(i<0) throw pyErr("ValueError","Không thấy phần tử cần xóa trong danh sách",l);
+          obj.splice(i,1); return null;
+        },
+        pop:function(a,kw,l){
+          var i=a.length?num(a[0]):obj.length-1;
+          if(i<0) i+=obj.length;
+          if(i<0||i>=obj.length) throw pyErr("IndexError","pop từ danh sách rỗng hoặc ngoài phạm vi",l);
+          return obj.splice(i,1)[0];
+        },
+        index:function(a,kw,l){
+          var i=obj.findIndex(function(v){return pyEq(v,a[0]);});
+          if(i<0) throw pyErr("ValueError","Không thấy phần tử trong danh sách",l);
+          return i;
+        },
+        count:function(a){ return obj.filter(function(v){return pyEq(v,a[0]);}).length; },
+        sort:function(a,kw,l){ obj.sort(function(x,y){return pyCmp(x,y,l);}); if(kw.reverse&&truthy(kw.reverse))obj.reverse(); return null; },
+        reverse:function(){ obj.reverse(); return null; },
+        copy:function(){ return obj.slice(); }
+      };
+      if(lm[name]) return builtin(name,function(a,kw,l){ return lm[name](a,kw,l); });
+    }
+    if(obj&&obj.__d){
+      var dm={
+        get:function(a){ var e=obj.__d.get(keyOf(a[0])); return e?e[1]:(a[1]!==undefined?a[1]:null); },
+        keys:function(){ var r=[]; obj.__d.forEach(function(v){r.push(v[0]);}); return r; },
+        values:function(){ var r=[]; obj.__d.forEach(function(v){r.push(v[1]);}); return r; },
+        items:function(){ var r=[]; obj.__d.forEach(function(v){r.push({__t:[v[0],v[1]]});}); return r; }
+      };
+      if(dm[name]) return builtin(name,function(a){ return dm[name](a); });
+    }
+    if(obj&&obj.__s&&name==="add") return builtin("add",function(a){
+      if(!obj.__s.some(function(x){return pyEq(x,a[0]);})) obj.__s.push(a[0]);
+      return null;
+    });
+    throw pyErr("AttributeError","'"+typeName(obj)+"' không có thuộc tính '"+name+"'",line);
+  }
+  function evalExpr(e,env){
+    tick(e.line);
+    switch(e.k){
+      case "lit": return e.v;
+      case "name": return env.get(e.v,e.line);
+      case "list": return e.items.map(function(x){return evalExpr(x,env);});
+      case "tuple": return {__t:e.items.map(function(x){return evalExpr(x,env);})};
+      case "set": {
+        var res=[];
+        e.items.forEach(function(x){ var v=evalExpr(x,env);
+          if(!res.some(function(y){return pyEq(y,v);})) res.push(v); });
+        return {__s:res};
+      }
+      case "dict": {
+        var map=new Map();
+        e.pairs.forEach(function(p){ var k=evalExpr(p[0],env); map.set(keyOf(k),[k,evalExpr(p[1],env)]); });
+        return {__d:map};
+      }
+      case "fstr": {
+        return e.v.replace(/\{\{|\}\}|\{([^{}]+)\}/g,function(m,expr){
+          if(m==="{{") return "{";
+          if(m==="}}") return "}";
+          var parts=expr.split(":"),v=evalExpr(parseExpr(parts[0].trim(),e.line),env);
+          if(parts[1]&&/^\.\d+f$/.test(parts[1].trim()))
+            return num(v).toFixed(+parts[1].trim().slice(1,-1));
+          return pyStr(v);
+        });
+      }
+      case "neg": {
+        var v=evalExpr(e.a,env);
+        if(!isNum(v)) throw pyErr("TypeError","Dấu trừ cần một số",e.line);
+        return isF(v)?F(-v.__f):-num(v);
+      }
+      case "not": return !truthy(evalExpr(e.a,env));
+      case "and": { var av=evalExpr(e.a,env); return truthy(av)?evalExpr(e.b,env):av; }
+      case "or": { var ov=evalExpr(e.a,env); return truthy(ov)?ov:evalExpr(e.b,env); }
+      case "tern": return truthy(evalExpr(e.cond,env))?evalExpr(e.yes,env):evalExpr(e.no,env);
+      case "bin": return binOp(e.op,evalExpr(e.a,env),evalExpr(e.b,env),e.line);
+      case "cmp": {
+        var left=evalExpr(e.a,env);
+        for(var i=0;i<e.ops.length;i++){
+          var right=evalExpr(e.ops[i].b,env),op=e.ops[i].op,ok;
+          if(op==="==") ok=pyEq(left,right);
+          else if(op==="!=") ok=!pyEq(left,right);
+          else if(op==="<") ok=pyCmp(left,right,e.line)<0;
+          else if(op===">") ok=pyCmp(left,right,e.line)>0;
+          else if(op==="<=") ok=pyCmp(left,right,e.line)<=0;
+          else if(op===">=") ok=pyCmp(left,right,e.line)>=0;
+          else if(op==="in"||op==="not in"){
+            var found;
+            if(typeof right==="string") found=right.indexOf(pyStr(left))>=0;
+            else if(right&&right.__d) found=right.__d.has(keyOf(left));
+            else found=toList(right,e.line).some(function(x){return pyEq(x,left);});
+            ok=op==="in"?found:!found;
+          }
+          else if(op==="is") ok=left===right||(left===null&&right===null);
+          else ok=!(left===right);
+          if(!ok) return false;
+          left=right;
+        }
+        return true;
+      }
+      case "index": {
+        var obj=evalExpr(e.obj,env),idx=evalExpr(e.idx,env);
+        if(obj&&obj.__d){
+          var ent=obj.__d.get(keyOf(idx));
+          if(!ent) throw pyErr("KeyError","Khóa "+pyRepr(idx)+" không có trong từ điển",e.line);
+          return ent[1];
+        }
+        var seq=typeof obj==="string"?obj:(Array.isArray(obj)?obj:obj&&obj.__t?obj.__t:obj&&obj.__range?obj.__range:null);
+        if(seq===null) throw pyErr("TypeError","'"+typeName(obj)+"' không lấy phần tử bằng [ ] được",e.line);
+        var ii=num(idx); if(ii<0) ii+=seq.length;
+        if(ii<0||ii>=seq.length) throw pyErr("IndexError","Chỉ số "+num(idx)+" ngoài phạm vi (dãy có "+seq.length+" phần tử, đếm từ 0)",e.line);
+        return seq[ii];
+      }
+      case "slice": {
+        var sobj=evalExpr(e.obj,env);
+        var sseq=typeof sobj==="string"?sobj.split(""):(Array.isArray(sobj)?sobj:sobj.__t?sobj.__t.slice():toList(sobj,e.line));
+        var lo=e.lo?num(evalExpr(e.lo,env)):null,hi=e.hi?num(evalExpr(e.hi,env)):null,
+            stp=e.step?num(evalExpr(e.step,env)):1;
+        if(stp===0) throw pyErr("ValueError","Bước cắt không được bằng 0",e.line);
+        var n=sseq.length,res2=[];
+        if(stp>0){
+          var a2=lo===null?0:(lo<0?Math.max(0,n+lo):Math.min(n,lo));
+          var b2=hi===null?n:(hi<0?Math.max(0,n+hi):Math.min(n,hi));
+          for(var si=a2;si<b2;si+=stp) res2.push(sseq[si]);
+        } else {
+          var a3=lo===null?n-1:(lo<0?n+lo:Math.min(n-1,lo));
+          var b3=hi===null?-1:(hi<0?n+hi:hi);
+          for(var sj=a3;sj>b3;sj+=stp) res2.push(sseq[sj]);
+        }
+        if(typeof sobj==="string") return res2.join("");
+        if(sobj&&sobj.__t) return {__t:res2};
+        return res2;
+      }
+      case "attr": return getAttr(evalExpr(e.obj,env),e.name,e.line);
+      case "listcomp": {
+        var items=toList(evalExpr(e.iter,env),e.line),outArr=[];
+        items.forEach(function(v){
+          var child=new Env(env); child.set(e.varName,v);
+          if(!e.cond||truthy(evalExpr(e.cond,child))) outArr.push(evalExpr(e.elt,child));
+        });
+        return outArr;
+      }
+      case "lambda": return {__fn:"<lambda>",params:e.params.map(function(p){return {name:p,def:null};}),
+        body:[{k:"return",value:e.body,line:e.line}],closure:env};
+      case "call": {
+        var fn=evalExpr(e.fn,env);
+        var args=e.args.map(function(x){return evalExpr(x,env);});
+        var kwargs={};
+        Object.keys(e.kwargs).forEach(function(k){ kwargs[k]=evalExpr(e.kwargs[k],env); });
+        return callValue(fn,args,kwargs,e.line,env);
+      }
+    }
+    throw pyErr("SyntaxError","Biểu thức chưa hỗ trợ",e.line);
+  }
+  function callValue(fn,args,kwargs,line,env){
+    tick(line);
+    if(fn&&fn.__bi) return fn.fn(args,kwargs,line,env);
+    if(fn&&fn.__bound) return callFunction(fn.__bound,[fn.self].concat(args),kwargs,line);
+    if(fn&&fn.__fn) return callFunction(fn,args,kwargs,line);
+    if(fn&&fn.__cls){
+      var inst={__inst:true,cls:fn,attrs:{}};
+      var init=fn.methods.__init__;
+      if(init) callFunction(init,[inst].concat(args),kwargs,line);
+      return inst;
+    }
+    if(fn&&fn.__type){
+      var nm=fn.__type;
+      if(nm==="int"||nm==="float"||nm==="str"||nm==="bool"||nm==="list"||nm==="set"||nm==="tuple"||nm==="dict"){
+        var b=makeBuiltins(); return b[nm].fn(args,kwargs,line,env);
+      }
+      return {__exc:true,name:nm,msg:args.length?pyStr(args[0]):"",lineno:line};
+    }
+    throw pyErr("TypeError","'"+typeName(fn)+"' không gọi như hàm được — kiểm tra dấu ngoặc ()",line);
+  }
+  function callFunction(fn,args,kwargs,line){
+    var child=new Env(fn.closure);
+    fn.params.forEach(function(p,i){
+      if(i<args.length) child.set(p.name,args[i]);
+      else if(p.name in kwargs) child.set(p.name,kwargs[p.name]);
+      else if(p.def) child.set(p.name,evalExpr(p.def,fn.closure));
+      else throw pyErr("TypeError","Hàm '"+fn.name+"' thiếu tham số '"+p.name+"'",line);
+    });
+    try{ execBlock(fn.body,child); }
+    catch(sig){ if(sig&&sig.__return) return sig.value; throw sig; }
+    return null;
+  }
+  /* ---------- thực thi câu lệnh ---------- */
+  function assignTarget(target,value,env,line){
+    if(target.k==="name"){ env.set(target.v,value); return; }
+    if(target.k==="tuple"||target.k==="list"){
+      var items=toList(value,line);
+      if(items.length!==target.items.length)
+        throw pyErr("ValueError","Không khớp số lượng: bên trái "+target.items.length+" biến, bên phải "+items.length+" giá trị",line);
+      target.items.forEach(function(t,i){ assignTarget(t,items[i],env,line); });
+      return;
+    }
+    if(target.k==="index"){
+      var obj=evalExpr(target.obj,env),idx=evalExpr(target.idx,env);
+      if(obj&&obj.__d){ obj.__d.set(keyOf(idx),[idx,value]); return; }
+      if(Array.isArray(obj)){
+        var ii=num(idx); if(ii<0) ii+=obj.length;
+        if(ii<0||ii>=obj.length) throw pyErr("IndexError","Chỉ số gán ngoài phạm vi danh sách",line);
+        obj[ii]=value; return;
+      }
+      throw pyErr("TypeError","Không gán vào '"+typeName(obj)+"' bằng [ ] được",line);
+    }
+    if(target.k==="attr"){
+      var o=evalExpr(target.obj,env);
+      if(o&&o.__inst){ o.attrs[target.name]=value; return; }
+      throw pyErr("AttributeError","Không gán thuộc tính cho '"+typeName(o)+"'",line);
+    }
+    throw pyErr("SyntaxError","Vế trái phép gán chưa đúng",line);
+  }
+  function execBlock(stmts,env){
+    for(var i=0;i<stmts.length;i++) execStmt(stmts[i],env);
+  }
+  function execStmt(s,env){
+    tick(s.line);
+    switch(s.k){
+      case "pass": return;
+      case "seq": execBlock(s.body,env); return;
+      case "break": throw {__break:true};
+      case "continue": throw {__continue:true};
+      case "return": throw {__return:true,value:s.value?evalExpr(s.value,env):null};
+      case "expr": evalExpr(s.value,env); return;
+      case "assign": {
+        var value=evalExpr(s.value,env);
+        if(s.op!=="="){
+          if(s.targets.length!==1) throw pyErr("SyntaxError","Phép gán "+s.op+" chỉ cho một biến",s.line);
+          var cur=evalExpr(s.targets[0],env);
+          value=binOp(s.op.slice(0,-1),cur,value,s.line);
+        }
+        if(s.targets.length>1){
+          /* a = b = 5 */
+          s.targets.forEach(function(t){ assignTarget(t,value,env,s.line); });
+        } else assignTarget(s.targets[0],value,env,s.line);
+        return;
+      }
+      case "if": {
+        for(var i=0;i<s.branches.length;i++){
+          if(truthy(evalExpr(s.branches[i].cond,env))){ execBlock(s.branches[i].body,env); return; }
+        }
+        if(s.elseBody) execBlock(s.elseBody,env);
+        return;
+      }
+      case "for": {
+        var items;
+        var iterVal=evalExpr(s.iter,env);
+        if(iterVal&&iterVal.__stringio){
+          items=iterVal.buf.slice(iterVal.pos).split("\n").filter(function(x){return x.length;})
+            .map(function(x){return x+"\n";});
+          iterVal.pos=iterVal.buf.length;
+        } else items=toList(iterVal,s.line);
+        for(var fi=0;fi<items.length;fi++){
+          tick(s.line);
+          assignTarget(s.target,items[fi],env,s.line);
+          try{ execBlock(s.body,env); }
+          catch(sig){
+            if(sig&&sig.__break) break;
+            if(sig&&sig.__continue) continue;
+            throw sig;
+          }
+        }
+        return;
+      }
+      case "while": {
+        var guard=0;
+        while(truthy(evalExpr(s.cond,env))){
+          tick(s.line);
+          if(++guard>100000) throw pyErr("RuntimeError","Vòng while chạy quá 100.000 vòng — kiểm tra điều kiện dừng",s.line);
+          try{ execBlock(s.body,env); }
+          catch(sig){
+            if(sig&&sig.__break) break;
+            if(sig&&sig.__continue) continue;
+            throw sig;
+          }
+        }
+        return;
+      }
+      case "def":
+        env.set(s.name,{__fn:s.name,name:s.name,params:s.params,body:s.body,closure:env});
+        return;
+      case "class": {
+        var cls={__cls:true,name:s.name,methods:{}};
+        var classEnv=new Env(env);
+        execBlock(s.body,classEnv);
+        Object.keys(classEnv.vars).forEach(function(k){
+          if(classEnv.vars[k]&&classEnv.vars[k].__fn) cls.methods[k]=classEnv.vars[k];
+        });
+        env.set(s.name,cls);
+        return;
+      }
+      case "try": {
+        try{ execBlock(s.body,env); }
+        catch(err){
+          if(err&&err.__exc){
+            var handled=false;
+            for(var hi=0;hi<s.handlers.length;hi++){
+              var hd=s.handlers[hi];
+              if(!hd.types||hd.types.indexOf(err.name)>=0||hd.types.indexOf("Exception")>=0){
+                if(hd.as) env.set(hd.as,err);
+                execBlock(hd.body,env);
+                handled=true; break;
+              }
+            }
+            if(!handled) throw err;
+          } else throw err;
+        } finally {
+          if(s.fin) execBlock(s.fin,env);
+        }
+        return;
+      }
+      case "import":
+        s.mods.forEach(function(m){
+          var mod=MODULES[m.name.split(".")[0]];
+          if(!mod) throw pyErr("ModuleNotFoundError","Chưa có mô-đun '"+m.name+"' trong xưởng Python mini này",s.line);
+          env.set(m.as,mod);
+        });
+        return;
+      case "fromimport": {
+        var mod2=MODULES[s.mod.split(".")[0]];
+        if(!mod2) throw pyErr("ModuleNotFoundError","Chưa có mô-đun '"+s.mod+"'",s.line);
+        s.names.forEach(function(nm){
+          if(!(nm.name in mod2.attrs)) throw pyErr("ImportError","Mô-đun '"+s.mod+"' không có '"+nm.name+"'",s.line);
+          env.set(nm.as,mod2.attrs[nm.name]);
+        });
+        return;
+      }
+      case "del": {
+        if(s.target.k==="name") delete env.vars[s.target.v];
+        return;
+      }
+      case "assert":
+        if(!truthy(evalExpr(s.cond,env)))
+          throw pyErr("AssertionError",s.msg?pyStr(evalExpr(s.msg,env)):"Khẳng định sai",s.line);
+        return;
+    }
+  }
+  /* ---------- chạy ---------- */
+  var globalEnv=new Env(null);
+  MODULES=makeModules(globalEnv);
+  var builtins=makeBuiltins();
+  Object.keys(builtins).forEach(function(k){ globalEnv.set(k,builtins[k]); });
+  try{
+    var program=parseProgram(code);
+    execBlock(program,globalEnv);
+    return {ok:true,output:out.join("")};
+  }catch(err){
+    if(err&&err.__exc)
+      return {ok:false,output:out.join(""),error:{name:err.name,msg:err.msg,lineno:err.lineno}};
+    if(err&&err.__break) return {ok:false,output:out.join(""),error:{name:"SyntaxError",msg:"'break' nằm ngoài vòng lặp",lineno:1}};
+    if(err&&err.__continue) return {ok:false,output:out.join(""),error:{name:"SyntaxError",msg:"'continue' nằm ngoài vòng lặp",lineno:1}};
+    if(err&&err.__return) return {ok:false,output:out.join(""),error:{name:"SyntaxError",msg:"'return' nằm ngoài hàm",lineno:1}};
+    return {ok:false,output:out.join(""),error:{name:"RuntimeError",msg:String(err&&err.message||err),lineno:1}};
+  }
+}
+
+
+  function copyText(text,btn,doneLabel){
+    function done(){ if(btn){ var old=btn.textContent; btn.textContent=doneLabel||"Đã sao chép ✓";
+      setTimeout(function(){ btn.textContent=old; },1800); } }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta=document.createElement("textarea"); ta.value=text;
+      ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta);
+      ta.select(); try{ document.execCommand("copy"); }catch(e){}
+      document.body.removeChild(ta); done();
+    }
+  }
+  function markPracticed(){ progress.practiced[n.code]=true; saveProgress(); }
   function buildTry(){
     if(tryBuilt||!st.observed)return; tryBuilt=true; tryBody.innerHTML="";
+    if(!progress.exercises||typeof progress.exercises!=="object")progress.exercises={};
+    if(!progress.exercises[n.code])progress.exercises[n.code]={};
+    var exState=progress.exercises[n.code];
+
+    var ways=h("div","cv-ways");
+    ways.innerHTML="<b>Hai cách làm — chọn cách nào cũng được:</b>"+
+      "<span><b>Cách 1 · Làm ngay trong app:</b> bấm <b>Chạy thử</b> ở Scratch, sửa code rồi bấm <b>Chạy trong app</b> ở Python — kết quả và lỗi hiện ngay tại đây, không cần cài gì thêm.</span>"+
+      "<span><b>Cách 2 · Mang sang laptop:</b> bấm <b>Sao chép</b> khối lệnh / code, mở Scratch hoặc Python trên laptop, dán vào và chạy thử như lập trình viên thật.</span>";
+    tryBody.appendChild(ways);
+
     var cols=h("div","cv-try-cols");
+
+    /* ---------- Scratch: chạy thử trong app ---------- */
     var left=h("div","cv-try-col");
     left.innerHTML="<h4 class='cv-try-h'>Khối lệnh Scratch</h4>";
+    var lines=scratchLines();
+    var stage=h("div","cv-scratch-stage");
+    stage.innerHTML="<div class='cv-scratch-bubble' hidden></div>"+
+      "<div class='cv-scratch-cat'>"+(window.CODE_CAT_SVG?window.CODE_CAT_SVG({}):"")+"</div>"+
+      "<div class='cv-scratch-vars'></div>";
+    left.appendChild(stage);
+    var bubble=stage.querySelector(".cv-scratch-bubble");
+    var catEl=stage.querySelector(".cv-scratch-cat");
+    var varsEl=stage.querySelector(".cv-scratch-vars");
     var stack=h("div","cv-scratch-stack");
-    scratchLines().forEach(function(t,i){
+    var blkEls=lines.map(function(t,i){
       var b=h("div","cv-scratch-blk");
       b.style.background=scratchColor(t);
-      b.style.marginLeft=Math.min(3,(String(t).match(/^\s*/)[0].length/2))*14+"px";
+      b.style.marginLeft=Math.min(3,(String(t).match(/^ */)[0].length/2))*14+"px";
       b.innerHTML="<span class='cv-scratch-num'>"+(i+1)+"</span>"+esc(String(t).trim());
       stack.appendChild(b);
+      return b;
     });
     left.appendChild(stack);
-    left.appendChild(h("p","cv-try-note","Xếp đúng thứ tự này trong Scratch rồi bấm cờ xanh để chạy thử."));
+    var scratchLog=h("pre","cv-term cv-scratch-log","Bấm “Chạy thử trong app” để mèo chạy theo từng khối lệnh.");
+    left.appendChild(scratchLog);
+    var sBtns=h("div","btnrow");
+    var runScratchBtn=h("button","btn primary","▶ Chạy thử trong app"); runScratchBtn.type="button";
+    var stepScratchBtn=h("button","btn","Từng khối"); stepScratchBtn.type="button";
+    var resetScratchBtn=h("button","btn","Đặt lại"); resetScratchBtn.type="button";
+    var copyScratchBtn=h("button","btn","Sao chép khối lệnh"); copyScratchBtn.type="button";
+    var guideBtn=h("button","btn","Hướng dẫn mở Scratch"); guideBtn.type="button";
+    [runScratchBtn,stepScratchBtn,resetScratchBtn,copyScratchBtn,guideBtn].forEach(function(b){sBtns.appendChild(b);});
+    left.appendChild(sBtns);
+    var guide=h("div","cv-guide");
+    guide.hidden=true;
+    guide.innerHTML="<b>Mở Scratch trên laptop:</b><ol>"+
+      "<li>Mở trình duyệt, vào <b>scratch.mit.edu</b> rồi bấm <b>Tạo</b> (Create) — hoặc mở ứng dụng Scratch đã cài trên máy.</li>"+
+      "<li>Xếp các khối lệnh theo đúng thứ tự 1 → "+lines.length+" ở trên (bấm <b>Sao chép khối lệnh</b> để mang theo danh sách).</li>"+
+      "<li>Bấm <b>cờ xanh</b> để chạy thử; sai ở khối nào, sửa khối đó rồi chạy lại.</li></ol>"+
+      "<p>Không có mạng vẫn làm được Cách 1 ngay trong app này.</p>";
+    left.appendChild(guide);
+    guideBtn.addEventListener("click",function(){ guide.hidden=!guide.hidden; });
+    copyScratchBtn.addEventListener("click",function(){
+      var text="CODEVERSE "+n.code+" · "+n.title+" — khối lệnh Scratch:\n"+
+        lines.map(function(t,i){return (i+1)+". "+String(t).trim();}).join("\n")+
+        "\n\nCách làm trên laptop: mở scratch.mit.edu → Tạo → xếp khối theo thứ tự trên → bấm cờ xanh chạy thử.";
+      copyText(text,copyScratchBtn,"Đã sao chép khối lệnh ✓");
+    });
+
+    /* cây khối theo thụt lề để lặp / rẽ nhánh chạy thật trong app */
+    function scratchTree(){
+      var root=[],stackT=[{level:-1,children:root}];
+      lines.forEach(function(t,i){
+        var level=Math.floor(String(t).match(/^ */)[0].length/2);
+        var node={text:String(t).trim(),idx:i,level:level,children:[],elseChildren:null};
+        while(stackT.length>1&&stackT[stackT.length-1].level>=level)stackT.pop();
+        var parent=stackT[stackT.length-1];
+        if(/^không thì/.test(node.text)&&parent.children.length){
+          var prev=parent.children[parent.children.length-1];
+          prev.elseChildren=node.children;
+          stackT.push({level:level,children:node.children});
+          return;
+        }
+        parent.children.push(node);
+        stackT.push({level:level,children:node.children});
+      });
+      return root;
+    }
+    function scratchSteps(){
+      var steps=[];
+      function walk(nodes){
+        nodes.forEach(function(node){
+          if(steps.length>=80)return;
+          var rep=node.text.match(/^lặp lại \(?(\d+)\)? lần/);
+          if(rep){
+            var times=Math.min(20,+rep[1]);
+            for(var i=0;i<times;i++){
+              steps.push({node:node,note:"Vòng lặp lần "+(i+1)+"/"+times});
+              walk(node.children);
+            }
+          } else if(/^liên tục/.test(node.text)){
+            for(var j=0;j<3;j++){
+              steps.push({node:node,note:"Lặp liên tục — trong app chạy thử 3 vòng cho em quan sát"});
+              walk(node.children);
+            }
+          } else if(/^nếu /.test(node.text)){
+            steps.push({node:node,note:"Kiểm tra điều kiện — trong app chạy thử nhánh “nếu”"});
+            walk(node.children);
+            if(node.elseChildren&&node.elseChildren.length)
+              steps.push({node:node,note:"Nhánh “không thì” sẽ chạy khi điều kiện sai — thử đổi điều kiện trong Scratch thật nhé"});
+          } else {
+            steps.push({node:node});
+            if(node.children.length)walk(node.children);
+          }
+        });
+      }
+      walk(scratchTree());
+      return steps;
+    }
+    var catPos={x:12,y:0},catVars={},scratchTimer=null,stepIdx=0,stepsCache=null;
+    function renderCat(){
+      catEl.style.left=Math.max(0,Math.min(78,catPos.x))+"%";
+      catEl.style.bottom=Math.max(0,Math.min(46,catPos.y))+"%";
+      var keys=Object.keys(catVars);
+      varsEl.textContent=keys.length?keys.map(function(k){return k+" = "+catVars[k];}).join(" · "):"";
+      varsEl.style.display=keys.length?"":"none";
+    }
+    function resetScratch(msg){
+      if(scratchTimer){ clearInterval(scratchTimer); scratchTimer=null; }
+      catPos={x:12,y:0}; catVars={}; stepIdx=0; stepsCache=null;
+      bubble.hidden=true; renderCat();
+      blkEls.forEach(function(b){b.classList.remove("running","done");});
+      scratchLog.textContent=msg||"Đã đặt lại. Bấm “Chạy thử trong app” để chạy từ khối 1.";
+      runScratchBtn.disabled=false;
+    }
+    function applyScratchStep(step){
+      var t=step.node.text;
+      blkEls.forEach(function(b,i){
+        b.classList.toggle("running",i===step.node.idx);
+        if(i<step.node.idx)b.classList.add("done");
+      });
+      var log="Khối "+(step.node.idx+1)+": "+t+(step.note?"\n  → "+step.note:"");
+      var m;
+      if((m=t.match(/nói \[(.+?)\]/))||(m=t.match(/nghĩ \[(.+?)\]/))){
+        bubble.textContent=m[1]; bubble.hidden=false;
+        log+="\n  Mèo nói: “"+m[1]+"”";
+      } else if((m=t.match(/hỏi \[(.+?)\]/))){
+        bubble.textContent=m[1]; bubble.hidden=false;
+        log+="\n  Mèo hỏi: “"+m[1]+"” (trong Scratch thật, em gõ câu trả lời)";
+      } else if((m=t.match(/di chuyển \(?(-?\d+)\)? bước/))){
+        catPos.x+=+m[1]/4; log+="\n  Mèo di chuyển tới x ≈ "+Math.round(catPos.x*4);
+      } else if((m=t.match(/thay đổi x một lượng \(?(-?\d+)\)?/))){
+        catPos.x+=+m[1]/4;
+      } else if((m=t.match(/thay đổi y một lượng \(?(-?\d+)\)?/))){
+        catPos.y+=+m[1]/4;
+      } else if((m=t.match(/đi tới x: \(?(-?\d+)\)? y: \(?(-?\d+)\)?/))){
+        catPos.x=12+ +m[1]/6; catPos.y=+m[2]/6;
+        log+="\n  Mèo tới tọa độ x="+m[1]+", y="+m[2];
+      } else if((m=t.match(/đặt x thành \(?(-?\d+)\)?/))){
+        catPos.x=12+ +m[1]/6;
+      } else if((m=t.match(/đặt y thành \(?(-?\d+)\)?/))){
+        catPos.y=+m[1]/6;
+      } else if((m=t.match(/quay (?:theo chiều kim đồng hồ |ngược chiều kim đồng hồ )?\((\d+)\) độ/))){
+        catEl.style.transform="rotate("+((/ngược/.test(t)?-1:1)*Math.min(45,+m[1]/2))+"deg)";
+        log+="\n  Mèo quay "+m[1]+" độ";
+      } else if((m=t.match(/đặt \[(.+?)\] thành \[(.+?)\]/))){
+        catVars[m[1]]=m[2]; log+="\n  Biến "+m[1]+" = "+m[2];
+      } else if((m=t.match(/thay đổi \[(.+?)\] một lượng \(?(-?\d+)\)?/))){
+        catVars[m[1]]=(+catVars[m[1]]||0)+ +m[2];
+        log+="\n  Biến "+m[1]+" = "+catVars[m[1]];
+      } else if((m=t.match(/phát tin \[(.+?)\]/))){
+        log+="\n  Đã phát tin “"+m[1]+"” — kịch bản nhận tin sẽ chạy";
+      } else if((m=t.match(/chơi nốt \((\d+)\)/))){
+        log+="\n  Phát nốt nhạc "+m[1];
+      } else if((m=t.match(/đợi \(?([\d.]+)\)? giây/))){
+        log+="\n  Đợi "+m[1]+" giây";
+      } else if(/cờ xanh/.test(t)){
+        log+="\n  Chương trình bắt đầu!";
+      }
+      renderCat();
+      return log;
+    }
+    function runScratchStep(){
+      if(!stepsCache)stepsCache=scratchSteps();
+      if(stepIdx>=stepsCache.length){
+        blkEls.forEach(function(b){b.classList.remove("running");b.classList.add("done");});
+        scratchLog.textContent+="\n✓ Chạy xong "+stepsCache.length+" lượt khối. Đổi thứ tự khối trong Scratch thật rồi chạy lại để so sánh nhé!";
+        runScratchBtn.disabled=false;
+        if(scratchTimer){ clearInterval(scratchTimer); scratchTimer=null; }
+        markPracticed();
+        return false;
+      }
+      var log=applyScratchStep(stepsCache[stepIdx]);
+      scratchLog.textContent=(stepIdx===0?"":scratchLog.textContent+"\n")+log;
+      scratchLog.scrollTop=scratchLog.scrollHeight;
+      stepIdx++;
+      return true;
+    }
+    runScratchBtn.addEventListener("click",function(){
+      resetScratch("");
+      scratchLog.textContent="";
+      runScratchBtn.disabled=true;
+      var reduced=document.body.classList.contains("reduce-motion")||document.body.classList.contains("lite");
+      if(reduced){ while(runScratchStep()){} return; }
+      scratchTimer=setInterval(function(){ if(!runScratchStep())return; },620);
+    });
+    stepScratchBtn.addEventListener("click",function(){
+      if(scratchTimer){ clearInterval(scratchTimer); scratchTimer=null; runScratchBtn.disabled=false; }
+      if(stepIdx===0)scratchLog.textContent="";
+      runScratchStep();
+    });
+    resetScratchBtn.addEventListener("click",function(){ resetScratch(); });
+    renderCat();
+
+    /* ---------- Python: sửa + chạy thật trong app ---------- */
     var right=h("div","cv-try-col");
-    right.innerHTML="<h4 class='cv-try-h'>Python tương ứng</h4>";
-    var pre=h("pre","cv-py"); pre.textContent=pyText(n.python,'print("'+n.title+'")');
-    right.appendChild(pre);
+    right.innerHTML="<h4 class='cv-try-h'>Python tương ứng — sửa và chạy ngay tại đây</h4>";
+    var sampleCode=pyText(n.python,'print("'+n.title+'")');
+    var editor=h("textarea","cv-py-editor");
+    editor.value=sampleCode;
+    editor.rows=Math.min(18,Math.max(5,sampleCode.split("\n").length+1));
+    editor.spellcheck=false;
+    editor.setAttribute("aria-label","Ô sửa code Python");
+    editor.addEventListener("keydown",function(ev){
+      if(ev.key==="Tab"){
+        ev.preventDefault();
+        var s=editor.selectionStart;
+        editor.setRangeText("    ",s,editor.selectionEnd,"end");
+      }
+    });
+    right.appendChild(editor);
+    var pBtns=h("div","btnrow");
+    var runPyBtn=h("button","btn primary","▶ Chạy trong app"); runPyBtn.type="button";
+    var copyPyBtn=h("button","btn","Sao chép code"); copyPyBtn.type="button";
+    var resetPyBtn=h("button","btn","Đặt lại code mẫu"); resetPyBtn.type="button";
+    [runPyBtn,copyPyBtn,resetPyBtn].forEach(function(b){pBtns.appendChild(b);});
+    right.appendChild(pBtns);
     right.appendChild(h("h4","cv-try-h","Kết quả chạy"));
-    var out=h("pre","cv-term"); out.textContent=pyText(n.pyout,n.title);
+    var out=h("pre","cv-term cv-py-out","Bấm “Chạy trong app” — kết quả hoặc thông báo lỗi sẽ hiện ở đây.");
     right.appendChild(out);
-    right.appendChild(h("p","cv-try-note","Thụt lề 4 khoảng trắng giữ nguyên — đó là cách Python biết dòng nào nằm trong vòng lặp / điều kiện."));
+    var sampleOut=h("details","cv-sample-out");
+    sampleOut.innerHTML="<summary>Kết quả mẫu để đối chiếu</summary>";
+    var samplePre=h("pre","cv-term"); samplePre.textContent=pyText(n.pyout,n.title);
+    sampleOut.appendChild(samplePre);
+    right.appendChild(sampleOut);
+    right.appendChild(h("p","cv-try-note",
+      "Thụt lề 4 khoảng trắng giữ nguyên — đó là cách Python biết dòng nào nằm trong vòng lặp / điều kiện. "+
+      "Muốn làm trên laptop: bấm Sao chép code, dán vào Python (IDLE / VS Code / Thonny) rồi chạy."));
+    function pyErrorHint(err){
+      var hints={
+        SyntaxError:"Kiểm tra dấu hai chấm sau if/for/while/def, dấu ngoặc và dấu nháy quanh chữ.",
+        IndentationError:"Dòng nằm trong if/for/while/def phải thụt vào 4 khoảng trắng, đều nhau.",
+        NameError:"Biến chưa được gán hoặc gõ sai tên biến — so từng chữ với dòng gán phía trên.",
+        TypeError:"Hai kiểu dữ liệu chưa hợp nhau, ví dụ cộng chữ với số — đổi số thành chữ bằng str() hoặc ngược lại int().",
+        ValueError:"Giá trị chưa hợp lệ, ví dụ int('mười') — kiểm tra dữ liệu đưa vào.",
+        ZeroDivisionError:"Mẫu số đang bằng 0 — kiểm tra điều kiện trước khi chia.",
+        IndexError:"Chỉ số ngoài phạm vi — danh sách đếm từ 0, phần tử cuối là len(danh_sach) - 1.",
+        KeyError:"Khóa chưa có trong từ điển — kiểm tra chính tả khóa hoặc dùng .get()."
+      };
+      return hints[err.name]||"Đọc dòng lỗi, sửa một chỗ rồi chạy lại — gỡ lỗi từng bước là nghề của lập trình viên.";
+    }
+    runPyBtn.addEventListener("click",function(){
+      var res=pyRun(editor.value,{});
+      markPracticed();
+      if(res.ok){
+        out.className="cv-term cv-py-out ok";
+        out.textContent=(res.output||"(Chương trình chạy xong, không in ra gì — thử thêm print(...) nhé.)");
+      } else {
+        out.className="cv-term cv-py-out err";
+        out.textContent=(res.output?res.output+"\n":"")+
+          "✗ Lỗi ở dòng "+res.error.lineno+": "+res.error.name+" — "+res.error.msg+
+          "\nGợi ý sửa: "+pyErrorHint(res.error);
+        var linesArr=editor.value.split("\n"),pos=0;
+        for(var i=0;i<res.error.lineno-1&&i<linesArr.length;i++)pos+=linesArr[i].length+1;
+        editor.focus();
+        try{ editor.setSelectionRange(pos,pos+(linesArr[res.error.lineno-1]||"").length); }catch(e){}
+      }
+    });
+    copyPyBtn.addEventListener("click",function(){ copyText(editor.value,copyPyBtn,"Đã sao chép code ✓"); });
+    resetPyBtn.addEventListener("click",function(){
+      editor.value=sampleCode;
+      out.className="cv-term cv-py-out";
+      out.textContent="Đã đặt lại code mẫu. Bấm “Chạy trong app” để chạy lại.";
+    });
+
     cols.appendChild(left); cols.appendChild(right); tryBody.appendChild(cols);
+
+    /* ---------- Bài tập 4 mức: bấm mở từng mức ---------- */
     var ex=n.exercises||{};
     var levels=[["easy","Dễ"],["medium","Trung bình"],["hard","Nâng cao"],["deep","Chuyên sâu"]];
+    var levelSteps={
+      easy:["Làm lại đúng mẫu Scratch / Python phía trên trong app.","Đổi một thông số hoặc một câu chữ theo nhiệm vụ.","Chạy thử và ghi lại kết quả em thấy."],
+      medium:["Tự xếp khối / tự viết code cho nhiệm vụ, chưa xem đáp án mẫu.","Chạy thử ít nhất hai lần, sửa chỗ chưa đạt.","Ghi lại điều em đã sửa và vì sao."],
+      hard:["Làm cả hai cách Scratch và Python, hoặc thử trường hợp biên.","Kiểm tra kết quả bằng ít nhất hai dữ liệu khác nhau.","So sánh hai cách: cách nào gọn / nhanh hơn, vì sao?"],
+      deep:["Thiết kế biến thể riêng của em từ nhiệm vụ này.","Viết hướng dẫn ngắn dạy lại một bạn khác.","Chạy thử sản phẩm và ghi điều em tự hào nhất."]
+    };
+    tryBody.appendChild(h("h4","cv-try-h","Bài tập 4 mức — bấm vào từng mức để làm"));
     var grid=h("div","cv-ex-grid");
+    var exPanel=h("div","cv-ex-panel");
+    exPanel.hidden=true;
+    var exBtns={};
+    function refreshExBtns(){
+      levels.forEach(function(lv){
+        var done=exState[lv[0]]&&exState[lv[0]].done;
+        exBtns[lv[0]].querySelector(".cv-ex-state").textContent=done?"✓ Đã hoàn thành":"Bấm để làm →";
+        exBtns[lv[0]].classList.toggle("done",!!done);
+      });
+    }
     levels.forEach(function(lv,i){
       var txt=exText(ex[lv[0]]);
       if(!txt)txt=["Làm lại bài “"+n.title+"” theo mẫu, đổi một thông số rồi dự đoán kết quả trước khi chạy.",
         "Tự viết chương trình ngắn cho “"+n.title+"”, chạy thử và sửa tới khi đạt.",
         "Chuyển bài “"+n.title+"” từ Scratch sang Python, thử trường hợp biên và đo số bước chạy.",
         "Thiết kế biến thể riêng của “"+n.title+"”, viết thẻ hướng dẫn dạy lại bạn khác."][i];
-      var card=h("div","cv-ex-card cv-ex-"+lv[0]);
-      card.innerHTML="<b>"+lv[1]+"</b><p>"+esc(txt)+"</p>";
+      var card=h("button","cv-ex-card cv-ex-"+lv[0]);
+      card.type="button";
+      card.innerHTML="<b>"+lv[1]+"</b><p>"+esc(txt)+"</p><span class='cv-ex-state'></span>";
+      card.addEventListener("click",function(){ openExercise(lv[0],lv[1],txt); });
+      exBtns[lv[0]]=card;
       grid.appendChild(card);
     });
-    tryBody.appendChild(h("h4","cv-try-h","Bài tập 4 mức"));
     tryBody.appendChild(grid);
+    tryBody.appendChild(exPanel);
+    refreshExBtns();
+
+    function openExercise(key,label,task){
+      if(!exState[key])exState[key]={};
+      var state=exState[key];
+      exPanel.hidden=false;
+      exPanel.innerHTML="";
+      exPanel.appendChild(h("h4","cv-try-h","Mức "+label+" — "+n.code+" "+n.title));
+      exPanel.appendChild(h("p","cv-ex-task","<b>Nhiệm vụ:</b> "+esc(task)));
+      var checkWrap=h("div","cv-ex-checks");
+      checkWrap.appendChild(h("b",null,"Các bước làm:"));
+      var checkEls=levelSteps[key].map(function(step,i){
+        var lab=h("label","cv-ex-check");
+        var cb=document.createElement("input"); cb.type="checkbox";
+        cb.checked=!!(state.checks&&state.checks[i]);
+        cb.addEventListener("change",function(){
+          state.checks=checkEls.map(function(c){return c.checked;});
+          saveProgress();
+        });
+        lab.appendChild(cb);
+        lab.appendChild(document.createTextNode(" "+step));
+        checkWrap.appendChild(lab);
+        return cb;
+      });
+      exPanel.appendChild(checkWrap);
+      var hintBtn=h("button","btn","Gợi ý"); hintBtn.type="button";
+      var hintBox=h("div","explain");
+      var hintStage=0;
+      hintBtn.addEventListener("click",function(){
+        hintStage++;
+        hintBox.className="explain show";
+        if(hintStage===1)hintBox.innerHTML="<b>Gợi ý 1:</b> Mục tiêu của nút này: "+esc(n.goal||n.title);
+        else hintBox.innerHTML="<b>Gợi ý 2:</b> "+esc(n.explain||n.predict.explain||"Chạy lại sa bàn và mục Thử làm phía trên, quan sát từng bước.");
+      });
+      var hintRow=h("div","btnrow"); hintRow.appendChild(hintBtn);
+      exPanel.appendChild(hintRow);
+      exPanel.appendChild(hintBox);
+      exPanel.appendChild(h("label","cv-ex-label","Bài làm của em (ghi cách làm, code, hoặc kết quả chạy):"));
+      var answer=h("textarea","cv-ex-answer");
+      answer.rows=5;
+      answer.placeholder="Ví dụ: Em đổi số lần lặp thành 8, chạy trong app thấy… / Em xếp khối… / Code của em: …";
+      answer.value=state.answer||"";
+      answer.addEventListener("input",function(){ state.answer=answer.value; saveProgress(); });
+      exPanel.appendChild(answer);
+      var fb=h("div","explain");
+      var sampleBox=h("div","cv-ex-sample");
+      sampleBox.hidden=true;
+      sampleBox.innerHTML="<b>Đáp án mẫu để đối chiếu</b>"+
+        "<p><b>Scratch:</b></p><pre class='cv-term'>"+esc(lines.map(function(t,i){return (i+1)+". "+String(t).trim();}).join("\n"))+"</pre>"+
+        "<p><b>Python:</b></p><pre class='cv-py'>"+esc(sampleCode)+"</pre>"+
+        "<p><b>Kết quả:</b></p><pre class='cv-term'>"+esc(pyText(n.pyout,n.title))+"</pre>"+
+        "<p>"+esc(n.explain||n.predict.explain||"")+"</p>"+
+        "<p>Bài làm của em không cần giống hệt mẫu — đúng nhiệm vụ và chạy được là đạt.</p>";
+      var actRow=h("div","btnrow");
+      var checkBtn=h("button","btn primary","Kiểm tra bài làm"); checkBtn.type="button";
+      var sampleBtn=h("button","btn","Xem đáp án mẫu"); sampleBtn.type="button";
+      var doneBtn=h("button","btn","Đánh dấu hoàn thành mức này"); doneBtn.type="button";
+      [checkBtn,sampleBtn,doneBtn].forEach(function(b){actRow.appendChild(b);});
+      exPanel.appendChild(actRow);
+      exPanel.appendChild(fb);
+      exPanel.appendChild(sampleBox);
+      function refreshDoneBtn(){
+        doneBtn.textContent=state.done?"✓ Đã hoàn thành mức "+label+" (bấm để bỏ đánh dấu)":"Đánh dấu hoàn thành mức này";
+        doneBtn.classList.toggle("primary",!!state.done);
+      }
+      refreshDoneBtn();
+      checkBtn.addEventListener("click",function(){
+        var text=answer.value.trim();
+        var ticked=checkEls.filter(function(c){return c.checked;}).length;
+        state.checked=true; saveProgress(); markPracticed();
+        fb.className="explain show";
+        if(text.length<15&&ticked<levelSteps[key].length){
+          fb.innerHTML="<b class='no'>Bài làm còn mỏng.</b> Em đã tích "+ticked+"/"+levelSteps[key].length+
+            " bước và ghi "+text.length+" kí tự. Làm đủ các bước, chạy thử trong app rồi ghi lại cách làm + kết quả nhé.";
+        } else if(ticked<levelSteps[key].length){
+          fb.innerHTML="<b>Gần đạt!</b> Bài ghi đã khá đầy đủ, còn "+(levelSteps[key].length-ticked)+
+            " bước chưa tích. Làm nốt rồi đối chiếu đáp án mẫu.";
+        } else {
+          fb.innerHTML="<b class='ok'>Đạt yêu cầu mức "+label+"!</b> Em đã làm đủ các bước và ghi lại bài làm. "+
+            "Mở đáp án mẫu đối chiếu, rồi đánh dấu hoàn thành.";
+        }
+      });
+      sampleBtn.addEventListener("click",function(){
+        if(answer.value.trim().length<10&&!state.checked){
+          fb.className="explain show";
+          fb.innerHTML="<b>Thử trước đã nhé!</b> Ghi bài làm của em (dù chưa chắc đúng) hoặc bấm Kiểm tra, rồi đáp án mẫu sẽ mở để đối chiếu.";
+          answer.focus();
+          return;
+        }
+        sampleBox.hidden=!sampleBox.hidden;
+        state.viewedSample=true; saveProgress();
+      });
+      doneBtn.addEventListener("click",function(){
+        state.done=!state.done;
+        saveProgress(); refreshDoneBtn(); refreshExBtns();
+        if(state.done)markPracticed();
+        fb.className="explain show";
+        fb.innerHTML=state.done?"<b class='ok'>✓ Đã lưu hoàn thành mức "+label+"</b> trên máy này. Làm tiếp mức khó hơn nhé!":
+          "Đã bỏ đánh dấu hoàn thành mức "+label+".";
+      });
+      exPanel.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }
   }
 
   var sectionEls={predict:predictSec,acted:modelSec,observed:observeSec,

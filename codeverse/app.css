@@ -966,3 +966,46 @@ body.verse-classroom .grid>*{min-width:0}
  .prevnext .btn{flex:none;width:100%;justify-content:flex-start;text-align:left}
  .prevnext .btn:last-child{justify-content:flex-end;text-align:right}
 }
+
+/* ===== Thử làm tương tác + Bài tập 4 mức (27/12/2026) ===== */
+.cv-ways{display:grid;gap:8px;border:1px solid var(--border);border-left:6px solid var(--accent);border-radius:16px;padding:14px 16px;background:var(--surface2);margin-bottom:16px;font-weight:600}
+.cv-ways span{display:block;color:var(--muted)}
+.cv-ways b{color:var(--text)}
+.cv-scratch-stage{position:relative;height:170px;border:1px solid var(--border);border-radius:18px;margin:8px 0 12px;overflow:hidden;background:linear-gradient(180deg,var(--surface2),var(--surface));background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:34px 34px}
+.cv-scratch-cat{position:absolute;left:12%;bottom:0;width:92px;transition:left .5s ease,bottom .5s ease,transform .5s ease}
+.cv-scratch-cat svg{width:100%;height:auto;display:block}
+.cv-scratch-bubble{position:absolute;top:12px;left:16px;max-width:75%;background:#fff;color:#14213d;border:2px solid var(--border);border-radius:16px 16px 16px 4px;padding:9px 13px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.14);z-index:2}
+.cv-scratch-vars{position:absolute;right:10px;bottom:10px;background:rgba(20,27,46,.88);color:#a7f3c9;border-radius:12px;padding:7px 11px;font-weight:800;font-size:14px}
+.cv-scratch-blk{transition:transform .25s ease,box-shadow .25s ease,opacity .25s ease}
+.cv-scratch-blk.running{transform:translateX(10px) scale(1.04);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--accent),0 8px 0 rgba(0,0,0,.22)}
+.cv-scratch-blk.done{opacity:.82}
+.cv-scratch-log{margin-top:12px;max-height:190px;white-space:pre-wrap}
+.cv-guide{border:1px dashed var(--border);border-radius:16px;padding:12px 16px;margin-top:12px;background:var(--surface2);font-weight:600}
+.cv-guide ol{margin:8px 0;padding-left:22px}
+.cv-py-editor{width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:16px;padding:16px 18px;background:#141b2e;color:#e8ecff;font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:15.5px;line-height:1.65;tab-size:4;resize:vertical}
+.cv-py-editor:focus{outline:3px solid var(--accent);outline-offset:2px}
+.cv-py-out{white-space:pre-wrap;min-height:64px}
+.cv-py-out.ok{box-shadow:inset 0 0 0 2px #0e8a5f}
+.cv-py-out.err{color:#fecaca;box-shadow:inset 0 0 0 2px #dc2626}
+.cv-sample-out{margin-top:10px;font-weight:800}
+.cv-sample-out summary{cursor:pointer;padding:8px 2px}
+.cv-ex-card{font:inherit;text-align:left;cursor:pointer;color:var(--text);transition:transform .15s ease,box-shadow .15s ease}
+.cv-ex-card:hover,.cv-ex-card:focus-visible{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.14);outline:none}
+.cv-ex-card .cv-ex-state{display:inline-block;margin-top:10px;font-weight:900;color:var(--accent)}
+.cv-ex-card.done{box-shadow:inset 0 0 0 2px #0e8a5f}
+.cv-ex-card.done .cv-ex-state{color:#0e8a5f}
+.cv-ex-panel{border:1px solid var(--border);border-radius:18px;padding:16px 18px;margin-top:14px;background:var(--surface2)}
+.cv-ex-task{font-size:17px}
+.cv-ex-checks{display:grid;gap:8px;margin:12px 0}
+.cv-ex-check{display:flex;gap:10px;align-items:flex-start;font-weight:700;cursor:pointer}
+.cv-ex-check input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--accent)}
+.cv-ex-label{display:block;font-weight:900;margin:14px 0 8px}
+.cv-ex-answer{width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:16px;padding:14px 16px;font:inherit;font-weight:600;background:var(--surface);color:var(--text);resize:vertical}
+.cv-ex-answer:focus{outline:3px solid var(--accent);outline-offset:2px}
+.cv-ex-sample{border-top:1px dashed var(--border);margin-top:14px;padding-top:6px}
+.cv-ex-sample pre{white-space:pre-wrap;margin:8px 0}
+@media(max-width:640px){.cv-scratch-stage{height:150px}.cv-scratch-cat{width:76px}.cv-py-editor{font-size:14.5px;padding:13px}}
+body.reduce-motion .cv-scratch-cat,body.lite .cv-scratch-cat{transition:none}
+.cv-try-cols>*{min-width:0}
+.cv-py-editor,.cv-term,.cv-py{max-width:100%}
+.cv-scratch-log,.cv-py-out{overflow-wrap:anywhere}
