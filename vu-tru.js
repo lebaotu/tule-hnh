@@ -19,7 +19,8 @@
 window.TULE_VU_TRU = [
   { slug: "cosputer", name: "COSPUTER" },
   { slug: "algoverse", name: "ALGOVERSE" },
-  { slug: "roboverse", name: "ROBOVERSE" }
+  { slug: "roboverse", name: "ROBOVERSE" },
+  { slug: "dataverse", name: "DATAVERSE" }
   /* Thêm sản phẩm mới: chèn 1 dòng { slug: "...", name: "..." }, vào đây
      (nhớ dấu phẩy ở cuối dòng trước). Ví dụ:
   ,{ slug: "dataverse", name: "DATAVERSE" }
