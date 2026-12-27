@@ -257,7 +257,7 @@ var VARIANTS={
 /* safety */
 "1.8":{t:"Trọng tâm thấp, pin ở đáy xe: rẽ nhanh gần người vẫn vững; chất cao lên nóc là dễ lật.",c:"Chạy chế độ gần người ở tốc độ cao mà vẫn dừng an toàn, không lật.",p:{mode:1,speed:80,personX:560}},
 "7.8":{t:"AI chưa chắc vật phía trước là gì (trẻ chạy ngang): ưu tiên phanh/dừng, không đoán rồi đi tiếp.",c:"Chế độ gần người tự chậm lại và dừng cách bạn học an toàn.",p:{mode:1,speed:70,personX:540},lock:"mode"},
-"9.1":{t:"Tay áo vướng bánh robot thi đấu: trọng tài đập nút DỪNG KHẨN CẤP cắt điện động cơ ngay.",c:"Bấm DỪNG KHẨN CẤP và thấy robot đứng yên ngay, không cần chương trình cho phép.",p:{mode:2,speed:90,personX:600},lock:"mode"},
+"9.1":{t:"Tay áo vướng bánh robot thi đấu: trọng tài nhấn nút DỪNG KHẨN CẤP cắt điện động cơ ngay.",c:"Bấm DỪNG KHẨN CẤP và thấy robot đứng yên ngay, không cần chương trình cho phép.",p:{mode:2,speed:90,personX:600},lock:"mode"},
 "9.2":{t:"Giới hạn tốc độ gần người: hành lang trống chạy nhanh, gần nhóm học sinh tự chậm như đi bộ.",c:"Dù muốn chạy 100 cm/giây, chế độ gần người vẫn giới hạn tốc độ trong vùng an toàn.",p:{mode:1,speed:100,personX:620},lock:"mode"},
 "9.4":{t:"Dữ liệu cá nhân (giọng nói, khuôn mặt, thói quen) quý nhưng lộ ra ngoài là nguy hiểm: giữ khoảng cách và giới hạn thu thập.",c:"Dừng từ xa ở chế độ khẩn cấp sẵn sàng, không tiến sát thu thập dữ liệu.",p:{mode:2,speed:40,personX:700}},
 "9.8":{t:"An toàn điện: dây sạc hở lõi đồng — tay khô, không chạm, báo người lớn thay dây; robot không tiến gần nguồn điện hở.",c:"Giữ khoảng cách lớn, tốc độ thấp trước nguy cơ điện.",p:{mode:2,speed:30,personX:660}},

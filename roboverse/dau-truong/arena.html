@@ -1181,6 +1181,16 @@ body.verse-classroom .verse-panel-card{background:transparent;border-color:trans
 body.verse-classroom main{max-width:1600px}
 body.verse-classroom canvas#stage{width:100%;height:auto}
 body.verse-classroom .btn{font-size:1.06em;padding-top:14px;padding-bottom:14px}
+
+/* MG 7 điểm: Chiếu lớp sáng tương phản cao + hết tràn ngang iPhone */
+body.verse-classroom{--bg:#ffffff;--bg2:#eaf4ff;--surface:rgba(255,255,255,.97);--surface2:#fff;
+ --ink:#07131f;--muted:#243b4d;--border:rgba(7,19,31,.38);background:linear-gradient(160deg,#fff,#eaf4ff);color:#07131f}
+body.verse-classroom h1 .grad{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--deep)}
+body.verse-classroom canvas#stage{background:#fff}
+body.verse-classroom main{width:100%;max-width:1600px;min-width:0}
+body.verse-classroom .btn,body.verse-classroom .verse-link,body.verse-classroom .verse-chip{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+body.verse-classroom img,body.verse-classroom svg,body.verse-classroom canvas,body.verse-classroom table{max-width:100%}
+@media(max-width:640px){body.verse-classroom{font-size:17px}body.verse-classroom main{padding-left:10px;padding-right:10px}}
 @media(max-width:640px){.verse-label{display:none}.verse-link,.verse-chip{font-size:11.5px;padding:4px 8px}
 .verse-toggle{padding:7px 13px 7px 11px;font-size:13.5px}.verse-panel-card{gap:6px;padding:8px}}
 </style>
@@ -1215,7 +1225,8 @@ bar.innerHTML="<button type='button' class='verse-toggle' aria-expanded='false' 
   });
  }
  renderSwitch([{slug:"cosputer",name:"COSPUTER"},{slug:"algoverse",name:"ALGOVERSE"},
-               {slug:"roboverse",name:"ROBOVERSE"}]);
+               {slug:"roboverse",name:"ROBOVERSE"},{slug:"dataverse",name:"DATAVERSE"},
+               {slug:"codeverse",name:"CODEVERSE"}]);
  var sc=document.createElement("script");sc.src="../../vu-tru.js";
  sc.onload=function(){
   var list=window.TULE_VU_TRU;if(!list||!list.length)return;
@@ -1239,7 +1250,12 @@ function applyOpen(o){open=!!o;store("verse-bar-open-v1",open?"1":"0");
  panel.setAttribute("aria-hidden",open?"false":"true");
  if("inert" in panel)panel.inert=!open;}
 toggle.addEventListener("click",function(){applyOpen(!open);});
+var prevTheme=null;
 function applyClassroom(on){classroom=!!on;store("verse-classroom-v1",on?"1":"0");
+ if(classroom){if(prevTheme===null)prevTheme=document.documentElement.dataset.theme||"light";
+  document.documentElement.dataset.theme="light";}
+ else if(prevTheme!==null){document.documentElement.dataset.theme=prevTheme;prevTheme=null;}
+ if(typeof draw==="function")draw();
  document.body.classList.toggle("verse-classroom",classroom);
  var b=bar.querySelector(".verse-classroom-btn");
  b.classList.toggle("on",classroom);b.setAttribute("aria-pressed",classroom?"true":"false");
