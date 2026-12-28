@@ -19,5 +19,6 @@ window.TULE_VU_TRU = [
   { slug: "roboverse", name: "ROBOVERSE" },
   { slug: "dataverse", name: "DATAVERSE" },
   { slug: "codeverse", name: "CODEVERSE" },
-  { slug: "aiverse", name: "AIVERSE" }
+  { slug: "aiverse", name: "AIVERSE" },
+  { slug: "lien-quan-verse", name: "LIÊN QUÂN" }
 ];
