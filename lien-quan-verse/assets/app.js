@@ -288,8 +288,9 @@ function viewMission(m){
     (m.boss?"Nhiệm vụ trùm":"Nhiệm vụ")+" · Độ khó "+diffLabel(m.diff)+"</span>"+
     "<h1>"+esc(m.title)+"</h1><p class='lead long'>"+esc(m.desc)+"</p>"+
     "<div class='meta'>"+verseChips(m)+
-    "<span class='pill deep'>"+ICONS.medal+" "+esc(m.badge)+"</span>"+
-    (progress.done[m.id]?"<span class='pill done'>Đã hoàn thành — chơi lại để luyện thêm</span>":"")+"</div>";
+    (progress.done[m.id]?"<span class='pill done'>Đã hoàn thành — chơi lại để luyện thêm</span>":"")+"</div>"+
+    "<div class='badge-line'><div class='badge-icon'>"+ICONS.medal+"</div>"+
+    "<div><small>Huy hiệu nhiệm vụ</small><b>"+esc(m.badge)+"</b></div></div>";
   mainEl.appendChild(head);
 
   if(!bossUnlocked(m)){
