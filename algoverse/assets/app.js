@@ -17,6 +17,7 @@ function store(key,fallback){ try{ var v=localStorage.getItem(key); return v?JSO
 function save(key,v){ try{ localStorage.setItem(key,JSON.stringify(v)); }catch(e){} }
 var settings=Object.assign({theme:"bang",bg:"oli",mode:"auto",few:false,big:false,reduce:false},
   store("algoverse-settings-v1",{}));
+if(["oli","thuoc","vanla","kengang","canhphuong","saotroi"].indexOf(settings.bg)<0)settings.bg="oli";
 var progress=Object.assign({visited:{},done:{}},store("algoverse-progress-v1",{}));
 function entered(){ try{ return sessionStorage.getItem("algoverse-entered")==="1"; }catch(e){ return false; } }
 function setEntered(v){ try{ v?sessionStorage.setItem("algoverse-entered","1"):sessionStorage.removeItem("algoverse-entered"); }catch(e){} }
@@ -98,7 +99,7 @@ function themePanel(){
     p.appendChild(row);
   }
   group("Chủ đề",[["bang","Lá bàng"],["phuong","Lá phượng"],["ubuntu","Lá Ubuntu"]],"theme");
-  group("Nền trang",[["oli","Giấy ô li"],["thuoc","Thước kẻ"],["vienthong","Viễn thông"]],"bg");
+  group("Nền trang",[["oli","Giấy ô li"],["thuoc","Thước kẻ"],["vanla","Vân lá"],["kengang","Vở kẻ ngang"],["canhphuong","Cánh phượng"],["saotroi","Sao trời"]],"bg");
   group("Sáng / tối",[["auto","Tự động"],["light","Sáng"],["dark","Tối"]],"mode");
   return p;
 }
