@@ -1,4 +1,4 @@
-/* Lõi dữ liệu Mạch Ngọc — Pha 1 (tule-bo-nao v1, nguồn 002 & 003, chuẩn hóa CSV/JSON)
+/* Lõi dữ liệu Mạch Ngọc — Pha 2A (tule-bo-nao v1, nguồn 001, 002 & 003, chuẩn hóa CSV/JSON)
    Chạy thuần trình duyệt (offline) và Node.js (kiểm thử). Không phụ thuộc thư viện ngoài. */
 (function (root, factory) {
   const api = factory();
@@ -12,6 +12,19 @@
   const CORE_VERSION = 2;
   const BACKUP_SCHEMA = "mach-ngoc-backup";
   const MAX_BACKUPS = 5;
+
+  const MACHINE_STATUSES = {
+    ok: "Hoạt động tốt",
+    issue: "Cần sửa (có sự cố)",
+    repair: "Đang sửa",
+    off: "Ngừng dùng"
+  };
+
+  const INCIDENT_STATUSES = {
+    cho: "Chờ xử lý",
+    dang: "Đang sửa",
+    xong: "Đã xong"
+  };
 
   const TOPICS = [
     "Máy tính & thiết bị",
@@ -265,6 +278,74 @@
     return students;
   }
 
+  function normalizeMachineCode(rawMa, rawId) {
+    if (rawMa != null && String(rawMa).trim() !== "") {
+      const s = String(rawMa).trim().toUpperCase().replace(/\s+/g, "");
+      if (/^\d+$/.test(s)) {
+        const n = Number(s);
+        if (Number.isFinite(n) && n > 0) return "M" + String(Math.floor(n)).padStart(2, "0");
+      }
+      return s;
+    }
+    if (rawId != null && String(rawId).trim() !== "") {
+      const n = Number(rawId);
+      if (Number.isFinite(n) && n > 0 && Number.isInteger(n)) {
+        return "M" + String(n).padStart(2, "0");
+      }
+      return String(rawId).trim().toUpperCase().replace(/\s+/g, "");
+    }
+    return "";
+  }
+
+  function normalizeIsoDate(raw) {
+    if (raw === null || raw === undefined || String(raw).trim() === "") {
+      return { valid: true, empty: true, value: null, raw: "" };
+    }
+    const s = String(raw).trim();
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return { valid: false, empty: false, value: null, raw: s };
+    const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    if (y < 2000 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) {
+      return { valid: false, empty: false, value: null, raw: s };
+    }
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== mo || dt.getUTCDate() !== d) {
+      return { valid: false, empty: false, value: null, raw: s };
+    }
+    return { valid: true, empty: false, value: s, raw: s };
+  }
+
+  function recompute001YearTotals(yearObj) {
+    const mList = Object.values((yearObj && yearObj.machines) || {});
+    const iList = Object.values((yearObj && yearObj.incidents) || {});
+    let ok = 0, issue = 0, repair = 0, off = 0;
+    mList.forEach(m => {
+      if (m.status === "ok") ok++;
+      else if (m.status === "issue") issue++;
+      else if (m.status === "repair") repair++;
+      else if (m.status === "off") off++;
+    });
+    let waiting = 0, inProgress = 0, resolved = 0, totalRepairCost = 0;
+    iList.forEach(inc => {
+      if (inc.status === "cho") waiting++;
+      else if (inc.status === "dang") inProgress++;
+      else if (inc.status === "xong") resolved++;
+      if (isFiniteNum(inc.cost) && inc.cost > 0) totalRepairCost += inc.cost;
+    });
+    return {
+      machines: mList.length,
+      ok,
+      issue,
+      repair,
+      off,
+      incidentsTotal: iList.length,
+      incidentsWaiting: waiting,
+      incidentsInProgress: inProgress,
+      incidentsResolved: resolved,
+      totalRepairCost
+    };
+  }
+
   function createEmptyStore() {
     return {
       coreVersion: CORE_VERSION,
@@ -273,6 +354,7 @@
       students: [],
       topicMeta: null,
       topics8ByYear: {},
+      source001: { years: {} },
       source002: { latest: null, byYear: {} },
       source003: { years: {} },
       studentLinks: [],
@@ -402,6 +484,58 @@
       };
     }
 
+    if (isPlainObject(raw.source001) && isPlainObject(raw.source001.years)) {
+      const years001 = {};
+      Object.entries(raw.source001.years).forEach(([yr, yObj]) => {
+        if (!isPlainObject(yObj)) return;
+        const copy = deepClone(yObj);
+        copy.schoolYear = yr;
+        const machinesMap = {};
+        const rawM = isPlainObject(copy.machines) ? Object.values(copy.machines) : (Array.isArray(copy.machines) ? copy.machines : []);
+        rawM.forEach(m => {
+          if (!isPlainObject(m)) return;
+          const ma = normalizeMachineCode(m.ma, m.machineId);
+          if (!ma || !MACHINE_STATUSES[m.status]) return;
+          machinesMap[ma] = {
+            ma,
+            machineId: isFiniteNum(Number(m.machineId)) && Number(m.machineId) > 0 ? Number(m.machineId) : null,
+            name: String(m.name || ma).trim(),
+            status: m.status
+          };
+        });
+        const incidentsMap = {};
+        const rawI = isPlainObject(copy.incidents) ? Object.values(copy.incidents) : (Array.isArray(copy.incidents) ? copy.incidents : []);
+        rawI.forEach(inc => {
+          if (!isPlainObject(inc)) return;
+          const id = String(inc.id || "").trim();
+          const machineMa = normalizeMachineCode(inc.machineMa, inc.machineId);
+          if (!id || !machineMa || !INCIDENT_STATUSES[inc.status]) return;
+          incidentsMap[id] = {
+            id,
+            machineMa,
+            machineId: isFiniteNum(Number(inc.machineId)) && Number(inc.machineId) > 0 ? Number(inc.machineId) : null,
+            type: String(inc.type || "Khác").trim(),
+            level: String(inc.level || "").trim(),
+            status: inc.status,
+            created: inc.created ? String(inc.created).trim() : null,
+            doneDate: inc.doneDate ? String(inc.doneDate).trim() : null,
+            cost: isFiniteNum(Number(inc.cost)) && Number(inc.cost) >= 0 ? Number(inc.cost) : 0
+          };
+        });
+        copy.machines = machinesMap;
+        copy.incidents = incidentsMap;
+        copy.hasIncidentData = typeof copy.hasIncidentData === "boolean" ? copy.hasIncidentData : Object.keys(incidentsMap).length > 0;
+        const hashes = Array.isArray(copy.importedPackageHashes)
+          ? Array.from(new Set(copy.importedPackageHashes.filter(Boolean).map(String)))
+          : [];
+        if (copy.packageHash && !hashes.includes(String(copy.packageHash))) hashes.push(String(copy.packageHash));
+        copy.importedPackageHashes = hashes;
+        copy.totals = recompute001YearTotals(copy);
+        years001[yr] = copy;
+      });
+      base.source001 = { years: years001 };
+    }
+
     if (isPlainObject(raw.source002)) {
       const byYear = {};
       if (isPlainObject(raw.source002.byYear)) {
@@ -473,6 +607,7 @@
     }
     if (!Array.isArray(st.students)) return "Bản sao lưu thiếu mảng store.students hợp lệ.";
     if (st.topics8ByYear !== undefined && !isPlainObject(st.topics8ByYear)) return "Bản sao lưu có trường store.topics8ByYear sai cấu trúc.";
+    if (st.source001 !== undefined && (!isPlainObject(st.source001) || !isPlainObject(st.source001.years))) return "Bản sao lưu có trường store.source001 sai cấu trúc.";
     if (!isPlainObject(st.source002) || !isPlainObject(st.source002.byYear)) return "Bản sao lưu thiếu cấu trúc store.source002.byYear.";
     if (!isPlainObject(st.source003) || !isPlainObject(st.source003.years)) return "Bản sao lưu thiếu cấu trúc store.source003.years.";
     return null;
@@ -480,12 +615,13 @@
 
   function storeHasRealData(store) {
     const s = store || {};
+    const has001 = isPlainObject(s.source001) && Object.keys(s.source001.years || {}).length > 0;
     const has002 = isPlainObject(s.source002) && Object.keys(s.source002.byYear || {}).length > 0;
     const has003 = isPlainObject(s.source003) && Object.keys(s.source003.years || {}).length > 0;
     const hasRealTopics8ByYear = isPlainObject(s.topics8ByYear) && Object.values(s.topics8ByYear).some(e => e && Array.isArray(e.students) && e.students.length > 0);
     const hasRealTopics8Legacy = Array.isArray(s.students) && s.students.length > 0 && !(s.topicMeta && s.topicMeta.sourceCode === "mau") && s.mode === "that";
     const hasRealTopics8 = hasRealTopics8ByYear || hasRealTopics8Legacy;
-    return { has002, has003, hasRealTopics8, any: has002 || has003 || hasRealTopics8 };
+    return { has001, has002, has003, hasRealTopics8, any: has001 || has002 || has003 || hasRealTopics8 };
   }
 
   /* Di chuyển không phá hủy từ dữ liệu cũ bn008-data và bn008-sources */
@@ -696,9 +832,285 @@
       conflicts: [],
       warnings: [],
       droppedStudents: [],
+      droppedMachines: [],
       previewRows: [],
       normalizedPayload: null
     };
+  }
+
+  function prepare001Pack(j, fileName, currentStore) {
+    const out = basePrepared(fileName);
+    out.kind = "001";
+    out.schema = SCHEMA_NAME;
+    out.schemaVersion = Number(j.schemaVersion);
+    out.datasetType = j.datasetType;
+    out.source = {
+      productCode: String((j.source && j.source.productCode) || "").trim(),
+      productName: String((j.source && j.source.productName) || "Quản lí phòng Tin"),
+      productVersion: String((j.source && j.source.productVersion) || "")
+    };
+    if (out.source.productCode !== "001") {
+      out.fatalError = `Từ chối gói lab-equipment-status vì source.productCode là "${out.source.productCode}" (chỉ chấp nhận nguồn "001").`;
+      return out;
+    }
+    const sy = normalizeSchoolYear(j.schoolYear);
+    if (!sy.valid) {
+      out.fatalError = `Gói 001 thiếu hoặc sai định dạng năm học ("${j.schoolYear || ""}"). Cần đúng dạng YYYY-YYYY (ví dụ 2026-2027), Bộ Não không tự suy diễn năm học.`;
+      return out;
+    }
+    out.schoolYear = sy.value;
+    if (j.generatedAt != null && String(j.generatedAt).trim() !== "") {
+      const dt = new Date(j.generatedAt);
+      if (isNaN(dt.getTime())) {
+        out.warnings.push(`Thời điểm xuất gói (generatedAt: "${j.generatedAt}") không đúng định dạng thời gian chuẩn ISO.`);
+        out.generatedAt = null;
+      } else {
+        out.generatedAt = dt.toISOString();
+      }
+    } else {
+      out.generatedAt = null;
+    }
+
+    const p = isPlainObject(j.payload) ? j.payload : {};
+    if (!Array.isArray(p.machines)) {
+      out.fatalError = "Gói 001 thiếu danh sách máy (payload.machines).";
+      return out;
+    }
+    if (!p.machines.length) {
+      out.fatalError = "Gói 001 có danh sách máy rỗng (payload.machines = []).";
+      return out;
+    }
+    if (p.incidents !== undefined && p.incidents !== null && !Array.isArray(p.incidents)) {
+      out.fatalError = "Trường payload.incidents trong gói 001 phải là mảng (hoặc bỏ trống nếu chưa ghi sự cố).";
+      return out;
+    }
+    const hasIncidentData = Array.isArray(p.incidents);
+    const rawIncidents = hasIncidentData ? p.incidents : [];
+
+    const existingYear = currentStore && currentStore.source001 && currentStore.source001.years && currentStore.source001.years[out.schoolYear];
+    const existingMachines = existingYear && isPlainObject(existingYear.machines) ? existingYear.machines : {};
+    const existingIncidents = existingYear && isPlainObject(existingYear.incidents) ? existingYear.incidents : {};
+
+    const seenMachines = {};
+    const machinesMap = {};
+    out.stats.totalRows = p.machines.length;
+
+    p.machines.forEach((row, idx) => {
+      const rowNum = idx + 1;
+      if (!isPlainObject(row)) {
+        out.errors.push({ row: rowNum, ma: "", ten: "", field: "máy", message: "Bản ghi máy không phải đối tượng hợp lệ." });
+        return;
+      }
+      const ma = normalizeMachineCode(row.ma || row.code, row.machineId !== undefined ? row.machineId : row.id);
+      const name = String(row.name || row.ten || (ma ? "Máy " + ma.replace(/^M/, "") : "")).trim();
+      const rawStatus = String(row.status || "").trim().toLowerCase();
+      const numId = Number(row.machineId !== undefined ? row.machineId : row.id);
+      const machineId = Number.isFinite(numId) && numId > 0 ? Math.floor(numId) : null;
+
+      if (!ma) {
+        out.errors.push({ row: rowNum, ma: "", ten: name, field: "mã máy", message: "Thiếu mã máy (ma hoặc id)." });
+        return;
+      }
+      if (!MACHINE_STATUSES[rawStatus]) {
+        out.errors.push({
+          row: rowNum, ma, ten: name, field: "trạng thái máy",
+          message: `Trạng thái máy "${row.status || ""}" không hợp lệ (chỉ chấp nhận: ok, issue, repair, off).`
+        });
+        return;
+      }
+      if (seenMachines[ma]) {
+        out.duplicates.push({
+          row: rowNum,
+          firstRow: seenMachines[ma].row,
+          ma,
+          ten: name,
+          message: `Trùng mã máy "${ma}" (đã xuất hiện ở dòng ${seenMachines[ma].row}: ${seenMachines[ma].name}). Giữ bản ghi hợp lệ đầu tiên.`
+        });
+        return;
+      }
+      seenMachines[ma] = { row: rowNum, name };
+
+      const mObj = { ma, machineId, name: name || ma, status: rawStatus };
+      machinesMap[ma] = mObj;
+
+      const prev = existingMachines[ma];
+      if (prev) {
+        if (prev.status !== mObj.status) {
+          out.conflicts.push({
+            ma, field: "trạng thái",
+            existing: MACHINE_STATUSES[prev.status] || prev.status,
+            incoming: MACHINE_STATUSES[mObj.status] || mObj.status,
+            message: `${mObj.name} (${ma}) đổi trạng thái: ${MACHINE_STATUSES[prev.status] || prev.status} → ${MACHINE_STATUSES[mObj.status] || mObj.status}.`
+          });
+        }
+        if (canonicalStringify(prev) === canonicalStringify(mObj)) out.stats.unchangedRecords++;
+        else out.stats.updatedRecords++;
+      } else {
+        out.stats.newRecords++;
+        out.stats.addedRecords++;
+      }
+    });
+
+    // Kiểm tra sự cố / lịch sử sửa chữa (nếu nguồn có)
+    const seenIncIds = {};
+    const incidentsMap = {};
+    rawIncidents.forEach((inc, idx) => {
+      const rowNum = idx + 1;
+      if (!isPlainObject(inc)) {
+        out.errors.push({ row: rowNum, ma: "", ten: "", field: "sự cố", message: "Bản ghi sự cố không phải đối tượng hợp lệ." });
+        return;
+      }
+      const id = String(inc.id || "").trim();
+      const machineMa = normalizeMachineCode(inc.machineMa || inc.ma, inc.machineId);
+      const rawSt = String(inc.status || "").trim().toLowerCase();
+      const numMid = Number(inc.machineId);
+      const machineId = Number.isFinite(numMid) && numMid > 0 ? Math.floor(numMid) : null;
+
+      if (!id) {
+        out.errors.push({ row: rowNum, ma: machineMa, ten: "", field: "mã sự cố", message: "Bản ghi sự cố thiếu mã (id)." });
+        return;
+      }
+      if (seenIncIds[id]) {
+        out.duplicates.push({
+          row: rowNum, firstRow: seenIncIds[id], ma: id, ten: machineMa,
+          message: `Trùng mã sự cố "${id}" (đã xuất hiện ở mục sự cố ${seenIncIds[id]}). Giữ bản ghi đầu tiên.`
+        });
+        return;
+      }
+      seenIncIds[id] = rowNum;
+
+      if (!machineMa) {
+        out.errors.push({ row: rowNum, ma: id, ten: "", field: "mã máy sự cố", message: `Sự cố "${id}" thiếu mã máy (machineMa/machineId).` });
+        return;
+      }
+      if (!INCIDENT_STATUSES[rawSt]) {
+        out.errors.push({
+          row: rowNum, ma: machineMa, ten: id, field: "trạng thái sự cố",
+          message: `Sự cố "${id}" có trạng thái "${inc.status || ""}" không hợp lệ (chỉ chấp nhận: cho, dang, xong).`
+        });
+        return;
+      }
+      const createdDt = normalizeIsoDate(inc.created);
+      if (createdDt.empty || !createdDt.valid) {
+        out.errors.push({
+          row: rowNum, ma: machineMa, ten: id, field: "ngày ghi nhận sự cố",
+          message: `Sự cố "${id}" có ngày ghi nhận (created) "${inc.created || ""}" thiếu hoặc không đúng định dạng YYYY-MM-DD.`
+        });
+        return;
+      }
+      const doneDt = normalizeIsoDate(inc.doneDate);
+      if (!doneDt.valid) {
+        out.errors.push({
+          row: rowNum, ma: machineMa, ten: id, field: "ngày sửa xong",
+          message: `Sự cố "${id}" có ngày sửa xong (doneDate) "${inc.doneDate}" không đúng định dạng YYYY-MM-DD.`
+        });
+        return;
+      }
+      if (doneDt.value && doneDt.value < createdDt.value) {
+        out.errors.push({
+          row: rowNum, ma: machineMa, ten: id, field: "ngày sửa xong",
+          message: `Sự cố "${id}" có ngày sửa xong (${doneDt.value}) nhỏ hơn ngày phát sinh (${createdDt.value}).`
+        });
+        return;
+      }
+      const rawCost = inc.cost === null || inc.cost === undefined || inc.cost === "" ? 0 : Number(inc.cost);
+      if (!Number.isFinite(rawCost) || rawCost < 0) {
+        out.errors.push({
+          row: rowNum, ma: machineMa, ten: id, field: "chi phí sửa chữa",
+          message: `Sự cố "${id}" có chi phí sửa chữa không hợp lệ ("${inc.cost}").`
+        });
+        return;
+      }
+      if (!machinesMap[machineMa] && !existingMachines[machineMa]) {
+        out.warnings.push(`Sự cố "${id}" gắn với mã máy ${machineMa} chưa có trong danh sách máy năm ${out.schoolYear}.`);
+      }
+
+      incidentsMap[id] = {
+        id,
+        machineMa,
+        machineId,
+        type: String(inc.type || "Khác").trim(),
+        level: String(inc.level || "").trim(),
+        status: rawSt,
+        created: createdDt.value,
+        doneDate: doneDt.value,
+        cost: rawCost
+      };
+    });
+
+    const dropped = [];
+    Object.values(existingMachines).forEach(exM => {
+      if (!machinesMap[exM.ma]) dropped.push({ ma: exM.ma, name: exM.name, status: exM.status });
+    });
+    out.droppedMachines = dropped;
+    out.droppedStudents = dropped.map(d => ({ ma: d.ma, ten: d.name, lop: MACHINE_STATUSES[d.status] || d.status }));
+    out.stats.preservedExistingRecords = dropped.length;
+    out.stats.wouldDropRecords = dropped.length;
+
+    const normalized = {
+      source: out.source,
+      school: String(j.school || "Trường Tiểu học Huỳnh Ngọc Huệ").trim(),
+      schoolYear: out.schoolYear,
+      generatedAt: out.generatedAt,
+      note: String(p.note || "Dữ liệu thiết bị & lịch sử sự cố phòng Tin (001) — không suy diễn thành điểm học sinh."),
+      hasIncidentData,
+      machines: machinesMap,
+      incidents: incidentsMap,
+      totals: null
+    };
+    normalized.totals = recompute001YearTotals(normalized);
+
+    out.packageHash = fingerprint({
+      productCode: "001",
+      schoolYear: out.schoolYear,
+      hasIncidentData,
+      machines: normalized.machines,
+      incidents: normalized.incidents
+    });
+    normalized.packageHash = out.packageHash;
+
+    const existingHashes = existingYear
+      ? Array.from(new Set([...(existingYear.importedPackageHashes || []), ...(existingYear.packageHash ? [existingYear.packageHash] : [])]))
+      : [];
+    if (existingYear && existingHashes.includes(out.packageHash)) {
+      out.isReimport = true;
+      out.isOlderReimport = Boolean(existingYear.packageHash && existingYear.packageHash !== out.packageHash);
+      if (out.isOlderReimport) {
+        out.warnings.push(`CẢNH BÁO GÓI CŨ ĐÃ NHẬP: Gói 001 phòng Tin năm ${out.schoolYear} đã từng được nhập trước đó và hiện đã có bản mới hơn. Mặc định Bộ Não sẽ BỎ QUA không áp dụng lại để không ghi đè dữ liệu mới hơn; chỉ áp dụng lại khi thầy xác nhận riêng.`);
+      } else {
+        out.warnings.push(`Gói 001 phòng Tin năm ${out.schoolYear} trùng khớp hoàn toàn với gói đã nhập gần nhất — nhập lại sẽ bỏ qua (không nhân đôi và không ảnh hưởng 002, 003 hay 8 chủ đề).`);
+      }
+    }
+    if (dropped.length > 0 && out.errors.length > 0) {
+      out.warnings.push(`Chế độ nhập bổ sung mặc định giữ nguyên ${dropped.length} máy cũ (kể cả dòng bị lỗi hoặc vắng trong tệp này). Chỉ thay toàn bộ năm học khi thầy xác nhận riêng.`);
+    }
+
+    const validMachines = Object.values(machinesMap).sort((a, b) => (a.machineId || 9999) - (b.machineId || 9999) || a.ma.localeCompare(b.ma, "vi", { numeric: true }));
+    const openIncByMachine = {};
+    Object.values(incidentsMap).forEach(inc => {
+      if (inc.status !== "xong") openIncByMachine[inc.machineMa] = (openIncByMachine[inc.machineMa] || 0) + 1;
+    });
+
+    out.stats.validRows = validMachines.length;
+    out.stats.errorRows = out.errors.length;
+    out.stats.skippedErrorRows = out.errors.length;
+    out.stats.duplicateRows = out.duplicates.length;
+    out.stats.skippedDuplicateRows = out.duplicates.length;
+    out.stats.conflictRows = out.conflicts.length;
+    out.stats.labTotals = normalized.totals;
+    out.previewRows = validMachines.slice(0, 10).map(m => ({
+      ma: m.ma,
+      name: m.name,
+      status: m.status,
+      statusLabel: MACHINE_STATUSES[m.status] || m.status,
+      openIncidents: openIncByMachine[m.ma] || 0
+    }));
+    out.normalizedPayload = normalized;
+    out.ok = validMachines.length > 0;
+    if (!out.ok && !out.fatalError) {
+      out.fatalError = "Không có bản ghi máy hợp lệ nào trong gói 001 sau khi kiểm tra.";
+    }
+    return out;
   }
 
   function prepare002Pack(j, fileName, currentStore) {
@@ -1691,7 +2103,9 @@
         out.schoolYear = normStore.activeSchoolYear || null;
         out.packageHash = fingerprint(normStore);
         out.normalizedPayload = normStore;
-        out.stats.totalRows = normStore.students.length + Object.values(normStore.source003.years).reduce((s, y) => s + Object.keys(y.students || {}).length, 0);
+        out.stats.totalRows = normStore.students.length
+          + Object.values(normStore.source003.years).reduce((s, y) => s + Object.keys(y.students || {}).length, 0)
+          + Object.values((normStore.source001 && normStore.source001.years) || {}).reduce((s, y) => s + Object.keys(y.machines || {}).length, 0);
         out.stats.validRows = out.stats.totalRows;
         out.ok = true;
         return out;
@@ -1713,6 +2127,9 @@
           return out;
         }
         const pCode = String(j.source.productCode).trim();
+        if (j.datasetType === "lab-equipment-status") {
+          return prepare001Pack(j, fileName, currentStore);
+        }
         if (j.datasetType === "question-bank-summary") {
           return prepare002Pack(j, fileName, currentStore);
         }
@@ -1722,7 +2139,7 @@
           // Chặn tuyệt đối nguồn khác (vd: 007) giả danh gói 003
           if (pCode === "003" || hasPeriodicShape) {
             if (pCode !== "003") {
-              out.fatalError = `Từ chối gói nguồn "${pCode}" giả danh dữ liệu định kỳ 003. Pha 1 chỉ chấp nhận nguồn 002 và 003.`;
+              out.fatalError = `Từ chối gói nguồn "${pCode}" giả danh dữ liệu định kỳ 003. Hiện chỉ chấp nhận nguồn 001, 002 và 003.`;
               return out;
             }
             if (Array.isArray(arr) && arr.some(x => isPlainObject(x) && Array.isArray(x.diem))) {
@@ -1732,7 +2149,7 @@
             return prepare003Pack(j, fileName, currentStore);
           }
           if (!ALLOWED_TOPICS8_BRAIN_CODES.includes(pCode)) {
-            out.fatalError = `Bộ Não Pha 1 chưa mở nhận gói tule-bo-nao từ nguồn "${pCode}". Chỉ hỗ trợ 002 Ngân hàng câu hỏi, 003 Sổ đánh giá Tin học và tệp CSV/JSON 8 chủ đề.`;
+            out.fatalError = `Bộ Não chưa mở nhận gói tule-bo-nao từ nguồn "${pCode}". Hiện chỉ hỗ trợ 001 Quản lí phòng Tin, 002 Ngân hàng câu hỏi, 003 Sổ đánh giá Tin học và tệp CSV/JSON 8 chủ đề.`;
             return out;
           }
           const rawRows = (Array.isArray(arr) ? arr : []).map((s, idx) => ({
@@ -1753,7 +2170,7 @@
             scale: j.payload.scale === 10 ? 10 : 100
           }, fileName, currentStore);
         }
-        out.fatalError = `Bộ Não Pha 1 chưa mở loại dữ liệu "${j.datasetType}" từ nguồn ${pCode}. Hiện chỉ hỗ trợ 002 Ngân hàng câu hỏi và 003 Sổ đánh giá Tin học.`;
+        out.fatalError = `Bộ Não chưa mở loại dữ liệu "${j.datasetType}" từ nguồn ${pCode}. Hiện chỉ hỗ trợ 001 Quản lí phòng Tin, 002 Ngân hàng câu hỏi và 003 Sổ đánh giá Tin học.`;
         return out;
       }
 
@@ -1864,6 +2281,79 @@
       reason: reason || "Sao lưu tự động trước khi thay đổi dữ liệu",
       store: deepClone(store)
     };
+  }
+
+  function apply001YearImport(existingYear, incomingYear, importMode, now) {
+    const prevHashes = existingYear
+      ? Array.from(new Set([...(existingYear.importedPackageHashes || []), ...(existingYear.packageHash ? [existingYear.packageHash] : [])]))
+      : [];
+    const nextHashes = Array.from(new Set([...prevHashes, ...(incomingYear.packageHash ? [incomingYear.packageHash] : [])]));
+
+    let added = 0, updated = 0, unchanged = 0, preserved = 0, dropped = 0;
+    let mergedMachines;
+    let mergedIncidents;
+
+    if (importMode === "replace" || !existingYear || !isPlainObject(existingYear.machines)) {
+      const prevM = (existingYear && isPlainObject(existingYear.machines)) ? existingYear.machines : {};
+      mergedMachines = deepClone(incomingYear.machines);
+      Object.keys(mergedMachines).forEach(ma => {
+        if (!prevM[ma]) added++;
+        else if (canonicalStringify(prevM[ma]) === canonicalStringify(mergedMachines[ma])) unchanged++;
+        else updated++;
+      });
+      Object.keys(prevM).forEach(ma => {
+        if (!mergedMachines[ma]) dropped++;
+      });
+      mergedIncidents = deepClone(incomingYear.incidents || {});
+    } else {
+      mergedMachines = deepClone(existingYear.machines);
+      const touchedM = new Set();
+      Object.entries(incomingYear.machines || {}).forEach(([ma, incM]) => {
+        touchedM.add(ma);
+        const prev = mergedMachines[ma];
+        if (!prev) {
+          mergedMachines[ma] = deepClone(incM);
+          added++;
+        } else {
+          const nextM = {
+            ma: incM.ma,
+            machineId: incM.machineId != null ? incM.machineId : prev.machineId,
+            name: incM.name || prev.name,
+            status: incM.status
+          };
+          if (canonicalStringify(prev) === canonicalStringify(nextM)) unchanged++;
+          else updated++;
+          mergedMachines[ma] = nextM;
+        }
+      });
+      Object.keys(existingYear.machines).forEach(ma => {
+        if (!touchedM.has(ma)) preserved++;
+      });
+
+      mergedIncidents = deepClone(existingYear.incidents || {});
+      Object.entries(incomingYear.incidents || {}).forEach(([id, incObj]) => {
+        mergedIncidents[id] = deepClone(incObj);
+      });
+    }
+
+    const outYear = {
+      source: deepClone(incomingYear.source),
+      school: incomingYear.school || (existingYear && existingYear.school) || "Trường Tiểu học Huỳnh Ngọc Huệ",
+      schoolYear: incomingYear.schoolYear,
+      generatedAt: incomingYear.generatedAt || (existingYear && existingYear.generatedAt) || null,
+      importedAt: now,
+      packageHash: incomingYear.packageHash,
+      importedPackageHashes: nextHashes,
+      note: incomingYear.note || (existingYear && existingYear.note) || "",
+      hasIncidentData: importMode === "replace"
+        ? Boolean(incomingYear.hasIncidentData)
+        : Boolean((existingYear && existingYear.hasIncidentData) || incomingYear.hasIncidentData),
+      machines: mergedMachines,
+      incidents: mergedIncidents,
+      totals: null
+    };
+    outYear.totals = recompute001YearTotals(outYear);
+    return { yearObj: outYear, added, updated, unchanged, preserved, dropped };
   }
 
   function apply003YearImport(existingYear, incomingYear, importMode, now, opts) {
@@ -2023,7 +2513,23 @@
       return { store: next, backupSnapshot, commitStats, skippedReimport: true, summaryMessage };
     }
 
-    if (prepared.kind === "002") {
+    if (prepared.kind === "001") {
+      const yr = prepared.normalizedPayload.schoolYear;
+      if (!isPlainObject(next.source001) || !isPlainObject(next.source001.years)) next.source001 = { years: {} };
+      const r = apply001YearImport(next.source001.years[yr], prepared.normalizedPayload, importMode, now);
+      next.source001.years[yr] = r.yearObj;
+      if (!next.activeSchoolYear) next.activeSchoolYear = yr;
+      if (next.mode === "trong") next.mode = "that";
+      commitStats.added = r.added;
+      commitStats.updated = r.updated;
+      commitStats.unchanged = r.unchanged;
+      commitStats.preserved = r.preserved;
+      commitStats.dropped = r.dropped;
+      const t = r.yearObj.totals;
+      summaryMessage = prepared.isReimport
+        ? `Đã xác nhận áp dụng lại gói cũ 001 (${yr}): ${t.machines} máy (${t.ok} tốt, ${t.issue} cần sửa, ${t.repair} đang sửa). Bản trước đó đã được sao lưu để hoàn tác.`
+        : `Đã nhập nguồn 001 · ${r.yearObj.source.productName} (${yr}): ${t.machines} máy (${t.ok} hoạt động, ${t.issue} cần sửa, ${t.repair} đang sửa${t.off ? `, ${t.off} ngừng dùng` : ""})${r.yearObj.hasIncidentData ? ` · ${t.incidentsTotal} sự cố (${t.incidentsWaiting} chờ, ${t.incidentsInProgress} đang sửa, ${t.incidentsResolved} đã xong)` : " · chưa kèm sự cố"} · thêm ${r.added}, cập nhật ${r.updated}, giữ nguyên ${r.unchanged + r.preserved}, bỏ qua lỗi/trùng ${commitStats.skippedErrors + commitStats.skippedDuplicates}${r.dropped ? `, loại ${r.dropped} máy cũ` : ""}. Nguồn 002, 003 và 8 chủ đề được giữ nguyên.`;
+    } else if (prepared.kind === "002") {
       const p = deepClone(prepared.normalizedPayload);
       const prev002 = next.source002.byYear[p.schoolYear];
       const prevHashes = prev002
@@ -2657,6 +3163,7 @@
     const flt = Object.assign({ schoolYear: "", lop: "" }, filters || {});
     const weak = cfg.nguongYeu;
 
+    const years001 = Object.keys((stStore.source001 && stStore.source001.years) || {}).sort();
     const years002 = Object.keys((stStore.source002 && stStore.source002.byYear) || {}).sort();
     const years003 = Object.keys((stStore.source003 && stStore.source003.years) || {}).sort();
     const topics8Map = isPlainObject(stStore.topics8ByYear) ? stStore.topics8ByYear : {};
@@ -2667,13 +3174,61 @@
     const storeIsSampleTopics = Boolean(stStore.topicMeta && stStore.topicMeta.sourceCode === "mau" && stStore.students.some(s => Array.isArray(s.diem) && s.diem.length === 8));
     const sampleTopicsYear = storeIsSampleTopics ? ((stStore.topicMeta && stStore.topicMeta.schoolYear) || "2026-2027") : null;
 
-    const allYearsSet = new Set([...years002, ...years003, ...yearsTopics8]);
+    const allYearsSet = new Set([...years001, ...years002, ...years003, ...yearsTopics8]);
     if (sampleTopicsYear) allYearsSet.add(sampleTopicsYear);
     const availableYears = Array.from(allYearsSet).sort();
 
     // Lọc năm học NGHIÊM NGẶT: nếu người dùng chọn năm cụ thể thì KHÔNG fallback sang năm khác!
     const explicitYear = flt.schoolYear ? String(flt.schoolYear).trim() : "";
     const effectiveYear = explicitYear || (stStore.activeSchoolYear && allYearsSet.has(stStore.activeSchoolYear) ? stStore.activeSchoolYear : (availableYears[availableYears.length - 1] || ""));
+
+    // 0. Phân tích nguồn 001 (Quản lí phòng Tin) — KHÔNG fallback sang năm khác khi explicitYear được chọn
+    const selectedYear001 = explicitYear
+      ? (stStore.source001 && stStore.source001.years && stStore.source001.years[explicitYear] ? explicitYear : null)
+      : (effectiveYear && stStore.source001 && stStore.source001.years && stStore.source001.years[effectiveYear] ? effectiveYear : null);
+    const missing001ForYear = Boolean(explicitYear && !selectedYear001 && years001.length > 0);
+    let lab001 = null;
+    if (selectedYear001 && stStore.source001 && stStore.source001.years[selectedYear001]) {
+      const y1 = stStore.source001.years[selectedYear001];
+      const machinesList = Object.values(y1.machines || {}).sort((a, b) => (a.machineId || 9999) - (b.machineId || 9999) || a.ma.localeCompare(b.ma, "vi", { numeric: true }));
+      const incidentsList = Object.values(y1.incidents || {}).sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")) || String(b.id || "").localeCompare(String(a.id || "")));
+      const openIncidents = incidentsList.filter(inc => inc.status !== "xong");
+      const openByMachine = {};
+      openIncidents.forEach(inc => {
+        if (!openByMachine[inc.machineMa]) openByMachine[inc.machineMa] = [];
+        openByMachine[inc.machineMa].push(inc);
+      });
+      const actionMachines = machinesList
+        .filter(m => m.status === "issue" || m.status === "repair" || (openByMachine[m.ma] && openByMachine[m.ma].length > 0))
+        .map(m => {
+          const openList = openByMachine[m.ma] || [];
+          return {
+            ma: m.ma,
+            machineId: m.machineId,
+            name: m.name,
+            status: m.status,
+            statusLabel: MACHINE_STATUSES[m.status] || m.status,
+            openIncidentsCount: openList.length,
+            openIncidents: openList,
+            latestIncident: openList[0] || null
+          };
+        });
+      lab001 = {
+        schoolYear: selectedYear001,
+        availableYears: years001,
+        school: y1.school || "Trường Tiểu học Huỳnh Ngọc Huệ",
+        source: y1.source || { productCode: "001", productName: "Quản lí phòng Tin", productVersion: "" },
+        generatedAt: y1.generatedAt || null,
+        importedAt: y1.importedAt || null,
+        note: y1.note || "",
+        hasIncidentData: Boolean(y1.hasIncidentData),
+        totals: recompute001YearTotals(y1),
+        machines: machinesList,
+        incidents: incidentsList,
+        openIncidents,
+        actionMachines
+      };
+    }
 
     // 1. Phân tích nguồn 002 — KHÔNG fallback sang năm khác khi explicitYear được chọn
     const active002 = explicitYear
@@ -2941,6 +3496,21 @@
 
     // Tổng hợp nguồn & độ phủ (đúng năm đang lọc, không trộn năm khác)
     const provenance = [];
+    if (lab001) {
+      const t1 = lab001.totals;
+      const okPct = t1.machines ? round1((t1.ok / t1.machines) * 100) : 0;
+      const incTxt = lab001.hasIncidentData
+        ? ` · ${t1.incidentsTotal} sự cố (${t1.incidentsWaiting} chờ, ${t1.incidentsInProgress} đang sửa, ${t1.incidentsResolved} đã xong)`
+        : " · chưa kèm sự cố";
+      provenance.push({
+        code: "001",
+        name: lab001.source.productName || "Quản lí phòng Tin",
+        isSample: false,
+        schoolYear: lab001.schoolYear,
+        updatedAt: lab001.importedAt || lab001.generatedAt,
+        coverageText: `${t1.machines} máy (${t1.ok} tốt/${okPct}%, ${t1.issue} cần sửa, ${t1.repair} đang sửa${t1.off ? `, ${t1.off} ngừng dùng` : ""})${incTxt}`
+      });
+    }
     if (active002) {
       const t = active002.totals;
       const appPct = t.questions ? round1((t.approved / t.questions) * 100) : 0;
@@ -2991,13 +3561,15 @@
       hasAnyTopics8,
       hasRealTopics8,
       isSampleTopics,
+      has001: Boolean(lab001),
       has002: Boolean(active002),
       has003: Boolean(periodic),
+      missing001ForYear,
       missing002ForYear,
       missing003ForYear,
       missingTopics8ForYear,
-      hasAnyData: storeHasTopics8 || years002.length > 0 || years003.length > 0,
-      hasAnyDataForYear: hasAnyTopics8 || Boolean(active002) || Boolean(periodic),
+      hasAnyData: storeHasTopics8 || years001.length > 0 || years002.length > 0 || years003.length > 0,
+      hasAnyDataForYear: hasAnyTopics8 || Boolean(lab001) || Boolean(active002) || Boolean(periodic),
       hasRealData: storeReal.any,
       hasTimeSeries,
       topicAvg,
@@ -3019,6 +3591,8 @@
       overall: overallTopics,
       weakTopic,
       strongTopic,
+      lab001,
+      years001,
       qbank: active002,
       years002,
       periodic,
@@ -3032,6 +3606,8 @@
     SUPPORTED_SCHEMA_VERSION,
     CORE_VERSION,
     BACKUP_SCHEMA,
+    MACHINE_STATUSES,
+    INCIDENT_STATUSES,
     TOPICS,
     CLASSES,
     DEFAULT_PERIODS,
@@ -3044,6 +3620,8 @@
     makeProfileKey,
     parseProfileKey,
     isEphemeralSeatId,
+    normalizeMachineCode,
+    normalizeIsoDate,
     normalizeSchoolYear,
     normalizeClassName,
     normalizePeriodId,

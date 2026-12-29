@@ -892,5 +892,312 @@ test("T23", "[Review2 #3] Nhập CSV 8 chủ đề năm 2025-2026 rồi nhập 2
   assert.strictEqual(a2024.missingTopics8ForYear, true);
 });
 
+/* ================= BỘ TEST PHA 2A: NGUỒN 001 QUẢN LÍ PHÒNG TIN ================= */
+
+function makeSynthetic001Pack(schoolYear, opts) {
+  const o = opts || {};
+  const count = o.count != null ? o.count : 40;
+  const machines = [];
+  for (let i = 1; i <= count; i++) {
+    let status = "ok";
+    if (i === 4 || i === 7) status = "issue";
+    else if (i === 12) status = "repair";
+    else if (i === 40) status = "off";
+    machines.push({
+      ma: "M" + String(i).padStart(2, "0"),
+      machineId: i,
+      name: "Máy " + String(i).padStart(2, "0"),
+      status
+    });
+  }
+  const incidents = o.omitIncidents ? undefined : [
+    { id: "inc-01", machineMa: "M04", machineId: 4, type: "Màn hình", level: "Nặng — không học được", status: "cho", created: "2026-10-05", doneDate: null, cost: 0 },
+    { id: "inc-02", machineMa: "M07", machineId: 7, type: "Chuột", level: "Nhẹ", status: "cho", created: "2026-10-08", doneDate: null, cost: 0 },
+    { id: "inc-03", machineMa: "M12", machineId: 12, type: "Bàn phím", level: "Trung bình", status: "dang", created: "2026-10-10", doneDate: null, cost: 150000 },
+    { id: "inc-04", machineMa: "M02", machineId: 2, type: "Tai nghe", level: "Nhẹ", status: "xong", created: "2026-09-18", doneDate: "2026-09-20", cost: 120000 }
+  ];
+  const payload = {
+    note: "Dữ liệu giả lập 40 máy phòng Tin (001) phục vụ kiểm thử Pha 2A.",
+    machines
+  };
+  if (incidents !== undefined) payload.incidents = incidents;
+  return {
+    schema: "tule-bo-nao",
+    schemaVersion: 1,
+    source: { productCode: o.productCode || "001", productName: "Quản lí phòng Tin", productVersion: "1.4.7" },
+    datasetType: "lab-equipment-status",
+    generatedAt: o.generatedAt || "2026-10-15T08:30:00.000Z",
+    school: "Trường Tiểu học Huỳnh Ngọc Huệ",
+    schoolYear,
+    payload
+  };
+}
+
+test("T24", "[Pha 2A] Nhập gói 001 giả lập 40 máy + sự cố -> thống kê đúng, danh sách máy cần xử lý đúng, KHÔNG ảnh hưởng 002/003/8 chủ đề", () => {
+  // Khởi tạo store đã có sẵn 002, 003 và 8 chủ đề thật năm 2026-2027
+  let store = CORE.createEmptyStore();
+  store = CORE.commitImport(store, CORE.prepareImport(JSON.stringify(makeSynthetic002Pack("2026-2027")), "002.json", store)).store;
+  const p003 = makeMini003Pack("2026-2027", [
+    { ma: "hs-3-1-1", ten: "HS Giả lập 1", lop: "3/1", khoi: 3, ky: { CKHKI: { diem10: 9, muc: "HTT", mien: false } } }
+  ]);
+  store = CORE.commitImport(store, CORE.prepareImport(JSON.stringify(p003), "003.json", store)).store;
+  const csv8 = "ma,ten,lop,nam_hoc," + CORE.TOPICS.join(",") + "\nSIM-1,HS Giả lập 1,3/1,2026-2027,80,82,84,86,88,90,85,87\n";
+  store = CORE.commitImport(store, CORE.prepareImport(csv8, "8cd.csv", store)).store;
+
+  const before002 = JSON.stringify(store.source002);
+  const before003 = JSON.stringify(store.source003);
+  const beforeT8 = JSON.stringify(store.topics8ByYear);
+
+  const pack001 = makeSynthetic001Pack("2026-2027");
+  const prep = CORE.prepareImport(JSON.stringify(pack001), "goi-bo-nao-001-2026-2027.json", store);
+  assert.strictEqual(prep.ok, true);
+  assert.strictEqual(prep.kind, "001");
+  assert.strictEqual(prep.schoolYear, "2026-2027");
+  assert.strictEqual(prep.stats.validRows, 40);
+  assert.strictEqual(prep.stats.errorRows, 0);
+  assert.strictEqual(prep.stats.duplicateRows, 0);
+  assert.strictEqual(prep.stats.addedRecords, 40);
+
+  const commit = CORE.commitImport(store, prep);
+  store = commit.store;
+
+  // Nguồn 002, 003 và 8 chủ đề hoàn toàn nguyên vẹn
+  assert.strictEqual(JSON.stringify(store.source002), before002);
+  assert.strictEqual(JSON.stringify(store.source003), before003);
+  assert.strictEqual(JSON.stringify(store.topics8ByYear), beforeT8);
+
+  const analysis = CORE.analyzeStore(store, {}, { schoolYear: "2026-2027" });
+  assert.strictEqual(analysis.has001, true);
+  assert.strictEqual(analysis.lab001.totals.machines, 40);
+  assert.strictEqual(analysis.lab001.totals.ok, 36);
+  assert.strictEqual(analysis.lab001.totals.issue, 2);
+  assert.strictEqual(analysis.lab001.totals.repair, 1);
+  assert.strictEqual(analysis.lab001.totals.off, 1);
+  assert.strictEqual(analysis.lab001.totals.incidentsTotal, 4);
+  assert.strictEqual(analysis.lab001.totals.incidentsWaiting, 2);
+  assert.strictEqual(analysis.lab001.totals.incidentsInProgress, 1);
+  assert.strictEqual(analysis.lab001.totals.incidentsResolved, 1);
+  assert.strictEqual(analysis.lab001.totals.totalRepairCost, 270000);
+  assert.strictEqual(analysis.lab001.hasIncidentData, true);
+  assert.deepStrictEqual(analysis.lab001.actionMachines.map(m => m.ma), ["M04", "M07", "M12"]);
+  assert.strictEqual(analysis.provenance.some(p => p.code === "001"), true);
+  // Không suy diễn tình trạng máy thành điểm học sinh
+  assert.strictEqual(analysis.periodic.totalStudents, 1);
+  assert.strictEqual(analysis.st.length, 1);
+});
+
+test("T25", "[Pha 2A] Kiểm tra lỗi gói 001: giả danh nguồn 007, thiếu năm học, trùng mã máy, sai trạng thái, sai ngày tháng, chi phí âm", () => {
+  const emptyStore = CORE.createEmptyStore();
+
+  // 1. Giả danh productCode 007
+  const spoofed = makeSynthetic001Pack("2026-2027", { productCode: "007", count: 5 });
+  const pSpoof = CORE.prepareImport(JSON.stringify(spoofed), "spoof-007.json", emptyStore);
+  assert.strictEqual(pSpoof.ok, false);
+  assert.ok(pSpoof.fatalError.includes("007"));
+
+  // 2. Thiếu hoặc sai định dạng năm học
+  const badYear = makeSynthetic001Pack("2026", { count: 5 });
+  const pBadYear = CORE.prepareImport(JSON.stringify(badYear), "bad-year.json", emptyStore);
+  assert.strictEqual(pBadYear.ok, false);
+  assert.ok(pBadYear.fatalError.includes("năm học"));
+
+  // 3. Trùng mã máy, sai trạng thái máy, trùng mã sự cố, sai ngày (2026-13-45, 2026-02-30, doneDate < created), chi phí âm
+  const mixed = makeSynthetic001Pack("2026-2027", { count: 3 });
+  mixed.payload.machines.push({ ma: "M01", machineId: 1, name: "Máy 01 trùng", status: "issue" }); // trùng M01
+  mixed.payload.machines.push({ ma: "M05", machineId: 5, name: "Máy 05 sai tt", status: "broken" }); // sai trạng thái
+  mixed.payload.incidents = [
+    { id: "i1", machineMa: "M01", machineId: 1, type: "Chuột", status: "cho", created: "2026-10-01", doneDate: null, cost: 0 },
+    { id: "i1", machineMa: "M02", machineId: 2, type: "Chuột", status: "cho", created: "2026-10-02", doneDate: null, cost: 0 }, // trùng id
+    { id: "i2", machineMa: "M02", machineId: 2, type: "Màn hình", status: "cho", created: "2026-13-45", doneDate: null, cost: 0 }, // ngày sai
+    { id: "i3", machineMa: "M02", machineId: 2, type: "Màn hình", status: "xong", created: "2026-10-10", doneDate: "2026-10-05", cost: 0 }, // doneDate < created
+    { id: "i4", machineMa: "M03", machineId: 3, type: "Tai nghe", status: "xong", created: "2026-02-28", doneDate: "2026-02-30", cost: 0 }, // ngày 30/2 không tồn tại
+    { id: "i5", machineMa: "M03", machineId: 3, type: "Bàn phím", status: "unknown", created: "2026-10-01", doneDate: null, cost: 0 }, // trạng thái sự cố sai
+    { id: "i6", machineMa: "M03", machineId: 3, type: "Bàn phím", status: "xong", created: "2026-10-01", doneDate: "2026-10-02", cost: -50000 } // chi phí âm
+  ];
+  const pMix = CORE.prepareImport(JSON.stringify(mixed), "mixed-001.json", emptyStore);
+  assert.strictEqual(pMix.ok, true);
+  assert.strictEqual(pMix.stats.validRows, 3); // M01, M02, M03 hợp lệ
+  assert.strictEqual(pMix.duplicates.length, 2); // trùng máy M01 + trùng sự cố i1
+  assert.strictEqual(pMix.errors.length, 6); // 1 máy sai trạng thái + 5 sự cố lỗi (i2..i6)
+  assert.strictEqual(Object.keys(pMix.normalizedPayload.incidents).length, 1); // chỉ giữ i1 đầu tiên hợp lệ
+});
+
+test("T26", "[Pha 2A] Nhập bổ sung 001, giữ máy cũ khi có dòng lỗi, idempotence thực sự (gói cũ không ghi đè gói mới), replace có xác nhận & hoàn tác", () => {
+  let store = CORE.createEmptyStore();
+  let backups = [];
+
+  // Gói 1: 40 máy (M04=issue, M07=issue, M12=repair, M40=off)
+  const pack1 = makeSynthetic001Pack("2026-2027", { count: 40 });
+  const c1 = CORE.commitImport(store, CORE.prepareImport(JSON.stringify(pack1), "001-v1.json", store));
+  backups = CORE.pushBackup(backups, c1.backupSnapshot);
+  store = c1.store;
+  assert.strictEqual(store.source001.years["2026-2027"].machines.M07.status, "issue");
+  assert.strictEqual(store.source001.years["2026-2027"].machines.M15.status, "ok");
+
+  // Gói 2 (nhập bổ sung): cập nhật M07 -> ok, M12 -> ok, thêm lỗi ở M15 (sai trạng thái -> bị bỏ qua nhưng PHẢI giữ M15=ok cũ và 37 máy còn lại!)
+  const pack2 = {
+    schema: "tule-bo-nao",
+    schemaVersion: 1,
+    source: { productCode: "001", productName: "Quản lí phòng Tin", productVersion: "1.4.7" },
+    datasetType: "lab-equipment-status",
+    generatedAt: "2026-10-20T09:00:00.000Z",
+    school: "Trường Tiểu học Huỳnh Ngọc Huệ",
+    schoolYear: "2026-2027",
+    payload: {
+      machines: [
+        { ma: "M07", machineId: 7, name: "Máy 07", status: "ok" },
+        { ma: "M12", machineId: 12, name: "Máy 12", status: "ok" },
+        { ma: "M15", machineId: 15, name: "Máy 15", status: "sai-trang-thai" }
+      ],
+      incidents: [
+        { id: "inc-02", machineMa: "M07", machineId: 7, type: "Chuột", level: "Nhẹ", status: "xong", created: "2026-10-08", doneDate: "2026-10-19", cost: 80000 }
+      ]
+    }
+  };
+  const prep2 = CORE.prepareImport(JSON.stringify(pack2), "001-v2-bo-sung.json", store);
+  assert.strictEqual(prep2.ok, true);
+  assert.strictEqual(prep2.stats.validRows, 2);
+  assert.strictEqual(prep2.stats.errorRows, 1);
+  assert.strictEqual(prep2.stats.preservedExistingRecords, 38);
+  const c2 = CORE.commitImport(store, prep2);
+  backups = CORE.pushBackup(backups, c2.backupSnapshot);
+  store = c2.store;
+  assert.strictEqual(Object.keys(store.source001.years["2026-2027"].machines).length, 40);
+  assert.strictEqual(store.source001.years["2026-2027"].machines.M07.status, "ok");
+  assert.strictEqual(store.source001.years["2026-2027"].machines.M12.status, "ok");
+  assert.strictEqual(store.source001.years["2026-2027"].machines.M15.status, "ok"); // không bị mất!
+  assert.strictEqual(store.source001.years["2026-2027"].incidents["inc-02"].status, "xong");
+
+  // Nhập lại Gói 1 (gói cũ đã nhập trước đó) -> idempotence thực sự: BỎ QUA, KHÔNG đổi M07 lại thành issue!
+  const prepOld = CORE.prepareImport(JSON.stringify(pack1), "001-v1-again.json", store);
+  assert.strictEqual(prepOld.isReimport, true);
+  assert.strictEqual(prepOld.isOlderReimport, true);
+  const cSkip = CORE.commitImport(store, prepOld);
+  assert.strictEqual(cSkip.skippedReimport, true);
+  assert.strictEqual(cSkip.store.source001.years["2026-2027"].machines.M07.status, "ok");
+
+  // Thay toàn bộ không có confirmReplace -> PHẢI từ chối
+  const pack3 = makeSynthetic001Pack("2026-2027", { count: 5 });
+  const prep3 = CORE.prepareImport(JSON.stringify(pack3), "001-replace-5.json", store);
+  assert.throws(() => CORE.commitImport(store, prep3, { importMode: "replace" }), /confirmReplace/);
+
+  // Thay toàn bộ có xác nhận riêng -> chỉ còn 5 máy và báo dropped=35; Hoàn tác khôi phục đủ 40 máy
+  const cRep = CORE.commitImport(store, prep3, { importMode: "replace", confirmReplace: true });
+  backups = CORE.pushBackup(backups, cRep.backupSnapshot);
+  store = cRep.store;
+  assert.strictEqual(cRep.commitStats.dropped, 35);
+  assert.strictEqual(Object.keys(store.source001.years["2026-2027"].machines).length, 5);
+
+  const undo = CORE.undoBackup(backups);
+  assert.ok(undo);
+  assert.strictEqual(Object.keys(undo.restoredStore.source001.years["2026-2027"].machines).length, 40);
+  assert.strictEqual(undo.restoredStore.source001.years["2026-2027"].machines.M07.status, "ok");
+});
+
+test("T27", "[Pha 2A] Lọc năm nghiêm ngặt cho 001 (không fallback năm khác) & gói thiếu sự cố không bịa số", () => {
+  let store = CORE.createEmptyStore();
+  const packNoInc = makeSynthetic001Pack("2026-2027", { count: 40, omitIncidents: true });
+  store = CORE.commitImport(store, CORE.prepareImport(JSON.stringify(packNoInc), "001-no-inc.json", store)).store;
+
+  const a2026 = CORE.analyzeStore(store, {}, { schoolYear: "2026-2027" });
+  assert.strictEqual(a2026.has001, true);
+  assert.strictEqual(a2026.lab001.hasIncidentData, false);
+  assert.strictEqual(a2026.lab001.totals.incidentsTotal, 0);
+  assert.strictEqual(a2026.lab001.totals.machines, 40);
+
+  // Chọn năm 2025-2026 không có 001 -> has001=false, lab001=null, missing001ForYear=true (KHÔNG fallback!)
+  const a2025 = CORE.analyzeStore(store, {}, { schoolYear: "2025-2026" });
+  assert.strictEqual(a2025.has001, false);
+  assert.strictEqual(a2025.lab001, null);
+  assert.strictEqual(a2025.missing001ForYear, true);
+});
+
+test("T28", "[Pha 2A] Sao lưu & khôi phục JSON giữ nguyên 001; tương thích bản sao lưu Pha 1 & từ chối store.source001 sai cấu trúc", () => {
+  let store = CORE.createEmptyStore();
+  store = CORE.commitImport(store, CORE.prepareImport(JSON.stringify(makeSynthetic001Pack("2026-2027")), "001.json", store)).store;
+
+  const bk = CORE.createBackupExport(store);
+  const pBk = CORE.prepareImport(JSON.stringify(bk), "backup-2a.json", CORE.createEmptyStore());
+  assert.strictEqual(pBk.ok, true);
+  assert.strictEqual(pBk.kind, "backup");
+  const restored = CORE.commitImport(CORE.createEmptyStore(), pBk).store;
+  assert.strictEqual(restored.source001.years["2026-2027"].totals.machines, 40);
+
+  // Bản sao lưu Pha 1 (không có trường source001) vẫn hợp lệ
+  const bkPha1 = JSON.parse(JSON.stringify(bk));
+  delete bkPha1.store.source001;
+  assert.strictEqual(CORE.validateBackupStoreObject(bkPha1.store), null);
+
+  // Bản sao lưu có source001 sai cấu trúc -> từ chối
+  const bkBad = JSON.parse(JSON.stringify(bk));
+  bkBad.store.source001 = "corrupted";
+  assert.ok(CORE.validateBackupStoreObject(bkBad.store));
+});
+
+test("T29", "[Pha 2A] Kiểm tra hàm xuất gói 001 trong 001-quan-li-phong-tin/index.html: đúng chuẩn tule-bo-nao v1 và KHÔNG lọt bí mật/HS/nhận xét", () => {
+  const fs = require("fs");
+  const path = require("path");
+  const html = fs.readFileSync(path.join(__dirname, "..", "..", "001-quan-li-phong-tin", "index.html"), "utf8");
+  const m = html.match(/function normalizeBrainSchoolYear001[\s\S]*?window\.buildBrainPack001=buildBrainPack001;/);
+  assert.ok(m, "Phải có hàm buildBrainPack001 trong 001-quan-li-phong-tin/index.html");
+
+  const vm = require("vm");
+  const fakeDB = {
+    settings: {
+      school: "Trường Tiểu học Huỳnh Ngọc Huệ",
+      teacher: "Giáo viên bí mật",
+      total: 40,
+      cols: 8,
+      classes: ["3/1"]
+    },
+    machines: Array.from({ length: 40 }, (_, i) => ({
+      id: i + 1,
+      name: "Máy " + String(i + 1).padStart(2, "0"),
+      note: i === 3 ? "Em Nguyễn Văn Bí Mật làm hỏng chuột" : "",
+      status: i === 3 ? "issue" : i === 9 ? "repair" : "ok"
+    })),
+    incidents: [
+      { id: "inc-a", machineId: 4, type: "Chuột", desc: "Học sinh lớp 4/1 kéo mạnh dây", level: "Nhẹ", status: "cho", cost: 0, created: "2026-10-12", doneDate: "" },
+      { id: "inc-b", machineId: 10, type: "Màn hình", desc: "Cáp nguồn lỏng", level: "Trung bình", status: "dang", cost: 200000, created: "2026-10-11", doneDate: "" }
+    ],
+    lessons: [{ id: "l1", date: "2026-10-12", className: "4/1", note: "Nhận xét cá nhân em Trần Văn A" }],
+    borrows: [{ id: "b1", device: "Loa", qty: 1, borrower: "Cô Nguyễn Thị B", returned: false }],
+    duties: [{ id: "d1", group: "Tổ 1 - em Lê Văn C" }],
+    pinHash: "SECRET_PIN_HASH_999",
+    syncSecret: "APPS_SCRIPT_SECRET_XYZ"
+  };
+
+  const ctx = {
+    DB: fakeDB,
+    $: () => ({ value: "2026-2027" }),
+    window: {}
+  };
+  vm.runInNewContext(m[0], ctx);
+  const pack = ctx.window.buildBrainPack001("2026-2027");
+  const raw = JSON.stringify(pack);
+
+  // Kiểm tra tuyệt đối không lọt bí mật, thông tin HS hay nhận xét cá nhân
+  assert.strictEqual(raw.includes("SECRET_PIN_HASH"), false);
+  assert.strictEqual(raw.includes("APPS_SCRIPT_SECRET"), false);
+  assert.strictEqual(raw.includes("Nguyễn Văn Bí Mật"), false);
+  assert.strictEqual(raw.includes("Học sinh lớp 4/1"), false);
+  assert.strictEqual(raw.includes("Trần Văn A"), false);
+  assert.strictEqual(raw.includes("Cô Nguyễn Thị B"), false);
+  assert.strictEqual(raw.includes("Lê Văn C"), false);
+  assert.strictEqual(raw.includes("Giáo viên bí mật"), false);
+
+  // Kiểm tra gói xuất nạp thẳng vào lõi Mạch Ngọc hợp lệ 100%
+  const prep = CORE.prepareImport(raw, "goi-bo-nao-001-phong-tin-2026-2027.json", CORE.createEmptyStore());
+  assert.strictEqual(prep.ok, true);
+  assert.strictEqual(prep.kind, "001");
+  assert.strictEqual(prep.stats.validRows, 40);
+  assert.strictEqual(prep.stats.errorRows, 0);
+  assert.strictEqual(prep.normalizedPayload.totals.machines, 40);
+  assert.strictEqual(prep.normalizedPayload.totals.ok, 38);
+  assert.strictEqual(prep.normalizedPayload.totals.issue, 1);
+  assert.strictEqual(prep.normalizedPayload.totals.repair, 1);
+  assert.strictEqual(prep.normalizedPayload.totals.incidentsTotal, 2);
+});
+
 console.log(`\nSUMMARY: ${passed} PASS, ${failed} FAIL (Total ${passed + failed})`);
 if (failed > 0) process.exit(1);

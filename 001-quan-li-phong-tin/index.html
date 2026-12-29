@@ -700,6 +700,17 @@ input[type=password]{width:100%;border:1.5px solid var(--line);border-radius:9px
           <p class="small muted" style="margin:10px 0 0">Trên <b>iPad / iPhone</b>: tệp tải từ Drive nằm trong mục <b>Tải về</b> của ứng dụng Tệp — cứ chạm vào tệp <b class="fname">phong-tin-moi-nhat.json</b> (hoặc tệp sao lưu đã xuất) là chọn được. Nếu lỡ chọn nhầm tệp khác, ứng dụng sẽ báo “tệp không hợp lệ” và không đụng gì tới dữ liệu hiện tại.</p>
         </div>
 
+        <div class="sync-block" id="brainExportBlock" style="border-color:rgba(14,165,164,.38)">
+          <h4><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="m8 12 4 4 4-4"/></svg></span> Kết nối Bộ Não Dữ Liệu Số (Mạch Ngọc) <span class="sync-tag">GÓI CHUẨN TULE-BO-NAO V1</span></h4>
+          <p class="small muted" style="margin:0 0 8px">Xuất gói JSON chuẩn <b>tule-bo-nao</b> chứa đúng số liệu <b>tình trạng máy, sự cố và lịch sử sửa chữa kỹ thuật</b> để nạp vào Mạch Ngọc. Tuyệt đối <b>không xuất</b> mã PIN, khóa đồng bộ Drive, nhật ký tiết dạy, mượn trả, phân công trực nhật, thông tin học sinh hay nhận xét cá nhân.</p>
+          <label class="f" style="margin-bottom:8px"><span>Năm học của gói xuất (định dạng YYYY-YYYY)</span><input type="text" id="brainSchoolYear" value="2026-2027" placeholder="2026-2027" autocomplete="off"></label>
+          <p class="small muted" id="brainExportSummary" style="margin:0 0 10px"></p>
+          <div style="display:grid;gap:9px">
+            <button class="btn btn-xl" id="btnExportBrain001" type="button"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span> Xuất gói cho Bộ Não (.json)</button>
+          </div>
+          <p class="small muted" style="margin:8px 0 0">Tên tệp: <b class="fname">goi-bo-nao-001-phong-tin-YYYY-YYYY.json</b> · Chạy ngoại tuyến hoàn toàn.</p>
+        </div>
+
         <div class="safety-box" id="safetyBox">
           <h4><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.7 9a.6.6 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 .7-1c2.6-.6 5-1.7 6.8-3a1 1 0 0 1 1 0c1.8 1.3 4.2 2.4 6.8 3a1 1 0 0 1 .7 1z"/><path d="m9 12 2 2 4-4"/></svg></span> Lớp an toàn khi khôi phục nhầm tệp</h4>
           <p class="small" id="safetyInfo" style="margin:0">Mỗi lần bấm “Khôi phục từ tệp”, trước khi ghi đè ứng dụng sẽ <b>tự động lưu một bản sao an toàn</b> của dữ liệu hiện tại vào một ô lưu riêng trong máy này. Nếu chọn nhầm tệp, thầy bấm nút hoàn tác bên dưới để lấy lại nguyên trạng.</p>
@@ -1635,6 +1646,16 @@ function renderSettings(){
   var sf=getSafetyBackup();var si=$("safetyInfo");var undo=$("btnUndoRestore");
   if(sf){if(si)si.innerHTML="Đã có <b>bản sao an toàn</b> được lưu tự động lúc <b>"+esc(fmtDateTime(sf.savedAt))+"</b> — trước lần khôi phục gần nhất ("+esc(countsText(sf.data))+"). Nếu lần khôi phục đó chọn nhầm tệp, bấm nút hoàn tác để lấy lại bản này.";if(undo)undo.style.display="";}
   else{if(si)si.innerHTML="Mỗi lần bấm “Khôi phục từ tệp”, trước khi ghi đè ứng dụng sẽ <b>tự động lưu một bản sao an toàn</b> của dữ liệu hiện tại vào một ô lưu riêng trong máy này. Nếu chọn nhầm tệp, thầy bấm nút hoàn tác để lấy lại nguyên trạng. Hiện chưa có bản sao an toàn nào.";if(undo)undo.style.display="none";}
+  var bSum=$("brainExportSummary");
+  if(bSum){
+    var mList=(DB.machines||[]).slice(0,Number(DB.settings&&DB.settings.total)||40);
+    var mOk=mList.filter(function(m){return m.status==="ok"}).length;
+    var mIss=mList.filter(function(m){return m.status==="issue"}).length;
+    var mRep=mList.filter(function(m){return m.status==="repair"}).length;
+    var mOff=mList.filter(function(m){return m.status==="off"}).length;
+    var incs=DB.incidents||[];
+    bSum.textContent="Sẽ xuất: "+mList.length+" máy ("+mOk+" tốt, "+mIss+" cần sửa, "+mRep+" đang sửa"+(mOff?", "+mOff+" ngừng dùng":"")+") và "+incs.length+" sự cố / lịch sử sửa chữa.";
+  }
 }
 $("stSave").addEventListener("click",function(){
   var newTotal=Math.min(120,Math.max(1,Number($("st-total").value)||40));
@@ -1644,6 +1665,101 @@ $("stSave").addEventListener("click",function(){
   DB.settings.total=newTotal;DB.settings.cols=Number($("st-cols").value);
   save();renderHeader();renderSettings();toast("Đã lưu cài đặt.");
 });
+function normalizeBrainSchoolYear001(raw){
+  var s=String(raw||"").trim().replace(/[–—−/]/g,"-").replace(/\s+/g,"");
+  var m=/^(\d{4})-(\d{4})$/.exec(s);
+  if(!m)return null;
+  var y1=Number(m[1]),y2=Number(m[2]);
+  if(y2!==y1+1||y1<2000||y1>2100)return null;
+  return y1+"-"+y2;
+}
+function padMachineCode001(id){
+  var n=Number(id);
+  if(Number.isFinite(n)&&n>0)return "M"+String(Math.floor(n)).padStart(2,"0");
+  return String(id||"").trim().toUpperCase();
+}
+function buildBrainPack001(schoolYearInput){
+  var sy=normalizeBrainSchoolYear001(schoolYearInput||($("brainSchoolYear")?$("brainSchoolYear").value:"2026-2027"));
+  if(!sy)throw new Error("Năm học phải đúng định dạng YYYY-YYYY (ví dụ 2026-2027).");
+  var totalSlots=Math.max(0,Number(DB.settings&&DB.settings.total)||((DB.machines||[]).length));
+  var activeMachines=(DB.machines||[]).slice(0,totalSlots);
+  var allowedMStatus={ok:1,issue:1,repair:1,off:1};
+  var machines=activeMachines.map(function(m){
+    var st=allowedMStatus[m.status]?m.status:"ok";
+    var numId=Number(m.id);
+    return {
+      ma:padMachineCode001(m.id),
+      machineId:Number.isFinite(numId)?numId:null,
+      name:String(m.name||("Máy "+String(m.id||"").padStart(2,"0"))).trim(),
+      status:st
+    };
+  });
+  var allowedIStatus={cho:1,dang:1,xong:1};
+  var incidents=(DB.incidents||[]).map(function(x){
+    var st=allowedIStatus[x.status]?x.status:"cho";
+    var numMid=Number(x.machineId);
+    var costNum=Number(x.cost);
+    return {
+      id:String(x.id||"").trim(),
+      machineMa:padMachineCode001(x.machineId),
+      machineId:Number.isFinite(numMid)?numMid:null,
+      type:String(x.type||"Khác").trim(),
+      level:String(x.level||"").trim(),
+      status:st,
+      created:String(x.created||"").trim(),
+      doneDate:x.doneDate?String(x.doneDate).trim():null,
+      cost:(Number.isFinite(costNum)&&costNum>=0)?costNum:0
+    };
+  }).filter(function(x){return x.id&&x.machineMa});
+  var totals={
+    machines:machines.length,
+    ok:machines.filter(function(m){return m.status==="ok"}).length,
+    issue:machines.filter(function(m){return m.status==="issue"}).length,
+    repair:machines.filter(function(m){return m.status==="repair"}).length,
+    off:machines.filter(function(m){return m.status==="off"}).length,
+    incidentsTotal:incidents.length,
+    incidentsWaiting:incidents.filter(function(x){return x.status==="cho"}).length,
+    incidentsInProgress:incidents.filter(function(x){return x.status==="dang"}).length,
+    incidentsResolved:incidents.filter(function(x){return x.status==="xong"}).length,
+    totalRepairCost:incidents.reduce(function(s,x){return s+(Number(x.cost)||0)},0)
+  };
+  return {
+    schema:"tule-bo-nao",
+    schemaVersion:1,
+    source:{
+      productCode:"001",
+      productName:"Quản lí phòng Tin",
+      productVersion:"1.4.7"
+    },
+    datasetType:"lab-equipment-status",
+    generatedAt:new Date().toISOString(),
+    school:String((DB.settings&&DB.settings.school)||"Trường Tiểu học Huỳnh Ngọc Huệ").trim(),
+    schoolYear:sy,
+    payload:{
+      totals:totals,
+      note:"Dữ liệu tình trạng thiết bị và lịch sử sự cố kỹ thuật phòng Tin (001) — không kèm mã PIN, cấu hình đồng bộ, thông tin học sinh hay nhận xét cá nhân; không suy diễn thành điểm học sinh.",
+      machines:machines,
+      incidents:incidents
+    }
+  };
+}
+window.buildBrainPack001=buildBrainPack001;
+function doExportBrain001(){
+  var syEl=$("brainSchoolYear");
+  var rawSy=syEl?syEl.value:"2026-2027";
+  var pack;
+  try{
+    pack=buildBrainPack001(rawSy);
+  }catch(err){
+    toast(err.message||"Năm học không hợp lệ (cần dạng YYYY-YYYY).");
+    if(syEl)syEl.focus();
+    return;
+  }
+  var fname="goi-bo-nao-001-phong-tin-"+pack.schoolYear+".json";
+  download(fname,JSON.stringify(pack,null,2),"application/json;charset=utf-8");
+  toast("Đã xuất gói cho Bộ Não: "+fname+" ("+pack.payload.totals.machines+" máy, "+pack.payload.totals.incidentsTotal+" sự cố).");
+}
+var btnBrain001=$("btnExportBrain001");if(btnBrain001)btnBrain001.addEventListener("click",doExportBrain001);
 function doExport(){
   var now=new Date();var iso=now.toISOString();
   var payload;try{payload=JSON.parse(JSON.stringify(DB))}catch(e){payload=DB}

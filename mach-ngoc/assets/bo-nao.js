@@ -306,6 +306,7 @@ function themeIcon(){
 }
 function crumbBadgeHTML(){
  const tags=[];
+ if(A.has001)tags.push(`<span class="pill ngoc">001: ${fmt(A.lab001.totals.machines)} máy · ${fmt(A.lab001.actionMachines.length)} cần xử lý</span>`);
  if(A.has002)tags.push(`<span class="pill ngoc">002: ${fmt(A.qbank.totals.questions)} câu · ${fmt(A.qbank.totals.exams)} bộ đề</span>`);
  if(A.has003)tags.push(`<span class="pill ngoc">003: ${fmt(A.periodic.totalStudents)} HS · ${esc(A.periodic.schoolYear)}</span>`);
  if(A.hasRealTopics8)tags.push(`<span class="pill ngoc">8 CHỦ ĐỀ THẬT · ${fmt(A.st.length)} HS</span>`);
@@ -439,9 +440,10 @@ function provenanceStripHTML(){
   if(A.explicitYear&&A.hasAnyData){
    return `<div class="mn-notice"><b>Chưa có dữ liệu năm học ${esc(A.explicitYear)}:</b> Bộ Não không tự lấy dữ liệu của năm học khác. Chọn năm học khác trong bộ lọc hoặc nhập gói năm ${esc(A.explicitYear)} tại nhánh <a href="${L("nhap-du-lieu/")}" style="text-decoration:underline;color:var(--ngoctx)">Nhập dữ liệu</a>.</div>`;
   }
-  return `<div class="mn-notice err">Chưa có nguồn dữ liệu nào trong lõi. Vào nhánh <b>Nhập dữ liệu</b> để nạp gói chuẩn 002, 003 hoặc CSV/JSON.</div>`;
+  return `<div class="mn-notice err">Chưa có nguồn dữ liệu nào trong lõi. Vào nhánh <b>Nhập dữ liệu</b> để nạp gói chuẩn 001, 002, 003 hoặc CSV/JSON.</div>`;
  }
  const missing=[];
+ if(A.missing001ForYear)missing.push(`001 Quản lí phòng Tin chưa có dữ liệu năm ${yr}`);
  if(A.missing002ForYear)missing.push(`002 Ngân hàng câu hỏi chưa có dữ liệu năm ${yr}`);
  if(A.missing003ForYear)missing.push(`003 Sổ đánh giá chưa có dữ liệu năm ${yr}`);
  if(A.missingTopics8ForYear)missing.push(`8 chủ đề chưa có dữ liệu năm ${yr} (hiện chỉ có năm ${A.topics8SchoolYear||"chưa ghi năm"})`);
@@ -454,6 +456,56 @@ function provenanceStripHTML(){
   <small>Độ phủ: ${esc(p.coverageText)}</small>
  </div>`).join("")}</div>
  ${missing.length?`<div class="mn-notice" style="margin-top:10px"><b>Lọc năm học nghiêm ngặt (${esc(yr)}):</b> ${esc(missing.join(" · "))}. Không tự lấy dữ liệu của năm học khác.</div>`:""}`;
+}
+function lab001SectionHTML(){
+ const yr=A.explicitYear||A.selectedYear;
+ if(!A.has001){
+  const msg=yr&&A.years001.length
+   ? `Chưa có dữ liệu nguồn 001 (Quản lí phòng Tin) cho năm học <b>${esc(yr)}</b> (hiện có các năm: ${esc(A.years001.join(", "))}). Bộ Não không tự lấy dữ liệu năm khác và không bịa số liệu thiết bị.`
+   : `Chưa có dữ liệu nguồn 001 (Quản lí phòng Tin)${yr?` cho năm học <b>${esc(yr)}</b>`:""}. Xuất “Gói cho Bộ Não (.json)” trong sản phẩm 001 rồi nạp tại nhánh <a href="${L("nhap-du-lieu/")}" style="text-decoration:underline;color:var(--ngoctx)">Nhập dữ liệu</a>.`;
+  return `<section class="card" id="lab001Section" style="margin-top:16px"><h2>001 · Thiết bị phòng Tin</h2>
+  <div class="mn-notice" style="margin-top:8px">${msg}</div></section>`;
+ }
+ const lab=A.lab001, t=lab.totals;
+ const okPct=t.machines?r1(t.ok/t.machines*100):"0";
+ const incStrip=lab.hasIncidentData
+  ? `<div class="mn-kpi-row" style="margin-top:12px">
+     <span class="mn-kpi">Tổng sự cố: ${fmt(t.incidentsTotal)}</span>
+     <span class="mn-kpi">Chờ xử lý: ${fmt(t.incidentsWaiting)}</span>
+     <span class="mn-kpi">Đang sửa: ${fmt(t.incidentsInProgress)}</span>
+     <span class="mn-kpi">Đã sửa xong: ${fmt(t.incidentsResolved)}</span>
+     ${t.totalRepairCost>0?`<span class="mn-kpi">Chi phí sửa chữa: ${fmt(t.totalRepairCost)} đ</span>`:""}
+    </div>`
+  : `<div class="mn-notice" style="margin-top:10px">Gói 001 năm ${esc(lab.schoolYear)} chưa kèm danh sách sự cố — Bộ Não hiển thị trạng thái máy thật và không tự bịa số liệu sự cố.</div>`;
+ const actionRows=lab.actionMachines||[];
+ const actionTable=actionRows.length
+  ? `<div style="overflow-x:auto;margin-top:10px"><table style="min-width:620px"><thead><tr><th>Mã máy</th><th>Tên máy</th><th>Trạng thái</th><th>Sự cố mở</th><th>Sự cố gần nhất</th></tr></thead><tbody>
+     ${actionRows.map(m=>{
+      const pillCls=m.status==="issue"?"do":m.status==="repair"?"vang":"ngoc";
+      const li=m.latestIncident;
+      const detail=li
+       ? `${esc(li.type||"Sự cố")}${li.level?" ("+esc(li.level)+")":""} · ${esc(CORE.INCIDENT_STATUSES[li.status]||li.status)}${li.created?" · "+esc(li.created):""}`
+       : (lab.hasIncidentData?"Chưa có phiếu sự cố mở":"Chưa có dữ liệu sự cố");
+      return `<tr><td><b>${esc(m.ma)}</b></td><td>${esc(m.name)}</td><td><span class="pill ${pillCls}">${esc(m.statusLabel)}</span></td><td>${fmt(m.openIncidentsCount)}</td><td><small>${detail}</small></td></tr>`;
+     }).join("")}
+    </tbody></table></div>`
+  : `<p style="color:var(--mut);margin-top:8px">Hiện không có máy nào ở trạng thái cần sửa, đang sửa hoặc có sự cố đang mở.</p>`;
+ return `<section class="card" id="lab001Section" style="margin-top:16px">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">
+   <h2>001 · ${esc(lab.source.productName)}</h2>
+   <span class="pill ngoc">Năm học ${esc(lab.schoolYear)} · cập nhật ${esc(CORE.formatDateTimeVN(lab.importedAt||lab.generatedAt))}</span>
+  </div>
+  <div class="grid g4" style="margin-top:12px">
+   <div class="card stat"><b class="num">${fmt(t.machines)}</b><span>tổng số máy${t.off?` (${fmt(t.off)} ngừng dùng)`:""}</span></div>
+   <div class="card stat"><b class="num">${fmt(t.ok)}</b><span>hoạt động tốt (${okPct}%)</span></div>
+   <div class="card stat"><b class="num ${t.issue?"num-red":""}">${fmt(t.issue)}</b><span>cần sửa (có sự cố)</span></div>
+   <div class="card stat"><b class="num">${fmt(t.repair)}</b><span>đang sửa chữa</span></div>
+  </div>
+  ${incStrip}
+  <h3 style="margin:14px 0 6px">Danh sách máy cần xử lý (${fmt(actionRows.length)})</h3>
+  ${actionTable}
+  <div class="mn-notice ok" style="margin-top:12px"><b>Nguyên tắc tách nguồn:</b> Dữ liệu thiết bị &amp; sự cố phòng Tin (001) chỉ phục vụ theo dõi cơ sở vật chất thực hành — Bộ Não <b>tuyệt đối không suy diễn tình trạng máy thành điểm học sinh</b> và không ảnh hưởng dữ liệu 002, 003 hay 8 chủ đề.</div>
+ </section>`;
 }
 function qbank002SectionHTML(){
  const yr=A.explicitYear||A.selectedYear;
@@ -566,20 +618,20 @@ function pageHome(){
  const riskCount=A.has003&&!A.hasRealTopics8?A.periodic.risk.length:A.risk.length;
  const excCount=A.has003&&!A.hasRealTopics8?A.periodic.excellent.length:A.excellent.length;
  const hiddenCount=(A.hasRealTopics8||(!A.has003&&A.isSampleTopics))?A.hidden.length:0;
- const sourceMini=[A.has002?"002":null,A.has003?"003":null,A.hasRealTopics8?"8 chủ đề thật":A.isSampleTopics?"8 chủ đề mẫu":null].filter(Boolean).join(" · ")||"Chưa nhập";
+ const sourceMini=[A.has001?"001":null,A.has002?"002":null,A.has003?"003":null,A.hasRealTopics8?"8 chủ đề thật":A.isSampleTopics?"8 chủ đề mẫu":null].filter(Boolean).join(" · ")||"Chưa nhập";
  const cards=[
-  ["tong-quan/","Tổng quan","Nguồn dữ liệu 002/003, độ phủ, Vòng Mạch Ngọc và ba khối.",A.has003&&!A.hasRealTopics8?`003: TB ${r1(A.periodic.avg100)} · độ phủ ${r1(A.periodic.coveragePct)}%`:`Mạch chung ${r1(A.overall)} điểm`],
+  ["tong-quan/","Tổng quan","Nguồn dữ liệu 001/002/003, độ phủ, thiết bị phòng Tin, Vòng Mạch Ngọc và ba khối.",A.has003&&!A.hasRealTopics8?`003: TB ${r1(A.periodic.avg100)} · độ phủ ${r1(A.periodic.coveragePct)}%`:`Mạch chung ${r1(A.overall)} điểm`],
   ["lop/","Lớp học","Ruộng bậc thang tri thức 21 lớp, bấm từng lớp xem sâu.",lowClass],
   ["hoc-sinh/","Học sinh","Hồ sơ từng em tách theo năm+lớp+mã; ghép liên năm khi thầy xác nhận.",`${needCount} em cần hỗ trợ · ${riskCount} em sát ngưỡng`],
   ["chu-de/","Chủ đề","Tám mạch kiến thức và ma trận tương quan (tương quan ≠ nhân quả).",weakTopicTxt],
   ["canh-bao/","Cảnh báo","Bộ não tự phát hiện mẫu bất thường và xếp thứ tự ưu tiên.",`${hiddenCount} em hổng ẩn${A.has003&&!A.hasRealTopics8?" (chưa có 8 chủ đề thật)":" cần chú ý"}`],
   ["du-bao/","Mô phỏng","Mô phỏng kịch bản can thiệp bằng thanh trượt (không khẳng định dự báo 2 tuần khi chưa có chuỗi thời gian).",A.hasTimeSeries?"Có chuỗi nhiều kỳ thật 003":"Chế độ mô phỏng tham khảo"],
-  ["nhap-du-lieu/","Nhập dữ liệu","Chuẩn hóa CSV/JSON tule-bo-nao, xem trước, nhập bổ sung an toàn, sao lưu & hoàn tác.","Nguồn: "+sourceMini],
-  ["bao-cao/","Báo cáo","Báo cáo in được và xuất Excel chuẩn gồm nguồn, độ phủ, 002 & 003.",`${excCount} em xuất sắc · ${BACKUPS.length} bản sao lưu`],
+  ["nhap-du-lieu/","Nhập dữ liệu","Chuẩn hóa CSV/JSON tule-bo-nao (001, 002, 003), xem trước, nhập bổ sung an toàn, sao lưu & hoàn tác.","Nguồn: "+sourceMini],
+  ["bao-cao/","Báo cáo","Báo cáo in được và xuất Excel chuẩn gồm nguồn, độ phủ, 001, 002 & 003.",`${excCount} em xuất sắc · ${BACKUPS.length} bản sao lưu`],
   ["cai-dat/","Cài đặt","Giao diện, kính, ngưỡng cảnh báo và QR Drive tạo cục bộ.","QR ngoại tuyến · nhớ theo máy"]];
  shell("Trang chính Bộ Não",`Một bộ não, chín nhánh con thật: mỗi nhánh một trang riêng, dữ liệu riêng, biểu đồ riêng, chung một lõi phân tích ${fmt(activeCount)} hồ sơ.`,
  `<section class="hero"><div class="card"><h2 style="font-size:27px;margin-bottom:8px">21 lớp là 21 ngôi sao, 708 em là mạch dữ liệu sống</h2>
- <p style="color:var(--mut);line-height:1.6">Lõi dữ liệu Pha 1 kết nối chuẩn nguồn <b>002 Ngân hàng câu hỏi</b>, <b>003 Sổ đánh giá Tin học</b> và điểm 8 chủ đề tách biệt; giữ nguyên điểm trống và Miễn, nhập bổ sung an toàn, có xem trước, sao lưu và hoàn tác ngay trên máy.</p>
+ <p style="color:var(--mut);line-height:1.6">Lõi dữ liệu kết nối chuẩn nguồn <b>001 Quản lí phòng Tin</b>, <b>002 Ngân hàng câu hỏi</b>, <b>003 Sổ đánh giá Tin học</b> và điểm 8 chủ đề tách biệt; giữ nguyên điểm trống và Miễn, nhập bổ sung an toàn, có xem trước, sao lưu và hoàn tác ngay trên máy.</p>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn" href="${L("tong-quan/")}">Vào Tổng quan</a><a class="btn ghost" href="${L("hoc-sinh/")}">Hồ sơ học sinh</a><a class="btn ghost" href="${L("nhap-du-lieu/")}">Nhập dữ liệu chuẩn</a></div></div>
  <div class="card petals">
   <div class="petal" style="background:linear-gradient(140deg,var(--acc2),var(--acc));transform:rotate(-38deg) translate(-86px,26px)"></div>
@@ -635,6 +687,10 @@ function pageTongQuan(){
      ${A.has003&&Object.keys(A.periodic.gradeAvg).length?`<h3 style="margin:14px 0 8px">Điểm định kỳ theo khối (Nguồn 003 · ${esc(A.periodic.schoolYear)} · quy đổi 100)</h3>${bars(Object.keys(A.periodic.gradeAvg).map(g=>"Khối "+g),Object.values(A.periodic.gradeAvg))}`:""}</section>`;
 
  const insightLines=[];
+ if(A.has001){
+  const t1=A.lab001.totals;
+  insightLines.push(`Nguồn <b>001 Quản lí phòng Tin (${esc(A.lab001.schoolYear)})</b>: ${fmt(t1.machines)} máy (${fmt(t1.ok)} hoạt động tốt, ${fmt(t1.issue)} cần sửa, ${fmt(t1.repair)} đang sửa${t1.off?`, ${fmt(t1.off)} ngừng dùng`:""})${A.lab001.hasIncidentData?`, ${fmt(t1.incidentsTotal)} sự cố (${fmt(t1.incidentsWaiting)} chờ xử lý, ${fmt(t1.incidentsInProgress)} đang sửa, ${fmt(t1.incidentsResolved)} đã xong)`:""}. Không suy diễn tình trạng thiết bị thành điểm học sinh.`);
+ }
  if(A.has003){
   const p=A.periodic;
   insightLines.push(`Nguồn <b>003 Sổ đánh giá (${esc(p.schoolYear)})</b>: ${fmt(p.totalStudents)} HS (${p.classesCovered.length} lớp), ${fmt(p.scoredRecords)} lượt có điểm định kỳ (TB ${p.avg10!==null?r1(p.avg10)+"/10":"—"}), ${fmt(p.exemptRecords)} lượt Miễn và ${fmt(p.emptyRecords)} lượt trống (độ phủ ${r1(p.coveragePct)}%).`);
@@ -651,7 +707,7 @@ function pageTongQuan(){
   ? "Đã có chuỗi điểm thật qua nhiều kỳ từ nguồn 003 để đối chiếu tiến triển theo thời gian; mọi kịch bản can thiệp ở nhánh Mô phỏng vẫn chỉ mang tính tham khảo. Tương quan giữa các chủ đề không đồng nghĩa nhân quả."
   : "<b>Lưu ý phương pháp:</b> Hiện chưa có chuỗi thời gian nhiều kỳ thật nên các kịch bản can thiệp chỉ gọi là <b>mô phỏng</b>, không khẳng định dự báo 2 tuần. Tương quan thống kê không đồng nghĩa nhân quả.";
 
- shell("Tổng quan toàn trường","Nguồn dữ liệu, thời điểm cập nhật, độ phủ, thống kê 002 · 003 và Vòng Mạch Ngọc trên cùng một màn hình.",
+ shell("Tổng quan toàn trường","Nguồn dữ liệu, thời điểm cập nhật, độ phủ, thiết bị phòng Tin (001), thống kê 002 · 003 và Vòng Mạch Ngọc trên cùng một màn hình.",
  `${filterBarHTML("tq")}
  <section class="card" style="margin-bottom:16px"><h2>Nguồn dữ liệu · Thời điểm cập nhật · Độ phủ</h2>${provenanceStripHTML()}</section>
  ${statCards()}<div style="height:16px"></div>
@@ -659,6 +715,7 @@ function pageTongQuan(){
   <section class="card"><h2>Vòng Mạch Ngọc ${A.has003&&!A.hasRealTopics8?"(Định kỳ 003)":"(8 chủ đề)"}</h2><p style="color:var(--mut);margin:6px 0 10px">Tròn trịa khóa tỉ lệ 1:1; học sinh Miễn và chưa có điểm được tách riêng, không quy thành 0.</p>${ringSVG()}</section>
   ${topicsCard}
  </div>
+ ${lab001SectionHTML()}
  ${periodic003SectionHTML()}
  ${qbank002SectionHTML()}
  <section class="card" style="margin-top:16px"><h2>Nhận định của bộ não</h2>
@@ -1122,6 +1179,14 @@ function buildExcelBlob(){
   pushRow3(C("Chưa có nguồn"),C("—"),C("Chưa nhập dữ liệu"));
  }
 
+ if(A.has001){
+  const t1=A.lab001.totals;
+  pushRow3(H(`001 Quản lí phòng Tin (${A.lab001.schoolYear})`),H("Giá trị"),H("Chi tiết"),24);
+  pushRow3(C("Tổng máy / Tình trạng"),C(`${t1.machines} máy`),C(`Hoạt động tốt: ${t1.ok} · Cần sửa: ${t1.issue} · Đang sửa: ${t1.repair}${t1.off?` · Ngừng dùng: ${t1.off}`:""}`));
+  if(A.lab001.hasIncidentData){
+   pushRow3(C("Sự cố & sửa chữa"),C(`${t1.incidentsTotal} sự cố`),C(`Chờ xử lý: ${t1.incidentsWaiting} · Đang sửa: ${t1.incidentsInProgress} · Đã xong: ${t1.incidentsResolved}${t1.totalRepairCost?` · Chi phí: ${fmt(t1.totalRepairCost)} đ`:""}`));
+  }
+ }
  if(A.has003){
   const p=A.periodic;
   pushRow3(H(`003 Sổ đánh giá (${p.schoolYear})`),H("Giá trị"),H("Chi tiết"),24);
@@ -1148,6 +1213,7 @@ function buildExcelBlob(){
  pushFull(C("2. Điểm định kỳ (003) và điểm 8 chủ đề được lưu tách biệt; Bộ Não không tự tạo điểm chủ đề từ sổ đánh giá và không trộn mẫu vào thật."));
  pushFull(C(A.hasTimeSeries?"3. Đã có chuỗi nhiều kỳ thật từ nguồn 003; thanh trượt ở nhánh Mô phỏng vẫn chỉ là kịch bản tham khảo.":"3. Chưa có chuỗi thời gian thật — các kịch bản can thiệp chỉ gọi là mô phỏng, không khẳng định dự báo 2 tuần."));
  pushFull(C("4. Tương quan thống kê giữa các chủ đề không đồng nghĩa với quan hệ nhân quả."));
+ pushFull(C("5. Dữ liệu thiết bị & sự cố phòng Tin (001) chỉ phục vụ theo dõi cơ sở vật chất — tuyệt đối không suy diễn thành điểm học sinh."));
  const sigRow1=rows1.length+1;
  rows1.push({cells:[...Array.from({length:5},()=>({v:"",s:0})),C("Giáo viên Tin học",13),{v:"",s:13},{v:"",s:13}]});
  const sigRow2=rows1.length+1;
@@ -1254,6 +1320,29 @@ function buildExcelBlob(){
   sheets.push({name:"Ngân hàng 002",xml:xlsxSheet(rows5,[18,16,16,16,12,20],h5.merges)});
  }
 
+ // Sheet 6: Thiết bị phòng Tin (001) (nếu đã nhập)
+ if(A.has001){
+  const lab=A.lab001, t1=lab.totals;
+  const h6=head("THIẾT BỊ PHÒNG TIN (001)",`Năm học ${lab.schoolYear} · ${t1.machines} máy (${t1.ok} hoạt động, ${t1.issue} cần sửa, ${t1.repair} đang sửa) — không suy diễn thành điểm học sinh`,6);
+  const rows6=[...h6.rows,
+   {h:26,cells:["Mã máy","Tên máy","Trạng thái","Sự cố mở","Sự cố gần nhất","Ngày phát sinh"].map(v=>H(v))},
+   ...(lab.actionMachines||[]).map(m=>({
+    cells:[
+     C(m.ma),
+     C(m.name),
+     C(m.statusLabel),
+     N(m.openIncidentsCount),
+     C(m.latestIncident?`${m.latestIncident.type||"Sự cố"} (${CORE.INCIDENT_STATUSES[m.latestIncident.status]||m.latestIncident.status})`:"—"),
+     C((m.latestIncident&&m.latestIncident.created)||"")
+    ]
+   }))
+  ];
+  if(!(lab.actionMachines||[]).length){
+   rows6.push({cells:[C("—"),C("Không có máy cần xử lý"),C("Tốt"),N(0),C("—"),C("")]});
+  }
+  sheets.push({name:"Phòng Tin 001",xml:xlsxSheet(rows6,[14,18,22,12,28,16],h6.merges)});
+ }
+
  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0"/></numFmts>
  <fonts count="9"><font><sz val="12"/><name val="Times New Roman"/></font><font><b/><sz val="12"/><name val="Times New Roman"/></font><font><b/><sz val="13"/><name val="Times New Roman"/></font><font><b/><sz val="16"/><color rgb="FF067A5C"/><name val="Times New Roman"/></font><font><i/><sz val="12"/><name val="Times New Roman"/></font><font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Times New Roman"/></font><font><b/><sz val="12"/><color rgb="FF07332B"/><name val="Times New Roman"/></font><font><b/><sz val="12"/><color rgb="FF8A5F00"/><name val="Times New Roman"/></font><font><b/><sz val="13"/><color rgb="FF07332B"/><name val="Times New Roman"/></font></fonts>
  <fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B6B58"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3F5EE"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF3D6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF067A5C"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFC24D"/></patternFill></fill></fills>
@@ -1305,7 +1394,11 @@ function renderPreviewPanel(prep){
  const issuesHTML=(title,list,cls)=>list.length?`<div class="mn-notice ${cls}"><b>${title} (${fmt(list.length)}):</b><ul class="mn-issue-list">${list.slice(0,25).map(it=>`<li>${typeof it==="string"?esc(it):`<b>Dòng ${it.row||"—"}${it.ma?" · "+esc(it.ma):""}${it.field?" · "+esc(it.field):""}:</b> ${esc(it.message)}`}</li>`).join("")}${list.length>25?`<li>… và còn ${fmt(list.length-25)} mục nữa.</li>`:""}</ul></div>`:"";
 
  let sampleTable="";
- if(prep.kind==="002"&&prep.previewRows.length){
+ if(prep.kind==="001"&&prep.previewRows.length){
+  sampleTable=`<div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Mã máy</th><th>Tên máy</th><th>Trạng thái</th><th>Sự cố mở</th></tr></thead><tbody>
+   ${prep.previewRows.map(r=>`<tr><td><b>${esc(r.ma)}</b></td><td>${esc(r.name)}</td><td><span class="pill ${r.status==="issue"?"do":r.status==="repair"?"vang":"ngoc"}">${esc(r.statusLabel)}</span></td><td>${fmt(r.openIncidents||0)}</td></tr>`).join("")}
+  </tbody></table></div>`;
+ }else if(prep.kind==="002"&&prep.previewRows.length){
   sampleTable=`<div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Khối</th><th>Tổng câu</th><th>Đã duyệt</th><th>Chờ duyệt</th><th>Cần sửa</th></tr></thead><tbody>
    ${prep.previewRows.map(r=>`<tr><td><b>${esc(r.khoi)}</b></td><td>${fmt(r.tong)}</td><td>${fmt(r.daDuyet)}</td><td>${fmt(r.choDuyet)}</td><td>${fmt(r.canSua)}</td></tr>`).join("")}
   </tbody></table></div>`;
@@ -1320,26 +1413,27 @@ function renderPreviewPanel(prep){
   </tbody></table></div>`;
  }
 
- const canReplace=(prep.kind==="003"||prep.kind==="topics8")&&s.wouldDropRecords>0;
+ const canReplace=(prep.kind==="001"||prep.kind==="003"||prep.kind==="topics8")&&s.wouldDropRecords>0;
  const droppedList=(prep.droppedStudents||[]).slice(0,10).map(d=>`${d.ten||d.ma} (${d.lop||"—"} · ${d.ma})`).join(", ");
+ const itemWord=prep.kind==="001"?"máy":"hồ sơ";
  const replaceOptionHTML=canReplace
   ? `<div class="mn-notice" id="replaceOptionBox" style="margin-top:12px">
-     <b>Chế độ nhập mặc định: Nhập bổ sung an toàn</b> — giữ nguyên <b>${fmt(s.preservedExistingRecords)}</b> hồ sơ cũ không có mặt hoặc bị bỏ qua do lỗi trong tệp mới, và giữ nguyên điểm các kỳ cũ đã lưu.
+     <b>Chế độ nhập mặc định: Nhập bổ sung an toàn</b> — giữ nguyên <b>${fmt(s.preservedExistingRecords)}</b> ${itemWord} cũ không có mặt hoặc bị bỏ qua do lỗi trong tệp mới${prep.kind==="001"?"":", và giữ nguyên điểm các kỳ cũ đã lưu"}.
      <label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;cursor:pointer">
       <input type="checkbox" id="optReplaceMode" style="margin-top:3px">
-      <span>Chuyển sang chế độ <b>Thay toàn bộ năm học ${esc(prep.schoolYear||"")}</b> (chỉ dùng khi thầy cố ý muốn loại bỏ hồ sơ không có trong tệp mới)</span>
+      <span>Chuyển sang chế độ <b>Thay toàn bộ năm học ${esc(prep.schoolYear||"")}</b> (chỉ dùng khi thầy cố ý muốn loại bỏ ${itemWord} không có trong tệp mới)</span>
      </label>
      <div id="replaceConfirmBox" style="display:none;margin-top:10px;padding:10px;border-radius:10px;border:1px solid rgba(255,93,93,.45)">
-      <b style="color:var(--dotext)">Cảnh báo thay toàn bộ: sẽ loại ${fmt(s.wouldDropRecords)} hồ sơ cũ</b>
-      <div style="font-size:13px;color:var(--mut);margin-top:4px">Ví dụ hồ sơ bị loại: ${esc(droppedList)}${s.wouldDropRecords>10?` … và ${fmt(s.wouldDropRecords-10)} hồ sơ khác`:""}. Bộ Não sẽ tự tạo bản sao lưu trước khi ghi để hoàn tác.</div>
+      <b style="color:var(--dotext)">Cảnh báo thay toàn bộ: sẽ loại ${fmt(s.wouldDropRecords)} ${itemWord} cũ</b>
+      <div style="font-size:13px;color:var(--mut);margin-top:4px">Ví dụ ${itemWord} bị loại: ${esc(droppedList)}${s.wouldDropRecords>10?` … và ${fmt(s.wouldDropRecords-10)} ${itemWord} khác`:""}. Bộ Não sẽ tự tạo bản sao lưu trước khi ghi để hoàn tác.</div>
       <label style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;cursor:pointer">
        <input type="checkbox" id="optConfirmReplace" style="margin-top:3px">
-       <span>Tôi xác nhận thay toàn bộ năm học và đã biết sẽ loại <b>${fmt(s.wouldDropRecords)}</b> hồ sơ cũ.</span>
+       <span>Tôi xác nhận thay toàn bộ năm học và đã biết sẽ loại <b>${fmt(s.wouldDropRecords)}</b> ${itemWord} cũ.</span>
       </label>
      </div>
     </div>`
-  : (prep.kind==="003"||prep.kind==="topics8"
-     ? `<div class="mn-notice ok" style="margin-top:10px"><b>Chế độ nhập bổ sung an toàn:</b> Thêm mới, cập nhật dòng hợp lệ và giữ nguyên các kỳ cũ / hồ sơ cũ nếu có dòng lỗi bị bỏ qua.</div>`
+  : (prep.kind==="001"||prep.kind==="003"||prep.kind==="topics8"
+     ? `<div class="mn-notice ok" style="margin-top:10px"><b>Chế độ nhập bổ sung an toàn:</b> Thêm mới, cập nhật dòng hợp lệ và giữ nguyên ${prep.kind==="001"?"dữ liệu máy / sự cố cũ":"các kỳ cũ / hồ sơ cũ"} nếu có dòng lỗi bị bỏ qua.</div>`
      : "");
 
  const reapplyOldHTML=prep.isOlderReimport
@@ -1362,6 +1456,7 @@ function renderPreviewPanel(prep){
     </div>`
   : "";
 
+ const labT=prep.kind==="001"&&s.labTotals?s.labTotals:null;
  return `<section class="card" id="previewCard" style="margin-top:16px">
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">
    <h2>Xem trước trước khi nhập · ${esc(prep.fileName)}</h2>
@@ -1378,13 +1473,14 @@ function renderPreviewPanel(prep){
    <span class="mn-kpi">Bỏ qua lỗi: ${fmt(s.errorRows)}</span>
    <span class="mn-kpi">Bỏ qua trùng: ${fmt(s.duplicateRows)}</span>
    <span class="mn-kpi">Xung đột: ${fmt(s.conflictRows)}</span>
-   ${s.preservedExistingRecords?`<span class="mn-kpi">Giữ hồ sơ cũ: ${fmt(s.preservedExistingRecords)}</span>`:""}
+   ${s.preservedExistingRecords?`<span class="mn-kpi">Giữ ${itemWord} cũ: ${fmt(s.preservedExistingRecords)}</span>`:""}
    ${s.preservedExistingScores?`<span class="mn-kpi">Giữ điểm kỳ cũ: ${fmt(s.preservedExistingScores)}</span>`:""}
-   ${prep.kind!=="002"&&prep.kind!=="backup"?`<span class="mn-kpi">Có điểm: ${fmt(s.scoredCells)} · Miễn: ${fmt(s.exemptCells)} · Trống: ${fmt(s.emptyCells)}</span>`:""}
+   ${labT?`<span class="mn-kpi">Tốt: ${fmt(labT.ok)} · Cần sửa: ${fmt(labT.issue)} · Đang sửa: ${fmt(labT.repair)}${labT.off?` · Ngừng: ${fmt(labT.off)}`:""} · Sự cố: ${fmt(labT.incidentsTotal)}</span>`:""}
+   ${prep.kind!=="001"&&prep.kind!=="002"&&prep.kind!=="backup"?`<span class="mn-kpi">Có điểm: ${fmt(s.scoredCells)} · Miễn: ${fmt(s.exemptCells)} · Trống: ${fmt(s.emptyCells)}</span>`:""}
   </div>
   ${issuesHTML("Cảnh báo",prep.warnings,"")}
   ${issuesHTML("Dòng lỗi đã bỏ qua (giữ nguyên bản ghi cũ nếu có)",prep.errors,"err")}
-  ${issuesHTML("Mã học sinh trùng (giữ bản ghi đầu)",prep.duplicates,"err")}
+  ${issuesHTML(prep.kind==="001"?"Mã máy / sự cố trùng (giữ bản ghi đầu)":"Mã học sinh trùng (giữ bản ghi đầu)",prep.duplicates,"err")}
   ${issuesHTML("Xung đột so với dữ liệu hiện có",prep.conflicts,"")}
   ${reapplyOldHTML}
   ${clearScoresHTML}
@@ -1398,6 +1494,13 @@ function renderPreviewPanel(prep){
 }
 function sourceCardsHTML(){
  const blocks=[];
+ const yrs001=Object.keys((STORE.source001&&STORE.source001.years)||{}).sort().reverse();
+ yrs001.forEach(yr=>{
+  const y=STORE.source001.years[yr],t=y.totals||{};
+  blocks.push(`<div class="mn-meta-item"><b>001 · ${esc((y.source&&y.source.productName)||"Quản lí phòng Tin")} (${esc(yr)})</b>
+   <small>${fmt(t.machines||0)} máy (${fmt(t.ok||0)} tốt, ${fmt(t.issue||0)} cần sửa, ${fmt(t.repair||0)} đang sửa${t.off?`, ${fmt(t.off)} ngừng dùng`:""})${y.hasIncidentData?` · ${fmt(t.incidentsTotal||0)} sự cố`:""}</small>
+   <small>Xuất: ${esc(CORE.formatDateTimeVN(y.generatedAt))} · Nhập: ${esc(CORE.formatDateTimeVN(y.importedAt))} · Tách riêng với điểm học sinh</small></div>`);
+ });
  if(STORE.source002&&STORE.source002.latest){
   Object.values(STORE.source002.byYear||{}).sort((a,b)=>b.schoolYear.localeCompare(a.schoolYear)).forEach(qb=>{
    const t=qb.totals;
@@ -1426,7 +1529,7 @@ function sourceCardsHTML(){
   blocks.push(`<div class="mn-meta-item"><b>MAU · Dữ liệu mẫu 8 chủ đề (${esc(STORE.topicMeta.schoolYear||"2026-2027")})</b>
    <small>${fmt(STORE.students.length)} HS · Dữ liệu mẫu tách riêng, không trộn vào hồ sơ thật 003.</small></div>`);
  }
- if(!blocks.length)return `<p style="color:var(--mut);line-height:1.6">Chưa có nguồn nào được nạp. Chọn tệp JSON chuẩn <b>tule-bo-nao</b> từ <b>002 Ngân hàng câu hỏi</b>, <b>003 Sổ đánh giá Tin học</b> hoặc CSV điểm ở khung phía trên.</p>`;
+ if(!blocks.length)return `<p style="color:var(--mut);line-height:1.6">Chưa có nguồn nào được nạp. Chọn tệp JSON chuẩn <b>tule-bo-nao</b> từ <b>001 Quản lí phòng Tin</b>, <b>002 Ngân hàng câu hỏi</b>, <b>003 Sổ đánh giá Tin học</b> hoặc CSV điểm ở khung phía trên.</p>`;
  return `<div class="mn-meta-strip">${blocks.join("")}</div>`;
 }
 function pageNhap(flashMsg=""){
@@ -1434,7 +1537,7 @@ function pageNhap(flashMsg=""){
  const hasReal=CORE.storeHasRealData(STORE);
  const restoreConfirmHTML=PENDING_RESTORE_SAMPLE
   ? `<div class="mn-notice err" id="restoreConfirmPanel" style="margin-top:12px">
-     <b>Xác nhận khôi phục dữ liệu mẫu 708 em:</b> ${hasReal.hasRealTopics8?"Bộ Não đang chứa dữ liệu thật 8 chủ đề — khôi phục mẫu sẽ nạp bảng mẫu tách riêng (sẽ tự tạo bản sao lưu trước).":"Bộ Não đang chứa dữ liệu thật (002/003) — thầy có chắc muốn nạp thêm bảng mẫu 708 em không? (Dữ liệu mẫu luôn tách riêng, không trộn vào hồ sơ thật)."}
+     <b>Xác nhận khôi phục dữ liệu mẫu 708 em:</b> ${hasReal.hasRealTopics8?"Bộ Não đang chứa dữ liệu thật 8 chủ đề — khôi phục mẫu sẽ nạp bảng mẫu tách riêng (sẽ tự tạo bản sao lưu trước).":"Bộ Não đang chứa dữ liệu thật (001/002/003) — thầy có chắc muốn nạp thêm bảng mẫu 708 em không? (Dữ liệu mẫu luôn tách riêng, không trộn vào hồ sơ thật)."}
      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <button class="btn danger" id="confirmRestoreSample" type="button">Xác nhận khôi phục mẫu (tự sao lưu trước)</button>
       <button class="btn ghost" id="cancelRestoreSample" type="button">Hủy</button>
@@ -1442,7 +1545,7 @@ function pageNhap(flashMsg=""){
     </div>`
   : "";
 
- shell("Nhập dữ liệu thật","Chuẩn hóa CSV/JSON tule-bo-nao (002, 003 và 8 chủ đề): kiểm tra nguồn, phiên bản, năm học, lớp, mã học sinh và thang điểm; nhập bổ sung an toàn, xem trước, xác nhận, sao lưu và hoàn tác ngay trên máy.",
+ shell("Nhập dữ liệu thật","Chuẩn hóa CSV/JSON tule-bo-nao (001, 002, 003 và 8 chủ đề): kiểm tra nguồn, phiên bản, năm học, thiết bị, lớp, mã học sinh và thang điểm; nhập bổ sung an toàn, xem trước, xác nhận, sao lưu và hoàn tác ngay trên máy.",
  `${storageErrorBannerHTML()}
  <div class="grid g2">
  <section class="card"><h2>Trạng thái lõi dữ liệu & Sao lưu</h2>
@@ -1460,7 +1563,7 @@ function pageNhap(flashMsg=""){
  <p id="msg" style="margin-top:12px;font-weight:800;color:var(--vangtext)">${esc(flashMsg)}</p></section>
  <section class="card"><h2>Chọn tệp CSV / JSON chuẩn tule-bo-nao</h2>
  <label class="f" for="file">Chọn tệp để kiểm tra và xem trước</label><input type="file" id="file" accept=".csv,.json,text/csv,application/json">
- <p style="color:var(--mut);line-height:1.6;margin-top:12px">Hỗ trợ Pha 1: <b>002 Ngân hàng câu hỏi</b> (<code>question-bank-summary</code>), <b>003 Sổ đánh giá Tin học</b> (<code>student-scores</code> theo năm học & từng kỳ), <b>CSV/JSON 8 chủ đề</b>, <b>CSV định kỳ</b> và <b>tệp sao lưu Mạch Ngọc</b>. Giữ nguyên điểm trống và <b>Miễn</b>, từ chối nguồn giả danh hoặc sai phiên bản.</p></section></div>
+ <p style="color:var(--mut);line-height:1.6;margin-top:12px">Hỗ trợ chuẩn <b>tule-bo-nao v1</b>: <b>001 Quản lí phòng Tin</b> (<code>lab-equipment-status</code>), <b>002 Ngân hàng câu hỏi</b> (<code>question-bank-summary</code>), <b>003 Sổ đánh giá Tin học</b> (<code>student-scores</code> theo năm học &amp; từng kỳ), <b>CSV/JSON 8 chủ đề</b>, <b>CSV định kỳ</b> và <b>tệp sao lưu Mạch Ngọc</b>. Giữ nguyên điểm trống và <b>Miễn</b>, từ chối nguồn giả danh hoặc sai phiên bản.</p></section></div>
  <div id="importPreview">${renderPreviewPanel(PENDING_PREVIEW)}</div>
  <section class="card" style="margin-top:16px"><h2>Nguồn đã nhận diện trong lõi</h2>${sourceCardsHTML()}</section>
  ${(STORE.importLog&&STORE.importLog.length)?`<section class="card" style="margin-top:16px"><h2>Nhật ký nhập gần đây</h2>
@@ -1487,7 +1590,7 @@ function pageNhap(flashMsg=""){
   const tx=persistStoreChange(res.store,res.backupSnapshot);
   if(!tx.ok){pageNhap("Không thể lưu thay đổi do bộ nhớ trình duyệt đầy — dữ liệu cũ giữ nguyên.");return;}
   PENDING_PREVIEW=null;PENDING_RESTORE_SAMPLE=false;
-  pageNhap("Đã xóa dữ liệu mẫu 8 chủ đề (giữ nguyên nguồn 002 và 003 đã nhập). Bấm Hoàn tác nếu cần khôi phục.");
+  pageNhap("Đã xóa dữ liệu mẫu 8 chủ đề (giữ nguyên nguồn 001, 002 và 003 đã nhập). Bấm Hoàn tác nếu cần khôi phục.");
  };
  $("#restoreSample").onclick=()=>{
   const check=CORE.restoreSampleData(STORE,{confirmed:false});
@@ -1499,7 +1602,7 @@ function pageNhap(flashMsg=""){
   const tx=persistStoreChange(check.store,check.backupSnapshot);
   if(!tx.ok){pageNhap("Không thể lưu dữ liệu mẫu do bộ nhớ trình duyệt đầy — dữ liệu cũ giữ nguyên.");return;}
   PENDING_PREVIEW=null;PENDING_RESTORE_SAMPLE=false;
-  pageNhap("Đã khôi phục dữ liệu mẫu 708 em (nguồn 002 và 003 vẫn được giữ nguyên).");
+  pageNhap("Đã khôi phục dữ liệu mẫu 708 em (nguồn 001, 002 và 003 vẫn được giữ nguyên).");
  };
  const cRestore=$("#confirmRestoreSample"),xRestore=$("#cancelRestoreSample");
  if(xRestore)xRestore.onclick=()=>{PENDING_RESTORE_SAMPLE=false;pageNhap("Đã hủy khôi phục mẫu — dữ liệu thật không thay đổi.");};
@@ -1592,7 +1695,7 @@ function pageBaoCao(){
  const methodNote=A.hasTimeSeries
   ? "Đã có chuỗi điểm thật qua nhiều kỳ từ nguồn 003; mọi kịch bản can thiệp ở nhánh Mô phỏng vẫn là mô phỏng tham khảo, không phải dự báo chắc chắn 2 tuần. Tương quan không đồng nghĩa nhân quả."
   : "Chưa có chuỗi thời gian nhiều kỳ thật — các kịch bản can thiệp chỉ gọi là mô phỏng, không khẳng định dự báo 2 tuần. Tương quan thống kê không đồng nghĩa nhân quả.";
- shell("Báo cáo mạch ngọc","Báo cáo tổng hợp kèm nguồn dữ liệu, thời điểm cập nhật, độ phủ, lịch sử thật 003 và thống kê 002 — in trực tiếp hoặc xuất Excel chuẩn.",
+ shell("Báo cáo mạch ngọc","Báo cáo tổng hợp kèm nguồn dữ liệu, thời điểm cập nhật, độ phủ, thiết bị phòng Tin (001), lịch sử thật 003 và thống kê 002 — in trực tiếp hoặc xuất Excel chuẩn.",
  `${filterBarHTML("bc")}
  <section class="card"><div style="display:flex;gap:10px;flex-wrap:wrap" class="noprint">
  <button class="btn" onclick="window.print()">In báo cáo</button>
@@ -1603,6 +1706,7 @@ function pageBaoCao(){
  <h3 style="margin:16px 0 6px">Nguồn dữ liệu · Thời điểm cập nhật · Độ phủ</h3>
  ${provenanceStripHTML()}
  <div style="height:14px"></div>${statCards()}
+ ${lab001SectionHTML()}
  ${periodic003SectionHTML()}
  ${qbank002SectionHTML()}
  ${showTopics8?`<h3 style="margin:20px 0 8px">Tám mạch chủ đề ${A.isSampleTopics?'<span class="pill vang">Dữ liệu mẫu</span>':'<span class="pill ngoc">Dữ liệu thật</span>'} <span class="pill">${esc(A.topics8SchoolYear||"Chưa ghi năm")}</span></h3>${bars(TOPICS,A.topicAvg)}`:""}
@@ -1610,6 +1714,7 @@ function pageBaoCao(){
  <ol style="line-height:1.75;padding-left:22px">
   <li>Điểm trống và học sinh thuộc diện <b>Miễn</b> được giữ đúng nghĩa trên toàn bộ bảng biểu và tệp Excel xuất ra — không đổi thành 0 và không gắn điểm kỳ cũ cho kỳ Miễn.</li>
   <li>Điểm kiểm tra định kỳ từ <b>003 Sổ đánh giá Tin học</b> lưu tách biệt với điểm 8 chủ đề; Bộ Não tuyệt đối không tự tạo điểm chủ đề và không trộn dữ liệu mẫu vào dữ liệu thật.</li>
+  <li>Dữ liệu thiết bị &amp; sự cố từ <b>001 Quản lí phòng Tin</b> chỉ phục vụ theo dõi cơ sở vật chất thực hành — tuyệt đối không suy diễn thành điểm học sinh.</li>
   <li>${esc(methodNote)}</li>
  </ol></section>`);
  bindFilterBar("bc",pageBaoCao);
