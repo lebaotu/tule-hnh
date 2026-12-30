@@ -726,7 +726,7 @@ html[data-bg=suong] body{background-image:radial-gradient(1000px 600px at 15% -1
    01/12/2026), TT02/2025 (khung năng lực số), QĐ 2422 (khung giáo dục AI),
    TT32/2018 (năng lực tin học NLa/NLb/NLc), KHDH Tin 3–5 của giáo viên.
    ===================================================================== */
-const APP_VERSION = '1.3.9';   // Phiên bản sản phẩm 003 (giai đoạn 1 + đồng bộ tự động + tên trường Baloo 2 xanh Windows ở màn mở đầu & font tiêu đề nhúng offline)
+const APP_VERSION = '1.4.0';   // Phiên bản sản phẩm 003 (giai đoạn 1 + đồng bộ tự động + tên trường Baloo 2 xanh Windows ở màn mở đầu & font tiêu đề nhúng offline)
 const $  = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -2818,5 +2818,355 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,text
 .btn[disabled]::after,.btn:disabled::after{animation:none}
 @media (prefers-reduced-motion:reduce){.btn.primary::after,.btn-enter::after,.splash-cta::after,.splash-enter::after,.nh-cta::after{animation:none}}
 </style>
+<!-- Motion UI 2 (30/12/2026): lớp chuyển động spring chèn thêm, không sửa logic/dữ liệu/cổng mã.
+     Kế thừa Motion UI 1 (Link) + hiệu ứng mới: mở app vòng tròn từ nút, skeleton kính,
+     tab trượt theo hướng, thẻ trượt ra/vào khi đổi khối/lớp, vuốt chuyển khối,
+     thẻ học sinh lật 3D, toast dấu tích tự vẽ, avatar phóng mở menu. -->
+<style id="motion-ui-2">
+:root{--m2-spring:cubic-bezier(.34,1.35,.5,1);--m2-soft:cubic-bezier(.22,1.15,.36,1)}
+html{scroll-behavior:smooth}
+body{transition:background .55s ease,color .45s ease}
+.card,.ov-feature,.author-card,.splash-quote{transition:transform .45s var(--m2-soft),box-shadow .35s ease,background .5s ease,border-color .5s ease}
+@media(hover:hover){
+  .card:hover,.ov-stat:hover{transform:translateY(-5px);box-shadow:0 18px 38px -14px rgba(20,60,40,.35)}
+  .chip:hover,.seg button:hover{transform:translateY(-2px)}
+  .tbtn:hover{transform:translateY(-2px) rotate(-4deg)}
+  .stu:hover{transform:translateY(-3px) scale(1.02)}
+}
+.btn,.chip,.seg button,.tbtn,.splash-cta,.stu,[data-nav]{transition:transform .38s var(--m2-spring),box-shadow .3s ease,background .45s ease,color .3s ease;position:relative}
+.btn:active,.chip:active,.seg button:active,.tbtn:active,[data-nav]:active{transform:translateY(2px) scale(.95);transition-duration:.08s}
+.splash-cta:active{transform:translateY(3px) scale(.96);transition-duration:.08s}
+.stu:active{transform:scale(.94);transition-duration:.08s}
+.btn,.chip,.seg button,.splash-cta,[data-nav]{overflow:hidden}
+.m2-rip{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 65%);transform:translate(-50%,-50%) scale(0);animation:m2Rip .65s ease-out forwards;z-index:2}
+@keyframes m2Rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@keyframes m2Rise{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes m2FromR{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+@keyframes m2FromL{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
+@keyframes m2Pop{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@keyframes m2BarIn{from{opacity:0;transform:translateY(-110%)}to{opacity:1;transform:none}}
+@keyframes m2Sway{0%,100%{transform:rotate(-2.4deg) translateY(0)}50%{transform:rotate(2.4deg) translateY(-5px)}}
+@keyframes m2Breath{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:.85;transform:scale(1.14)}}
+@keyframes m2Fall{0%{opacity:0;transform:translateY(-6vh) rotate(0)}12%{opacity:.95}100%{opacity:0;transform:translateY(58vh) translateX(var(--m2dx,30px)) rotate(320deg)}}
+@keyframes m2Flip{0%{transform:rotateY(0)}45%{transform:rotateY(88deg) scale(1.06)}100%{transform:rotateY(0)}}
+@keyframes m2Ring{from{box-shadow:0 0 0 0 var(--m2ring,rgba(34,197,94,.55))}to{box-shadow:0 0 0 16px transparent}}
+@keyframes m2Shimmer{from{background-position:180% 0}to{background-position:-80% 0}}
+@keyframes m2Draw{to{stroke-dashoffset:0}}
+@keyframes m2Out{to{opacity:0;transform:translateX(var(--m2out,-42px)) scale(.97)}}
+.m2-reveal{animation:m2Rise .62s var(--m2-soft) backwards;animation-delay:var(--m2d,0ms)}
+.m2-reveal-r{animation:m2FromR .55s var(--m2-soft) backwards;animation-delay:var(--m2d,0ms)}
+.m2-reveal-l{animation:m2FromL .55s var(--m2-soft) backwards;animation-delay:var(--m2d,0ms)}
+.m2-pop{animation:m2Pop .5s var(--m2-spring) backwards;animation-delay:var(--m2d,0ms)}
+.m2-flip{animation:m2Flip .55s var(--m2-soft)}
+.m2-ring{animation:m2Ring .7s ease-out}
+.m2-leaving{animation:m2Out .3s ease-in forwards}
+.splash-top{animation:m2BarIn .7s var(--m2-soft) backwards}
+.topbar{animation:m2BarIn .6s var(--m2-soft) backwards}
+.splash-top .logo,.tb-logo{animation:m2Sway 5.5s ease-in-out infinite;transform-origin:50% 85%}
+.splash-hero h1 .m2-word{display:inline-block;animation:m2Pop .65s var(--m2-spring) backwards;animation-delay:var(--m2d,0ms)}
+.stage{position:relative}
+.stage::after{content:"";position:absolute;inset:6% 18%;border-radius:50%;background:radial-gradient(circle,var(--leaf-acc2,#3fae6a),transparent 68%);opacity:.45;filter:blur(26px);animation:m2Breath 4.6s ease-in-out infinite;pointer-events:none;z-index:-1}
+.stage img{animation:m2Sway 6s ease-in-out infinite}
+.stage img.chart{animation-delay:-2s}.stage img.pencil{animation-delay:-4s}
+.splash-stat{animation:m2Rise .6s var(--m2-soft) backwards}
+.splash-stat:nth-child(2){animation-delay:90ms}.splash-stat:nth-child(3){animation-delay:180ms}
+.pin-box:not([hidden]){animation:m2Pop .5s var(--m2-spring) backwards}
+.splash-quote{animation:m2Rise .7s var(--m2-soft) 260ms backwards}
+.author-card{animation:m2Rise .7s var(--m2-soft) 340ms backwards}
+.card::after,.ov-feature::after{content:"";position:absolute;inset:0;border-radius:inherit;clip-path:inset(0 round 20px);pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.28) 50%,transparent 62%);transform:translateX(-130%);transition:transform .9s ease}
+.card{position:relative}
+@media(hover:hover){.card:hover::after,.ov-feature:hover::after{transform:translateX(130%)}}
+.bar i{transition:width .9s var(--m2-soft)}
+.tag,.lvl{display:inline-block}
+.m2-badge-pop{animation:m2Pop .55s var(--m2-spring) backwards}
+#toast{transition:transform .5s var(--m2-spring),opacity .35s ease}
+#toast.on{transform:translate(-50%,0) scale(1)}
+.m2-toast-tick{display:inline-flex;vertical-align:-4px;margin-right:7px}
+.m2-toast-tick svg{width:19px;height:19px}
+.m2-toast-tick circle{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:60;stroke-dashoffset:60;animation:m2Draw .5s ease forwards}
+.m2-toast-tick path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:m2Draw .4s ease .3s forwards}
+.pick{transform-origin:top right}
+.pick.on{animation:m2Pop .45s var(--m2-spring) backwards}
+#avatarSmall{transition:transform .45s var(--m2-spring)}
+#avatarSmall:hover{transform:scale(1.1) rotate(-3deg)}
+dialog[open]{animation:m2Pop .45s var(--m2-spring) backwards}
+.tbl tbody tr{transition:background .3s ease,transform .35s var(--m2-soft)}
+@media(hover:hover){.tbl tbody tr:hover{transform:translateX(4px)}}
+.m2-progress{position:fixed;top:0;left:0;height:4px;width:0;z-index:90;border-radius:0 4px 4px 0;background:linear-gradient(90deg,var(--leaf-acc2,#3fae6a),var(--leaf-acc,#1e7a46));transition:width .18s ease-out;pointer-events:none}
+.m2-top{position:fixed;right:16px;bottom:86px;z-index:89;width:48px;height:48px;border-radius:50%;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 12px 26px -10px rgba(0,0,0,.4);opacity:0;transform:translateY(24px) scale(.7);pointer-events:none;transition:transform .5s var(--m2-spring),opacity .3s ease}
+.m2-top.show{opacity:1;transform:none;pointer-events:auto}
+.m2-leaf{position:fixed;top:-4vh;z-index:88;pointer-events:none;border-radius:2px 14px 2px 14px;animation:m2Fall var(--m2fd,2.6s) ease-in forwards}
+.m2-circle{position:fixed;z-index:87;border-radius:50%;pointer-events:none;background:radial-gradient(circle,var(--leaf-acc2,#3fae6a),var(--leaf-acc,#1e7a46));opacity:.5;transform:translate(-50%,-50%) scale(0);transition:transform .75s var(--m2-soft),opacity .75s ease}
+.m2-skel{position:fixed;inset:0;z-index:86;display:flex;flex-direction:column;gap:16px;padding:96px 22px 22px;background:transparent;pointer-events:none;transition:opacity .45s ease}
+.m2-skel i{display:block;border-radius:20px;background:linear-gradient(100deg,rgba(150,170,160,.16) 30%,rgba(255,255,255,.5) 50%,rgba(150,170,160,.16) 70%);background-size:220% 100%;animation:m2Shimmer 1.1s linear infinite;backdrop-filter:blur(3px)}
+.m2-reduce-toggle{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+html.m2-reduce *,html.m2-reduce *::before,html.m2-reduce *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+@media (prefers-reduced-motion:reduce){
+  .splash-top .logo,.tb-logo,.stage img,.stage::after{animation:none!important}
+  .m2-reveal,.m2-reveal-r,.m2-reveal-l,.m2-pop,.m2-badge-pop{animation:none!important}
+}
+</style>
+<script id="motion-ui-2-js">
+(function(){
+"use strict";
+var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var reduce = RM;
+try{ reduce = RM || localStorage.getItem('m2-reduce')==='1'; }catch(e){}
+if(reduce) document.documentElement.classList.add('m2-reduce');
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+
+/* thanh tiến độ cuộn + nút về đầu trang */
+var prog=document.createElement('div');prog.className='m2-progress';document.body.appendChild(prog);
+var topBtn=document.createElement('button');topBtn.className='m2-top';topBtn.type='button';
+topBtn.setAttribute('aria-label','Về đầu trang');topBtn.textContent='↑';document.body.appendChild(topBtn);
+topBtn.addEventListener('click',function(){window.scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
+var ticking=false;
+window.addEventListener('scroll',function(){
+  if(ticking)return;ticking=true;
+  requestAnimationFrame(function(){
+    var h=document.documentElement,max=h.scrollHeight-innerHeight;
+    prog.style.width=(max>0?Math.min(100,scrollY/max*100):0)+'%';
+    topBtn.classList.toggle('show',scrollY>520);ticking=false;
+  });
+},{passive:true});
+
+/* tiêu đề màn chào nảy từng từ + số liệu đếm lên */
+var h1=$('.splash-hero h1');
+if(h1 && !reduce){
+  var wi=0;
+  Array.prototype.slice.call(h1.childNodes).forEach(function(node){
+    if(node.nodeType===3){
+      var frag=document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach(function(part){
+        if(!part)return;
+        if(/^\s+$/.test(part)){frag.appendChild(document.createTextNode(' '));return;}
+        var sp=document.createElement('span');sp.className='m2-word';sp.textContent=part;
+        sp.style.setProperty('--m2d',(wi++*110)+'ms');frag.appendChild(sp);
+      });
+      h1.replaceChild(frag,node);
+    }else if(node.nodeType===1){
+      node.classList.add('m2-word');node.style.setProperty('--m2d',(wi++*110)+'ms');
+    }
+  });
+}
+function countUp(el){
+  if(!el||reduce||el.dataset.m2counted)return;
+  var raw=(el.textContent||'').trim(),m=raw.match(/^(\d[\d.]*)(.*)$/);
+  if(!m)return;
+  var target=parseInt(m[1].replace(/\./g,''),10);
+  if(!isFinite(target)||target<=0||target>100000)return;
+  el.dataset.m2counted='1';
+  var suffix=m[2]||'',t0=null,dur=950;
+  function step(ts){
+    if(!t0)t0=ts;
+    var p=Math.min(1,(ts-t0)/dur),e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(target*e).toLocaleString('vi-VN')+suffix;
+    if(p<1)requestAnimationFrame(step);else el.textContent=raw;
+  }
+  requestAnimationFrame(step);
+}
+$$('.splash-stat b').forEach(countUp);
+
+/* gợn sóng điểm chạm Phím Gợn Tầng */
+document.addEventListener('pointerdown',function(e){
+  if(reduce)return;
+  var b=e.target.closest&&e.target.closest('.btn,.chip,.seg button,.splash-cta,[data-nav]');
+  if(!b||b.disabled)return;
+  var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.1;
+  var rip=document.createElement('span');rip.className='m2-rip';
+  rip.style.width=rip.style.height=d+'px';
+  rip.style.left=(e.clientX-r.left)+'px';rip.style.top=(e.clientY-r.top)+'px';
+  b.appendChild(rip);setTimeout(function(){rip.remove()},700);
+},true);
+
+/* nghiêng 3D thẻ theo con trỏ (máy tính) */
+if(!reduce && matchMedia('(hover:hover)').matches){
+  document.addEventListener('pointermove',function(e){
+    var card=e.target.closest&&e.target.closest('.ov-stat,.ov-feature');
+    $$('.m2-tilt').forEach(function(c){if(c!==card){c.style.transform='';c.classList.remove('m2-tilt')}});
+    if(!card)return;
+    var r=card.getBoundingClientRect();
+    var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    card.classList.add('m2-tilt');
+    card.style.transform='translateY(-6px) perspective(800px) rotateY('+(x*7)+'deg) rotateX('+(-y*7)+'deg)';
+  },{passive:true});
+}
+
+/* lá rơi khi đổi chủ đề lá */
+var leafColors={bang:'#3fae6a',phuong:'#e03131',ubuntu:'#e95420'};
+function leafFall(tone){
+  if(reduce)return;
+  var color=leafColors[tone]||'#3fae6a';
+  for(var i=0;i<14;i++){
+    var leaf=document.createElement('i');leaf.className='m2-leaf';
+    var size=10+Math.random()*14;
+    leaf.style.width=size+'px';leaf.style.height=(size*.72)+'px';
+    leaf.style.left=(Math.random()*96)+'vw';
+    leaf.style.background='linear-gradient(135deg,'+color+',rgba(255,255,255,.35))';
+    leaf.style.setProperty('--m2dx',((Math.random()*160)-80)+'px');
+    leaf.style.setProperty('--m2fd',(2.1+Math.random()*1.6)+'s');
+    leaf.style.animationDelay=(Math.random()*.5)+'s';
+    document.body.appendChild(leaf);
+    (function(el){setTimeout(function(){el.remove()},4600)})(leaf);
+  }
+}
+var lastTone=document.documentElement.dataset.ctheme;
+new MutationObserver(function(){
+  var tone=document.documentElement.dataset.ctheme;
+  if(tone&&tone!==lastTone){lastTone=tone;leafFall(tone);}
+}).observe(document.documentElement,{attributes:true,attributeFilter:['data-ctheme']});
+
+/* công tắc giảm chuyển động trong bảng chủ đề */
+function addReduceToggle(){
+  var pick=$('#pickPanel');
+  if(!pick||$('.m2-reduce-toggle',pick))return;
+  var btn=document.createElement('button');btn.type='button';btn.className='m2-reduce-toggle';
+  function label(){btn.textContent=(reduce?'▶ Bật lại chuyển động':'⏸ Giảm chuyển động');}
+  label();
+  btn.addEventListener('click',function(){
+    reduce=!reduce;
+    document.documentElement.classList.toggle('m2-reduce',reduce);
+    try{localStorage.setItem('m2-reduce',reduce?'1':'0')}catch(e){}
+    label();
+  });
+  pick.appendChild(btn);
+}
+addReduceToggle();
+
+/* vào app: vòng tròn mở rộng từ nút + skeleton kính */
+var lastTap={x:innerWidth/2,y:innerHeight/2};
+document.addEventListener('pointerdown',function(e){lastTap={x:e.clientX,y:e.clientY}},true);
+var app=$('#app'),wasOn=false;
+function enterFx(){
+  if(reduce)return;
+  var c=document.createElement('div');c.className='m2-circle';
+  var d=Math.max(innerWidth,innerHeight)*2.3;
+  c.style.width=c.style.height=d+'px';
+  c.style.left=lastTap.x+'px';c.style.top=lastTap.y+'px';
+  document.body.appendChild(c);
+  requestAnimationFrame(function(){c.style.transform='translate(-50%,-50%) scale(1)';c.style.opacity='0'});
+  setTimeout(function(){c.remove()},850);
+  var sk=document.createElement('div');sk.className='m2-skel';sk.setAttribute('aria-hidden','true');
+  sk.innerHTML='<i style="height:120px"></i><i style="height:84px"></i><i style="height:84px"></i><i style="height:160px"></i>';
+  document.body.appendChild(sk);
+  setTimeout(function(){sk.style.opacity='0'},420);
+  setTimeout(function(){sk.remove()},920);
+}
+if(app){
+  wasOn=app.classList.contains('on');
+  new MutationObserver(function(){
+    var on=app.classList.contains('on');
+    if(on&&!wasOn)enterFx();
+    wasOn=on;
+  }).observe(app,{attributes:true,attributeFilter:['class']});
+}
+
+/* chuyển màn theo hướng + thẻ nổi vào lệch pha */
+var order=['overview','classes','record','scores','summary','nls','settings'];
+var lastIdx=0;
+function revealScreen(sec){
+  if(!sec||reduce)return;
+  var id=sec.id.replace('scr-',''),idx=order.indexOf(id);
+  var dir=idx>=lastIdx?'m2-reveal-r':'m2-reveal-l';lastIdx=idx<0?lastIdx:idx;
+  var items=$$('.screen-head,.card,.ov-feature,.alert,.stu-grid,.tblwrap',sec)
+    .filter(function(el){return !el.parentElement.closest('.card,.ov-feature')});
+  items.slice(0,16).forEach(function(el,i){
+    el.classList.remove('m2-reveal','m2-reveal-r','m2-reveal-l');
+    void el.offsetWidth;
+    el.style.setProperty('--m2d',(i*65)+'ms');
+    el.classList.add(i===0?dir:'m2-reveal');
+  });
+  $$('.stat-num',sec).forEach(countUp);
+  animateBars(sec);
+  $$('.tag,.lvl',sec).slice(0,24).forEach(function(el,i){
+    el.classList.add('m2-badge-pop');el.style.setProperty('--m2d',(i*35)+'ms');
+  });
+}
+function animateBars(root){
+  if(reduce)return;
+  $$('.bar i',root).forEach(function(bar,i){
+    var w=bar.style.width;if(!w)return;
+    bar.style.width='0%';
+    setTimeout(function(){bar.style.width=w},60+i*110);
+  });
+}
+$$('.screen').forEach(function(sec){
+  new MutationObserver(function(muts){
+    var classChanged=muts.some(function(m){return m.type==='attributes'});
+    if(sec.classList.contains('on')&&classChanged){
+      requestAnimationFrame(function(){revealScreen(sec)});
+    }else if(sec.classList.contains('on')){
+      /* vẽ lại trong cùng màn: chỉ thanh mức + thẻ học sinh + số liệu */
+      animateBars(sec);
+      $$('.stat-num',sec).forEach(countUp);
+      if(!reduce)$$('.stu',sec).slice(0,60).forEach(function(el,i){
+        el.classList.remove('m2-reveal');void el.offsetWidth;
+        el.style.setProperty('--m2d',Math.min(i*22,660)+'ms');
+        el.classList.add('m2-reveal');
+      });
+    }
+  }).observe(sec,{attributes:true,attributeFilter:['class'],childList:true});
+});
+
+/* thẻ học sinh lật 3D khi chạm chấm/chọn mức */
+document.addEventListener('click',function(e){
+  var stu=e.target.closest&&e.target.closest('.stu');
+  if(stu&&!reduce){
+    stu.classList.remove('m2-flip','m2-ring');void stu.offsetWidth;
+    stu.classList.add('m2-flip','m2-ring');
+    setTimeout(function(){stu.classList.remove('m2-flip','m2-ring')},760);
+  }
+  var muc=e.target.closest&&e.target.closest('[data-muc],[data-nhom],[data-grade],[data-cls],[data-ky]');
+  if(muc&&!reduce){
+    muc.classList.remove('m2-ring');void muc.offsetWidth;muc.classList.add('m2-ring');
+    setTimeout(function(){muc.classList.remove('m2-ring')},720);
+  }
+},true);
+
+/* vuốt ngang chuyển khối ở màn Lớp & học sinh */
+var touchX=null,touchY=null;
+document.addEventListener('touchstart',function(e){
+  var t=e.changedTouches[0];touchX=t.clientX;touchY=t.clientY;
+},{passive:true});
+document.addEventListener('touchend',function(e){
+  if(touchX===null||reduce)return;
+  var sec=$('#scr-classes.on');if(!sec)return;
+  if(e.target.closest('input,select,textarea,table,.tblwrap'))return;
+  var t=e.changedTouches[0],dx=t.clientX-touchX,dy=t.clientY-touchY;
+  touchX=null;
+  if(Math.abs(dx)<72||Math.abs(dx)<Math.abs(dy)*1.6)return;
+  var grades=$$('#scr-classes [data-grade]');
+  var cur=grades.findIndex(function(b){return b.classList.contains('act')});
+  var next=cur+(dx<0?1:-1);
+  if(next>=0&&next<grades.length){
+    $$('#scr-classes .card,#scr-classes .chip').slice(0,20).forEach(function(el,i){
+      el.style.setProperty('--m2out',(dx<0?-42:42)+'px');
+      el.style.animationDelay=(i*18)+'ms';el.classList.add('m2-leaving');
+    });
+    setTimeout(function(){grades[next].click()},240);
+  }
+},{passive:true});
+
+/* toast dấu tích tự vẽ */
+var toastEl=$('#toast');
+if(toastEl){
+  new MutationObserver(function(){
+    if(toastEl.classList.contains('on')&&!$('.m2-toast-tick',toastEl)){
+      var tick=document.createElement('span');tick.className='m2-toast-tick';tick.setAttribute('aria-hidden','true');
+      tick.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>';
+      toastEl.insertBefore(tick,toastEl.firstChild);
+    }
+  }).observe(toastEl,{attributes:true,attributeFilter:['class'],childList:true});
+}
+
+/* avatar phóng mở menu: nảy khi bấm */
+var av=$('#avatarSmall');
+if(av)av.addEventListener('click',function(){
+  if(reduce)return;
+  av.classList.remove('m2-pop');void av.offsetWidth;av.classList.add('m2-pop');
+},true);
+})();
+</script>
 </body>
 </html>
