@@ -1462,3 +1462,65 @@ verseApplyClassroom(verseClassroom);
 
 render();
 })();
+
+/* MOTION UI 3 — COSPUTER: lớp chuyển động (CSS/JS thuần, không thư viện) */
+(function(){
+"use strict";
+var reduced=function(){return document.body.classList.contains("reduce-motion")||
+ document.body.classList.contains("lite")||
+ (window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);};
+var SEL=".card,.entrycard,.orbitcard,.excard,.cv-ex-card,.stat,.levelstat,"+
+ ".chip,.alg-chip,.verse-chip,.code-tab,.cv-scratch-cat,.opt,.apply-opt,.observe-opt,"+
+ ".flowstep,.rstep,.mm-lcard,.switchrow,.searchres>*,table tbody tr,.menuitem";
+var io=("IntersectionObserver" in window)?new IntersectionObserver(function(es){
+ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("m-in"); io.unobserve(e.target);} });
+},{threshold:.08,rootMargin:"300% 0px -4% 0px"}):null;
+function arm(root){
+ if(reduced()||!io)return;
+ var els=(root||document).querySelectorAll(SEL);
+ var batch={};
+ els.forEach(function(el){
+  if(el.dataset.mArmed)return; el.dataset.mArmed="1";
+  var p=el.parentElement, key=p?(p.className||p.tagName):"";
+  batch[key]=(batch[key]||0)+1;
+  el.style.setProperty("--m-i",Math.min(batch[key]-1,14));
+  el.classList.add("m-pre"); io.observe(el);
+ });
+}
+var SCENE="<svg viewBox=\"0 0 640 140\" role=\"img\" aria-label=\"Mạch điện: xung chạy theo đường dây, bit 0 1 lật mặt, quạt tản nhiệt quay\"><path class=\"ms-wire\" d=\"M20 30 H250 V70 H390\"/><path class=\"ms-wire\" d=\"M20 70 H180\"/><path class=\"ms-wire\" d=\"M20 110 H250 V70\"/><circle class=\"ms-fill2 ms-pulse\" cx=\"20\" cy=\"30\" r=\"6\"/><circle class=\"ms-fill ms-pulse d1\" cx=\"20\" cy=\"70\" r=\"6\"/><circle class=\"ms-fill2 ms-pulse d2\" cx=\"20\" cy=\"110\" r=\"6\"/><g class=\"ms-bit\"><rect x=\"52\" y=\"44\" width=\"34\" height=\"34\" rx=\"9\" class=\"ms-deep\"/><text x=\"69\" y=\"68\" text-anchor=\"middle\" font-size=\"19\" fill=\"#fff\">0</text></g><g class=\"ms-bit d1\"><rect x=\"96\" y=\"44\" width=\"34\" height=\"34\" rx=\"9\" class=\"ms-fill\"/><text x=\"113\" y=\"68\" text-anchor=\"middle\" font-size=\"19\" fill=\"#fff\">1</text></g><g><rect x=\"262\" y=\"38\" width=\"86\" height=\"64\" rx=\"12\" class=\"ms-deep\"/><rect x=\"282\" y=\"54\" width=\"46\" height=\"32\" rx=\"7\" class=\"ms-fill2\"/><path class=\"ms-line\" d=\"M276 38v-12M305 38v-12M334 38v-12M276 102v12M305 102v12M334 102v12M262 54h-12M262 86h-12M348 54h12M348 86h12\"/><text x=\"305\" y=\"76\" text-anchor=\"middle\" font-size=\"15\" fill=\"#fff\">CPU</text></g><circle class=\"ms-led\" cx=\"386\" cy=\"48\" r=\"7\"/><circle class=\"ms-led d1\" cx=\"386\" cy=\"70\" r=\"7\"/><circle class=\"ms-led d2\" cx=\"386\" cy=\"92\" r=\"7\"/><g transform=\"translate(470 70)\"><circle r=\"46\" fill=\"none\" class=\"ms-line\"/><g class=\"ms-fan\"><path class=\"ms-fill\" d=\"M0 0 Q26 -34 8 -42 Q-8 -24 0 0\"/><path class=\"ms-fill2\" d=\"M0 0 Q38 14 34 34 Q14 30 0 0\"/><path class=\"ms-deep\" d=\"M0 0 Q-36 18 -42 -4 Q-22 -18 0 0\"/></g><circle r=\"9\" class=\"ms-deep\"/></g><path class=\"ms-wire\" d=\"M545 105 h14 v-28 h16 v28 h16 v-28 h16 v28 h14\"/><circle class=\"ms-fill ms-clock\" cx=\"545\" cy=\"105\" r=\"5\"/><text x=\"583\" y=\"126\" text-anchor=\"middle\" font-size=\"12\">xung nhịp</text></svg>";
+function injectScene(){
+ var main=document.querySelector("main"); if(!main)return;
+ if(main.querySelector(".m-scene"))return;
+ var fig=document.createElement("figure"); fig.className="m-scene";
+ fig.innerHTML="<figcaption>Motion UI 3 · Mạch điện sống — xung chạy, bit lật, quạt tăng tốc theo tải</figcaption>"+SCENE;
+ var hero=main.querySelector(".hero");
+ if(hero){ hero.appendChild(fig); return; }
+ var first=main.querySelector("section,.crumbs");
+ if(first&&first.parentElement===main)main.insertBefore(fig,first.nextSibling);
+ else if(main.firstChild)main.insertBefore(fig,main.firstChild);
+}
+var pending=false;
+function refresh(){ if(pending)return; pending=true;
+ requestAnimationFrame(function(){ pending=false; injectScene(); arm(document); }); }
+var mo=new MutationObserver(function(muts){
+ for(var i=0;i<muts.length;i++){ if(muts[i].addedNodes.length){ refresh(); return; } }
+});
+function start(){
+ var main=document.querySelector("main");
+ if(main)mo.observe(main,{childList:true,subtree:true});
+ refresh();
+ /* chuyển màn có hướng: mờ/trượt nhẹ trước khi sang trang nút/miền */
+ document.addEventListener("click",function(e){
+  if(reduced()||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  var a=e.target.closest?e.target.closest("a[href]"):null; if(!a)return;
+  if(a.target==="_blank"||a.hasAttribute("download"))return;
+  var href=a.getAttribute("href")||"";
+  if(!href||href.charAt(0)==="#"||/^(https?:)?\/\//.test(href)&&href.indexOf(location.host)<0)return;
+  if(href.indexOf("mailto:")===0||href.indexOf("tel:")===0)return;
+  e.preventDefault(); document.body.classList.add("m-leave");
+  setTimeout(function(){ location.href=a.href; },150);
+ });
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);
+else start();
+})();
