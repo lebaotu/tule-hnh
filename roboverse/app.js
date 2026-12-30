@@ -1592,3 +1592,65 @@ verseApplyClassroom(verseClassroom);
 
 render();
 })();
+
+/* MOTION UI 5 — ROBOVERSE: lớp chuyển động (CSS/JS thuần, không thư viện) */
+(function(){
+"use strict";
+var reduced=function(){return document.body.classList.contains("reduce-motion")||
+ document.body.classList.contains("lite")||
+ (window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);};
+var SEL=".card,.entrycard,.orbitcard,.excard,.cv-ex-card,.stat,.levelstat,"+
+ ".chip,.alg-chip,.verse-chip,.code-tab,.cv-scratch-cat,.opt,.apply-opt,.observe-opt,"+
+ ".flowstep,.rstep,.mm-lcard,.switchrow,.searchres>*,table tbody tr,.menuitem";
+var io=("IntersectionObserver" in window)?new IntersectionObserver(function(es){
+ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("m-in"); io.unobserve(e.target);} });
+},{threshold:.08,rootMargin:"300% 0px -4% 0px"}):null;
+function arm(root){
+ if(reduced()||!io)return;
+ var els=(root||document).querySelectorAll(SEL);
+ var batch={};
+ els.forEach(function(el){
+  if(el.dataset.mArmed)return; el.dataset.mArmed="1";
+  var p=el.parentElement, key=p?(p.className||p.tagName):"";
+  batch[key]=(batch[key]||0)+1;
+  el.style.setProperty("--m-i",Math.min(batch[key]-1,14));
+  el.classList.add("m-pre"); io.observe(el);
+ });
+}
+var SCENE="<svg viewBox=\"0 0 640 140\" role=\"img\" aria-label=\"Robot: tay servo xoay từng khớp, bánh xe lăn, cảm biến quét\"><g class=\"ms-bot\"><rect x=\"120\" y=\"66\" width=\"92\" height=\"44\" rx=\"16\" class=\"ms-deep\"/><rect x=\"140\" y=\"34\" width=\"52\" height=\"38\" rx=\"13\" class=\"ms-fill\"/><circle class=\"ms-eye\" cx=\"156\" cy=\"52\" r=\"6\" fill=\"#fff\"/><circle class=\"ms-eye d1\" cx=\"176\" cy=\"52\" r=\"6\" fill=\"#fff\"/><path class=\"ms-line\" d=\"M166 34V16\"/><circle class=\"ms-fill2 ms-beacon\" cx=\"166\" cy=\"13\" r=\"6\"/><g class=\"ms-wheel\" transform=\"translate(142 116)\"><circle r=\"15\" class=\"ms-deep\"/><path d=\"M-15 0h30M0-15v30\" stroke=\"#fff\" stroke-width=\"4\"/></g><g class=\"ms-wheel\" transform=\"translate(192 116)\"><circle r=\"15\" class=\"ms-deep\"/><path d=\"M-15 0h30M0-15v30\" stroke=\"#fff\" stroke-width=\"4\"/></g></g><g transform=\"translate(212 78)\"><g class=\"ms-arm1\"><rect x=\"0\" y=\"-8\" width=\"86\" height=\"16\" rx=\"8\" class=\"ms-fill\"/><circle r=\"11\" class=\"ms-deep\"/><g transform=\"translate(86 0)\"><g class=\"ms-arm2\"><rect x=\"0\" y=\"-7\" width=\"72\" height=\"14\" rx=\"7\" class=\"ms-fill2\"/><circle r=\"10\" class=\"ms-deep\"/><g transform=\"translate(72 0)\"><path class=\"ms-grip g1\" d=\"M0 0 L30 -16\" stroke=\"var(--accent-deep)\" stroke-width=\"8\" stroke-linecap=\"round\"/><path class=\"ms-grip g2\" d=\"M0 0 L30 16\" stroke=\"var(--accent-deep)\" stroke-width=\"8\" stroke-linecap=\"round\"/><circle class=\"ms-fill ms-grabbed\" cx=\"38\" cy=\"0\" r=\"10\"/></g></g></g></g></g><g transform=\"translate(540 34)\"><path class=\"ms-scan\" d=\"M0 0 L-58 74 A92 92 0 0 1 58 74 Z\" fill=\"var(--accent2)\" opacity=\".28\"/><circle r=\"10\" class=\"ms-deep\"/><circle class=\"ms-fill2 ms-beacon\" r=\"4\"/></g><path class=\"ms-line\" d=\"M40 131h560\"/></svg>";
+function injectScene(){
+ var main=document.querySelector("main"); if(!main)return;
+ if(main.querySelector(".m-scene"))return;
+ var fig=document.createElement("figure"); fig.className="m-scene";
+ fig.innerHTML="<figcaption>Motion UI 5 · Khớp servo xoay, bánh xe lăn, tay gắp mở khép, cảm biến quét</figcaption>"+SCENE;
+ var hero=main.querySelector(".hero");
+ if(hero){ hero.appendChild(fig); return; }
+ var first=main.querySelector("section,.crumbs");
+ if(first&&first.parentElement===main)main.insertBefore(fig,first.nextSibling);
+ else if(main.firstChild)main.insertBefore(fig,main.firstChild);
+}
+var pending=false;
+function refresh(){ if(pending)return; pending=true;
+ requestAnimationFrame(function(){ pending=false; injectScene(); arm(document); }); }
+var mo=new MutationObserver(function(muts){
+ for(var i=0;i<muts.length;i++){ if(muts[i].addedNodes.length){ refresh(); return; } }
+});
+function start(){
+ var main=document.querySelector("main");
+ if(main)mo.observe(main,{childList:true,subtree:true});
+ refresh();
+ /* chuyển màn có hướng: mờ/trượt nhẹ trước khi sang trang nút/miền */
+ document.addEventListener("click",function(e){
+  if(reduced()||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  var a=e.target.closest?e.target.closest("a[href]"):null; if(!a)return;
+  if(a.target==="_blank"||a.hasAttribute("download"))return;
+  var href=a.getAttribute("href")||"";
+  if(!href||href.charAt(0)==="#"||/^(https?:)?\/\//.test(href)&&href.indexOf(location.host)<0)return;
+  if(href.indexOf("mailto:")===0||href.indexOf("tel:")===0)return;
+  e.preventDefault(); document.body.classList.add("m-leave");
+  setTimeout(function(){ location.href=a.href; },150);
+ });
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);
+else start();
+})();
