@@ -3298,3 +3298,65 @@ verseApplyClassroom(verseClassroom);
 
 render();
 })();
+
+/* MOTION UI 7 — CODEVERSE: lớp chuyển động (CSS/JS thuần, không thư viện) */
+(function(){
+"use strict";
+var reduced=function(){return document.body.classList.contains("reduce-motion")||
+ document.body.classList.contains("lite")||
+ (window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);};
+var SEL=".card,.entrycard,.orbitcard,.excard,.cv-ex-card,.stat,.levelstat,"+
+ ".chip,.alg-chip,.verse-chip,.code-tab,.cv-scratch-cat,.opt,.apply-opt,.observe-opt,"+
+ ".flowstep,.rstep,.mm-lcard,.switchrow,.searchres>*,table tbody tr,.menuitem";
+var io=("IntersectionObserver" in window)?new IntersectionObserver(function(es){
+ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("m-in"); io.unobserve(e.target);} });
+},{threshold:.08,rootMargin:"300% 0px -4% 0px"}):null;
+function arm(root){
+ if(reduced()||!io)return;
+ var els=(root||document).querySelectorAll(SEL);
+ var batch={};
+ els.forEach(function(el){
+  if(el.dataset.mArmed)return; el.dataset.mArmed="1";
+  var p=el.parentElement, key=p?(p.className||p.tagName):"";
+  batch[key]=(batch[key]||0)+1;
+  el.style.setProperty("--m-i",Math.min(batch[key]-1,14));
+  el.classList.add("m-pre"); io.observe(el);
+ });
+}
+var SCENE="<svg viewBox=\"0 0 640 140\" role=\"img\" aria-label=\"Lập trình: khối lệnh rơi vào rãnh, gõ chữ, vòng lặp, biến số\"><g><rect x=\"36\" y=\"104\" width=\"150\" height=\"22\" rx=\"8\" fill=\"none\" stroke=\"var(--border)\" stroke-width=\"3\"/><rect class=\"ms-fill ms-blk k1\" x=\"46\" y=\"76\" width=\"130\" height=\"24\" rx=\"9\"/><rect class=\"ms-fill2 ms-blk k2\" x=\"46\" y=\"48\" width=\"106\" height=\"24\" rx=\"9\"/><rect class=\"ms-deep ms-blk k3\" x=\"46\" y=\"20\" width=\"122\" height=\"24\" rx=\"9\"/><text x=\"62\" y=\"93\" font-size=\"13\" fill=\"#fff\">di chuyển 10</text><text x=\"62\" y=\"65\" font-size=\"13\" fill=\"#fff\">lặp 4 lần</text><text x=\"62\" y=\"37\" font-size=\"13\" fill=\"#fff\">khi bấm cờ</text></g><g><rect x=\"228\" y=\"26\" width=\"168\" height=\"92\" rx=\"14\" class=\"ms-deep\"/><text x=\"246\" y=\"58\" font-size=\"16\" fill=\"#fff\" class=\"ms-type t1\">diem = 0</text><text x=\"246\" y=\"84\" font-size=\"16\" fill=\"#fff\" class=\"ms-type t2\">diem += 1</text><rect class=\"ms-caret\" x=\"344\" y=\"70\" width=\"4\" height=\"20\" fill=\"#fff\"/></g><g transform=\"translate(478 70)\"><g class=\"ms-loop\"><path d=\"M-34 0 A34 34 0 0 1 24 -24\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M34 0 A34 34 0 0 1 -24 24\" fill=\"none\" stroke=\"var(--accent2)\" stroke-width=\"7\" stroke-linecap=\"round\"/><path class=\"ms-fill\" d=\"M24 -38 l4 18 -18 -4 Z\"/><path class=\"ms-fill2\" d=\"M-24 38 l-4 -18 18 4 Z\"/></g><text text-anchor=\"middle\" y=\"7\" font-size=\"19\">×4</text></g><g><rect x=\"540\" y=\"44\" width=\"76\" height=\"52\" rx=\"14\" class=\"ms-fill\"/><text x=\"578\" y=\"66\" text-anchor=\"middle\" font-size=\"13\" fill=\"#fff\">điểm</text><text x=\"578\" y=\"90\" text-anchor=\"middle\" font-size=\"21\" fill=\"#fff\" class=\"ms-var v1\">0</text><text x=\"578\" y=\"90\" text-anchor=\"middle\" font-size=\"21\" fill=\"#fff\" class=\"ms-var v2\">1</text></g></svg>";
+function injectScene(){
+ var main=document.querySelector("main"); if(!main)return;
+ if(main.querySelector(".m-scene"))return;
+ var fig=document.createElement("figure"); fig.className="m-scene";
+ fig.innerHTML="<figcaption>Motion UI 7 · Khối lệnh rơi khớp rãnh, con trỏ gõ chữ, vòng lặp quay, biến nhảy giá trị</figcaption>"+SCENE;
+ var hero=main.querySelector(".hero");
+ if(hero){ hero.appendChild(fig); return; }
+ var first=main.querySelector("section,.crumbs");
+ if(first&&first.parentElement===main)main.insertBefore(fig,first.nextSibling);
+ else if(main.firstChild)main.insertBefore(fig,main.firstChild);
+}
+var pending=false;
+function refresh(){ if(pending)return; pending=true;
+ requestAnimationFrame(function(){ pending=false; injectScene(); arm(document); }); }
+var mo=new MutationObserver(function(muts){
+ for(var i=0;i<muts.length;i++){ if(muts[i].addedNodes.length){ refresh(); return; } }
+});
+function start(){
+ var main=document.querySelector("main");
+ if(main)mo.observe(main,{childList:true,subtree:true});
+ refresh();
+ /* chuyển màn có hướng: mờ/trượt nhẹ trước khi sang trang nút/miền */
+ document.addEventListener("click",function(e){
+  if(reduced()||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  var a=e.target.closest?e.target.closest("a[href]"):null; if(!a)return;
+  if(a.target==="_blank"||a.hasAttribute("download"))return;
+  var href=a.getAttribute("href")||"";
+  if(!href||href.charAt(0)==="#"||/^(https?:)?\/\//.test(href)&&href.indexOf(location.host)<0)return;
+  if(href.indexOf("mailto:")===0||href.indexOf("tel:")===0)return;
+  e.preventDefault(); document.body.classList.add("m-leave");
+  setTimeout(function(){ location.href=a.href; },150);
+ });
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);
+else start();
+})();
