@@ -465,4 +465,261 @@ window.addEventListener("load",soon);setTimeout(soon,600);setTimeout(soon,1800);
 })();
 </script>
 
+<style id="motion-link-css">
+/* ===== Lớp Motion UI Link sản phẩm 30/12/2026 — thầy duyệt mẫu + bổ sung nổi bật hơn.
+   Spring mềm damping, phản hồi trạng thái ngay, mở rộng từ phần tử gốc,
+   tôn trọng giảm chuyển động, chỉ transform/opacity giữ 60 FPS. ===== */
+:root{--spring:cubic-bezier(.34,1.35,.5,1);--spring-soft:cubic-bezier(.22,1.15,.36,1);--ease-out:cubic-bezier(.22,.9,.3,1)}
+/* chuyển màu mượt toàn trang khi đổi lá/sáng-tối */
+body,.pcard,.pbody,.author,.quote,.pick,.tbtn,.sw{transition:background-color .55s var(--ease-out),color .45s var(--ease-out),border-color .55s var(--ease-out)}
+/* thanh tiến độ cuộn trang trên cùng */
+#scrollProg{position:fixed;top:0;left:0;height:4px;width:100%;z-index:200;transform-origin:0 50%;transform:scaleX(0);
+ background:linear-gradient(90deg,var(--acc,#f59e0b),var(--acc2,#38bdf8));border-radius:0 4px 4px 0;pointer-events:none}
+/* hero vào màn lệch pha */
+header .logoglass{animation:heroIn .8s var(--spring-soft) both}
+header .school{animation:heroIn .8s var(--spring-soft) .08s both}
+header h1{animation:heroIn .85s var(--spring-soft) .16s both}
+header .tools{animation:heroIn .8s var(--spring-soft) .24s both}
+@keyframes heroIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+/* logo đung đưa nhẹ theo nghĩa + quầng thở theo chủ đề */
+.logoglass .logo{animation:logoSway 5.5s ease-in-out infinite;transform-origin:50% 88%}
+@keyframes logoSway{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg) translateY(-2px)}}
+.logoglass:before{animation:haloBreath 4.2s ease-in-out infinite}
+@keyframes haloBreath{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.14)}}
+/* tiêu đề: từng chữ nảy vào lệch pha, gradient dịu */
+h1 .ch{animation:chPop .7s var(--spring) both}
+@keyframes chPop{from{opacity:0;transform:translateY(18px) scale(.8) rotate(-4deg)}to{opacity:1;transform:none}}
+/* dải số liệu đếm lên */
+.mstats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px auto 2px;padding:0 12px;animation:heroIn .85s var(--spring-soft) .3s both}
+.mstat{padding:7px 18px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-bd);
+ backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%);
+ font-weight:700;color:var(--mut);font-size:14.5px;box-shadow:var(--glass-sh)}
+.mstat b{font-size:19px;background:linear-gradient(92deg,var(--acc,#f59e0b),var(--acc2,#38bdf8));
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+/* thẻ vào màn lệch pha rõ, cuộn tới mới hiện */
+.pcard.m-reveal{opacity:0;transform:translateY(44px) scale(.95) rotate(.6deg)}
+.pcard.m-in{opacity:1;transform:none;transition:opacity .55s var(--ease-out),transform .8s var(--spring-soft),box-shadow .5s var(--ease-out),background-color .55s var(--ease-out)}
+/* hover nổi bật: nâng, bóng màu chủ đề sâu dần, bìa zoom, vệt sáng lướt */
+.pcard{will-change:transform}
+.pcard.m-in:hover{transform:translateY(-9px) scale(1.018);box-shadow:0 28px 52px var(--halo2,rgba(245,158,11,.28)),0 10px 24px rgba(15,23,42,.16);transition-duration:.4s,.5s,.45s,.55s}
+.pcard.m-in:active{transform:translateY(-2px) scale(.985);transition-duration:.14s}
+.pcard img{transition:transform .8s var(--spring-soft)}
+.pcard:hover img{transform:scale(1.07)}
+.pcard{position:relative}
+.pcard .m-shine{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;border-radius:inherit}
+.pcard .m-shine:before{content:"";position:absolute;inset:-10% -30%;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.42) 48%,transparent 62%);
+ transform:translateX(-130%);transition:transform 1s var(--ease-out)}
+.pcard:hover .m-shine:before{transform:translateX(130%)}
+/* badge số thứ tự nảy pop */
+.m-badge{position:absolute;top:10px;left:10px;z-index:4;padding:2px 11px;border-radius:999px;
+ background:rgba(255,255,255,.88);color:#17301f;font-size:12.5px;font-weight:800;box-shadow:0 4px 12px rgba(15,23,42,.2);
+ animation:badgePop .65s var(--spring) both}
+[data-theme=dark] .m-badge{background:rgba(15,25,45,.82);color:#fff}
+@keyframes badgePop{from{transform:scale(.35) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}
+/* nút mở sản phẩm: lún chéo bật lò xo, gợn sóng từ điểm chạm */
+.pcard .popen{transition:transform .5s var(--spring),box-shadow .35s var(--ease-out)}
+.pcard .popen:hover{transform:translateY(-2px) scale(1.045);box-shadow:0 16px 30px var(--halo2,rgba(245,158,11,.35))}
+.pcard .popen:active{transform:translate(1.5px,3px) scale(.93);transition-duration:.12s}
+.m-ripple{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.75) 0%,rgba(255,255,255,.25) 55%,transparent 70%);
+ transform:translate(-50%,-50%) scale(0);animation:rippleGo .65s var(--ease-out) forwards}
+@keyframes rippleGo{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+/* icon tròn: xoay nảy khi bấm, menu chủ đề phóng spring từ nút */
+.tbtn{transition:transform .5s var(--spring),filter .25s,background-color .5s}
+.tbtn:active{transform:translate(1px,3px) scale(.9) rotate(-6deg);transition-duration:.12s}
+.tbtn svg{transition:transform .55s var(--spring)}
+.tbtn:hover svg{transform:rotate(-8deg) scale(1.1)}
+.pick{transition:opacity .3s var(--ease-out),transform .55s var(--spring),background-color .55s}
+.pick:not(.on){transform:translateY(-14px) scale(.88);transform-origin:top right}
+.sw{transition:transform .45s var(--spring),box-shadow .3s,background-color .4s}
+.sw.sel{animation:swPop .55s var(--spring)}
+@keyframes swPop{0%{transform:scale(.88)}55%{transform:scale(1.09)}100%{transform:none}}
+/* công tắc giảm chuyển động trong menu chủ đề */
+.m-motion-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;
+ border-top:1px solid var(--glass-bd);font-weight:700;font-size:14px;color:var(--tx)}
+.m-switch{width:52px;height:30px;flex:none;border-radius:999px;border:1px solid var(--glass-bd);cursor:pointer;position:relative;
+ background:rgba(120,140,160,.35);transition:background .4s var(--ease-out)}
+.m-switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;
+ box-shadow:0 3px 8px rgba(15,23,42,.3);transition:transform .5s var(--spring)}
+.m-switch[aria-checked="true"]{background:linear-gradient(92deg,var(--acc,#f59e0b),var(--acc2,#38bdf8))}
+.m-switch[aria-checked="true"] i{transform:translateX(22px)}
+/* chân trang nổi vào */
+.bottom-pair .author,.bottom-pair .quote{transition:transform .6s var(--spring-soft),background-color .55s,color .45s}
+.bottom-pair .author:hover,.bottom-pair .quote:hover{transform:translateY(-4px)}
+.m-foot-reveal{opacity:0;transform:translateY(30px) scale(.97)}
+.m-foot-reveal.m-in{opacity:1;transform:none;transition:opacity .55s var(--ease-out),transform .8s var(--spring-soft)}
+/* nút về đầu trang nảy vào */
+#toTop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:190;width:50px;height:50px;border-radius:50%;
+ border:1px solid var(--glass-bd);background:var(--glass);color:var(--tx);cursor:pointer;display:grid;place-items:center;
+ backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%);box-shadow:var(--glass-sh);
+ opacity:0;transform:translateY(26px) scale(.6);pointer-events:none;transition:opacity .35s var(--ease-out),transform .6s var(--spring)}
+#toTop.on{opacity:1;transform:none;pointer-events:auto}
+#toTop:hover{transform:translateY(-4px) scale(1.07)}
+#toTop:active{transform:translate(1px,3px) scale(.9);transition-duration:.12s}
+#toTop svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* lá rơi thoáng qua khi đổi chủ đề */
+.m-leaf{position:fixed;top:-40px;z-index:180;pointer-events:none;opacity:0;will-change:transform,opacity}
+.m-leaf svg{display:block}
+@keyframes leafFall{0%{opacity:0;transform:translate3d(0,-40px,0) rotate(0deg)}
+ 12%{opacity:.95}100%{opacity:0;transform:translate3d(var(--drift,40px),105vh,0) rotate(340deg)}}
+/* giảm chuyển động: hệ thống hoặc công tắc */
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .pcard.m-reveal,.m-foot-reveal{opacity:1;transform:none}
+}
+html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-motion="reduce"] *::after{
+ animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+html[data-motion="reduce"] .pcard.m-reveal,html[data-motion="reduce"] .m-foot-reveal{opacity:1;transform:none}
+</style>
+<script id="motion-link-js">
+/* Lớp Motion UI Link sản phẩm 30/12/2026 — tự viết thuần, không thư viện ngoài. */
+(function(){
+"use strict";
+var reduceMQ=matchMedia("(prefers-reduced-motion: reduce)");
+var reduced=reduceMQ.matches||localStorage.getItem("lp-motion")==="reduce";
+if(localStorage.getItem("lp-motion")==="reduce")document.documentElement.dataset.motion="reduce";
+function isReduced(){return reduceMQ.matches||document.documentElement.dataset.motion==="reduce"}
+
+/* tiêu đề chữ nảy lệch pha */
+document.querySelectorAll("h1 .ch").forEach(function(el,i){el.style.animationDelay=(0.18+i*0.045)+"s"});
+
+/* dải số liệu đếm lên dưới tiêu đề */
+var header=document.querySelector("header");
+if(header&&!document.querySelector(".mstats")){
+ var stats=document.createElement("div");stats.className="mstats";stats.setAttribute("aria-label","Số liệu nhà sản phẩm");
+ stats.innerHTML='<span class="mstat"><b data-count="22">0</b> sản phẩm</span>'+
+  '<span class="mstat"><b data-count="708">0</b> học sinh</span>'+
+  '<span class="mstat"><b data-count="21">0</b> lớp trường chính</span>';
+ header.appendChild(stats);
+ document.querySelectorAll("[data-count]").forEach(function(el){
+  var target=+el.dataset.count;
+  if(isReduced()){el.textContent=target;return}
+  var t0=performance.now(),dur=1300;
+  (function tick(t){var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+   el.textContent=Math.round(target*e);if(p<1)requestAnimationFrame(tick)})(t0);
+ });
+}
+
+/* thanh tiến độ cuộn + nút về đầu trang */
+var prog=document.createElement("div");prog.id="scrollProg";document.body.appendChild(prog);
+var toTop=document.createElement("button");toTop.id="toTop";toTop.type="button";
+toTop.setAttribute("aria-label","Về đầu trang");toTop.title="Về đầu trang";
+toTop.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+document.body.appendChild(toTop);
+toTop.addEventListener("click",function(){scrollTo({top:0,behavior:isReduced()?"auto":"smooth"})});
+var ticking=false;
+function onScroll(){
+ var max=document.documentElement.scrollHeight-innerHeight;
+ prog.style.transform="scaleX("+(max>0?Math.min(1,scrollY/max):0)+")";
+ toTop.classList.toggle("on",scrollY>520);
+ ticking=false;
+}
+addEventListener("scroll",function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+onScroll();
+
+/* thẻ: badge, vệt sáng, vào màn lệch pha theo cột, nghiêng 3D theo con trỏ */
+var cards=[].slice.call(document.querySelectorAll(".pcard"));
+cards.forEach(function(card,i){
+ var badge=document.createElement("span");badge.className="m-badge";badge.textContent=(i+1)+"/"+cards.length;
+ badge.style.animationDelay=(0.25+(i%4)*0.09)+"s";card.appendChild(badge);
+ var shine=document.createElement("span");shine.className="m-shine";card.appendChild(shine);
+ card.classList.add("m-reveal");card.dataset.col=i%4;
+});
+var foot=[].slice.call(document.querySelectorAll(".bottom-pair .author,.bottom-pair .quote"));
+foot.forEach(function(el){el.classList.add("m-foot-reveal")});
+if("IntersectionObserver" in window&&!isReduced()){
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){
+  if(e.isIntersecting){
+   var el=e.target;
+   el.style.transitionDelay=((+el.dataset.col||0)*85)+"ms";
+   el.classList.add("m-in");
+   setTimeout(function(){el.style.transitionDelay=""},1100);
+   io.unobserve(el);
+  }} )},{threshold:.1,rootMargin:"0px 0px -4% 0px"});
+ cards.concat(foot).forEach(function(el){io.observe(el)});
+ /* lưới an toàn: quan sát cuộn trục trặc thì nội dung vẫn hiện */
+ setTimeout(function(){cards.concat(foot).forEach(function(el){el.classList.add("m-in")})},2600);
+}else{
+ cards.concat(foot).forEach(function(el){el.classList.add("m-in")});
+}
+
+/* nghiêng 3D nhẹ theo con trỏ, chỉ máy có chuột thật */
+if(matchMedia("(hover:hover) and (pointer:fine)").matches){
+ cards.forEach(function(card){
+  var raf=0;
+  card.addEventListener("pointermove",function(e){
+   if(isReduced()||!card.classList.contains("m-in"))return;
+   var r=card.getBoundingClientRect();
+   var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+   cancelAnimationFrame(raf);
+   raf=requestAnimationFrame(function(){
+    card.style.transform="perspective(900px) translateY(-9px) scale(1.018) rotateX("+(-y*5).toFixed(2)+"deg) rotateY("+(x*6).toFixed(2)+"deg)";
+   });
+  });
+  card.addEventListener("pointerleave",function(){cancelAnimationFrame(raf);card.style.transform=""});
+ });
+}
+
+/* gợn sóng từ điểm chạm trên nút mở + phản hồi trạng thái */
+document.querySelectorAll(".pcard .popen").forEach(function(btn){
+ btn.addEventListener("pointerdown",function(e){
+  if(isReduced())return;
+  var r=btn.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2;
+  var rip=document.createElement("span");rip.className="m-ripple";
+  rip.style.width=rip.style.height=d+"px";
+  rip.style.left=(e.clientX-r.left)+"px";rip.style.top=(e.clientY-r.top)+"px";
+  btn.appendChild(rip);setTimeout(function(){rip.remove()},700);
+ });
+ btn.addEventListener("click",function(){
+  if(btn.dataset.busy)return;btn.dataset.busy="1";
+  var old=btn.textContent;btn.textContent="Đang mở…";
+  setTimeout(function(){btn.textContent=old;delete btn.dataset.busy},1400);
+ });
+});
+
+/* lá rơi thoáng qua khi đổi chủ đề lá */
+var leafColors={bang:"#3fae6a",phuong:"#e03131",ubuntu:"#e95420"};
+function leafRain(){
+ if(isReduced())return;
+ var kind=document.documentElement.dataset.ctheme||"bang";
+ var color=leafColors[kind]||"#3fae6a";
+ for(var i=0;i<14;i++){
+  (function(i){
+   var leaf=document.createElement("div");leaf.className="m-leaf";
+   var size=16+Math.random()*18;
+   leaf.style.left=(Math.random()*96)+"vw";
+   leaf.style.setProperty("--drift",((Math.random()*160)-80)+"px");
+   leaf.innerHTML='<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="'+color+'" opacity=".85"><path d="M20 4C10 4 4 10 4 20c10 0 16-6 16-16Z"/><path d="M4 20C8 14 13 9 19 5" stroke="rgba(255,255,255,.7)" stroke-width="1.4" fill="none"/></svg>';
+   leaf.style.animation="leafFall "+(2.4+Math.random()*1.6)+"s cubic-bezier(.3,.6,.5,1) "+(i*0.09)+"s forwards";
+   document.body.appendChild(leaf);
+   setTimeout(function(){leaf.remove()},5200);
+  })(i);
+ }
+}
+var lastTheme=document.documentElement.dataset.ctheme;
+new MutationObserver(function(){
+ var now=document.documentElement.dataset.ctheme;
+ if(now&&now!==lastTheme){lastTheme=now;leafRain()}
+}).observe(document.documentElement,{attributes:true,attributeFilter:["data-ctheme"]});
+
+/* công tắc giảm chuyển động trong menu chủ đề */
+var pick=document.getElementById("pick");
+if(pick&&!pick.querySelector(".m-motion-row")){
+ var row=document.createElement("div");row.className="m-motion-row";
+ row.innerHTML='<span>Giảm chuyển động</span>';
+ var sw=document.createElement("button");sw.type="button";sw.className="m-switch";sw.setAttribute("role","switch");
+ sw.setAttribute("aria-label","Giảm chuyển động");
+ function syncSwitch(){sw.setAttribute("aria-checked",document.documentElement.dataset.motion==="reduce"?"true":"false")}
+ syncSwitch();
+ sw.addEventListener("click",function(e){
+  e.stopPropagation();
+  var on=document.documentElement.dataset.motion!=="reduce";
+  if(on){document.documentElement.dataset.motion="reduce";localStorage.setItem("lp-motion","reduce");
+   cards.concat(foot).forEach(function(el){el.classList.add("m-in")});
+  }else{delete document.documentElement.dataset.motion;localStorage.removeItem("lp-motion")}
+  syncSwitch();
+ });
+ row.appendChild(sw);pick.appendChild(row);
+}
+})();
+</script>
 </body></html>
