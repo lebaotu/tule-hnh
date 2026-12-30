@@ -1434,7 +1434,7 @@ function start(){
   if(!href||href.charAt(0)==="#"||/^(https?:)?\/\//.test(href)&&href.indexOf(location.host)<0)return;
   if(href.indexOf("mailto:")===0||href.indexOf("tel:")===0)return;
   e.preventDefault(); document.body.classList.add("m-leave");
-  setTimeout(function(){ location.href=a.href; },150);
+  setTimeout(function(){ location.href=new URL(href,location.href).href; },150);
  });
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);
