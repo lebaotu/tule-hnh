@@ -1569,3 +1569,65 @@ verseApplyClassroom(verseClassroom);
 
 render();
 })();
+
+/* MOTION UI 6 — DATAVERSE: lớp chuyển động (CSS/JS thuần, không thư viện) */
+(function(){
+"use strict";
+var reduced=function(){return document.body.classList.contains("reduce-motion")||
+ document.body.classList.contains("lite")||
+ (window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);};
+var SEL=".card,.entrycard,.orbitcard,.excard,.cv-ex-card,.stat,.levelstat,"+
+ ".chip,.alg-chip,.verse-chip,.code-tab,.cv-scratch-cat,.opt,.apply-opt,.observe-opt,"+
+ ".flowstep,.rstep,.mm-lcard,.switchrow,.searchres>*,table tbody tr,.menuitem";
+var io=("IntersectionObserver" in window)?new IntersectionObserver(function(es){
+ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("m-in"); io.unobserve(e.target);} });
+},{threshold:.08,rootMargin:"300% 0px -4% 0px"}):null;
+function arm(root){
+ if(reduced()||!io)return;
+ var els=(root||document).querySelectorAll(SEL);
+ var batch={};
+ els.forEach(function(el){
+  if(el.dataset.mArmed)return; el.dataset.mArmed="1";
+  var p=el.parentElement, key=p?(p.className||p.tagName):"";
+  batch[key]=(batch[key]||0)+1;
+  el.style.setProperty("--m-i",Math.min(batch[key]-1,14));
+  el.classList.add("m-pre"); io.observe(el);
+ });
+}
+var SCENE="<svg viewBox=\"0 0 640 140\" role=\"img\" aria-label=\"Dữ liệu: cột biểu đồ mọc, giọt rơi vào phễu, đường xu hướng, bong bóng nổi\"><g><rect class=\"ms-fill ms-col c1\" x=\"44\" y=\"62\" width=\"26\" height=\"56\" rx=\"6\"/><rect class=\"ms-fill2 ms-col c2\" x=\"82\" y=\"38\" width=\"26\" height=\"80\" rx=\"6\"/><rect class=\"ms-deep ms-col c3\" x=\"120\" y=\"52\" width=\"26\" height=\"66\" rx=\"6\"/><rect class=\"ms-fill ms-col c4\" x=\"158\" y=\"26\" width=\"26\" height=\"92\" rx=\"6\"/><path class=\"ms-line\" d=\"M36 118h160\"/></g><g><circle class=\"ms-fill2 ms-drop\" cx=\"262\" cy=\"18\" r=\"7\"/><circle class=\"ms-fill ms-drop d1\" cx=\"292\" cy=\"18\" r=\"6\"/><circle class=\"ms-deep ms-drop d2\" cx=\"322\" cy=\"18\" r=\"7\"/><path d=\"M238 52 h108 l-34 34 v26 h-40 v-26 Z\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"4\" stroke-linejoin=\"round\"/><circle class=\"ms-fill ms-out\" cx=\"292\" cy=\"122\" r=\"6\"/></g><g><path class=\"ms-wire ms-trend\" d=\"M372 104 L416 74 L452 88 L496 44 L536 58\"/><circle class=\"ms-deep ms-pt p1\" cx=\"372\" cy=\"104\" r=\"7\"/><circle class=\"ms-fill ms-pt p2\" cx=\"416\" cy=\"74\" r=\"7\"/><circle class=\"ms-fill2 ms-pt p3\" cx=\"452\" cy=\"88\" r=\"7\"/><circle class=\"ms-deep ms-pt p4\" cx=\"496\" cy=\"44\" r=\"7\"/><circle class=\"ms-fill ms-pt p5\" cx=\"536\" cy=\"58\" r=\"7\"/></g><circle class=\"ms-fill2 ms-bub b1\" cx=\"582\" cy=\"104\" r=\"15\" opacity=\".75\"/><circle class=\"ms-fill ms-bub b2\" cx=\"606\" cy=\"112\" r=\"9\" opacity=\".8\"/><circle class=\"ms-deep ms-bub b3\" cx=\"560\" cy=\"116\" r=\"7\" opacity=\".8\"/></svg>";
+function injectScene(){
+ var main=document.querySelector("main"); if(!main)return;
+ if(main.querySelector(".m-scene"))return;
+ var fig=document.createElement("figure"); fig.className="m-scene";
+ fig.innerHTML="<figcaption>Motion UI 6 · Cột mọc lệch pha, giọt dữ liệu vào phễu lọc, sóng line, bong bóng theo giá trị</figcaption>"+SCENE;
+ var hero=main.querySelector(".hero");
+ if(hero){ hero.appendChild(fig); return; }
+ var first=main.querySelector("section,.crumbs");
+ if(first&&first.parentElement===main)main.insertBefore(fig,first.nextSibling);
+ else if(main.firstChild)main.insertBefore(fig,main.firstChild);
+}
+var pending=false;
+function refresh(){ if(pending)return; pending=true;
+ requestAnimationFrame(function(){ pending=false; injectScene(); arm(document); }); }
+var mo=new MutationObserver(function(muts){
+ for(var i=0;i<muts.length;i++){ if(muts[i].addedNodes.length){ refresh(); return; } }
+});
+function start(){
+ var main=document.querySelector("main");
+ if(main)mo.observe(main,{childList:true,subtree:true});
+ refresh();
+ /* chuyển màn có hướng: mờ/trượt nhẹ trước khi sang trang nút/miền */
+ document.addEventListener("click",function(e){
+  if(reduced()||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  var a=e.target.closest?e.target.closest("a[href]"):null; if(!a)return;
+  if(a.target==="_blank"||a.hasAttribute("download"))return;
+  var href=a.getAttribute("href")||"";
+  if(!href||href.charAt(0)==="#"||/^(https?:)?\/\//.test(href)&&href.indexOf(location.host)<0)return;
+  if(href.indexOf("mailto:")===0||href.indexOf("tel:")===0)return;
+  e.preventDefault(); document.body.classList.add("m-leave");
+  setTimeout(function(){ location.href=a.href; },150);
+ });
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);
+else start();
+})();
