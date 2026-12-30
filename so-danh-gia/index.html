@@ -726,7 +726,7 @@ html[data-bg=suong] body{background-image:radial-gradient(1000px 600px at 15% -1
    01/12/2026), TT02/2025 (khung năng lực số), QĐ 2422 (khung giáo dục AI),
    TT32/2018 (năng lực tin học NLa/NLb/NLc), KHDH Tin 3–5 của giáo viên.
    ===================================================================== */
-const APP_VERSION = '1.4.0';   // Phiên bản sản phẩm 003 (giai đoạn 1 + đồng bộ tự động + tên trường Baloo 2 xanh Windows ở màn mở đầu & font tiêu đề nhúng offline)
+const APP_VERSION = '1.4.1';   // Phiên bản sản phẩm 003 (giai đoạn 1 + đồng bộ tự động + tên trường Baloo 2 xanh Windows ở màn mở đầu & font tiêu đề nhúng offline)
 const $  = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -3166,6 +3166,55 @@ if(av)av.addEventListener('click',function(){
   if(reduce)return;
   av.classList.remove('m2-pop');void av.offsetWidth;av.classList.add('m2-pop');
 },true);
+})();
+</script>
+<!-- Motion UI 2 v1.4.1 (30/12/2026): vá hover phủ toàn bộ thẻ/danh mục theo báo cáo thực địa của thầy.
+     Trước đây nghiêng 3D chỉ gắn .ov-stat/.ov-feature, danh mục điều hướng chỉ đổi nền,
+     thẻ lớn chỉ nâng -5px rất nhẹ nên trỏ chuột gần như không thấy chuyển động. -->
+<style id="motion-ui-2-hover-fix">
+.card,.ov-stat,.ov-feature,.author-card,.splash-quote,.splash-stat,.stu,.sidenav button,.bottomnav button,.chip,.seg button,.tbl tbody tr{transition:transform .42s cubic-bezier(.34,1.35,.5,1),box-shadow .32s ease,background .4s ease,border-color .32s ease,color .3s ease}
+.card,.ov-stat,.ov-feature,.splash-stat{position:relative}
+@media all{
+  .card:hover,.ov-stat:hover,.ov-feature:hover,.author-card:hover,.splash-quote:hover,.splash-stat:hover{transform:translateY(-8px) scale(1.012);border-color:var(--acc);box-shadow:0 26px 48px -16px color-mix(in srgb,var(--acc) 55%,transparent),0 10px 24px -10px rgba(20,60,40,.35);z-index:2}
+  .card::after,.ov-stat::after,.ov-feature::after,.splash-stat::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.38) 50%,transparent 68%);background-size:240% 100%;background-position:190% 0;opacity:0;transition:background-position .75s ease,opacity .3s ease}
+  .card:hover::after,.ov-stat:hover::after,.ov-feature:hover::after,.splash-stat:hover::after{opacity:1;background-position:-90% 0}
+  .sidenav button:hover{transform:translateX(7px) scale(1.03);background:var(--accsoft);color:var(--ink);box-shadow:0 10px 22px -10px color-mix(in srgb,var(--acc) 60%,transparent)}
+  .sidenav button .ic{transition:transform .42s cubic-bezier(.34,1.6,.5,1)}
+  .sidenav button:hover .ic{transform:scale(1.28) rotate(-7deg);color:var(--acc)}
+  .bottomnav button:hover{transform:translateY(-4px) scale(1.07);color:var(--acc)}
+  .stu:hover{transform:translateY(-6px) scale(1.045);border-color:var(--acc);box-shadow:0 18px 34px -14px color-mix(in srgb,var(--acc) 55%,transparent);z-index:2}
+  .chip:hover,.seg button:hover{transform:translateY(-3px) scale(1.05)}
+  .tbl tbody tr:hover{transform:scale(1.008);background:var(--accsoft)}
+}
+.sidenav button:active,.bottomnav button:active{transform:scale(.94);transition-duration:.08s}
+html.m2-reduce .card:hover,html.m2-reduce .ov-stat:hover,html.m2-reduce .ov-feature:hover,html.m2-reduce .author-card:hover,html.m2-reduce .splash-quote:hover,html.m2-reduce .splash-stat:hover,html.m2-reduce .stu:hover,html.m2-reduce .sidenav button:hover,html.m2-reduce .bottomnav button:hover,html.m2-reduce .chip:hover,html.m2-reduce .seg button:hover,html.m2-reduce .tbl tbody tr:hover{transform:none}
+@media (prefers-reduced-motion:reduce){
+  .card:hover,.ov-stat:hover,.ov-feature:hover,.author-card:hover,.splash-quote:hover,.splash-stat:hover,.stu:hover,.sidenav button:hover,.bottomnav button:hover,.chip:hover,.seg button:hover,.tbl tbody tr:hover{transform:none}
+  .card::after,.ov-stat::after,.ov-feature::after,.splash-stat::after{display:none}
+}
+</style>
+<script id="motion-ui-2-hover-fix-js">
+(function(){
+"use strict";
+var reduce=false;
+try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches||localStorage.getItem('m2-reduce')==='1'}catch(e){}
+if(reduce)return;
+var SEL='.card,.ov-stat,.ov-feature,.splash-stat,.stu';
+var cur=null;
+document.addEventListener('pointermove',function(e){
+  if(e.pointerType&&e.pointerType!=='mouse'&&e.pointerType!=='pen')return;
+  if(document.documentElement.classList.contains('m2-reduce'))return;
+  var card=e.target.closest&&e.target.closest(SEL);
+  if(cur&&cur!==card){cur.style.transform='';cur=null}
+  if(!card)return;
+  var r=card.getBoundingClientRect();
+  if(r.width<40||r.height<24)return;
+  var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  var big=r.width>340,amp=big?3.2:6,lift=big?-8:-6;
+  cur=card;
+  card.style.transform='translateY('+lift+'px) scale('+(big?1.012:1.045)+') perspective(850px) rotateY('+(x*amp)+'deg) rotateX('+(-y*amp)+'deg)';
+},{passive:true});
+document.addEventListener('pointerleave',function(){if(cur){cur.style.transform='';cur=null}},true);
 })();
 </script>
 </body>
