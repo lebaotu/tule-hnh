@@ -1,0 +1,58 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>M5.3 · Kiểm giao diện phát lại</title>
+<style>body{font:15px system-ui}iframe{border:1px solid #aaa;display:block}pre{white-space:pre-wrap}</style>
+<h1>Kiểm giao diện M5.3 · Phát lại dữ liệu giả</h1><p>Không kết nối Hub thực tại đây. API đã kiểm độc lập bằng 40 máy giả.</p><pre id="report">Running</pre><div id="host"></div>
+<script>
+const report=document.querySelector('#report'),host=document.querySelector('#host'),out={passes:0,failures:[],configs:[],status:'RUNNING'};
+const ck=(v,msg)=>{if(v)out.passes++;else out.failures.push(msg)};
+const show=()=>report.textContent=JSON.stringify(out,null,2),nap=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(fn,label){for(let i=0;i<50;i++){if(fn())return;await nap(35)}throw Error(label)}
+async function open(w,h,palette,theme){
+ const f=document.createElement('iframe');f.width=w;f.height=h;host.append(f);
+ await new Promise(r=>{f.onload=r;f.src='/m5-live/index.html?palette='+palette+'&theme='+theme+'&perf=light'});
+ const d=f.contentDocument,win=f.contentWindow,$=s=>d.querySelector(s),a=s=>[...d.querySelectorAll(s)];
+ await until(()=>$('#authStatus').textContent.startsWith('Đã xác minh'),'health fixture');return {f,d,win,$,a};
+}
+const clickText=(x,s,t)=>{const b=x.a(s).find(b=>b.textContent===t);if(!b)throw Error("missing "+t);b.click()};
+async function run(){
+ for(const [w,h] of [[390,844],[820,1180],[1366,768]])for(const palette of ['ubuntu','fluent','leaf'])for(const theme of ['light','dark']){
+  let x,label=[w,h,palette,theme].join(' ');try{
+   x=await open(w,h,palette,theme);let {$,a,d,win}=x;
+   win.localStorage.removeItem('tram-practice-v1:M01:'+win.m53ReplayInfo.package);
+   ck(d.documentElement.dataset.palette===palette&&d.documentElement.dataset.theme===theme,label+' palette/mode');
+   $('#roleStudent').click();$('#deviceId').value='M01';$('#pairCode').value='FIXTURE-ONLY';$('#studentForm button').click();
+   await until(()=>$('#student').classList.contains('active')&&$('#netBadge').textContent.includes('đang nối'),'student fixture');
+   ck(!$('.module[data-module="04"]').disabled,label+' student 04 open');ck($('.module[data-module="01"]').disabled,label+' student no map');
+   $('.module[data-module="04"]').click();await until(()=>$('#practiceContent').textContent.includes('Phiếu Thư viện'),'practice list');
+   ck($('#practice').classList.contains('active'),label+' route');ck($('#routeCrumb').textContent.includes('Giao & Thu bài'),label+' breadcrumb');
+   clickText(x,'#practiceContent button','Nhận và kiểm tra phiếu');await until(()=>$('#practiceContent select'),'download verify');
+   ck($('#practiceContent pre').textContent.includes('PHIẾU THỰC HÀNH MẪU'),label+' prompt');
+   ck(a('#practiceContent select').every(s=>s.value===''),label+' no preselected answers');
+   for(const s of a('#practiceContent select')){s.selectedIndex=1;s.dispatchEvent(new win.Event('change'))}
+   clickText(x,'#practiceContent button','Mô phỏng mất LAN');
+   clickText(x,'#practiceContent button','Nộp tệp thực hành');await until(()=>$('#practiceStatus').textContent.includes('Mất LAN:'),'offline submit');
+   ck(!$('#practiceContent .receipt'),label+' no fake receipt');ck(a('#practiceContent select').every(s=>s.disabled),label+' frozen draft');
+   clickText(x,'#practiceContent button','Mô phỏng nối LAN');await until(()=>$('#practiceStatus').textContent.includes('Đã đọc trạng thái'),'reconnect');
+   clickText(x,'#practiceContent button','Gửi lại nguyên bài đã lưu');await until(()=>$('#practiceContent .receipt'),'receipt');
+   ck($('#practiceContent .receipt').textContent.includes('Biên nhận đã xác nhận từ Hub'),label+' receipt display');
+   ck(d.documentElement.scrollWidth<=w+1,label+' learner no overflow');
+   $('.avatar').click();$('#roleTeacher').click();$('#staffUser').value='fixture';$('#staffPassword').value='fixture-only';$('#staffForm button').click();
+   await until(()=>$('#teacher').classList.contains('active')&&a('.device').length===40,'teacher fixture');
+   $('.module[data-module="04"]').click();await until(()=>$('#practiceContent').textContent.includes('01 · Phát phiếu'),'teacher practice');
+   ck($('#practiceContent').textContent.includes('1 tệp nhận'),label+' actual recorded receipt count');
+   clickText(x,'#practiceContent button','Xem tệp đã xác minh');await until(()=>a('#practiceContent input').length===3,'rubric');
+   ck($('#practiceContent pre').textContent.includes('Tiêu đề: Thư viện'),label+' text preview');
+   ck(a('#practiceContent input').every(n=>n.min==='0'),label+' rubric bounded below');
+   [...a('#practiceContent input')].forEach(n=>n.value=n.max);
+   clickText(x,'#practiceContent button','Xác nhận điểm thực hành');await until(()=>$('#practiceStatus').textContent.includes('Đã duyệt tổng'),'approval');
+   ck($('#practiceStatus').textContent.includes('8/10'),label+' recorded total');
+   ck(d.documentElement.scrollWidth<=w+1,label+' teacher no overflow');
+   ck($('#practiceContent select').getBoundingClientRect().height>=46,label+' touch');
+   ck(win.getComputedStyle($('#practiceContent select')).color!==win.getComputedStyle($('#practiceContent select')).backgroundColor,label+' select colors distinct');
+   ck(!$('.module[data-module="01"]').disabled&&$('.module[data-module="03"]').disabled,label+' role gate');
+   out.configs.push(label);
+  }catch(e){out.failures.push(label+' '+e.message)}finally{x?.f.remove();show()}
+ }
+ out.status=out.failures.length?'FAIL':'PASS';show();
+}
+run();
+</script>

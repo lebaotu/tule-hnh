@@ -10,6 +10,7 @@ const {MockControlAdapter}=require("../src/adapters/mock-control-adapter");
 const {ensureInternalTlsMaterial}=require("../src/common/tls");
 const {StudentAgent}=require("../src/agent/student-agent");
 const {renderShell}=require("../src/console/m5-live/build");
+const {createPractice}=require("./m53-practice");
 const ROOM="ROOM-DEMO-01",BASE="/api/v1/rooms/"+ROOM;
 const validDevice=id=>/^M(0[1-9]|[1-3][0-9]|40)$/.test(id);
 const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"};
@@ -77,6 +78,8 @@ async function startM52({port=0,username="gv-thu-nghiem",password,seed=true,edge
    }else agents.forEach(a=>a.startLoops());
   }
   const assets=new Map([["/m5-live/index.html",[renderShell(),"text/html; charset=utf-8"]],["/m5-live/live.js",[fs.readFileSync(path.join(__dirname,"../src/console/m5-live/live.js")),"text/javascript; charset=utf-8"]],["/m5-live/live.css",[fs.readFileSync(path.join(__dirname,"../src/console/m5-live/live.css")),"text/css; charset=utf-8"]]]);
+  const practice=createPractice({hub,root,ROOM,BASE,call,send,body,validDevice});
+  let practiceQueue=Promise.resolve();
   gateway=http.createServer(async(req,res)=>{
    try{
     const addr=gateway.address();const allowedHosts=["127.0.0.1:"+addr.port,"localhost:"+addr.port];
@@ -88,6 +91,9 @@ async function startM52({port=0,username="gv-thu-nghiem",password,seed=true,edge
     if(method==="GET"&&(p==="/"||assets.has(p))){const [v,t]=assets.get(p==="/"?"/m5-live/index.html":p);return send(res,200,v,t)}
     if(u.search)return send(res,403,{error:"Không nhận tham số truy vấn nghiệp vụ."});
     const auth=String(req.headers.authorization||""),token=auth.startsWith("Bearer ")?auth.slice(7):null;
+    if(p.startsWith("/m53/")){
+     const job=practiceQueue.then(()=>practice(req,res,p,method,token,auth));practiceQueue=job.catch(()=>{});await job;return;
+    }
     // Student only: expose notices assigned to this authenticated synthetic device,
     // and let the learner explicitly acknowledge its exact command/version.
     if((method==="GET"&&p==="/m52/student-notices")||(method==="POST"&&p==="/m52/student-notices/ack")){
