@@ -1,0 +1,12 @@
+"use strict";
+const fs=require("node:fs"),path=require("node:path"),[fixture,out]=process.argv.slice(2);
+const f=JSON.parse(fs.readFileSync(fixture,"utf8"));
+if(f.format!=="m7-web-response-replay-v1"||!f.fixture_only)throw Error("Synthetic replay only.");
+const root=path.join(__dirname,".."),dest=path.join(out,"dist");fs.mkdirSync(dest,{recursive:true});fs.mkdirSync(path.join(out,".openai"),{recursive:true});
+fs.writeFileSync(path.join(out,".openai","hosting.json"),JSON.stringify({static:{directory:"dist"}}));
+const {renderShell,font}=require("../build");
+const shell=renderShell().replace("<script src=\"/web-admin.js\" defer>","<script src=\"/fixture.js\"></script><script src=\"/replay.js\"></script><script src=\"/web-admin.js\" defer>").replace("TRẠM PHÒNG TIN · CHẾ ĐỘ WEB MẪU","TRẠM PHÒNG TIN · PHÁT LẠI PHẢN HỒI MẪU");
+fs.writeFileSync(path.join(dest,"web.html"),shell);fs.writeFileSync(path.join(dest,"web-font.css"),font);
+fs.writeFileSync(path.join(dest,"fixture.js"),"window.M7_FIXTURE="+JSON.stringify(f)+";");
+for(const [a,b] of [["style.css","web-admin.css"],["app.js","web-admin.js"]])fs.copyFileSync(path.join(root,a),path.join(dest,b));
+fs.copyFileSync(path.join(__dirname,"replay.js"),path.join(dest,"replay.js"));fs.copyFileSync(path.join(__dirname,"harness.html"),path.join(dest,"index.html"));

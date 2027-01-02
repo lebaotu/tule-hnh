@@ -1,0 +1,39 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>M7 · Kiểm giao diện Web quản trị mẫu</title>
+<style>body{font:15px system-ui}iframe{display:block;border:1px solid #999}pre{white-space:pre-wrap}</style>
+<h1>Kiểm giao diện Web · Phát lại phản hồi API thử</h1><p>18 cấu hình; không kết nối Hub, Google hoặc máy trường. Dữ liệu từ kiểm API synthetic.</p><pre id="report">Running</pre><div id="host"></div>
+<script>
+const host=document.querySelector("#host"),report=document.querySelector("#report"),out={passes:0,failures:[],configs:[],status:"RUNNING"},nap=ms=>new Promise(r=>setTimeout(r,ms)),show=()=>report.textContent=JSON.stringify(out,null,2),ck=(v,m)=>{if(v)out.passes++;else out.failures.push(m)};
+async function until(fn,msg){for(let i=0;i<70;i++){if(fn())return;await nap(25)}throw Error(msg)}
+function luminance(s){const a=s.match(/[\d.]+/g).slice(0,3).map(Number).map(c=>c/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);return a[0]*.2126+a[1]*.7152+a[2]*.0722}
+async function run(){
+ for(const [width,height] of [[390,844],[820,1180],[1366,768]])for(const palette of ["indigo","jade","terracotta"])for(const theme of ["light","dark"]){
+  let f;const tag=[width,height,palette,theme].join(" ");try{
+   f=document.createElement("iframe");f.width=width;f.height=height;host.append(f);await new Promise(r=>{f.onload=r;f.src="/web.html?palette="+palette+"&theme="+theme});
+   const d=f.contentDocument,w=f.contentWindow,$=s=>d.querySelector(s),a=s=>[...d.querySelectorAll(s)],click=t=>{const b=a("button").find(x=>x.textContent===t);if(!b)throw Error("Missing "+t);b.click()},choose=(s,v)=>{s.value=v;s.dispatchEvent(new w.Event("change"))};
+   await until(()=>!$("#loginButton").disabled,"health");
+   ck(d.documentElement.dataset.palette===palette&&d.documentElement.dataset.theme===theme,tag+" themes");ck($("#health").textContent.includes("Đã xác minh"),tag+" health");ck($("#access").textContent.includes("tài khoản Web mẫu riêng"),tag+" separate login");
+   $("#username").value="gv-web-a";$("#password").value="fixture-only";$("#loginButton").click();
+   await until(()=>a(".slot[data-slot]").length===3,"teacher schedule");
+   ck($("#actor").textContent.includes("Giáo viên mẫu"),tag+" teacher role");ck(a(".week-grid .day").length===5,tag+" five days");ck(a(".form-grid select")[4].disabled,tag+" own teacher only");ck($('[data-slot="s-2"] button').disabled,tag+" no other teacher cancel");
+   click("Xem trước đặt lịch");await until(()=>$("#status").textContent.includes("Trùng"),"conflict");ck($("#confirmPanel").hidden,tag+" no confirm conflict");
+   const selects=a(".form-grid select");selects[0].value="2";selects[1].value="4";selects[3].value="5a";click("Xem trước đặt lịch");
+   await until(()=>!$("#confirmPanel").hidden,"preview add");ck($("#confirmBtn").disabled,tag+" confirm explicit");ck(a(".slot[data-slot]").length===3,tag+" no speculative add");
+   $("#confirmCheck").click();$("#confirmBtn").click();await until(()=>a(".slot[data-slot]").length===4,"added");ck($('[data-slot="s-4"]').textContent.includes("Tiết 4"),tag+" exact slot");
+   $('[data-tab="bank"]').click();await until(()=>a(".question").length===16,"bank");
+   ck($("#panel").textContent.includes("chưa phải ma trận/đề chính thức"),tag+" sample only");choose(a(".form-grid select")[0],"3");await until(()=>a(".question").length===5,"grade filter");
+   ck(a(".question").every(q=>q.textContent.includes("Khối 3")),tag+" grade exactly");$('[data-question="SYN-L3-001"] summary').click();ck($('[data-question="SYN-L3-001"] details').open,tag+" expand solution");ck($('[data-question="SYN-L3-001"] details').textContent.includes("Chuột máy tính"),tag+" source answer");
+   $('[data-question="SYN-L3-001"] button').click();ck($('[data-question="SYN-L3-001"] button').getAttribute("aria-pressed")==="true",tag+" select");click("Xem trước lưu danh sách");await until(()=>!$("#confirmPanel").hidden,"bank preview");$("#confirmCheck").click();$("#confirmBtn").click();await until(()=>$("#status").textContent.includes("phiên bản 2"),"bank save");ck($("#panel").textContent.includes("1 câu trong danh sách đọc"),tag+" selected persisted");
+   $('[data-tab="rooms"]').click();ck(a(".ticket").length===2,tag+" two synthetic tickets");ck(!a(".ticket button").length,tag+" teacher can't alter");ck($("#panel").textContent.includes("không phải kiểm kê thật"),tag+" synthetic");
+   $('[data-tab="reports"]').click();ck($("#panel").textContent.includes("Chưa nhận bản tổng hợp nào"),tag+" no fake counts");click("Xem trước nhận gói");await until(()=>!$("#confirmPanel").hidden,"import preview");ck($("#confirmBtn").disabled,tag+" import confirmed");$("#confirmCheck").click();$("#confirmBtn").click();await until(()=>$("#panel").textContent.includes("Phiên bản 1"),"import 1");ck($("#panel").textContent.includes("Tổng máy giả"),tag+" actual packet count");
+   $("#refresh").click();await until(()=>$("#panel").textContent.includes("Nguồn phiên bản 2"),"import source2");click("Xem trước nhận gói");await until(()=>!$("#confirmPanel").hidden,"import preview2");$("#confirmCheck").click();$("#confirmBtn").click();await until(()=>$("#panel").textContent.includes("Phiên bản 2")&&$("#panel").textContent.includes("Tổng điểm đã duyệt"),"import 2");ck(a(".metric").find(x=>x.textContent.includes("Tổng điểm đã duyệt")).querySelector("b").textContent==="1",tag+" approved count");ck(!$("#panel").textContent.includes("M01"),tag+" no device ID");
+   ck(d.documentElement.scrollWidth<=width+1,tag+" no overflow");ck($("#themePalette").getBoundingClientRect().height===46,tag+" touch");const st=w.getComputedStyle($(".tabs button[aria-pressed=true]")),l1=luminance(st.color),l2=luminance(st.backgroundColor);ck((Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)>=4.5,tag+" contrast");
+   $("#logout").click();await until(()=>!$("#access").hidden,"logout");ck($("#panel").children.length===0,tag+" data cleared");
+   $("#username").value="admin-web";$("#password").value="fixture-only";$("#loginButton").click();await until(()=>!$("#app").hidden&&$("#actor").textContent.includes("Quản trị"),"admin");$('[data-tab="rooms"]').click();await until(()=>$('[data-ticket="t-1"] button'),"admin tickets");
+   ck($('[data-ticket="t-1"] button').textContent==="Tiếp nhận phiếu mẫu",tag+" admin action");$('[data-ticket="t-1"] button').click();await until(()=>!$("#confirmPanel").hidden,"ticket preview");$("#confirmCheck").click();$("#confirmBtn").click();await until(()=>$('[data-ticket="t-1"]')?.textContent.includes("Đang xử lý"),"ticket progress");ck($('[data-ticket="t-1"] button').textContent==="Đóng phiếu mẫu",tag+" work status");
+   $('[data-ticket="t-1"] button').click();await until(()=>!$("#confirmPanel").hidden,"close preview");$("#confirmCheck").click();$("#confirmBtn").click();await until(()=>$('[data-ticket="t-1"]')?.textContent.includes("Đã đóng"),"ticket closed");ck(!$('[data-ticket="t-1"] button'),tag+" closed no button");ck(d.documentElement.scrollWidth<=width+1,tag+" admin no overflow");out.configs.push(tag)
+  }catch(e){out.failures.push(tag+" "+e.message)}finally{f?.remove();show()}
+ }
+ out.status=out.failures.length?"FAIL":"PASS";show()
+}
+run();
+</script>
