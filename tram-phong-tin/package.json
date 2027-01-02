@@ -30,6 +30,7 @@
     "test:m54": "node --test --test-reporter=tap tests/m54-report.test.js",
     "test:m55": "node --test --test-reporter=tap tests/m55-maintenance.test.js",
     "test:m56": "node --test --test-reporter=tap tests/m56-settings.test.js",
-    "test:m57": "node --test --test-reporter=tap tests/m57-learning.test.js"
+    "test:m57": "node --test --test-reporter=tap tests/m57-learning.test.js",
+    "test:m58": "node --test --test-reporter=tap tests/m58-policy.test.js"
   }
 }
