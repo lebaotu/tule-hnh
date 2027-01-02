@@ -37,6 +37,7 @@ const routeSpecs={
  '02':{teacher:{screen:'teacher',anchor:'noticeBranch',label:'Dòng tiết & lời nhắc'}},
  '04':{teacher:{screen:'practice',anchor:'practiceBranch',label:'Phát phiếu & chấm thực hành'},student:{screen:'practice',anchor:'practiceBranch',label:'Nhận phiếu & nộp tệp'}},
  '05':{teacher:{screen:'teacher',anchor:'examBranch',label:'Mở kiểm tra & duyệt bài'},student:{screen:'student',label:'Vào thi, nháp & biên nhận'}},
+ '08':{teacher:{screen:'maintenance',anchor:'maintenanceBranch',label:'Thiết bị & phiếu sự cố'}},
  '09':{teacher:{screen:'report',anchor:'reportBranch',label:'Tổng hợp & Web mẫu'}},
  '06':{teacher:{screen:'teacher',anchor:'gameBranch',label:'Điều hành trò chơi'},student:{screen:'game',label:'Vòng chơi & điểm'}}
 };
@@ -51,17 +52,17 @@ function updateRoutes(){
  routeNav.replaceChildren(node('span','Trạm chính'));
  if(currentRoute){routeNav.append(node('span','›'),node('b',branchName(currentRoute)),node('span','›'),node('b',routeTitle(currentRoute)));if(role==='teacher'&&currentRoute!=='01')routeNav.append(button('Về bản đồ',()=>openRoute('01',true),'btn route-return'))}
  if(role==='teacher'){
-  const quick=node('div',undefined,'route-quick');for(const id of ['01','02','04','05','06','09']){const b=button({'01':'Bản đồ','02':'Nhắc lớp','04':'Giao/thu','05':'Thi LAN','06':'Trò chơi','09':'Báo cáo'}[id],()=>openRoute(id,true),'btn');b.setAttribute('aria-pressed',String(currentRoute===id));quick.append(b)}routeNav.append(quick)
+  const quick=node('div',undefined,'route-quick');for(const id of ['01','02','04','05','06','08','09']){const b=button({'01':'Bản đồ','02':'Nhắc lớp','04':'Giao/thu','05':'Thi LAN','06':'Trò chơi','08':'Bảo trì','09':'Báo cáo'}[id],()=>openRoute(id,true),'btn');b.setAttribute('aria-pressed',String(currentRoute===id));quick.append(b)}routeNav.append(quick)
  }
 }
 function show(screen,route=null){
- if(screen==='practice'&&!role||screen==='report'&&role!=='teacher')screen='access';
+ if(screen==='practice'&&!role||['report','maintenance'].includes(screen)&&role!=='teacher')screen='access';
  if(screen==='teacher'&&role!=='teacher'||['student','game'].includes(screen)&&role!=='student')screen='access';
- const titles={access:['Kết nối Trạm Phòng Tin','Thử nghiệm có xác thực · dữ liệu và máy giả'],teacher:['Tổng quan điều hành giáo viên','Chỉ hiện trạng thái có thật từ Hub vòng lặp.'],student:['Kiểm tra và nhận biên nhận','Mã vào thi do GV cấp.'],report:['Báo cáo & Liên thông','Bản tin điều hành & gói tổng hợp Web mẫu'],practice:['Giao & Thu bài','Kiểm tra thực hành số · biên nhận thật trong Hub thử'],game:['Trò chơi LAN · Tiếp sức đồng đội','Hub quản lý vòng, kết quả và giờ.']};
+ const titles={access:['Kết nối Trạm Phòng Tin','Thử nghiệm có xác thực · dữ liệu và máy giả'],teacher:['Tổng quan điều hành giáo viên','Chỉ hiện trạng thái có thật từ Hub vòng lặp.'],student:['Kiểm tra và nhận biên nhận','Mã vào thi do GV cấp.'],maintenance:['Hồ sơ & Bảo trì','Theo dõi kết nối, sự cố và lịch sử xử lý mẫu'],report:['Báo cáo & Liên thông','Bản tin điều hành & gói tổng hợp Web mẫu'],practice:['Giao & Thu bài','Kiểm tra thực hành số · biên nhận thật trong Hub thử'],game:['Trò chơi LAN · Tiếp sức đồng đội','Hub quản lý vòng, kết quả và giờ.']};
  currentRoute=route||(screen==='teacher'?'01':screen==='student'?'05':screen==='game'?'06':null);
  $$('.screen').forEach(n=>n.classList.toggle('active',n.id===screen));
  $$('.tab').forEach(b=>{b.hidden=role==='teacher'?b.dataset.screen!=='teacher':role==='student'?b.dataset.screen==='teacher':true;b.disabled=role===null;b.setAttribute('aria-selected',String(b.dataset.screen===screen))});
- text('heroTitle',titles[screen][0]);text('heroText',titles[screen][1]);updateRoutes();if(screen==='practice')refreshPractice();if(screen==='report')refreshReport();
+ text('heroTitle',titles[screen][0]);text('heroText',titles[screen][1]);updateRoutes();if(screen==='practice')refreshPractice();if(screen==='report')refreshReport();if(screen==='maintenance')refreshMaintenance();
 }
 function openRoute(id,jump=false){const rt=canRoute(id);if(!rt)return;show(rt.screen,id);
  if(jump){const anchor=rt.anchor?$('#'+rt.anchor):$('#'+rt.screen);if(anchor){anchor.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||root.dataset.perf==='light'?'auto':'smooth'});if(rt.anchor)anchor.focus({preventScroll:true})}}
@@ -78,7 +79,7 @@ $$('[data-route-return]').forEach(b=>b.onclick=()=>openRoute('01',true));
 $('#roleTeacher').onclick=()=>{$('#staffForm').hidden=false;$('#studentForm').hidden=true;$('#roleTeacher').classList.add('primary');$('#roleStudent').classList.remove('primary')};
 $('#roleStudent').onclick=()=>{$('#staffForm').hidden=true;$('#studentForm').hidden=false;$('#roleTeacher').classList.remove('primary');$('#roleStudent').classList.add('primary')};
 function resetSession(){
- generation++;$('#practiceContent').replaceChildren();$('#reportContent').replaceChildren();reportView=null;reportPacket=null;reportAccepted=null;reportExamId=null;reportExams=[];practiceLoaded=null;token=null;role=null;device=null;staff=null;mapSignature=null;stageSignature=null;examSignature=null;studentNoticeSignature=null;gameSignature=null;selected.clear();anchor=null;notice=null;scopeRevision++;teacherExamId=null;teacherGameId=null;teacherExamBusy=false;teacherGameBusy=false;
+ generation++;$('#maintenanceContent').replaceChildren();maintenanceView=null;maintenanceDevice=null;maintenanceFilter='all';maintenanceScope='selected';maintenancePreview=null;maintenanceExport=null;$('#practiceContent').replaceChildren();$('#reportContent').replaceChildren();reportView=null;reportPacket=null;reportAccepted=null;reportExamId=null;reportExams=[];practiceLoaded=null;token=null;role=null;device=null;staff=null;mapSignature=null;stageSignature=null;examSignature=null;studentNoticeSignature=null;gameSignature=null;selected.clear();anchor=null;notice=null;scopeRevision++;teacherExamId=null;teacherGameId=null;teacherExamBusy=false;teacherGameBusy=false;
  paper=null;answers={};draftSeq=0;receipt=null;draftConflict=null;examBusy=false;gameBusy=false;examJoining=false;gameJoining=false;localSaved=false;net=false;clockKnown=false;clockEnd=0;submissionId=null;game=null;gameChoice=null;gameAnswerId=null;hbSeq=0;offline=false;studentNotices=[];
  $('#staffPassword').value='';$('#pairCode').value='';$('#examId').value='';$('#examCode').value='';$('#gameId').value='';$('#offlineBtn').textContent='Mô phỏng mất LAN';$('#draftConflict').hidden=true;$('#draftConflict').replaceChildren();setStatus('draftState','Chưa vào kiểm tra.');setStatus('gameAlert','Chưa vào trò chơi.');text('netBadge','Chưa ghép máy');$('#pairOutput').textContent='';$('#paper').hidden=true;$('#receipt').hidden=true;$('#gamePlay').hidden=true;$('#questions').replaceChildren();$('#gameChoices').replaceChildren();$('#map').replaceChildren();$('#detailBody').replaceChildren();$('#teacherExam').replaceChildren();$('#teacherGame').replaceChildren();$('#audit').replaceChildren();$('#studentNoticeBox')?.remove();text('hubCount','Chưa đăng nhập');text('authStatus','Đã rời vai trò. Đăng nhập lại để dùng Hub.');
  $('.avatar').textContent='—';$('.avatar').setAttribute('aria-label','Chọn vai trò');show('access');
@@ -492,5 +493,76 @@ function renderReport(){
  if(reportAccepted){const p=reportAccepted.payload;web.append(node('span','Đã nhận phiên bản '+reportAccepted.seq,'badge'),node('p','Phòng thử nghiệm · '+p.school_year));statTiles(web,[['Máy trong phòng',p.connectivity.total],['Đang nối',p.connectivity.online],['Sự cố mở',p.operations.open_incidents],['Tổng điểm đã duyệt',p.assessment?.combined_approved??null]])}
  else web.append(node('p','Chưa có bản tổng hợp được nạp.'));
  box.append(web);
+}
+
+// M5.5: one room, explicit fixed synthetic ticket and ordered lifecycle. Never OS controls.
+const MA='/m55/maintenance',MC=()=>$('#maintenanceContent');
+let maintenanceView=null,maintenanceDevice=null,maintenanceFilter='all',maintenanceScope='selected',maintenancePreview=null,maintenanceExport=null,maintenanceBusy=false;
+const maintenanceStatus=(v,bad=false)=>setStatus('maintenanceStatus',v,bad);
+const connectNames={online:'Đang nối',offline:'Mất LAN',error:'Lỗi phản hồi',revoked:'Thu hồi',unregistered:'Chưa ghép'};
+const incidentNames={cho:'Chờ',dang:'Đang xử lý',xong:'Đã xử lý'};
+async function maintenanceOp(fn){if(maintenanceBusy||role!=='teacher')return;const g=generation;maintenanceBusy=true;try{await fn(g)}catch(e){if(g===generation)maintenanceStatus(err(e),true)}finally{maintenanceBusy=false}}
+async function refreshMaintenance(){
+ if(role!=='teacher'||currentRoute!=='08')return;const g=generation;
+ try{const v=await api(MA);if(g!==generation||currentRoute!=='08')return;maintenanceView=v;maintenancePreview=null;maintenanceExport=null;
+  if(!maintenanceDevice||!v.devices.some(d=>d.device_id===maintenanceDevice))maintenanceDevice=targetIds()[0]||v.devices[0]?.device_id;
+  renderMaintenance();maintenanceStatus('Đã đọc hồ sơ từ Hub thử. Không có lệnh điều khiển máy.');
+ }catch(e){if(g===generation)maintenanceStatus(err(e),true)}
+}
+function confirmedAction(parent,label,buttonLabel,handler,disabled=false){
+ const line=node('label',undefined,'maintenance-confirm'),check=node('input');check.type='checkbox';line.append(check,node('span',label));
+ const b=button(buttonLabel,()=>{if(check.checked)handler()},'btn primary');b.disabled=true;check.disabled=disabled;check.onchange=()=>b.disabled=disabled||!check.checked;parent.append(line,b);return b;
+}
+function renderMaintenance(){
+ const box=MC();box.replaceChildren();if(!maintenanceView)return;const v=maintenanceView,c=v.counts;
+ const top=node('div',undefined,'maintenance-block');top.append(node('h3','01 · Toàn cảnh phòng Tin'),node('p','Kết nối và phiếu sự cố là hai lớp dữ liệu độc lập.'));
+ statTiles(top,[['Máy thử',c.total],['Phiếu chờ',c.waiting],['Đang xử lý',c.working],['Đã xử lý',c.closed],['Máy có phiếu mở',c.with_incidents]]);
+ top.append(button('Làm mới hồ sơ',()=>refreshMaintenance()));box.append(top);
+ const grid=node('div',undefined,'maintenance-grid'),pick=node('div',undefined,'maintenance-block'),profile=node('div',undefined,'maintenance-block');
+ pick.append(node('h3','02 · Chọn máy'));const seats=node('div',undefined,'maintenance-seats');
+ for(const d of v.devices){
+  const b=button(undefined,()=>{maintenanceDevice=d.device_id;maintenancePreview=null;maintenanceExport=null;renderMaintenance();MC().querySelector('[data-mid="'+d.device_id+'"]')?.focus({preventScroll:true})},'maintenance-seat');
+  b.dataset.mid=d.device_id;b.setAttribute('aria-pressed',String(d.device_id===maintenanceDevice));b.setAttribute('aria-label',d.device_id+' · '+(connectNames[d.status]||'Chưa rõ')+' · '+d.open_incidents+' phiếu mở');b.append(node('b',d.device_id),node('span',connectNames[d.status]||'Chưa rõ'),node('small',d.open_incidents?d.open_incidents+' phiếu mở':'0 phiếu mở'));
+  b.classList.toggle('has-ticket',d.open_incidents>0);seats.append(b);
+ }pick.append(seats);grid.append(pick);
+ const d=v.devices.find(d=>d.device_id===maintenanceDevice);profile.append(node('h3','03 · Hồ sơ '+maintenanceDevice));
+ if(d){kv(profile,'Kết nối',connectNames[d.status]||'Chưa rõ');kv(profile,'Phiếu đang mở',d.open_incidents);kv(profile,'Phiên bản client mẫu',d.software_version||'—');kv(profile,'Hàng đợi chưa đồng bộ',d.offline_queue_depth);kv(profile,'Nguy cơ chưa lưu',d.has_unsaved_work_risk?'Cần lưu ý trong tiết':'Chưa ghi nhận');
+  profile.append(node('p','Mất mạng không tự động biến thành phiếu hỏng. Phiếu do GV ghi nhận và xác nhận.','reason'));
+  const label=node('label','Tình huống mẫu'),select=node('select'),empty=node('option','Chọn tình huống');empty.value='';select.append(empty);
+  for(const p of v.presets){const o=node('option',p.type+' · '+p.level);o.value=p.id;select.append(o)}
+  label.append(select);profile.append(label);
+  const message=node('p','Chỉ ghi nhận phiếu mẫu, không chẩn đoán hoặc sửa máy.','reason');profile.append(message);
+  const createBtn=confirmedAction(profile,'Xác nhận đây là ghi nhận tình huống thử cho '+d.device_id+'.','Lập phiếu sự cố',()=>maintenanceOp(async g=>{
+   if(!select.value)throw Error('Chọn tình huống trước khi lập phiếu.');
+   const r=await api(MA+'/create','POST',{device_id:d.device_id,preset_id:select.value,confirm:true});
+   if(g!==generation)return;await refreshMaintenance();maintenanceStatus(r.deduplicated?'Phiếu đang mở đã tồn tại, không tạo trùng.':'Đã lưu phiếu mới cho '+d.device_id+'.');
+  }),!d.eligible);
+  select.onchange=()=>{message.textContent=v.presets.find(p=>p.id===select.value)?.description||'Chọn tình huống để xem mô tả.';profile.querySelector('input[type=checkbox]').checked=false;createBtn.disabled=true};
+  if(!d.eligible)profile.append(node('p','Máy đã thu hồi hoặc chưa ghép, không lập phiếu mới ở bản thử.','alert bad'));
+ }grid.append(profile);box.append(grid);
+ const list=node('div',undefined,'maintenance-block');list.append(node('h3','04 · Phiếu và nhật ký xử lý'));
+ const filters=node('div',undefined,'maintenance-filters'),scope=node('select'),filter=node('select');
+ for(const [value,label] of [['selected','Máy đang chọn'],['all','Cả phòng']]){const o=node('option',label);o.value=value;scope.append(o)}scope.value=maintenanceScope;scope.setAttribute('aria-label','Phạm vi phiếu');scope.onchange=()=>{maintenanceScope=scope.value;renderMaintenance()};
+ for(const [value,label] of [['all','Tất cả trạng thái'],['cho','Chờ'],['dang','Đang xử lý'],['xong','Đã xử lý']]){const o=node('option',label);o.value=value;filter.append(o)}filter.value=maintenanceFilter;filter.setAttribute('aria-label','Lọc trạng thái phiếu');filter.onchange=()=>{maintenanceFilter=filter.value;renderMaintenance()};filters.append(scope,filter);list.append(filters);
+ const rows=v.incidents.filter(i=>(maintenanceScope==='all'||i.device_id===maintenanceDevice)&&(maintenanceFilter==='all'||i.status===maintenanceFilter));
+ if(!rows.length)list.append(node('p','Không có phiếu trong phạm vi đã chọn.'));
+ for(const i of rows){
+  const item=node('div',undefined,'maintenance-ticket');item.dataset.incident=i.incident_id;
+  const head=node('div',undefined,'maintenance-ticket-head');head.append(node('strong',i.device_id+' · '+i.type),node('span',incidentNames[i.status]||'Chưa rõ','badge'));item.append(head,node('p',i.description),node('p','Mức độ: '+i.level,'reason'));
+  const details=node('details');details.append(node('summary','Nhật ký '+i.history.length+' mốc'));const steps=node('ol',undefined,'maintenance-history');for(const h of i.history){const step=node('li');step.append(node('b',incidentNames[h.to_status]||h.to_status),node('span',new Date(h.at).toLocaleString('vi-VN')),node('p',h.note));steps.append(step)}details.append(steps);item.append(details);
+  const next=i.status==='cho'?'dang':i.status==='dang'?'xong':null;
+  if(next)confirmedAction(item,next==='dang'?'Xác nhận tiếp nhận phiếu mẫu.':'Xác nhận đã hoàn thành tình huống thử; không phải sửa máy thật.',next==='dang'?'Bắt đầu xử lý':'Đóng phiếu',()=>maintenanceOp(async g=>{
+   await api(MA+'/advance','POST',{incident_id:i.incident_id,revision:i.revision,status:next,confirm:true});
+   if(g!==generation)return;await refreshMaintenance();maintenanceStatus(next==='dang'?'Đã ghi nhận tiếp nhận phiếu.':'Đã đóng phiếu mẫu và giữ lịch sử.');
+  }));
+  list.append(item);
+ }
+ box.append(list);
+ const transfer=node('div',undefined,'maintenance-block');transfer.append(node('h3','05 · Liên thông 001 (chỉ đọc)'),node('p',v.contract.schema_valid?'Đã kiểm cấu trúc nguồn 001; chỉ tải gói mẫu, không cập nhật 001.':'Chưa xác minh nguồn 001, khóa xuất.','reason'));
+ const previewBtn=button('Xem trước gói sự cố',()=>maintenanceOp(async g=>{const p=await api(MA+'/export-preview');if(g!==generation)return;maintenancePreview=p;maintenanceExport=null;renderMaintenance();maintenanceStatus('Đã xem trước gói synthetic. Chưa xuất.')}));previewBtn.disabled=!v.contract.schema_valid;transfer.append(previewBtn);
+ if(maintenancePreview){const p=maintenancePreview;transfer.append(node('p',p.count+' phiếu · '+p.open+' phiếu mở'),node('p','Mã đối chiếu: '+p.preview_sha256,'reason'));const dt=node('details');dt.append(node('summary','Xem dữ liệu mẫu'),node('pre',JSON.stringify(p.rows,null,2)));transfer.append(dt);
+  confirmedAction(transfer,'Xác nhận chỉ tạo tệp tổng hợp synthetic; không nhập vào 001.','Tạo gói JSON 001',()=>maintenanceOp(async g=>{const out=await api(MA+'/export','POST',{preview_sha256:p.preview_sha256,confirm:true});if(g!==generation)return;maintenanceExport=out.envelope;renderMaintenance();maintenanceStatus('Đã tạo gói mẫu; không ghi vào 001.')}))}
+ if(maintenanceExport)transfer.append(button('Tải JSON mẫu',()=>downloadText('su-co-001-mau.json',JSON.stringify(maintenanceExport,null,2),'application/json')));
+ box.append(transfer);
 }
 })();

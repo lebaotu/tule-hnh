@@ -77,3 +77,6 @@ Chạy cùng cổng `npm run demo:m52` với tài khoản thử riêng, chọn n
 
 ### M5.4 · Bản tin phòng Tin & Web quản trị mẫu
 Nhánh 09 chỉ dành cho GV. Báo cáo phòng/phiên kiểm tra lấy từ trạng thái Hub cô lập, phân biệt chưa nộp/chưa duyệt/điểm 0 thật, kiểm toàn vẹn tệp thực hành. Xem trước và xác nhận gói JSON tổng hợp, có checksum và phiên bản, thử nạp vào đích Web cục bộ. Không đưa mã máy, điểm từng em, tệp, tên người dùng, token hay mã biên nhận vào gói. Chưa kết nối Google Apps Script hoặc hệ thống trường. Chạy `npm run test:m54`; xem CHECKPOINT-M5.4.md.
+
+### M5.5 · Hồ sơ thiết bị và phiếu sự cố
+Nhánh 08 GV: hồ sơ 40 máy thử từ Hub, tách kết nối với tình trạng phiếu, chọn tình huống mẫu và xác nhận, theo vòng đời Chờ → Đang xử lý → Đã xử lý, lịch sử và lọc trạng thái. Không chẩn đoán/sửa/điều khiển OS. Kiểm hợp đồng 001 chỉ đọc, xem trước và tạo gói JSON mẫu tải xuống, không sửa hoặc nhập vào 001. `npm run test:m55`, xem CHECKPOINT-M5.5.md.
