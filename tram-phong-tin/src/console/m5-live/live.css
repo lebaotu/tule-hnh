@@ -135,3 +135,24 @@ html[data-palette=leaf]{--action-a:#195a35;--action-b:#1e7040}
 .word-sheet p{margin:0 0 9px}
 .word-sheet .word-heading{font:16px/1.5 Arial,sans-serif;margin-bottom:18px}
 .word-sheet .word-centered{font-size:21.33px;font-weight:700;text-align:center}
+
+/* M6.2 · Stage and program evidence, only the finite teaching model. */
+.scratch-preview{display:grid;gap:8px;min-width:0}
+.scratch-preview .reason{margin:0}
+.scratch-blocks{display:grid;gap:4px;max-width:310px;margin-inline:auto;width:100%}
+.scratch-block{padding:8px 13px;border-radius:8px 8px 8px 3px;font-weight:700;color:#fff;overflow-wrap:anywhere}
+.scratch-block.event{background:#986100}.scratch-block.motion{background:#245cb0}.scratch-block.control{background:#985100}
+.scratch-block:nth-child(4){margin-left:24px}
+.scratch-stage{position:relative;min-height:146px;max-width:480px;width:100%;margin-inline:auto;overflow:hidden;border-radius:14px;background:repeating-linear-gradient(90deg,#ecf6f5 0,#ecf6f5 calc(10% - 1px),#c3dedc calc(10% - 1px),#c3dedc 10%);border:1px solid #a9c6c2;color:#173d43;display:grid;place-items:center}
+.scratch-stage::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #84a6a3}
+.scratch-start,.scratch-goal{position:absolute;top:10px;font-size:12px;font-weight:700;text-align:center;transform:translateX(-50%)}
+.scratch-start{left:25%}.scratch-goal{left:41.666%;top:auto;bottom:10px;color:#16665a}
+.scratch-track{position:absolute;inset:0}
+.scratch-point{position:absolute;top:50%;transform:translate(-50%,-50%);background:#235d70;color:#fff;border:1px solid #fff;border-radius:50%;width:22px;height:22px;font-size:11px;display:grid;place-items:center}
+.scratch-robot{position:absolute;top:39%;color:#874604;background:#f4cb66;border:2px solid #193f50;border-radius:9px;width:29px;height:25px;display:grid;place-items:center}
+.scratch-output{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){.scratch-robot{animation:scratch-evidence .35s ease-out both}@keyframes scratch-evidence{from{opacity:.45}to{opacity:1}}}
+.scratch-point{width:10px;height:10px;font-size:0}
+.scratch-trail{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-variant-numeric:tabular-nums}
+.scratch-trail span{border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--surface)}
+@media(prefers-reduced-motion:no-preference){.scratch-robot{transition:transform .28s cubic-bezier(.2,.8,.25,1)}}
