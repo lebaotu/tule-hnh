@@ -156,3 +156,10 @@ html[data-palette=leaf]{--action-a:#195a35;--action-b:#1e7040}
 .scratch-trail{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-variant-numeric:tabular-nums}
 .scratch-trail span{border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--surface)}
 @media(prefers-reduced-motion:no-preference){.scratch-robot{transition:transform .28s cubic-bezier(.2,.8,.25,1)}}
+
+/* M6.3: plan strip and compact teacher reconciliation; no new dependency. */
+.class-flow .eyebrow{margin-bottom:.7rem}.class-phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));padding:0;gap:.6rem;list-style:none;margin:1rem 0}
+.class-phases li{display:grid;gap:.25rem;border:1px solid var(--line);border-top:3px solid var(--accent);padding:.7rem;border-radius:.8rem;min-width:0}
+.class-phases li span{font-size:.86rem;line-height:1.45}.class-toolbar{display:flex;flex-wrap:wrap;gap:.8rem;align-items:end;margin:1rem 0}.class-toolbar label{flex:1;min-width:min(100%,14rem)}.class-toolbar select{width:100%}
+.class-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.6rem}.class-seat{display:grid;align-content:start;gap:.4rem;padding:.75rem;border:1px solid var(--line);border-radius:.8rem;overflow-wrap:anywhere;min-width:0;transition:transform .24s ease,opacity .24s ease}.class-seat p{margin:0}.class-seat-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem;align-items:center}.class-seat small{font-size:.8rem}.class-seat.approved{border-width:2px;border-color:var(--accent)}.class-seat.invalid{border-style:dashed;border-width:2px}.class-score{font-size:1.25rem}.class-export{margin-top:1rem;display:grid;gap:.6rem;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.class-seat{transition:none}}

@@ -528,6 +528,7 @@ function renderReport(){
  if(!v.assessment)exam.append(node('p','Chọn một phiên kiểm tra để xem tiến độ.'));
  else{const a=v.assessment;statTiles(exam,[['Máy trong phiên thi',a.target_count],['Nộp lý thuyết',a.theory_submitted],['Lý thuyết đã duyệt',a.theory_approved],['Chờ duyệt lý thuyết',a.theory_pending],['Chưa nộp lý thuyết',a.theory_missing],['Phiếu thực hành đã phát',a.practice_issued],['Phiếu xác minh',a.practice_verified],['Tệp thực hành đã nhận',a.practice_submitted],['Tổng điểm đã duyệt',a.combined_approved],['Còn chưa đủ điểm',a.combined_pending],['Hồ sơ không toàn vẹn',a.invalid_records],['Điểm TB nội bộ /10',a.mean_score_local],['Điểm 0 thật',a.zero_score_count_local]]);exam.append(node('p','Điểm 0 là điểm đã chấm; chưa nộp hoặc chưa duyệt không biến thành điểm 0. Điểm không xuất lên gói tổng hợp.','reason'))}
  box.append(exam);
+ if(v.exam_id){const flow=node('div',undefined,'report-block class-flow');flow.id='classFlow';flow.append(node('div','KỊCH BẢN 35 PHÚT','eyebrow'),node('h3','Đối chiếu cả lớp'),node('p','Từ nhận đề đến duyệt điểm, chỉ đếm biên nhận có thật trong trạm thử.'),button('Mở sổ theo dõi 35 phút',()=>loadClassFlow(v.exam_id,flow),'btn primary'));box.append(flow)}
  const bridge=node('div',undefined,'report-block');bridge.append(node('h3','04 · Gói tổng hợp cho Web'),node('p','Chỉ bản thử dữ liệu tổng hợp. Không chuyển Internet, Google Apps Script, tài khoản hay tệp học sinh.'));
  const details=node('details');details.append(node('summary','Xem nội dung JSON trước khi xuất'),node('pre',JSON.stringify(o,null,2)));bridge.append(details);
  const confirmLabel=node('label',undefined,'report-confirm'),check=node('input');check.type='checkbox';confirmLabel.append(check,node('span','Tôi xác nhận xuất đúng bản xem trước tổng hợp.'));bridge.append(confirmLabel);
@@ -757,4 +758,50 @@ function renderPolicy(){
  if(policyResult){const r=policyResult,a=node('div',undefined,'learning-ticket policy-result');a.append(node('strong',r.allowed?'Mô hình cho phép':'Mô hình không cho phép'),node('p',policyNames[r.profile]+' · '+r.reason),node('p',policyReasons[r.reason_code]+' · Chỉ mô phỏng, LAN độc lập.','reason'));exercise.append(a)}box.append(exercise);
  if(role==='teacher'){const history=node('div',undefined,'report-block');history.append(node('h3','04 · Nhật ký mô hình'),node('p','Chính sách lõi M4 chỉ đọc: '+(policyNames[v.core.profile]||v.core.profile)+'. Không bị thay đổi bởi mô hình.','reason'));for(const r of v.history.slice().reverse())history.append(node('p','#'+r.seq+' · '+policyNames[r.profile]+' · '+r.device_ids.length+' máy · '+r.duration_min+' phút'));if(!v.history.length)history.append(node('p','Chưa có mô hình đã lưu.'));box.append(history)}
 }
+// M6.3. Teacher-only class reconciliation under the reporting branch.
+const classTheoryNames={outside:'Ngoài phiên',not_joined:'Chưa vào thi',draft:'Có bản nháp',submitted:'Đã nộp · chờ duyệt',approved:'Đã duyệt',followup:'Cần xem lại'};
+const classPracticeNames={outside:'Ngoài phiên',unissued:'Chưa phát phiếu',awaiting_ack:'Chờ nhận phiếu',transport_only:'Máy đã nhận · HS chưa xác nhận',acknowledged:'HS đã xác nhận',submitted:'Có tệp · chờ chấm',approved:'Đã duyệt',invalid:'Không toàn vẹn'};
+const classConnectionNames={online:'Đang nối',offline:'Mất LAN',error:'Lỗi',revoked:'Thu hồi',unregistered:'Chưa ghép'};
+async function loadClassFlow(examId,box){
+ const g=generation,active=()=>g===generation&&currentRoute==='09'&&role==='teacher'&&box.isConnected;
+ if(!active())return;box.replaceChildren(node('p','Đang đối chiếu biên nhận…'));
+ try{const v=await api('/m63/class','POST',{exam_id:examId});if(!active())return;renderClassFlow(v,box,active)}
+ catch(e){if(active())box.replaceChildren(node('p',err(e),'alert bad'),button('Thử đối chiếu lại',()=>loadClassFlow(examId,box)))}
+}
+function renderClassFlow(v,box,active){
+ box.replaceChildren(node('div','KỊCH BẢN 35 PHÚT','eyebrow'),node('h3','Sổ theo dõi cả lớp'),node('p','Mốc phút là kế hoạch dạy học, không phải đồng hồ đang chạy. Thời gian thi thật của Hub được quản lý ở nhánh Kiểm tra.','reason'));
+ const phases=node('ol',undefined,'class-phases');
+ for(const p of v.phase_plan){const li=node('li');li.append(node('strong',p.minutes+' phút'),node('b',p.label),node('span',p.goal));if(p.minutes==='Sau tiết')li.firstChild.textContent=p.minutes;phases.append(li)}
+ box.append(phases,node('span',v.session_active?'Tiết đang mở':'Đã kết thúc tiết','badge'),node('span',v.exam_status==='closed'?'Phiên thi đã đóng':'Phiên thi chưa đóng','badge'));
+ const c=v.counts;
+ statTiles(box,[['Máy trong phiên',c.target],['Ngoài phiên',c.outside],['Có biên nhận lý thuyết',c.theory_received],['Tệp thực hành toàn vẹn',c.practice_received],['Đủ cả 2 biên nhận',c.both_received],['Còn thiếu biên nhận',c.missing_receipt],['Không toàn vẹn',c.invalid],['Điểm đã duyệt',c.approved],['Chưa đủ điểm',c.pending],['Điểm 0 thật',c.zero]]);
+ const ctl=node('div',undefined,'class-toolbar'),filter=node('select'),lab=node('label','Lọc hồ sơ');
+ for(const [key,val] of [['target','Máy trong phiên'],['missing','Thiếu biên nhận'],['review','Chờ chấm/duyệt'],['done','Đã duyệt'],['invalid','Không toàn vẹn'],['outside','Ngoài phiên'],['all','Tất cả máy']]){const opt=node('option',val);opt.value=key;filter.append(opt)}
+ lab.append(filter);ctl.append(lab,button('Đối chiếu lại',()=>loadClassFlow(v.exam_id,box),'btn'),button('Sang kiểm tra lý thuyết',()=>openRoute('05',true),'btn'),button('Sang chấm thực hành',()=>openRoute('04',true),'btn'));box.append(ctl);
+ const cards=node('div',undefined,'class-roster');box.append(cards);
+ function fill(){cards.replaceChildren();let list=v.rows.filter(r=>({target:r.target,missing:r.target&&!r.complete&&!r.invalid,review:r.target&&r.complete&&!r.grade&&!r.invalid,done:!!r.grade,invalid:r.invalid,outside:!r.target,all:true})[filter.value]);
+ for(const r of list){const card=node('article',undefined,'class-seat'+(r.invalid?' invalid':r.grade?' approved':''));
+  card.dataset.device=r.device_id;const head=node('div',undefined,'class-seat-head');head.append(node('strong',r.device_id),node('span',classConnectionNames[r.connection]||'Chưa rõ','badge'));card.append(head);
+  const lt=node('p','Lý thuyết: '+classTheoryNames[r.theory]);const th=node('p','Thực hành: '+classPracticeNames[r.practice]);card.append(lt,th);
+  if(r.theory_timing==='auto_finalized_on_timeout')card.append(node('small','Tự chốt bản nháp khi đóng phiên'));
+  if(r.kind)card.append(node('small','Loại: '+({txt:'TXT',word:'Word',scratch:'Scratch'}[r.kind])));
+  if(r.complete)card.append(node('small','Đủ hai biên nhận đã kiểm'));
+  if(r.theory_receipt||r.practice_receipt){const receipt=node('details');receipt.append(node('summary','Đối chiếu mã biên nhận'));if(r.theory_receipt)receipt.append(node('small','LT: '+r.theory_receipt));if(r.practice_receipt)receipt.append(node('small','TH: '+r.practice_receipt));card.append(receipt)}
+  if(r.grade)card.append(node('strong','Điểm: '+r.grade.total+'/10','class-score'));else card.append(node('small','Chưa có điểm tổng'));
+  cards.append(card)
+ }if(!list.length)cards.append(node('p','Không có hồ sơ trong nhóm này.'))}
+ filter.onchange=fill;fill();
+ const area=node('div',undefined,'class-export');area.append(node('h4','Xuất sổ điểm nội bộ'),node('p','Chỉ điểm đã duyệt, không điền 0 cho hồ sơ thiếu. Gói tổng hợp Web ở bên dưới không chứa điểm cá nhân.','reason'));
+ if(v.session_active||v.exam_status!=='closed')area.append(node('p','Kết thúc tiết trước khi xuất. GV vẫn chấm sau tiết.','reason'));
+ if(c.invalid)area.append(node('p','Có hồ sơ không toàn vẹn. Chưa được xuất.','alert bad'));
+ const details=node('details');details.append(node('summary','Xem danh sách điểm sẽ xuất ('+c.approved+')'));const list=node('ol');
+ for(const r of v.rows.filter(r=>r.grade))list.append(node('li',r.device_id+' · '+r.grade.theory+' + '+r.grade.practice+' = '+r.grade.total));details.append(list);area.append(details);
+ const label=node('label',undefined,'report-confirm'),check=node('input');check.type='checkbox';label.append(check,node('span','Tôi đã đối chiếu danh sách và xác nhận xuất đúng bản này.'));area.append(label);
+ const status=node('p','');status.setAttribute('role','status');
+ const exportBtn=button('Tạo CSV lớp',async()=>{exportBtn.disabled=true;try{const r=await api('/m63/export','POST',{exam_id:v.exam_id,preview_sha256:v.preview_sha256,confirm:true});if(!active())return;downloadText('so-diem-lop-mau.csv',r.csv,'text/csv;charset=utf-8');status.textContent='Đã tạo '+r.rows.length+' dòng điểm; SHA-256: '+r.csv_sha256}catch(e){if(active())status.textContent=err(e)}},'btn primary');
+ const disabled=()=>!check.checked||v.session_active||v.exam_status!=='closed'||c.invalid>0||!c.approved;
+ exportBtn.disabled=true;check.onchange=()=>exportBtn.disabled=disabled();area.append(exportBtn,status);box.append(area);
+}
+
 })();
+
