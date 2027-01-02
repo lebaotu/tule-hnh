@@ -68,7 +68,7 @@ function createPractice({hub,root,ROOM,BASE,call,send,body,validDevice}){
    if(!student||!active){fail(res,403,"Chỉ HS trong phiên đang mở.");return true}
    const b=await body(req);
    if(b.checksum_sha256!==sha(promptFor(a))){fail(res,400,"SHA-256 phiếu không khớp.");return true}
-   const r=await call("POST",base+"/ack",token,{verified:true,checksum_sha256:b.checksum_sha256,session_id:session});if(r.status===200&&r.data.checksum_verified&&hasVariants(a)){a.explicit_acks??={};a.explicit_acks[pr.device_id]=true;persist()}send(res,r.status,r.data);return true;
+   const r=await call("POST",base+"/ack",token,{verified:true,checksum_sha256:b.checksum_sha256,session_id:session});if(r.status===200&&r.data.checksum_verified){a.explicit_acks??={};a.explicit_acks[pr.device_id]=true;persist()}send(res,r.status,r.data);return true;
   }
   if(operation==="variants"&&method==="GET"){
    if(!student||!active||!hasVariants(a)||!a.explicit_acks?.[pr.device_id]){fail(res,403,"Cần xác nhận đã nhận phiếu mẫu.");return true}
