@@ -127,3 +127,11 @@ html[data-palette=leaf]{--action-a:#195a35;--action-b:#1e7040}
 .policy-verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:.5rem}
 .policy-result{border-inline-start:4px solid var(--accent)}
 #policyContent .btn{margin:.25rem}
+
+/* M6.1 · Paper preview is deliberately a visual approximation of fixed DOCX. */
+.word-preview{display:grid;gap:8px;min-width:0}
+.word-preview>.reason{margin:0}
+.word-sheet{box-sizing:border-box;max-width:410px;width:100%;margin-inline:auto;background:#fffdf7;color:#243342;border:1px solid #c7c8c1;border-radius:3px 12px 3px 3px;padding:clamp(18px,4vw,32px);min-height:190px;box-shadow:0 5px 18px #17243224;font:16px/1.6 Arial,sans-serif;overflow-wrap:anywhere}
+.word-sheet p{margin:0 0 9px}
+.word-sheet .word-heading{font:16px/1.5 Arial,sans-serif;margin-bottom:18px}
+.word-sheet .word-centered{font-size:21.33px;font-weight:700;text-align:center}

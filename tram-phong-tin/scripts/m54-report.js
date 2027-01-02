@@ -1,6 +1,7 @@
 "use strict";
 // Only a classroom summary of the isolated synthetic Hub. This is NOT a Google
 // integration: the optional web destination is a local test ledger, no WAN.
+const {validWord}=require("./m61-word");
 const fs=require("node:fs"),path=require("node:path"),{canonicalJson}=require("../src/common/schema"),{sha256Hex}=require("../src/common/crypto"),{writeFileDurableSync}=require("../src/server/store");
 const hash=x=>sha256Hex(canonicalJson(x));
 const id=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
@@ -36,10 +37,10 @@ function createReport({hub,root,ROOM,BASE,call,send,body}){
    const assignments=Object.values(p.assignments).filter(a=>a.exam_id===examId&&a.session_id===session.session_id);
    const issued=new Set(),acks=new Set(),submitted=new Set(),verifiedScores=[],invalid=new Set(),packageIds=new Set(assignments.map(a=>a.package_id));
    for(const a of assignments){
-    for(const deviceId of a.targets){if(!targets.has(deviceId)||issued.has(deviceId))throw Object.assign(Error("Phạm vi thực hành trùng hoặc sai."),{status:409});issued.add(deviceId);if(room.deliveries.get(a.package_id)?.get(deviceId)?.checksum_verified)acks.add(deviceId)}
+    for(const deviceId of a.targets){if(!targets.has(deviceId)||issued.has(deviceId))throw Object.assign(Error("Phạm vi thực hành trùng hoặc sai."),{status:409});issued.add(deviceId);if(room.deliveries.get(a.package_id)?.get(deviceId)?.checksum_verified&&(a.kind!=="word"||a.explicit_acks?.[deviceId]))acks.add(deviceId)}
     for(const rec of room.submissionsList.filter(z=>z.package_id===a.package_id&&z.session_id===session.session_id)){
      if(!a.targets.includes(rec.device_id)||submitted.has(rec.device_id))throw Object.assign(Error("Bài nộp trùng hoặc ngoài phạm vi."),{status:409});submitted.add(rec.device_id);
-     const read=hub.store.readSubmissionContent(ROOM,rec.receipt_id);if(!read.ok)invalid.add(rec.device_id);
+     const read=hub.store.readSubmissionContent(ROOM,rec.receipt_id);if(!read.ok||a.kind==="word"&&!validWord(read.bytes))invalid.add(rec.device_id);
     }
    }
    const seenReviews=new Set();

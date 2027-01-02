@@ -354,16 +354,26 @@ mapToggle.onclick=()=>{document.body.classList.toggle('map-compact');syncMap()};
 let practiceLoaded=null,practiceBusy=false;
 const P='/m53/practice', PC=()=>$('#practiceContent');
 const PRACTICE_CHOICES=[['title','Tiêu đề',['Thư viện','Sân trường']],['order','Thứ tự sách',['An, Bình, Chi','Chi, Bình, An']],['name','Tên tệp',['thu-vien.txt','bai-tap.txt']]];
+const WORD_CHOICES=[['title','Tiêu đề',['Góc đọc sách','Góc sân trường']],['style','Định dạng tiêu đề',['Căn giữa · đậm · 16','Căn trái · thường · 12']],['order','Thứ tự ba đoạn',['An, Bình, Chi','Chi, Bình, An']]];
+function showWordSheet(box,title,style,order){
+ box.replaceChildren();
+ const cap=node('p','Xem trước hình thức mẫu (không phải ảnh Word thật)','reason');
+ const page=node('div',undefined,'word-sheet'),heading=node('p',title||'Chưa chọn tiêu đề','word-heading');
+ if(style==='Căn giữa · đậm · 16')heading.classList.add('word-centered');
+ page.append(heading);for(const line of (order?order.split(', '):['Chưa chọn thứ tự']))page.append(node('p',line));
+ box.append(cap,page);
+}
+const DOCX_MIME='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const base64=bytes=>btoa(String.fromCharCode(...bytes));
 const bytes64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const checksum=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 const practicePath=(id,action)=>P+'/'+encodeURIComponent(id)+'/'+action;
 const practiceStatus=(t,bad=false)=>setStatus('practiceStatus',t,bad);
 function practiceStorageKey(id){return 'tram-practice-v1:'+device+':'+id}
-function loadPD(id){
- const fallback={title:'',order:'',name:'',tries:0,frozen:false,received:false,receipt:null};
+function loadPD(id,choices=PRACTICE_CHOICES){
+ const fallback={title:'',order:'',name:'',style:'',tries:0,frozen:false,received:false,receipt:null};
  try{const d=JSON.parse(localStorage.getItem(practiceStorageKey(id))||'null');if(!d||typeof d!=='object')return fallback;
-  for(const [k,,choices] of PRACTICE_CHOICES)if(d[k]!==''&&!choices.includes(d[k]))return fallback;
+  for(const [k,,opts] of choices)if(d[k]!==''&&!opts.includes(d[k]))return fallback;
   return {...fallback,...d,tries:Number.isInteger(d.tries)?Math.max(0,Math.min(20,d.tries)):0};
  }catch{return fallback}
 }
@@ -392,7 +402,7 @@ function renderPractice(data){
   const label=node('label','Phiên lý thuyết'),examSelect=node('select'),empty=node('option','Chọn phiên kiểm tra');empty.value='';examSelect.append(empty);
   for(const ex of (data.exams||[])){const opt=node('option',(ex.title||'Phiên kiểm tra')+' · '+ex.exam_id);opt.value=ex.exam_id;examSelect.append(opt)}
   examSelect.value=teacherExamId||'';label.append(examSelect);launch.append(label);
-  const b=button('Phát phiếu Thư viện',()=>practiceOp(async()=>{await api(P,'POST',{exam_id:examSelect.value,device_ids:targetIds()});await refreshPractice()}),'btn primary');const update=()=>{b.disabled=!data.active||!examSelect.value||!targetIds().length};examSelect.onchange=update;update();launch.append(b,button('Về bản đồ chọn máy',()=>openRoute('01',true)),button('Mở / duyệt lý thuyết',()=>openRoute('05',true)));box.append(launch);
+  const b=button('Phát phiếu Thư viện',()=>practiceOp(async()=>{await api(P,'POST',{exam_id:examSelect.value,device_ids:targetIds()});await refreshPractice()}),'btn primary');const wordButton=button('Phát phiếu Word mẫu',()=>practiceOp(async()=>{await api(P,'POST',{exam_id:examSelect.value,device_ids:targetIds(),kind:'word'});await refreshPractice()}),'btn primary');const update=()=>{b.disabled=wordButton.disabled=!data.active||!examSelect.value||!targetIds().length};examSelect.onchange=update;update();launch.append(b,wordButton,node('p','Word: thử giao/thu tệp DOCX thật bằng mẫu cố định; chưa tích hợp trình soạn Word.','reason'),button('Về bản đồ chọn máy',()=>openRoute('01',true)),button('Mở / duyệt lý thuyết',()=>openRoute('05',true)));box.append(launch);
   if(!data.assignments.length)box.append(node('p','Chưa có phiếu thực hành.'));
   for(const a of data.assignments){
    const card=node('div',undefined,'practice-block'),verified=a.deliveries.filter(d=>d.checksum_verified).length;
@@ -402,11 +412,16 @@ function renderPractice(data){
     if(!v.files.length)files.append(node('p','Chưa có tệp nộp.'));
     for(const f of v.files){
      const item=node('div',undefined,'practice-file');item.append(node('b',f.receipt.device_id+' · '+f.receipt.filename),node('p','SHA-256 đúng · '+f.receipt.size_bytes+' bytes · '+f.receipt.receipt_id,'reason'),node('pre',f.text));
-     item.append(button('Tải tệp TXT',()=>downloadText(f.receipt.filename,f.text)));
+     if(a.kind==='word'){
+      const paper=node('div',undefined,'word-preview');showWordSheet(paper,...f.evidence);item.append(paper);
+      item.append(node('p','Bằng chứng mẫu đã đối chiếu SHA-256. GV tự xác nhận điểm; chưa tự động chấm bài Word của HS.','reason'));
+      item.append(button('Tải tệp DOCX đã xác minh',()=>downloadText(f.receipt.filename,bytes64(f.content_base64),DOCX_MIME)));
+      item.append(node('p','Điểm gợi ý theo mẫu: '+f.suggested_points.join(' + ')+' / 7','reason'));
+     }else item.append(button('Tải tệp TXT',()=>downloadText(f.receipt.filename,f.text)));
      const existing=a.reviews.find(r=>r.practical_receipt===f.receipt.receipt_id);
      if(existing)item.append(node('strong','Đã duyệt: '+existing.theory+' + '+existing.practical+' = '+existing.total+'/10'));
      else{
-      const inputs=[];[['Tiêu đề đúng',3],['Thứ tự đúng',2],['Tên tệp đúng',2]].forEach(([label,max])=>{const l=node('label',label+' / '+max),input=node('input');input.type='number';input.min='0';input.max=String(max);input.step='1';input.value='0';l.append(input);inputs.push(input);item.append(l)});
+      const inputs=[];(a.kind==='word'?[['Tiêu đề đúng',3],['Căn giữa, đậm, cỡ 16',2],['Ba đoạn đúng thứ tự',2]]:[['Tiêu đề đúng',3],['Thứ tự đúng',2],['Tên tệp đúng',2]]).forEach(([label,max])=>{const l=node('label',label+' / '+max),input=node('input');input.type='number';input.min='0';input.max=String(max);input.step='1';input.value='0';l.append(input);inputs.push(input);item.append(l)});
       item.append(button('Xác nhận điểm thực hành',()=>practiceOp(async()=>{if(inputs.some(n=>!n.value||!n.checkValidity()))throw Error('Điểm không hợp lệ.');const result=await api(practicePath(a.package_id,'review'),'POST',{receipt_id:f.receipt.receipt_id,points:inputs.map(n=>Number(n.value))});await refreshPractice();practiceStatus('Đã duyệt tổng '+result.total+'/10 cho '+result.device_id+'.')}),'btn primary'));
      }files.append(item)
     }
@@ -416,22 +431,31 @@ function renderPractice(data){
  }else if(role==='student'){
   if(!data.assignments.length)box.append(node('p','Chưa có phiếu GV giao cho máy em.'));
   for(const a of data.assignments){
-   const card=node('div',undefined,'practice-block'),d=loadPD(a.package_id);
+   const card=node('div',undefined,'practice-block'),word=a.kind==='word',choices=word?WORD_CHOICES:PRACTICE_CHOICES,d=loadPD(a.package_id,choices);
    if(!offline){if(a.own_receipt?.durable){d.receipt={id:a.own_receipt.receipt_id,checksum:a.own_receipt.checksum_sha256,bytes:a.own_receipt.size_bytes};d.frozen=true;d.received=true;savePD(a.package_id,d)}else d.receipt=null;}
-   card.append(node('h3','01 · Phiếu Thư viện'),node('p','Phiên: '+a.exam_id,'reason'));
+   card.append(node('h3',word?'01 · Phiếu Word mẫu':'01 · Phiếu Thư viện'),node('p','Phiên: '+a.exam_id,'reason'));
    const receive=button('Nhận và kiểm tra phiếu',()=>practiceOp(async()=>{
     const r=await api(practicePath(a.package_id,'download'));const bytes=bytes64(r.content_base64),hash=await checksum(bytes);
     if(hash!==r.checksum_sha256)throw Error('Tệp phiếu sai SHA-256.');
     const ack=await api(practicePath(a.package_id,'ack'),'POST',{checksum_sha256:hash});
     if(!ack.checksum_verified)throw Error('Hub chưa xác nhận nhận phiếu.');
-    d.received=true;d.prompt=new TextDecoder().decode(bytes);savePD(a.package_id,d);renderPractice(data);practiceStatus('Đã nhận phiếu, SHA-256 đúng.');
+    if(word){const variants=await api(practicePath(a.package_id,'variants'));if(!Array.isArray(variants.variants)||variants.variants.length!==8)throw Error('Chưa có đủ mẫu DOCX.');for(const v of variants.variants)if(await checksum(bytes64(v.content_base64))!==v.checksum_sha256)throw Error('Mẫu DOCX sai SHA-256.');d.variants=variants.variants;d.prompt=r.instruction.join('\n');d.promptBytes=r.content_base64;}
+    else d.prompt=new TextDecoder().decode(bytes);
+    d.received=true;savePD(a.package_id,d);renderPractice(data);practiceStatus('Đã nhận phiếu, SHA-256 đúng.');
    }),'btn primary');receive.disabled=offline||!data.active;card.append(receive);
    if(d.received){
-    card.append(node('pre',d.prompt||'Phiếu đã nhận. Tải lại để xem.'),node('h3','02 · Tạo bài thực hành'));
-    for(const [k,label,choices] of PRACTICE_CHOICES){const l=node('label',label),select=node('select');const placeholder=node('option','Chọn phương án');placeholder.value='';select.append(placeholder);for(const v of choices){const opt=node('option',v);opt.value=v;select.append(opt)}select.value=d[k];select.disabled=d.frozen||!!d.receipt;select.onchange=()=>{d[k]=select.value;const ok=savePD(a.package_id,d);practiceStatus(ok?'Đã lưu nháp trên máy.':'Chỉ giữ tạm trong màn hình; không lưu được nháp.',!ok)};l.append(select);card.append(l)}
+    card.append(node('pre',d.prompt||'Phiếu đã nhận. Tải lại để xem.'));if(word&&d.promptBytes)card.append(button('Tải phiếu DOCX',()=>downloadText('phieu-word.docx',bytes64(d.promptBytes),DOCX_MIME)));
+    card.append(node('h3',word?'02 · Chọn nội dung và định dạng mẫu':'02 · Tạo bài thực hành'));
+    if(word)card.append(node('p','Em chọn 3 thuộc tính của tệp mẫu. Đây là mô phỏng thao tác Word, chưa phải trình soạn văn bản.','reason'));
+    const paper=word?node('div',undefined,'word-preview'):null;
+    for(const [k,label,opts] of choices){const l=node('label',label),select=node('select');const placeholder=node('option','Chọn phương án');placeholder.value='';select.append(placeholder);for(const v of opts){const opt=node('option',v);opt.value=v;select.append(opt)}select.value=d[k];select.disabled=d.frozen||!!d.receipt;select.onchange=()=>{d[k]=select.value;if(paper)showWordSheet(paper,d.title,d.style,d.order);const ok=savePD(a.package_id,d);practiceStatus(ok?'Đã lưu nháp trên máy.':'Chỉ giữ tạm trong màn hình; không lưu được nháp.',!ok)};l.append(select);card.append(l)}
+    if(paper){showWordSheet(paper,d.title,d.style,d.order);card.append(paper)}
     const submit=button(d.receipt?'Đã nhận biên nhận':d.frozen?'Gửi lại nguyên bài đã lưu':'Nộp tệp thực hành',()=>practiceOp(async()=>{
-     if(PRACTICE_CHOICES.some(([k,,choices])=>!choices.includes(d[k])))throw Error('Em chọn đủ ba mục trước khi nộp.');
-     const q=new TextEncoder().encode('Tiêu đề: '+d.title+'\nThứ tự: '+d.order+'\nTên tệp: '+d.name+'\n');
+     if(choices.some(([k,,opts])=>!opts.includes(d[k])))throw Error('Em chọn đủ ba mục trước khi nộp.');
+     const variant=word?d.variants?.find(v=>v.title===d.title&&v.style===d.style&&v.order===d.order):null;
+     if(word&&!variant)throw Error('Em nhận lại phiếu để tải tệp mẫu.');
+     const q=word?bytes64(variant.content_base64):new TextEncoder().encode('Tiêu đề: '+d.title+'\nThứ tự: '+d.order+'\nTên tệp: '+d.name+'\n');
+     if(word&&await checksum(q)!==variant.checksum_sha256)throw Error('Tệp Word mẫu sai SHA-256; tải lại.');
      if(!d.frozen){d.frozen=true;d.tries=0}else d.tries=Math.min(20,d.tries+1);
      if(!savePD(a.package_id,d))throw Error('Không lưu được bản nộp; chưa gửi.');
      if(offline){renderPractice(data);throw Error('Mất LAN: đã lưu bản nộp, chưa có biên nhận.')}
