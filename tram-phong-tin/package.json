@@ -25,6 +25,7 @@
     "loadtest:large": "node scripts/loadtest-40-large.js",
     "loadtest:m3": "node scripts/loadtest-40-m3.js",
     "loadtest:m4": "node scripts/loadtest-40-m4.js",
-    "probe:veyon": "node scripts/probe-veyon.js"
+    "probe:veyon": "node scripts/probe-veyon.js",
+    "test:m53": "node --test --test-reporter=tap tests/m53-practice.test.js"
   }
 }

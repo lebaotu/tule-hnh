@@ -71,3 +71,6 @@ Hợp đồng M3 bổ sung số thứ tự nháp nghiêm ngặt, deadline Hub v�
 
 ### M5.2 — Trạm thử tương tác tổng hợp (01/02/05/06)
 Bản thử mới kế thừa màn M5.1, nối gateway loopback cô lập với Hub TLS thật và 40 máy giả. Chỉ dữ liệu tổng hợp, không điều khiển OS/router/mạng trường. Xem [CHECKPOINT-M5.2](./CHECKPOINT-M5.2.md) để chạy, kiểm cổng và chuẩn bị hai máy Windows. Chưa phát hành/merge main; các module còn khóa sẽ mở theo nhánh nghiệp vụ sau.
+
+### M5.3 · Giao/thu thực hành và phiếu điểm số (thử cô lập)
+Chạy cùng cổng `npm run demo:m52` với tài khoản thử riêng, chọn nhánh 04 sau khi đăng nhập. Phát phiếu TXT tổng hợp cố định gắn một phiên thi 3 câu; máy học sinh nhận, kiểm SHA-256, chọn nội dung mẫu, lưu bản nộp và thử gửi lại khi mất LAN mô phỏng. Hub lưu tệp, biên nhận chống trùng; giáo viên xem TXT dạng văn bản, duyệt lý thuyết trước rồi xác nhận 3 tiêu chí thực hành (3+2+2), xuất CSV các kết quả đã duyệt. Không nhận tệp tùy ý, không dữ liệu học sinh thật, không thiết bị thật. Kiểm `npm run test:m53`. Xem CHECKPOINT-M5.3.md về phạm vi và bằng chứng.
