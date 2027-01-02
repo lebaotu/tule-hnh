@@ -60,7 +60,7 @@ function createReport({hub,root,ROOM,BASE,call,send,body}){
   const outbound={dataset_kind:"synthetic",mode:"room_aggregate_only",scope:assessment?"exam_summary":"room_overview",room_label:"Phòng thử nghiệm",school_year:"2026-2027",stage:session.stage,session_active:session.active,connectivity,operations,assessment:safeAssessment};
   return {local,outbound,preview_sha256:hash(outbound)};
  }
- return async function report(req,res,p,method,token,auth){
+ const handler=async function report(req,res,p,method,token,auth){
   if(!p.startsWith("/m54/"))return false;
   const check=hub.auth.authenticateBearer(auth);if(!check.ok){fail(res,check.status||401,"Chưa xác thực.");return true}
   if(!["teacher","admin"].includes(check.principal.role)){fail(res,403,"Chỉ GV được xem báo cáo.");return true}
@@ -94,5 +94,6 @@ function createReport({hub,root,ROOM,BASE,call,send,body}){
   }
   fail(res,405,"Chức năng báo cáo không hỗ trợ.");return true;
  };
+ handler.snapshot=view;return handler;
 }
 module.exports={createReport,hash};

@@ -104,3 +104,11 @@ html[data-palette=leaf]{--action-a:#195a35;--action-b:#1e7040}
 @media(max-width:450px){.maintenance-seats{grid-template-columns:repeat(4,minmax(0,1fr))}.maintenance-seat{padding:6px}.maintenance-seat span,.maintenance-seat small{font-size:11px}}
 @media(prefers-reduced-motion:no-preference){#maintenance.active .maintenance-block{animation:maintenance-open .26s cubic-bezier(.2,.8,.25,1) both}@keyframes maintenance-open{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}}
 @media(prefers-reduced-motion:reduce){.maintenance-panel *{transition:none!important;animation:none!important}}
+/* M5.6 distinct archive path, steady reading surfaces. */
+.settings-rights{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.6rem}
+.settings-rights li{display:flex;flex-direction:column;gap:.25rem;border:1px solid var(--line);border-radius:15px;padding:.8rem;min-width:0}
+.settings-rights li b{color:var(--accent);font-size:.9rem}
+.settings-diff{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:.7rem;margin-top:.7rem}
+#settingsContent pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#settingsContent .report-block{min-width:0;overflow-wrap:anywhere}
+#settingsContent .btn{margin:.25rem .25rem .25rem 0}

@@ -80,3 +80,6 @@ Nhánh 09 chỉ dành cho GV. Báo cáo phòng/phiên kiểm tra lấy từ tr�
 
 ### M5.5 · Hồ sơ thiết bị và phiếu sự cố
 Nhánh 08 GV: hồ sơ 40 máy thử từ Hub, tách kết nối với tình trạng phiếu, chọn tình huống mẫu và xác nhận, theo vòng đời Chờ → Đang xử lý → Đã xử lý, lịch sử và lọc trạng thái. Không chẩn đoán/sửa/điều khiển OS. Kiểm hợp đồng 001 chỉ đọc, xem trước và tạo gói JSON mẫu tải xuống, không sửa hoặc nhập vào 001. `npm run test:m55`, xem CHECKPOINT-M5.5.md.
+
+### M5.6 — Phân quyền & sao lưu thử
+Nhánh 10 đọc vai trò/phạm vi xác thực và lưu dữ liệu tổng hợp synthetic vào kho thử tách biệt; xem trước và xác nhận SHA-256, khôi phục không ghi đè Hub. Không sao lưu bài làm, bí mật hay thông tin học sinh. Xem [CHECKPOINT-M5.6.md](CHECKPOINT-M5.6.md); chạy `npm run test:m56`. Không phải backup khôi phục hệ thống thật.

@@ -1,0 +1,41 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>M5.6 · Kiểm giao diện phát lại</title>
+<style>body{font:15px system-ui}iframe{border:1px solid #aaa;display:block}pre{white-space:pre-wrap}</style>
+<h1>Kiểm kho sao lưu thử tách biệt</h1><p>Phát lại phản hồi Hub synthetic, không kết nối Hub.</p><pre id="report">Running</pre><div id="host"></div>
+<script>
+const report=document.querySelector('#report'),host=document.querySelector('#host'),out={passes:0,failures:[],configs:[],status:'RUNNING'},nap=ms=>new Promise(r=>setTimeout(r,ms)),show=()=>report.textContent=JSON.stringify(out,null,2);
+const ck=(v,msg)=>{if(v)out.passes++;else out.failures.push(msg)};
+async function until(fn,label){for(let i=0;i<75;i++){if(fn())return;await nap(30)}throw Error(label)}
+function lum(s){let v=s.match(/[\d.]+/g).slice(0,3).map(Number);return v.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,b,i)=>a+b*[.2126,.7152,.0722][i],0)}
+async function run(){
+ for(const [w,h] of [[390,844],[820,1180],[1366,768]])for(const palette of ['ubuntu','fluent','leaf'])for(const theme of ['light','dark']){
+  const label=[w,h,palette,theme].join(' ');let f;try{
+   f=document.createElement('iframe');f.width=w;f.height=h;host.append(f);await new Promise(r=>{f.onload=r;f.src='/m5-live/index.html?palette='+palette+'&theme='+theme+'&perf=light'});
+   const d=f.contentDocument,win=f.contentWindow,$=s=>d.querySelector(s),a=s=>[...d.querySelectorAll(s)],find=t=>a('#settingsContent button').find(b=>b.textContent===t),click=t=>{const b=find(t);if(!b)throw Error('Missing '+t);b.click()};
+   await until(()=>$('#authStatus').textContent.startsWith('Đã xác minh'),'health');ck(d.documentElement.dataset.palette===palette&&d.documentElement.dataset.theme===theme,label+' theme');
+   $('#staffUser').value='fixture';$('#staffPassword').value='fixture-only';$('#staffForm button').click();await until(()=>$('#teacher').classList.contains('active')&&a('.device').length===40,'teacher');
+   a('.branch-toggle')[1].click();$('.module[data-module="10"]').click();await until(()=>find('Xem trước bản sao'),'settings');
+   ck($('#routeCrumb').textContent.includes('Cài đặt'),label+' breadcrumb');ck(a('.settings-rights li').length===6,label+' capabilities');ck(a('.settings-rights li').filter(x=>x.textContent.includes('Không mở')).length===3,label+' denial');ck(!find('Khôi phục kho thử'),label+' empty shadow');
+   click('Xem trước bản sao');await until(()=>find('Tạo bản sao mẫu'),'preview');
+   ck(find('Tạo bản sao mẫu').disabled,label+' confirmation');ck($('#settingsContent').textContent.includes('Chưa có'),label+' missing');
+   $('#settingsContent input[type=checkbox]').click();click('Tạo bản sao mẫu');await until(()=>find('Xem trước khôi phục'),'archive');
+   ck(!find('Khôi phục kho thử'),label+' restore needs preview');click('Xem trước khôi phục');await until(()=>find('Khôi phục kho thử'),'restore preview');
+   ck(find('Khôi phục kho thử').disabled,label+' restore confirmation');ck($('.settings-diff').textContent.includes('Chưa có dữ liệu trong kho thử'),label+' before empty');
+   $('#settingsContent input[type=checkbox]').click();click('Khôi phục kho thử');await until(()=>$('.web-panel').textContent.includes('Đã phục hồi phiên bản 1'),'restored');
+   ck($('#settingsStatus').textContent.includes('Hub gốc giữ nguyên'),label+' scope');
+   const sel=$('#settingsContent select');if(sel.options.length<2)throw Error('No exam fixture');sel.value=sel.options[1].value;sel.dispatchEvent(new win.Event('change'));
+   click('Xem trước bản sao');await until(()=>find('Tạo bản sao mẫu'),'exam preview');
+   const v=a('#settingsContent .report-block')[1],stats=[...v.querySelectorAll('.report-stat')];const val=n=>stats.find(x=>x.querySelector('span').textContent===n)?.querySelector('strong').textContent;
+   ck(val('Điểm TB /10')==='0',label+' zero score');ck(val('Điểm 0 thật')==='1',label+' count zero');ck(val('Chưa nộp LT')==='1',label+' missing count');
+   $('#settingsContent input[type=checkbox]').click();click('Tạo bản sao mẫu');await until(()=>$('#settingsStatus').textContent.includes('bản sao 2'),'archive 2');
+   click('Xem trước khôi phục');await until(()=>find('Khôi phục kho thử'),'restore 2 preview');ck($('.settings-diff').textContent.includes('Sau (dự kiến)'),label+' difference');ck(find('Khôi phục kho thử').disabled,label+' second confirmation');
+   $('#settingsContent input[type=checkbox]').click();click('Khôi phục kho thử');await until(()=>$('.web-panel').textContent.includes('Đã phục hồi phiên bản 2'),'restored2');
+   ck(d.documentElement.scrollWidth<=w+1,label+' no overflow');ck($('#settingsContent select').getBoundingClientRect().height>=46,label+' target');
+   const st=win.getComputedStyle($('#settingsContent select')),a1=lum(st.color),a2=lum(st.backgroundColor);ck((Math.max(a1,a2)+.05)/(Math.min(a1,a2)+.05)>=4.5,label+' contrast');
+   $('.avatar').click();ck($('#settingsContent').children.length===0,label+' logout clears');ck($('.module[data-module="10"]').disabled,label+' route locked after logout');
+   out.configs.push(label);
+  }catch(e){out.failures.push(label+' '+e.message)}finally{f?.remove();show()}
+ }
+ out.status=out.failures.length?'FAIL':'PASS';show();
+}
+run();
+</script>
