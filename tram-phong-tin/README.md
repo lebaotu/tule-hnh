@@ -74,3 +74,6 @@ Bản thử mới kế thừa màn M5.1, nối gateway loopback cô lập với 
 
 ### M5.3 · Giao/thu thực hành và phiếu điểm số (thử cô lập)
 Chạy cùng cổng `npm run demo:m52` với tài khoản thử riêng, chọn nhánh 04 sau khi đăng nhập. Phát phiếu TXT tổng hợp cố định gắn một phiên thi 3 câu; máy học sinh nhận, kiểm SHA-256, chọn nội dung mẫu, lưu bản nộp và thử gửi lại khi mất LAN mô phỏng. Hub lưu tệp, biên nhận chống trùng; giáo viên xem TXT dạng văn bản, duyệt lý thuyết trước rồi xác nhận 3 tiêu chí thực hành (3+2+2), xuất CSV các kết quả đã duyệt. Không nhận tệp tùy ý, không dữ liệu học sinh thật, không thiết bị thật. Kiểm `npm run test:m53`. Xem CHECKPOINT-M5.3.md về phạm vi và bằng chứng.
+
+### M5.4 · Bản tin phòng Tin & Web quản trị mẫu
+Nhánh 09 chỉ dành cho GV. Báo cáo phòng/phiên kiểm tra lấy từ trạng thái Hub cô lập, phân biệt chưa nộp/chưa duyệt/điểm 0 thật, kiểm toàn vẹn tệp thực hành. Xem trước và xác nhận gói JSON tổng hợp, có checksum và phiên bản, thử nạp vào đích Web cục bộ. Không đưa mã máy, điểm từng em, tệp, tên người dùng, token hay mã biên nhận vào gói. Chưa kết nối Google Apps Script hoặc hệ thống trường. Chạy `npm run test:m54`; xem CHECKPOINT-M5.4.md.

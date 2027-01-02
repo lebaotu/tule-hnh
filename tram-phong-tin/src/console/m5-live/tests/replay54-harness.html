@@ -1,0 +1,47 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>M5.4 · Kiểm giao diện phát lại</title>
+<style>body{font:15px system-ui}iframe{border:1px solid #aaa;display:block}pre{white-space:pre-wrap}</style>
+<h1>Kiểm giao diện báo cáo / Web mẫu</h1><p>Chỉ phát lại API ghi từ Hub synthetic, không phải Google hay LAN thật.</p><pre id="report">Running</pre><div id="host"></div>
+<script>
+const report=document.querySelector('#report'),host=document.querySelector('#host'),out={passes:0,failures:[],configs:[],status:'RUNNING'},nap=ms=>new Promise(r=>setTimeout(r,ms)),show=()=>report.textContent=JSON.stringify(out,null,2);
+const ck=(v,msg)=>{if(v)out.passes++;else out.failures.push(msg)};
+async function until(fn,label){for(let i=0;i<60;i++){if(fn())return;await nap(30)}throw Error(label)}
+function lum(s){let v=s.match(/[\d.]+/g).slice(0,3).map(Number);return v.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,b,i)=>a+b*[.2126,.7152,.0722][i],0)}
+async function run(){
+ for(const [w,h] of [[390,844],[820,1180],[1366,768]])for(const palette of ['ubuntu','fluent','leaf'])for(const theme of ['light','dark']){
+  const label=[w,h,palette,theme].join(' ');let f;try{
+   f=document.createElement('iframe');f.width=w;f.height=h;host.append(f);await new Promise(r=>{f.onload=r;f.src='/m5-live/index.html?palette='+palette+'&theme='+theme+'&perf=light'});
+   const d=f.contentDocument,win=f.contentWindow,$=s=>d.querySelector(s),a=s=>[...d.querySelectorAll(s)],click=t=>{const b=a('#reportContent button').find(b=>b.textContent===t);if(!b)throw Error('Missing '+t);b.click()};
+   const stat=(scope,label)=>a(scope+' .report-stat').find(x=>x.querySelector('span').textContent===label)?.querySelector('strong').textContent;
+   await until(()=>$('#authStatus').textContent.startsWith('Đã xác minh'),'health');
+   ck(d.documentElement.dataset.palette===palette&&d.documentElement.dataset.theme===theme,label+' palette/mode');
+   $('#staffUser').value='fixture';$('#staffPassword').value='fixture-only';$('#staffForm button').click();await until(()=>$('#teacher').classList.contains('active')&&a('.device').length===40,'teacher');
+   ck(!$('.module[data-module="09"]').disabled,label+' report open');ck($('.module[data-module="07"]').disabled,label+' Internet not open');
+   a('.branch-toggle')[1].click();$('.module[data-module="09"]').click();
+   await until(()=>$('#reportContent select'),'report');
+   ck($('#report').classList.contains('active'),label+' route');ck($('#routeCrumb').textContent.includes('Báo cáo & Liên thông'),label+' crumb');
+   ck(stat('#reportContent','Tổng máy')==='40',label+' 40');
+   ck($('#reportContent').textContent.includes('Chọn một phiên kiểm tra'),label+' no misleading absent exam');
+   ck($('#reportContent').textContent.includes('Chưa có bản tổng hợp được nạp'),label+' no fake web');
+   $('#reportContent select').selectedIndex=1;click('Xem lại báo cáo');
+   await until(()=>stat('#reportContent','Điểm 0 thật')==='1','exam summary');
+   ck(stat('#reportContent','Điểm TB nội bộ /10')==='0',label+' real zero');ck(stat('#reportContent','Chưa nộp lý thuyết')==='1',label+' missing');ck(stat('#reportContent','Chờ duyệt lý thuyết')==='1',label+' pending');
+   ck(stat('#reportContent','Tổng điểm đã duyệt')==='1',label+' approved');ck(stat('#reportContent','Còn chưa đủ điểm')==='2',label+' unresolved');
+   const json=JSON.parse($('#reportContent pre').textContent);ck(!JSON.stringify(json).includes('M01')&&!JSON.stringify(json).includes('rcp-')&&!Object.keys(json.assessment).some(x=>x.endsWith('_local')),label+' redacted');
+   const exportBtn=a('#reportContent button').find(b=>b.textContent==='Tạo gói JSON');ck(exportBtn.disabled,label+' must confirm');
+   $('#reportContent input[type=checkbox]').click();ck(!exportBtn.disabled,label+' confirm export');exportBtn.click();
+   await until(()=>$('#reportContent').textContent.includes('Gói phiên bản 2'),'export');
+   const accept=a('#reportContent button').find(b=>b.textContent==='Nạp vào Web mẫu');ck(accept.disabled,label+' explicit import');
+   a('#reportContent input[type=checkbox]')[1].click();accept.click();
+   await until(()=>$('#reportStatus').textContent.includes('Web mẫu đã nhận gói 2'),'receive');
+   ck($('#reportContent .web-panel').textContent.includes('Đã nhận phiên bản 2'),label+' local web only');
+   ck($('#reportStatus').textContent.includes('Không kết nối Google'),label+' no actual cloud');
+   ck(d.documentElement.scrollWidth<=w+1,label+' no overflow');
+   const select=$('#reportContent select');ck(select.getBoundingClientRect().height>=46,label+' target');
+   const st=win.getComputedStyle(select),a1=lum(st.color),a2=lum(st.backgroundColor);ck((Math.max(a1,a2)+.05)/(Math.min(a1,a2)+.05)>=4.5,label+' contrast');
+   out.configs.push(label);
+  }catch(e){out.failures.push(label+' '+e.message)}finally{f?.remove();show()}
+ }
+ out.status=out.failures.length?'FAIL':'PASS';show();
+}
+run();
+</script>
