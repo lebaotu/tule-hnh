@@ -37,6 +37,7 @@ const routeSpecs={
  '02':{teacher:{screen:'teacher',anchor:'noticeBranch',label:'Dòng tiết & lời nhắc'}},
  '04':{teacher:{screen:'practice',anchor:'practiceBranch',label:'Phát phiếu & chấm thực hành'},student:{screen:'practice',anchor:'practiceBranch',label:'Nhận phiếu & nộp tệp'}},
  '05':{teacher:{screen:'teacher',anchor:'examBranch',label:'Mở kiểm tra & duyệt bài'},student:{screen:'student',label:'Vào thi, nháp & biên nhận'}},
+ '09':{teacher:{screen:'report',anchor:'reportBranch',label:'Tổng hợp & Web mẫu'}},
  '06':{teacher:{screen:'teacher',anchor:'gameBranch',label:'Điều hành trò chơi'},student:{screen:'game',label:'Vòng chơi & điểm'}}
 };
 let currentRoute=null;
@@ -50,17 +51,17 @@ function updateRoutes(){
  routeNav.replaceChildren(node('span','Trạm chính'));
  if(currentRoute){routeNav.append(node('span','›'),node('b',branchName(currentRoute)),node('span','›'),node('b',routeTitle(currentRoute)));if(role==='teacher'&&currentRoute!=='01')routeNav.append(button('Về bản đồ',()=>openRoute('01',true),'btn route-return'))}
  if(role==='teacher'){
-  const quick=node('div',undefined,'route-quick');for(const id of ['01','02','04','05','06']){const b=button({'01':'Bản đồ','02':'Nhắc lớp','04':'Giao/thu','05':'Thi LAN','06':'Trò chơi'}[id],()=>openRoute(id,true),'btn');b.setAttribute('aria-pressed',String(currentRoute===id));quick.append(b)}routeNav.append(quick)
+  const quick=node('div',undefined,'route-quick');for(const id of ['01','02','04','05','06','09']){const b=button({'01':'Bản đồ','02':'Nhắc lớp','04':'Giao/thu','05':'Thi LAN','06':'Trò chơi','09':'Báo cáo'}[id],()=>openRoute(id,true),'btn');b.setAttribute('aria-pressed',String(currentRoute===id));quick.append(b)}routeNav.append(quick)
  }
 }
 function show(screen,route=null){
- if(screen==='practice'&&!role)screen='access';
+ if(screen==='practice'&&!role||screen==='report'&&role!=='teacher')screen='access';
  if(screen==='teacher'&&role!=='teacher'||['student','game'].includes(screen)&&role!=='student')screen='access';
- const titles={access:['Kết nối Trạm Phòng Tin','Thử nghiệm có xác thực · dữ liệu và máy giả'],teacher:['Tổng quan điều hành giáo viên','Chỉ hiện trạng thái có thật từ Hub vòng lặp.'],student:['Kiểm tra và nhận biên nhận','Mã vào thi do GV cấp.'],practice:['Giao & Thu bài','Kiểm tra thực hành số · biên nhận thật trong Hub thử'],game:['Trò chơi LAN · Tiếp sức đồng đội','Hub quản lý vòng, kết quả và giờ.']};
+ const titles={access:['Kết nối Trạm Phòng Tin','Thử nghiệm có xác thực · dữ liệu và máy giả'],teacher:['Tổng quan điều hành giáo viên','Chỉ hiện trạng thái có thật từ Hub vòng lặp.'],student:['Kiểm tra và nhận biên nhận','Mã vào thi do GV cấp.'],report:['Báo cáo & Liên thông','Bản tin điều hành & gói tổng hợp Web mẫu'],practice:['Giao & Thu bài','Kiểm tra thực hành số · biên nhận thật trong Hub thử'],game:['Trò chơi LAN · Tiếp sức đồng đội','Hub quản lý vòng, kết quả và giờ.']};
  currentRoute=route||(screen==='teacher'?'01':screen==='student'?'05':screen==='game'?'06':null);
  $$('.screen').forEach(n=>n.classList.toggle('active',n.id===screen));
  $$('.tab').forEach(b=>{b.hidden=role==='teacher'?b.dataset.screen!=='teacher':role==='student'?b.dataset.screen==='teacher':true;b.disabled=role===null;b.setAttribute('aria-selected',String(b.dataset.screen===screen))});
- text('heroTitle',titles[screen][0]);text('heroText',titles[screen][1]);updateRoutes();if(screen==='practice')refreshPractice();
+ text('heroTitle',titles[screen][0]);text('heroText',titles[screen][1]);updateRoutes();if(screen==='practice')refreshPractice();if(screen==='report')refreshReport();
 }
 function openRoute(id,jump=false){const rt=canRoute(id);if(!rt)return;show(rt.screen,id);
  if(jump){const anchor=rt.anchor?$('#'+rt.anchor):$('#'+rt.screen);if(anchor){anchor.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||root.dataset.perf==='light'?'auto':'smooth'});if(rt.anchor)anchor.focus({preventScroll:true})}}
@@ -77,7 +78,7 @@ $$('[data-route-return]').forEach(b=>b.onclick=()=>openRoute('01',true));
 $('#roleTeacher').onclick=()=>{$('#staffForm').hidden=false;$('#studentForm').hidden=true;$('#roleTeacher').classList.add('primary');$('#roleStudent').classList.remove('primary')};
 $('#roleStudent').onclick=()=>{$('#staffForm').hidden=true;$('#studentForm').hidden=false;$('#roleTeacher').classList.remove('primary');$('#roleStudent').classList.add('primary')};
 function resetSession(){
- generation++;$('#practiceContent').replaceChildren();practiceLoaded=null;token=null;role=null;device=null;staff=null;mapSignature=null;stageSignature=null;examSignature=null;studentNoticeSignature=null;gameSignature=null;selected.clear();anchor=null;notice=null;scopeRevision++;teacherExamId=null;teacherGameId=null;teacherExamBusy=false;teacherGameBusy=false;
+ generation++;$('#practiceContent').replaceChildren();$('#reportContent').replaceChildren();reportView=null;reportPacket=null;reportAccepted=null;reportExamId=null;reportExams=[];practiceLoaded=null;token=null;role=null;device=null;staff=null;mapSignature=null;stageSignature=null;examSignature=null;studentNoticeSignature=null;gameSignature=null;selected.clear();anchor=null;notice=null;scopeRevision++;teacherExamId=null;teacherGameId=null;teacherExamBusy=false;teacherGameBusy=false;
  paper=null;answers={};draftSeq=0;receipt=null;draftConflict=null;examBusy=false;gameBusy=false;examJoining=false;gameJoining=false;localSaved=false;net=false;clockKnown=false;clockEnd=0;submissionId=null;game=null;gameChoice=null;gameAnswerId=null;hbSeq=0;offline=false;studentNotices=[];
  $('#staffPassword').value='';$('#pairCode').value='';$('#examId').value='';$('#examCode').value='';$('#gameId').value='';$('#offlineBtn').textContent='Mô phỏng mất LAN';$('#draftConflict').hidden=true;$('#draftConflict').replaceChildren();setStatus('draftState','Chưa vào kiểm tra.');setStatus('gameAlert','Chưa vào trò chơi.');text('netBadge','Chưa ghép máy');$('#pairOutput').textContent='';$('#paper').hidden=true;$('#receipt').hidden=true;$('#gamePlay').hidden=true;$('#questions').replaceChildren();$('#gameChoices').replaceChildren();$('#map').replaceChildren();$('#detailBody').replaceChildren();$('#teacherExam').replaceChildren();$('#teacherGame').replaceChildren();$('#audit').replaceChildren();$('#studentNoticeBox')?.remove();text('hubCount','Chưa đăng nhập');text('authStatus','Đã rời vai trò. Đăng nhập lại để dùng Hub.');
  $('.avatar').textContent='—';$('.avatar').setAttribute('aria-label','Chọn vai trò');show('access');
@@ -441,5 +442,55 @@ function renderPractice(data){
    box.append(card)
   }
  }
+}
+
+// M5.4 · reporting is a teacher-only branch, a local Web destination mock.
+const B='/m54/',RC=()=>$('#reportContent');
+let reportView=null,reportPacket=null,reportAccepted=null,reportBusy=false,reportExams=[],reportExamId=null;
+function reportStatus(v,bad=false){setStatus('reportStatus',v,bad)}
+async function reportOp(fn){if(reportBusy)return;const g=generation;reportBusy=true;try{await fn()}catch(e){if(g===generation)reportStatus(err(e),true)}finally{reportBusy=false}}
+async function refreshReport(){
+ if(role!=='teacher'||currentRoute!=='09')return;
+ const g=generation;
+ try{const e=await api(R+'/exams');reportExams=e.exams||[];
+  if(reportExamId&&!reportExams.some(x=>x.exam_id===reportExamId))reportExamId=null;
+  const data=await api(B+'report','POST',{exam_id:reportExamId}),web=await api(B+'web-preview');
+  if(g!==generation||currentRoute!=='09')return;
+  reportView=data;reportAccepted=web.accepted_packet;reportPacket=null;renderReport();reportStatus('Đã đối chiếu số liệu từ Hub. Chưa gửi Web.');
+ }catch(e){if(g===generation)reportStatus(err(e),true)}
+}
+function statTiles(parent,items){const g=node('div',undefined,'report-stats');for(const [name,value] of items){const div=node('div',undefined,'report-stat');div.append(node('strong',value===null?'Chưa có':String(value)),node('span',name));g.append(div)}parent.append(g)}
+function renderReport(){
+ const box=RC();box.replaceChildren();if(!reportView)return;
+ const {local:v,outbound:o}=reportView,controls=node('div',undefined,'report-block');
+ controls.append(node('h3','01 · Phạm vi bản tin'),node('p','Số liệu phòng thử nghiệm, từ Hub hiện tại.'));
+ const l=node('label','Bài kiểm tra cần đối chiếu'),select=node('select');const option=node('option','Chỉ tình trạng phòng');option.value='';select.append(option);
+ for(const ex of reportExams.filter(x=>x.session_id===v.session_id)){const opt=node('option',ex.title+' · '+ex.exam_id);opt.value=ex.exam_id;select.append(opt)}select.value=reportExamId||'';l.append(select);controls.append(l,button('Xem lại báo cáo',()=>{reportExamId=select.value||null;refreshReport()},'btn primary'));box.append(controls);
+ const room=node('div',undefined,'report-block');room.append(node('h3','02 · Sức khỏe phòng Tin'),node('p','Thời điểm đối chiếu: chặng '+v.stage+' · '+(v.session_active?'đang mở':'đã đóng')));
+ const c=v.connectivity;statTiles(room,[['Tổng máy',c.total],['Đang nối',c.online],['Mất LAN',c.offline],['Lỗi',c.error],['Thu hồi',c.revoked],['Chưa ghép',c.unregistered],['Chưa rõ',c.unknown]]);const op=v.operations;statTiles(room,[['Sự cố mở',op.open_incidents],['Máy có sự cố',op.devices_with_incidents],['Nguy cơ chưa lưu',op.unsaved_risk],['Phiên thi mở',op.active_exams],['Trò chơi mở',op.active_games]]);box.append(room);
+ const exam=node('div',undefined,'report-block');exam.append(node('h3','03 · Kiểm tra và thực hành'));
+ if(!v.assessment)exam.append(node('p','Chọn một phiên kiểm tra để xem tiến độ.'));
+ else{const a=v.assessment;statTiles(exam,[['Máy trong phiên thi',a.target_count],['Nộp lý thuyết',a.theory_submitted],['Lý thuyết đã duyệt',a.theory_approved],['Chờ duyệt lý thuyết',a.theory_pending],['Chưa nộp lý thuyết',a.theory_missing],['Phiếu thực hành đã phát',a.practice_issued],['Phiếu xác minh',a.practice_verified],['Tệp thực hành đã nhận',a.practice_submitted],['Tổng điểm đã duyệt',a.combined_approved],['Còn chưa đủ điểm',a.combined_pending],['Hồ sơ không toàn vẹn',a.invalid_records],['Điểm TB nội bộ /10',a.mean_score_local],['Điểm 0 thật',a.zero_score_count_local]]);exam.append(node('p','Điểm 0 là điểm đã chấm; chưa nộp hoặc chưa duyệt không biến thành điểm 0. Điểm không xuất lên gói tổng hợp.','reason'))}
+ box.append(exam);
+ const bridge=node('div',undefined,'report-block');bridge.append(node('h3','04 · Gói tổng hợp cho Web'),node('p','Chỉ bản thử dữ liệu tổng hợp. Không chuyển Internet, Google Apps Script, tài khoản hay tệp học sinh.'));
+ const details=node('details');details.append(node('summary','Xem nội dung JSON trước khi xuất'),node('pre',JSON.stringify(o,null,2)));bridge.append(details);
+ const confirmLabel=node('label',undefined,'report-confirm'),check=node('input');check.type='checkbox';confirmLabel.append(check,node('span','Tôi xác nhận xuất đúng bản xem trước tổng hợp.'));bridge.append(confirmLabel);
+ const exportBtn=button('Tạo gói JSON',()=>reportOp(async()=>{
+  if(!check.checked)throw Error('Cần xác nhận bản xem trước.');
+  const response=await api(B+'export','POST',{exam_id:v.exam_id,preview_sha256:reportView.preview_sha256,confirm:true});reportPacket=response.packet;renderReport();reportStatus('Đã tạo gói '+reportPacket.seq+' trong trạm thử; chưa chuyển Web.');
+ }),'btn primary');
+ exportBtn.disabled=true;check.onchange=()=>exportBtn.disabled=!check.checked||Boolean(v.assessment?.invalid_records);bridge.append(exportBtn);
+ if(v.assessment?.invalid_records)bridge.append(node('p','Bị chặn xuất do hồ sơ không toàn vẹn.','alert bad'));
+ if(reportPacket){const b=node('div',undefined,'report-transfer');b.append(node('strong','Gói phiên bản '+reportPacket.seq),node('p','SHA-256: '+reportPacket.checksum_sha256,'reason'),button('Tải gói JSON',()=>downloadText('bao-cao-tong-hop-mau-'+reportPacket.seq+'.json',JSON.stringify(reportPacket,null,2),'application/json')));
+  const acceptLabel=node('label',undefined,'report-confirm'),acceptCheck=node('input');acceptCheck.type='checkbox';acceptLabel.append(acceptCheck,node('span','Tôi xác nhận nạp gói vào Web mô phỏng cục bộ.'));b.append(acceptLabel);
+  const acceptBtn=button('Nạp vào Web mẫu',()=>reportOp(async()=>{
+    if(!acceptCheck.checked)throw Error('Cần xác nhận nạp mẫu.');
+    const response=await api(B+'web-preview','POST',{packet:reportPacket,confirm:true});reportAccepted=response.accepted_packet;renderReport();reportStatus('Web mẫu đã nhận gói '+reportAccepted.seq+'. Không kết nối Google.');
+  }),'btn primary');acceptBtn.disabled=true;acceptCheck.onchange=()=>acceptBtn.disabled=!acceptCheck.checked;b.append(acceptBtn);bridge.append(b)
+ }
+ box.append(bridge);const web=node('div',undefined,'report-block web-panel');web.append(node('h3','05 · Web quản trị mẫu'),node('p','Chỉ là đối chiếu dữ liệu nhận được ở đích cục bộ; chưa phải Google Apps Script.','reason'));
+ if(reportAccepted){const p=reportAccepted.payload;web.append(node('span','Đã nhận phiên bản '+reportAccepted.seq,'badge'),node('p','Phòng thử nghiệm · '+p.school_year));statTiles(web,[['Máy trong phòng',p.connectivity.total],['Đang nối',p.connectivity.online],['Sự cố mở',p.operations.open_incidents],['Tổng điểm đã duyệt',p.assessment?.combined_approved??null]])}
+ else web.append(node('p','Chưa có bản tổng hợp được nạp.'));
+ box.append(web);
 }
 })();
