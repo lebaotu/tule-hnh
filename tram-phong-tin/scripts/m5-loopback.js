@@ -10,6 +10,7 @@ const {MockControlAdapter}=require("../src/adapters/mock-control-adapter");
 const {ensureInternalTlsMaterial}=require("../src/common/tls");
 const {StudentAgent}=require("../src/agent/student-agent");
 const {renderShell}=require("../src/console/m5-live/build");
+const {createLearning}=require("./m57-learning");
 const {createSettings}=require("./m56-settings");
 const {createMaintenance}=require("./m55-maintenance");
 const {createReport}=require("./m54-report");
@@ -85,6 +86,7 @@ async function startM52({port=0,username="gv-thu-nghiem",password,seed=true,edge
   const report=createReport({hub,root,ROOM,BASE,call,send,body});
   const maintenance=createMaintenance({hub,ROOM,BASE,call,send,body,validDevice});
   const settings=createSettings({hub,root,ROOM,BASE,call,send,body,validDevice,report});
+  const learning=createLearning({hub,root,ROOM,BASE,call,send,body,validDevice});
   let practiceQueue=Promise.resolve();
   gateway=http.createServer(async(req,res)=>{
    try{
@@ -97,8 +99,8 @@ async function startM52({port=0,username="gv-thu-nghiem",password,seed=true,edge
     if(method==="GET"&&(p==="/"||assets.has(p))){const [v,t]=assets.get(p==="/"?"/m5-live/index.html":p);return send(res,200,v,t)}
     if(u.search)return send(res,403,{error:"Không nhận tham số truy vấn nghiệp vụ."});
     const auth=String(req.headers.authorization||""),token=auth.startsWith("Bearer ")?auth.slice(7):null;
-    if(p.startsWith("/m53/")||p.startsWith("/m54/")||p.startsWith("/m55/")||p.startsWith("/m56/")){
-     const handler=p.startsWith("/m56/")?settings:p.startsWith("/m55/")?maintenance:p.startsWith("/m54/")?report:practice;const job=practiceQueue.then(()=>handler(req,res,p,method,token,auth));practiceQueue=job.catch(()=>{});await job;return;
+    if(p.startsWith("/m53/")||p.startsWith("/m54/")||p.startsWith("/m55/")||p.startsWith("/m56/")||p.startsWith("/m57/")){
+     const handler=p.startsWith("/m57/")?learning:p.startsWith("/m56/")?settings:p.startsWith("/m55/")?maintenance:p.startsWith("/m54/")?report:practice;const job=practiceQueue.then(()=>handler(req,res,p,method,token,auth));practiceQueue=job.catch(()=>{});await job;return;
     }
     // Student only: expose notices assigned to this authenticated synthetic device,
     // and let the learner explicitly acknowledge its exact command/version.
