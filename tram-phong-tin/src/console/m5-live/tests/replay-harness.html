@@ -1,0 +1,71 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>M5.2 · Kiểm giao diện phát lại</title>
+<style>body{font:15px system-ui}iframe{border:1px solid #aaa;display:block}pre{white-space:pre-wrap}</style>
+<h1>Kiểm giao diện phát lại dữ liệu giả</h1><p>Chỉ kiểm trình bày và luồng UI; API loopback được test riêng. Không có LAN, xác thực hoặc máy thật ở trang này.</p>
+<pre id="report">Running</pre><div id="host"></div>
+<script>
+const report=document.querySelector('#report'),host=document.querySelector('#host'),out={passes:0,failures:[],configs:[],status:'RUNNING'};
+const ck=(v,msg)=>{if(v)out.passes++;else out.failures.push(msg)};
+function lum(s){let m=s.startsWith('#')?[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)):s.match(/[\d.]+/g).slice(0,3).map(Number);return m.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
+function ratio(a,b){a=lum(a);b=lum(b);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)}
+const show=()=>report.textContent=JSON.stringify(out,null,2);
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(fn,label){for(let i=0;i<30;i++){if(fn())return;await nap(30)}throw Error(label)}
+async function open(w,h,palette,theme){
+ const f=document.createElement('iframe');f.width=w;f.height=h;host.append(f);
+ await new Promise(r=>{f.onload=r;f.src='/m5-live/index.html?palette='+palette+'&theme='+theme+'&perf=light'});
+ const d=f.contentDocument,win=f.contentWindow,$=s=>d.querySelector(s),a=s=>[...d.querySelectorAll(s)];
+ await until(()=>$('#authStatus').textContent.startsWith('Đã xác minh'),'health fixture');
+ return {f,d,win,$,a}
+}
+async function teacher(x){let {$}=x;$('#staffUser').value='fixture';$('#staffPassword').value='fixture-only';$('#staffForm button').click();await until(()=>$('#teacher').classList.contains('active')&&x.a('.device').length===40,'teacher fixture');}
+async function learner(x){let {$}=x;$('#roleStudent').click();$('#deviceId').value='M01';$('#pairCode').value='FIXTURE-ONLY';$('#studentForm button').click();await until(()=>$('#student').classList.contains('active')&&$('#netBadge').textContent.includes('đang nối'),'student fixture')}
+async function run(){
+ for(const [w,h] of [[390,844],[820,1180],[1280,900],[1366,768],[1920,1080]])for(const palette of ['ubuntu','fluent','leaf'])for(const theme of ['light','dark']){
+  let x,label=[w,h,palette,theme].join(' ');try{
+   x=await open(w,h,palette,theme);const {d,$,a}=x;
+   ck(d.documentElement.dataset.palette===palette&&d.documentElement.dataset.theme===theme,label+' palette/mode');
+   ck(d.documentElement.scrollWidth<=w+1,label+' access no overflow');
+   let form=x.win.getComputedStyle($('#staffUser'));ck(ratio(form.color,form.backgroundColor)>=4.5,label+' form text contrast');
+   const themeVars=x.win.getComputedStyle(d.documentElement);for(const key of ['--action-a','--action-b'])ck(ratio('#ffffff',themeVars.getPropertyValue(key).trim())>=4.5,label+' action contrast '+key);
+   await teacher(x);ck($('#kpiConnected').textContent==='36/40',label+' counts');ck($('#kpiSupport').textContent==='4',label+' support');
+   ck(d.documentElement.scrollWidth<=w+1,label+' teacher no overflow');
+   const noticeStyle=x.win.getComputedStyle($('#noticeText'));ck(ratio(noticeStyle.color,noticeStyle.backgroundColor)>=4.5,label+' notice text contrast');
+   if(w===1366)ck($('#map').getBoundingClientRect().bottom<=h,label+' compact map 40 visible');ck(a('.device').length===40,label+' 40 visible devices');ck(a('.device').every(b=>b.getBoundingClientRect().width>=36&&b.getBoundingClientRect().height>=(w<901?46:32)),label+' map targets');
+   for(const id of ['M22','M27','M35','M36']){$('[data-device='+id+']').click();ck($('#ackBtn').disabled,label+' excludes '+id)}
+   $('#selectAll').click();ck(a('.device.selected').length===40,label+' all selected');$('#ackBtn').click();await until(()=>$('#ackState').textContent.includes('36/36'),'ACK fixture');
+   ck($('#ackState').textContent.includes('đủ biên nhận'),label+' replay real ack text');ck(d.documentElement.scrollWidth<=w+1,label+' after ACK no overflow');
+   ck($('#branch-1').hidden,label+' collapsed Vận hành');$('[aria-controls=branch-1]').click();ck(!$('#branch-1').hidden&&a('#branch-1 .module').length===4,label+' expand Vận hành');
+   $('[aria-controls=branch-1]').click();ck($('#branch-1').hidden,label+' collapse Vận hành again');
+   $('[data-module="05"]').click();ck($('#routeCrumb').textContent.includes('Kiểm tra & Thi')&&$('#examScope').textContent.includes('36/40'),label+' real exam route preserving selection');
+   $('#examBranch [data-route-return]').click();ck($('#routeCrumb').textContent.includes('Tổng quan & Bản đồ'),label+' route return');
+   x.win.document.querySelector('.avatar').click();await learner(x);ck(!$('#teacher').classList.contains('active')&&$('[data-module="01"]').disabled,label+' learner role');
+   ck(d.documentElement.scrollWidth<=w+1,label+' student no overflow');out.configs.push(label);
+  }catch(e){out.failures.push(label+' '+e.message)}finally{x?.f.remove();show()}
+ }
+ let x;try{
+  x=await open(390,844,'ubuntu','light');let {$,a,win,d}=x;await learner(x);
+  await until(()=>$('#studentNoticeBox')?.textContent.includes('Đọc lời nhắc'),'notice');
+  let b=a('#studentNoticeBox button').find(b=>b.textContent==='Xác nhận đã đọc');ck(Boolean(b),'notice pending');b.click();await until(()=>$('#studentNoticeBox').textContent.includes('Đã đọc'),'notice ack');
+  const ids=win.m52ReplayInfo;win.localStorage.removeItem('tram-m52-synthetic:M01:'+ids.exam);$('#examId').value=ids.exam;$('#examCode').value=ids.code;$('#joinExam button').click();await until(()=>a('#questions .question-block').length===3,'questions');
+  ck($('#submitBtn').disabled,'incomplete answer disabled');
+  a('#questions .question-block').forEach(q=>q.querySelector('.choice').click());ck(!$('#submitBtn').disabled,'three answers enable submit');
+  $('#offlineBtn').click();ck($('#submitBtn').disabled&&$('#receipt').hidden,'offline no receipt');a('#questions .question-block')[2].querySelectorAll('.choice')[1].click();ck($('#draftState').textContent.includes('cục bộ'),'offline retains draft');
+  $('#offlineBtn').click();await until(()=>!$('#saveDraft').disabled,'reconnected');$('#saveDraft').click();await until(()=>$('#draftState').textContent.includes('Hub xác nhận nháp'),'draft replay');
+  $('#submitBtn').click();await until(()=>!$('#receipt').hidden,'receipt replay');ck(a('#questions .choice').every(b=>b.disabled),'receipt locks choices');
+  ck($('#receiptStatus').textContent.includes('bền vững'),'receipt status');
+  // Actual game rendering based on recorded round snapshots.
+  $('[data-screen=game]').click();$('#gameId').value=ids.game;$('#joinGame button').click();await until(()=>a('#gameChoices .choice').length>=2,'game replay');
+  a('#gameChoices .choice')[0].click();$('#gameSend').click();await until(()=>$('#gameSend').textContent.includes('Đã gửi'),'game lock');
+  ck($('#gameSend').disabled,'one round one answer');ck(d.documentElement.scrollWidth<=391,'game mobile no overflow');
+  // Replay a same-sequence different local draft; neither version is overwritten without explicit choice.
+  $('[data-screen=student]').click();
+  const qs=a('#questions .question-block .choice').map(b=>b.dataset.q),qid=[...new Set(qs)][0], key='tram-m52-synthetic:M01:'+ids.exam;
+  const conflict={answers:{[qid]:1},draftSeq:2,submissionId:null};win.localStorage.setItem(key,JSON.stringify(conflict));
+  $('#joinExam button').click();await until(()=>!$('#draftConflict').hidden,'same-seq conflict');
+  ck(a('#questions .choice').every(b=>b.disabled),'conflict freezes answer edits');ck($('#submitBtn').disabled&&$('#saveDraft').disabled,'conflict freezes submission and autosave');
+  ck(JSON.parse(win.localStorage.getItem(key)).answers[qid]===1,'conflicting local draft retained');
+  win.localStorage.removeItem(key);
+ }catch(e){out.failures.push('learner '+e.message)}finally{x?.f.remove();out.status='DONE';show()}
+}
+run();
+</script></html>

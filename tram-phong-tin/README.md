@@ -68,3 +68,6 @@ npm run probe:veyon
 
 ### Cập nhật D — M3 chốt 5 lỗi biên (25/12)
 Hợp đồng M3 bổ sung số thứ tự nháp nghiêm ngặt, deadline Hub và round/phase/id bắt buộc cho câu trả lời trò chơi. Kết thúc hoặc đổi tiết cũng đóng thi và trò chơi. Không sử dụng `response_ms` client để tính điểm; không coi thời gian lưu cục bộ là chứng minh nộp trước hạn. Xem [báo cáo D](evidence/d-m3-final/README.md) và [hợp đồng UI](UI-HANDOVER-FOR-M.md). Giữ OS thật tắt đến khi nghiệm thu Windows.
+
+### M5.2 — Trạm thử tương tác tổng hợp (01/02/05/06)
+Bản thử mới kế thừa màn M5.1, nối gateway loopback cô lập với Hub TLS thật và 40 máy giả. Chỉ dữ liệu tổng hợp, không điều khiển OS/router/mạng trường. Xem [CHECKPOINT-M5.2](./CHECKPOINT-M5.2.md) để chạy, kiểm cổng và chuẩn bị hai máy Windows. Chưa phát hành/merge main; các module còn khóa sẽ mở theo nhánh nghiệp vụ sau.

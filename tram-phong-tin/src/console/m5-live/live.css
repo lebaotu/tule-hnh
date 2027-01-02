@@ -1,0 +1,52 @@
+/* M5.2 giữ nguyên M5.1 đã duyệt; các trạng thái kết nối bổ sung không che lưới. */
+[hidden]{display:none!important}
+.screen{display:none}.screen.active{display:block}
+.login-card{max-width:640px;margin:36px auto;padding:clamp(18px,4vw,38px)}
+.login-card form,.card form{display:grid;gap:10px;margin:16px 0}
+label{display:grid;gap:5px;min-width:0;color:var(--ink,var(--text))}
+input,textarea{width:100%;max-width:100%;min-height:42px;box-sizing:border-box;border:1px solid var(--line,#7b9297);border-radius:12px;background:var(--surface2,#eaf2f8);color:var(--text,#20373d);font:inherit;padding:8px 11px}
+textarea{resize:vertical}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent,#167b85);outline-offset:3px}
+#pairOutput,#teacherExam,#teacherGame,#detailBody,#receiptId{overflow-wrap:anywhere}
+#pairOutput{display:block;margin:6px 0;font-weight:700}
+.launch-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+#teacher details{margin-top:16px}#audit p{font-size:13px;margin:5px 0}
+#questions .question-block{padding:10px 0;border-bottom:1px solid var(--line,#80969a)}
+#questions .question-block p{font-size:20px;font-weight:700;margin:8px 0}
+#questions .choices{display:grid;gap:8px}
+#gameChoices .choice{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.stage[data-stage]{cursor:pointer;text-align:left;color:inherit;font:inherit}
+.stage:disabled{cursor:default;opacity:.8}
+#netBadge.bad,#hubCount.bad{color:var(--danger,#b24c39)}
+.btn:disabled,.choice:disabled{cursor:not-allowed;opacity:.62}
+#teacher .detail .actions{margin-top:8px}
+@media(max-width:820px){.launch-grid{grid-template-columns:1fr}.login-card{margin:12px auto}}
+@media(prefers-reduced-motion:reduce){.stage,.device,.choice{transition:none!important;animation:none!important}}
+
+/* M5.2 audit: contrast for form fields and action text in all three themes. */
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+html[data-palette=ubuntu]{--action-a:#843910;--action-b:#a44415}
+html[data-palette=fluent]{--action-a:#134e75;--action-b:#1d5d8b}
+html[data-palette=leaf]{--action-a:#195a35;--action-b:#1e7040}
+.btn.primary,.tab[aria-selected=true],.choice.selected,.stage.current,.module.active{background:linear-gradient(125deg,var(--action-a,#13586b),var(--action-b,#166178));color:#fff}
+.module.active b{color:#fff;background:#ffffff25}
+.stage.current small{color:#fff4e6}
+.teacher-grid{align-items:start}
+#draftConflict{margin-top:10px}
+#draftConflict .btn{margin:4px}
+@media (max-width:900px){.map .device{min-height:46px}}
+
+/* Trạm chính → nhánh Tiết học / Vận hành → mô-đun → nghiệp vụ. */
+.nav-branch{margin:8px 0}
+.branch-toggle{border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:8px 9px;border-radius:12px 12px 12px 4px;width:100%;text-align:left;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:850;min-height:40px}
+.branch-toggle i{font-style:normal;color:var(--teal);font-size:17px}
+.branch-children{margin:5px 0 0 7px;border-left:1px solid var(--line);padding-left:5px}
+.branch-children .module span{min-width:0}
+.branch-children .module span small{display:block;font-size:10px;line-height:1.2;font-weight:600;opacity:.86;margin-top:2px}
+.route-crumb{display:flex;align-items:center;gap:5px 9px;flex-wrap:wrap;margin:0 0 10px;color:var(--muted);font-size:12px}
+.route-crumb b{color:var(--text)}
+.route-quick{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto}
+.route-quick .btn,.route-return{font-size:12px;min-height:36px;padding:5px 10px}
+.route-quick .btn[aria-pressed=true]{color:white;background:linear-gradient(125deg,var(--action-a),var(--action-b))}
+.branch-target{font-weight:750;color:var(--teal)}
+#mapBranch,#noticeBranch,#examBranch,#gameBranch{scroll-margin-top:90px}
+@media(max-width:860px){.route-quick{margin-left:0;width:100%}.route-quick .btn,.route-return,.branch-toggle{min-height:46px}}
