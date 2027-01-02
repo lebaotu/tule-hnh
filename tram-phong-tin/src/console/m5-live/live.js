@@ -35,6 +35,7 @@ async function api(p,method='GET',body=null,{publicCall=false}={}){
 const routeSpecs={
  '01':{teacher:{screen:'teacher',anchor:'mapBranch',label:'Bản đồ lớp học'}},
  '02':{teacher:{screen:'teacher',anchor:'noticeBranch',label:'Dòng tiết & lời nhắc'}},
+ '03':{teacher:{screen:'learning',anchor:'learningBranch',label:'Gửi học liệu & hỗ trợ'},student:{screen:'learning',anchor:'learningBranch',label:'Nhận hướng dẫn & nhờ giúp'}},
  '04':{teacher:{screen:'practice',anchor:'practiceBranch',label:'Phát phiếu & chấm thực hành'},student:{screen:'practice',anchor:'practiceBranch',label:'Nhận phiếu & nộp tệp'}},
  '05':{teacher:{screen:'teacher',anchor:'examBranch',label:'Mở kiểm tra & duyệt bài'},student:{screen:'student',label:'Vào thi, nháp & biên nhận'}},
  '08':{teacher:{screen:'maintenance',anchor:'maintenanceBranch',label:'Thiết bị & phiếu sự cố'}},
@@ -53,17 +54,17 @@ function updateRoutes(){
  routeNav.replaceChildren(node('span','Trạm chính'));
  if(currentRoute){routeNav.append(node('span','›'),node('b',branchName(currentRoute)),node('span','›'),node('b',routeTitle(currentRoute)));if(role==='teacher'&&currentRoute!=='01')routeNav.append(button('Về bản đồ',()=>openRoute('01',true),'btn route-return'))}
  if(role==='teacher'){
-  const quick=node('div',undefined,'route-quick');for(const id of ['01','02','04','05','06','08','09','10']){const b=button({'01':'Bản đồ','02':'Nhắc lớp','04':'Giao/thu','05':'Thi LAN','06':'Trò chơi','08':'Bảo trì','09':'Báo cáo','10':'Sao lưu'}[id],()=>openRoute(id,true),'btn');b.setAttribute('aria-pressed',String(currentRoute===id));quick.append(b)}routeNav.append(quick)
+  const quick=node('div',undefined,'route-quick');for(const id of ['01','02','03','04','05','06','08','09','10']){const b=button({'01':'Bản đồ','02':'Nhắc lớp','03':'Hỗ trợ','04':'Giao/thu','05':'Thi LAN','06':'Trò chơi','08':'Bảo trì','09':'Báo cáo','10':'Sao lưu'}[id],()=>openRoute(id,true),'btn');b.setAttribute('aria-pressed',String(currentRoute===id));quick.append(b)}routeNav.append(quick)
  }
 }
 function show(screen,route=null){
- if(screen==='practice'&&!role||['report','maintenance','settings'].includes(screen)&&role!=='teacher')screen='access';
+ if(['practice','learning'].includes(screen)&&!role||['report','maintenance','settings'].includes(screen)&&role!=='teacher')screen='access';
  if(screen==='teacher'&&role!=='teacher'||['student','game'].includes(screen)&&role!=='student')screen='access';
- const titles={access:['Kết nối Trạm Phòng Tin','Thử nghiệm có xác thực · dữ liệu và máy giả'],teacher:['Tổng quan điều hành giáo viên','Chỉ hiện trạng thái có thật từ Hub vòng lặp.'],student:['Kiểm tra và nhận biên nhận','Mã vào thi do GV cấp.'],settings:['Phân quyền & Sao lưu','Kho dữ liệu thử tách biệt; không thay đổi lớp đang học'],maintenance:['Hồ sơ & Bảo trì','Theo dõi kết nối, sự cố và lịch sử xử lý mẫu'],report:['Báo cáo & Liên thông','Bản tin điều hành & gói tổng hợp Web mẫu'],practice:['Giao & Thu bài','Kiểm tra thực hành số · biên nhận thật trong Hub thử'],game:['Trò chơi LAN · Tiếp sức đồng đội','Hub quản lý vòng, kết quả và giờ.']};
+ const titles={access:['Kết nối Trạm Phòng Tin','Thử nghiệm có xác thực · dữ liệu và máy giả'],teacher:['Tổng quan điều hành giáo viên','Chỉ hiện trạng thái có thật từ Hub vòng lặp.'],student:['Kiểm tra và nhận biên nhận','Mã vào thi do GV cấp.'],learning:['Hướng dẫn & Hỗ trợ','Học liệu cố định, yêu cầu trợ giúp chủ động'],settings:['Phân quyền & Sao lưu','Kho dữ liệu thử tách biệt; không thay đổi lớp đang học'],maintenance:['Hồ sơ & Bảo trì','Theo dõi kết nối, sự cố và lịch sử xử lý mẫu'],report:['Báo cáo & Liên thông','Bản tin điều hành & gói tổng hợp Web mẫu'],practice:['Giao & Thu bài','Kiểm tra thực hành số · biên nhận thật trong Hub thử'],game:['Trò chơi LAN · Tiếp sức đồng đội','Hub quản lý vòng, kết quả và giờ.']};
  currentRoute=route||(screen==='teacher'?'01':screen==='student'?'05':screen==='game'?'06':null);
  $$('.screen').forEach(n=>n.classList.toggle('active',n.id===screen));
  $$('.tab').forEach(b=>{b.hidden=role==='teacher'?b.dataset.screen!=='teacher':role==='student'?b.dataset.screen==='teacher':true;b.disabled=role===null;b.setAttribute('aria-selected',String(b.dataset.screen===screen))});
- text('heroTitle',titles[screen][0]);text('heroText',titles[screen][1]);updateRoutes();if(screen==='practice')refreshPractice();if(screen==='report')refreshReport();if(screen==='maintenance')refreshMaintenance();if(screen==='settings')refreshSettings();
+ text('heroTitle',titles[screen][0]);text('heroText',titles[screen][1]);updateRoutes();if(screen==='practice')refreshPractice();if(screen==='report')refreshReport();if(screen==='maintenance')refreshMaintenance();if(screen==='settings')refreshSettings();if(screen==='learning')refreshLearning();
 }
 function openRoute(id,jump=false){const rt=canRoute(id);if(!rt)return;show(rt.screen,id);
  if(jump){const anchor=rt.anchor?$('#'+rt.anchor):$('#'+rt.screen);if(anchor){anchor.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||root.dataset.perf==='light'?'auto':'smooth'});if(rt.anchor)anchor.focus({preventScroll:true})}}
@@ -80,7 +81,7 @@ $$('[data-route-return]').forEach(b=>b.onclick=()=>openRoute('01',true));
 $('#roleTeacher').onclick=()=>{$('#staffForm').hidden=false;$('#studentForm').hidden=true;$('#roleTeacher').classList.add('primary');$('#roleStudent').classList.remove('primary')};
 $('#roleStudent').onclick=()=>{$('#staffForm').hidden=true;$('#studentForm').hidden=false;$('#roleTeacher').classList.remove('primary');$('#roleStudent').classList.add('primary')};
 function resetSession(){
- generation++;$('#settingsContent').replaceChildren();settingsData=null;settingsPreview=null;restoreView=null;settingsExam=null;$('#maintenanceContent').replaceChildren();maintenanceView=null;maintenanceDevice=null;maintenanceFilter='all';maintenanceScope='selected';maintenancePreview=null;maintenanceExport=null;$('#practiceContent').replaceChildren();$('#reportContent').replaceChildren();reportView=null;reportPacket=null;reportAccepted=null;reportExamId=null;reportExams=[];practiceLoaded=null;token=null;role=null;device=null;staff=null;mapSignature=null;stageSignature=null;examSignature=null;studentNoticeSignature=null;gameSignature=null;selected.clear();anchor=null;notice=null;scopeRevision++;teacherExamId=null;teacherGameId=null;teacherExamBusy=false;teacherGameBusy=false;
+ generation++;$('#learningContent').replaceChildren();learningView=null;learningPreview=null;learningRead=null;learningChosen=null;learningTargets.clear();learningHelp=null;learningClient=null;$('#settingsContent').replaceChildren();settingsData=null;settingsPreview=null;restoreView=null;settingsExam=null;$('#maintenanceContent').replaceChildren();maintenanceView=null;maintenanceDevice=null;maintenanceFilter='all';maintenanceScope='selected';maintenancePreview=null;maintenanceExport=null;$('#practiceContent').replaceChildren();$('#reportContent').replaceChildren();reportView=null;reportPacket=null;reportAccepted=null;reportExamId=null;reportExams=[];practiceLoaded=null;token=null;role=null;device=null;staff=null;mapSignature=null;stageSignature=null;examSignature=null;studentNoticeSignature=null;gameSignature=null;selected.clear();anchor=null;notice=null;scopeRevision++;teacherExamId=null;teacherGameId=null;teacherExamBusy=false;teacherGameBusy=false;
  paper=null;answers={};draftSeq=0;receipt=null;draftConflict=null;examBusy=false;gameBusy=false;examJoining=false;gameJoining=false;localSaved=false;net=false;clockKnown=false;clockEnd=0;submissionId=null;game=null;gameChoice=null;gameAnswerId=null;hbSeq=0;offline=false;studentNotices=[];
  $('#staffPassword').value='';$('#pairCode').value='';$('#examId').value='';$('#examCode').value='';$('#gameId').value='';$('#offlineBtn').textContent='Mô phỏng mất LAN';$('#draftConflict').hidden=true;$('#draftConflict').replaceChildren();setStatus('draftState','Chưa vào kiểm tra.');setStatus('gameAlert','Chưa vào trò chơi.');text('netBadge','Chưa ghép máy');$('#pairOutput').textContent='';$('#paper').hidden=true;$('#receipt').hidden=true;$('#gamePlay').hidden=true;$('#questions').replaceChildren();$('#gameChoices').replaceChildren();$('#map').replaceChildren();$('#detailBody').replaceChildren();$('#teacherExam').replaceChildren();$('#teacherGame').replaceChildren();$('#audit').replaceChildren();$('#studentNoticeBox')?.remove();text('hubCount','Chưa đăng nhập');text('authStatus','Đã rời vai trò. Đăng nhập lại để dùng Hub.');
  $('.avatar').textContent='—';$('.avatar').setAttribute('aria-label','Chọn vai trò');show('access');
@@ -603,5 +604,65 @@ function renderSettings(){
  }else recover.append(node('p','Chưa có bản sao.'));
  box.append(recover);
  const shadow=node('div',undefined,'report-block web-panel');shadow.append(node('h3','04 · Kho thử độc lập'));if(v.shadow){shadow.append(node('span','Đã phục hồi phiên bản '+v.shadow.seq,'badge'));archiveStats(shadow,v.shadow.payload)}else shadow.append(node('p','Chưa khôi phục bản sao nào.'));box.append(shadow)
+}
+
+// M5.7: no screen sharing or control; explicit learner action only.
+const L='/m57/';
+let learningView=null,learningPreview=null,learningRead=null,learningChosen=null,learningTargets=new Set(),learningHelp=null,learningClient=null,learningBusy=false,learningVersion=0;
+const ls=(s,b=false)=>setStatus('learningStatus',s,b);
+async function learningOp(fn){if(learningBusy||!role)return;const g=generation;learningBusy=true;try{await fn(g)}catch(e){if(g===generation)ls(err(e),true)}finally{learningBusy=false}}
+async function refreshLearning(){
+ if(!role||currentRoute!=='03')return;const g=generation;
+ try{const v=await api(L+'learning');if(g!==generation||currentRoute!=='03')return;
+  if(learningView?.session_id!==v.session_id){learningPreview=null;learningRead=null;learningClient=null;learningHelp=null;learningChosen=null;learningTargets=new Set(role==='teacher'?targetIds():[])}
+  learningView=v;if(role==='teacher'){learningTargets=new Set([...learningTargets].filter(id=>v.devices.some(d=>d.eligible&&d.device_id===id)));if(!learningChosen)learningChosen=v.cards[0]?.id}
+  learningPreview=null;learningVersion++;renderLearning();ls(v.active?'Đã đọc trạm trợ giúp.':'Tiết đã kết thúc; chỉ xem lịch sử.');
+ }catch(e){if(g===generation)ls(err(e),true)}
+}
+const helpNames={waiting:'Chờ GV',working:'Đang hỗ trợ',resolved:'Đã hỗ trợ'};
+function showHelpHistory(parent,t){
+ const line=node('div',undefined,'learning-ticket');line.append(node('strong',t.device_id+' · '+(learningView.categories.find(c=>c.id===t.category_id)?.label||'Yêu cầu')),node('span',helpNames[t.status],'badge'));
+ const details=node('details');details.append(node('summary','Nhật ký '+t.history.length+' bước'));const ol=node('ol');for(const h of t.history)ol.append(node('li',helpNames[h.status]+' · '+new Date(h.at).toLocaleTimeString('vi-VN')));details.append(ol);line.append(details);parent.append(line);return line
+}
+function renderLearning(){
+ const box=$('#learningContent');box.replaceChildren();if(!learningView)return;const v=learningView;
+ const toolbar=node('div',undefined,'report-block');toolbar.append(node('p',v.active?'Tiết đang mở · học liệu và hỗ trợ tự nguyện.':'Tiết đã đóng.'),button('Làm mới trạm',refreshLearning));box.append(toolbar);
+ if(role==='teacher'){
+  const chooser=node('div',undefined,'report-block');chooser.append(node('h3','01 · Chọn thẻ hướng dẫn'));
+  const cards=node('div',undefined,'learning-cards');
+  for(const c of v.cards){const b=button(undefined,()=>{learningChosen=c.id;learningPreview=null;learningVersion++;renderLearning()},'learning-card');b.dataset.card=c.id;b.setAttribute('aria-pressed',String(c.id===learningChosen));b.append(node('span',c.subject,'badge'),node('strong',c.title),node('small',c.steps[0]));cards.append(b)}chooser.append(cards);
+  const c=v.cards.find(x=>x.id===learningChosen);if(c){const p=node('ol');for(const s of c.steps)p.append(node('li',s));chooser.append(p,node('p',c.question,'reason'))}
+  const targets=node('div',undefined,'learning-targets');chooser.append(node('h3','02 · Chọn máy nhận'),node('p',learningTargets.size+' máy thử được chọn','badge'));
+  for(const d of v.devices){const b=button(d.device_id,()=>{if(learningTargets.has(d.device_id))learningTargets.delete(d.device_id);else learningTargets.add(d.device_id);learningPreview=null;learningVersion++;renderLearning()},'btn');b.disabled=!d.eligible||!v.active;b.dataset.target=d.device_id;b.setAttribute('aria-pressed',String(learningTargets.has(d.device_id)));targets.append(b)}
+  chooser.append(targets,button('Chọn tất cả máy đủ điều kiện',()=>{learningTargets=new Set(v.devices.filter(x=>x.eligible).map(x=>x.device_id));learningPreview=null;learningVersion++;renderLearning()}),button('Bỏ chọn',()=>{learningTargets.clear();learningPreview=null;learningVersion++;renderLearning()}));
+  const previewBtn=button('Xem trước gửi học liệu',()=>learningOp(async g=>{const ver=learningVersion,p=await api(L+'publish-preview','POST',{card_id:learningChosen,device_ids:[...learningTargets]});if(g!==generation||ver!==learningVersion)return;learningPreview=p;renderLearning();ls('Đã xem trước; chưa gửi học liệu.')}));previewBtn.disabled=!v.active||!learningTargets.size||!c;chooser.append(previewBtn);
+  if(learningPreview){const p=learningPreview;chooser.append(node('p','Phạm vi xác nhận: '+p.device_ids.join(', '),'reason'));
+   confirmedAction(chooser,'Xác nhận gửi thẻ học liệu đã chọn cho đúng máy trên.','Gửi học liệu',()=>learningOp(async g=>{const r=await api(L+'publish','POST',{card_id:p.card_id,device_ids:p.device_ids,preview_sha256:p.preview_sha256,confirm:true});if(g!==generation)return;await refreshLearning();ls(r.deduplicated?'Phiếu đã tồn tại, không gửi trùng.':'Hub đã giao học liệu; chờ HS xác nhận.')}))}
+  box.append(chooser);
+  const received=node('div',undefined,'report-block');received.append(node('h3','03 · Biên nhận học liệu'));
+  if(!v.presentations.length)received.append(node('p','Chưa có học liệu gửi.'));
+  for(const p of v.presentations){const d=node('details',undefined,'learning-ticket');d.append(node('summary',p.title+' · '+p.receipts.filter(x=>x.acked).length+'/'+p.targets.length+' xác nhận'));const g=node('div',undefined,'learning-targets');for(const a of p.receipts)g.append(node('span',a.device_id+' · '+(a.acked?'HS xác nhận':a.verified?'Máy đã nhận · chờ HS':'Chờ nhận'),'badge'));d.append(g);received.append(d)}box.append(received);
+  const h=node('div',undefined,'report-block');h.append(node('h3','04 · Hàng đợi hỗ trợ'),node('p','Yêu cầu do học sinh chủ động gửi, không suy đoán từ màn hình.'));
+  if(!v.tickets.length)h.append(node('p','Chưa có yêu cầu.'));
+  for(const t of v.tickets){const line=showHelpHistory(h,t);const next=t.status==='waiting'?'working':t.status==='working'?'resolved':null;
+   if(next&&v.active)confirmedAction(line,next==='working'?'Xác nhận GV đã tiếp nhận yêu cầu.':'Xác nhận đã hỗ trợ học sinh.',next==='working'?'Tiếp nhận':'Hoàn tất hỗ trợ',()=>learningOp(async g=>{await api(L+'help/advance','POST',{id:t.id,revision:t.revision,status:next,confirm:true});if(g!==generation)return;await refreshLearning();ls('Đã cập nhật yêu cầu hỗ trợ.')}))}
+  box.append(h)
+ }else{
+  const materials=node('div',undefined,'report-block');materials.append(node('h3','01 · Hướng dẫn của em'));
+  if(!v.presentations.length)materials.append(node('p','Chưa có học liệu được gửi cho em.'));
+  for(const p of v.presentations){const line=node('div',undefined,'learning-ticket');line.append(node('strong',p.title),node('span',p.acked?'Đã xác nhận':'Chưa xác nhận','badge'));
+   if(v.active){line.append(button('Mở học liệu',()=>learningOp(async g=>{const r=await api(L+'card/'+p.package_id+'/read');if(g!==generation)return;const raw=bytes64(r.content_base64);if(await checksum(raw)!==r.checksum_sha256||r.checksum_sha256!==p.checksum_sha256)throw Error('Học liệu sai mã kiểm tra.');learningRead={package_id:p.package_id,data:r.card,sha:r.checksum_sha256,text:new TextDecoder().decode(raw)};renderLearning();ls('Đã kiểm đúng bytes học liệu.')})))}
+   if(learningRead?.package_id===p.package_id){const r=learningRead;line.append(node('pre',r.text));if(!p.acked&&v.active)confirmedAction(line,'Em đã mở và đọc hướng dẫn.','Xác nhận đã nhận',()=>learningOp(async g=>{const result=await api(L+'card/'+p.package_id+'/ack','POST',{checksum_sha256:r.sha,confirm:true});if(g!==generation)return;if(!result.checksum_verified||!result.explicit_ack)throw Error('Hub chưa xác nhận.');await refreshLearning();ls('Hub đã ghi nhận em nhận học liệu.')}))}
+   materials.append(line)}box.append(materials);
+  const h=node('div',undefined,'report-block');h.append(node('h3','02 · Em cần thầy hỗ trợ'));
+  const active=v.tickets.find(t=>t.status!=='resolved');
+  if(!active&&v.active){
+   const sel=node('select');sel.setAttribute('aria-label','Chọn nhu cầu trợ giúp');const first=node('option','Chọn nhu cầu');first.value='';sel.append(first);for(const c of v.categories){const o=node('option',c.label);o.value=c.id;sel.append(o)}sel.value=learningHelp||'';h.append(sel);
+   const b=confirmedAction(h,'Em muốn gửi yêu cầu này cho giáo viên.','Gửi yêu cầu hỗ trợ',()=>learningOp(async g=>{if(!learningClient)learningClient=newId('help');await api(L+'help','POST',{category_id:learningHelp,client_id:learningClient,confirm:true});if(g!==generation)return;learningClient=null;learningHelp=null;await refreshLearning();ls('Yêu cầu đã được Hub lưu.')}),!learningHelp);
+   sel.onchange=()=>{learningHelp=sel.value||null;learningClient=null;renderLearning()}
+  }
+  else if(active)h.append(node('p','Em có một yêu cầu đang được theo dõi. Bấm Làm mới trạm để xem phản hồi.','reason'));
+  for(const t of v.tickets)showHelpHistory(h,t);box.append(h)
+ }
 }
 })();

@@ -1,0 +1,87 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const {startM52}=require("../scripts/m5-loopback"),{cards,bytes,sha}=require("../scripts/m57-learning");
+test("M5.7 teaching cards and learner-initiated help in actual 40-device synthetic Hub",async()=>{
+ const password="m57-test-only#2027",x=await startM52({password,edgeCases:true});let checks=0;
+ const eq=(a,b,msg)=>{checks++;assert.deepEqual(a,b,msg)},ck=(v,msg)=>{checks++;assert.ok(v,msg)};
+ const R=x.BASE,L="/m57/",roles=new Map(),records=[];for(const a of x.agents)roles.set(a.token,a.deviceId);
+ async function req(p,t=null,b=null){const h={Accept:"application/json"};if(t)h.Authorization="Bearer "+t;if(b!==null)h["Content-Type"]="application/json";const r=await fetch(x.url+p,{method:b===null?"GET":"POST",headers:h,body:b===null?undefined:JSON.stringify(b)}),data=await r.json();
+  if(data.token&&r.ok)roles.set(data.token,p.endsWith("/login")?"teacher":data.device_id);
+  const scrub=v=>Array.isArray(v)?v.map(scrub):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,/jti|token|password|device_secret|enrollment_code/i.test(k)?"[synthetic-redacted]":scrub(x)])):v;
+  if(process.env.M57_CAPTURE_REPLAY)records.push({path:p,method:b===null?"GET":"POST",role:roles.get(t)||"anonymous",status:r.status,data:scrub(data)});
+  return {status:r.status,data};
+ }
+ const good=(r,s=200)=>{eq(r.status,s,JSON.stringify(r.data));return r.data};
+ try{
+  good(await req("/api/v1/health"));const T=good(await req("/api/v1/auth/login",null,{username:"gv-thu-nghiem",password})).token;
+  await new Promise(r=>setTimeout(r,3400));
+  const st=good(await req(R+"/state",T));eq(st.devices.length,40);
+  const pair=good(await req("/api/v1/auth/enrollment-code",T,{device_id:"M01"}),201);
+  const S=good(await req("/api/v1/devices/register",null,{device_id:"M01",enrollment_code:pair.enrollment_code}),201).token;
+  good(await req(R+"/devices/M01/heartbeat",S,{heartbeat_seq:1}));
+  const S2=x.agents[1].token,S3=x.agents[2].token;
+  eq((await req(L+"learning")).status,401);eq((await req(L+"learning",x.agents[34].token)).status,401);
+  eq((await req(L+"learning",x.agents[21].token)).status,409);eq((await req(L+"learning",x.agents[35].token)).status,409);
+  const initial=good(await req(L+"learning",T));eq(initial.devices.length,40);eq(initial.devices.filter(d=>d.eligible).length,36);eq(initial.cards.length,3);eq(initial.presentations,[]);eq(initial.tickets,[]);
+  const sw=good(await req(L+"learning",S));eq(sw.cards,undefined);eq(sw.devices,undefined);eq(sw.presentations,[]);
+  const p={card_id:"sequence",device_ids:["M01","M02"]};
+  eq((await req(L+"publish-preview",S,p)).status,403);eq((await req(L+"publish-preview",T,{...p,url:"https://example.invalid"})).status,400);
+  eq((await req(L+"publish-preview",T,{...p,device_ids:["M01","M01"]})).status,400);eq((await req(L+"publish-preview",T,{...p,device_ids:["M35"]})).status,409);
+  eq((await req(L+"publish-preview",T,{...p,card_id:"arbitrary"})).status,400);
+  const pv=good(await req(L+"publish-preview",T,p));eq(pv.device_ids,["M01","M02"]);eq(pv.checksum_sha256,sha(bytes(cards[0])));
+  x.hub.auth.upsertUser({username:"gv-mau-hai",password:"synthetic-other#2027",role:"teacher",allowedRooms:[x.ROOM]});
+  const other=good(await req("/api/v1/auth/login",null,{username:"gv-mau-hai",password:"synthetic-other#2027"})).token;
+  eq((await req(L+"publish",other,{...p,preview_sha256:pv.preview_sha256,confirm:true})).status,409);
+  eq((await req(L+"publish",T,{...p,preview_sha256:pv.preview_sha256,confirm:false})).status,400);
+  eq((await req(L+"publish",T,{...p,device_ids:["M01"],preview_sha256:pv.preview_sha256,confirm:true})).status,409);
+  const pub=good(await req(L+"publish",T,{...p,preview_sha256:pv.preview_sha256,confirm:true}),201).presentation;
+  eq(pub.targets,["M01","M02"]);eq(pub.receipts.map(a=>a.acked),[false,false]);
+  ck(good(await req(L+"publish",T,{...p,preview_sha256:pv.preview_sha256,confirm:true})).deduplicated);
+  const one=good(await req(L+"learning",S));eq(one.presentations[0].targets,undefined);eq(one.presentations[0].receipts,undefined);eq(one.presentations[0].acked,false);
+  eq(good(await req(L+"learning",S3)).presentations.length,0);
+  const P=L+"card/"+pub.package_id;
+  eq((await req(P+"/read",S3)).status,404);eq((await req(P+"/read",T)).status,403);
+  eq((await req(P+"/ack",S,{checksum_sha256:pub.checksum_sha256,confirm:true})).status,409);
+  const read=good(await req(P+"/read",S));eq(read.card,cards[0]);eq(Buffer.from(read.content_base64,"base64"),bytes(cards[0]));eq(sha(Buffer.from(read.content_base64,"base64")),read.checksum_sha256);
+  eq((await req(P+"/ack",S,{checksum_sha256:"a".repeat(64),confirm:true})).status,400);
+  eq((await req(P+"/ack",S,{checksum_sha256:pub.checksum_sha256,confirm:false})).status,400);
+  ck(good(await req(P+"/ack",S,{checksum_sha256:pub.checksum_sha256,confirm:true})).checksum_verified);
+  ck(good(await req(P+"/ack",S,{checksum_sha256:pub.checksum_sha256,confirm:true})).checksum_verified);
+  // The agent can auto-verify delivery; this must never count as the learner's explicit receipt.
+  const transport=await x.call("POST",R+"/packages/"+pub.package_id+"/ack",S2,{verified:true,checksum_sha256:pub.checksum_sha256,session_id:pv.session_id});eq(transport.status,200);
+  const a1=good(await req(L+"learning",T));eq(a1.presentations[0].receipts.map(a=>a.acked),[true,false]);eq(a1.presentations[0].receipts[1].verified,true);
+  ck(good(await req(L+"learning",S)).presentations[0].acked);
+  const help={category_id:"step",client_id:"test-help-m01",confirm:true};
+  eq((await req(L+"help",T,help)).status,403);eq((await req(L+"help",S,{...help,text:"free text"})).status,400);
+  eq((await req(L+"help",S,{...help,confirm:false})).status,400);
+  const race=await Promise.all([req(L+"help",S,help),req(L+"help",S,help)]);eq(race.map(x=>x.status).sort(),[200,201]);
+  const t=race.find(x=>x.status===201).data.ticket;eq(t.status,"waiting");eq(t.history.length,1);
+  eq((await req(L+"help",S,{...help,client_id:"another"})).status,409);
+  eq((await req(L+"help",S,{...help,category_id:"check"})).status,409);
+  eq(good(await req(L+"learning",S2)).tickets,[]);
+  const w=good(await req(L+"learning",T));eq(w.tickets[0],t);
+  const b={id:t.id,revision:t.revision,status:"working",confirm:true};
+  eq((await req(L+"help/advance",S,b)).status,403);eq((await req(L+"help/advance",T,{...b,status:"resolved"})).status,409);
+  eq((await req(L+"help/advance",T,{...b,confirm:false})).status,400);
+  const working=good(await req(L+"help/advance",T,b)).ticket;eq(working.status,"working");eq(working.history.length,2);
+  eq((await req(L+"help/advance",T,b)).status,409);eq(good(await req(L+"learning",S)).tickets[0],working);
+  const done=good(await req(L+"help/advance",T,{...b,revision:working.revision,status:"resolved"})).ticket;
+  eq(done.history.map(h=>h.status),["waiting","working","resolved"]);eq(good(await req(L+"learning",S)).tickets[0],done);
+  const final=good(await req(L+"learning",T));eq(final.tickets[0],done);
+  const disk=JSON.parse(fs.readFileSync(path.join(x.root,"learning-ledger.json"),"utf8"));eq(disk.tickets[0].history.length,3);eq(disk.presentations[0].package_id,pub.package_id);
+  good(await req(R+"/devices/M01/heartbeat",S,{heartbeat_seq:2}));
+  // Publish separate card to all 36 eligible synthetic clients and explicitly verify every byte and ACK.
+  const targets=initial.devices.filter(d=>d.eligible).map(d=>d.device_id);
+  const p2={card_id:"loop",device_ids:targets};const pv2=good(await req(L+"publish-preview",T,p2));const pp=good(await req(L+"publish",T,{...p2,preview_sha256:pv2.preview_sha256,confirm:true}),201).presentation;eq(pp.targets.length,36);
+  const tokens=new Map(x.agents.map(a=>[a.deviceId,a.token]));tokens.set("M01",S);
+  for(const id of targets){const token=tokens.get(id),r=good(await req(L+"card/"+pp.package_id+"/read",token));eq(Buffer.from(r.content_base64,"base64"),bytes(cards[1]));ck(good(await req(L+"card/"+pp.package_id+"/ack",token,{checksum_sha256:r.checksum_sha256,confirm:true})).checksum_verified)}
+  const all=good(await req(L+"learning",T));eq(all.presentations.find(p=>p.package_id===pp.package_id).receipts.filter(r=>r.acked).length,36);
+  const a=fs.readFileSync(path.join(x.root,"audit.jsonl"),"utf8");ck(a.includes("learning:help_resolved"));ck(a.includes("learning:publish"));ck(!a.includes("screen_share_start"));
+  const old=good(await req(L+"publish-preview",T,{card_id:"folder",device_ids:["M02"]}));
+  good(await req(R+"/session/stage",T,{stage:"ket_thuc"}));
+  eq((await req(L+"publish",T,{card_id:"folder",device_ids:["M02"],preview_sha256:old.preview_sha256,confirm:true})).status,409);
+  eq((await req(L+"help",S2,{...help,client_id:"closed"})).status,409);
+  if(process.env.M57_CAPTURE_REPLAY)fs.writeFileSync(process.env.M57_CAPTURE_REPLAY,JSON.stringify({format:"m57-synthetic-response-replay-v1",fixture_only:true,records},null,2),{mode:0o600});
+  console.log(JSON.stringify({status:"PASS",checks,devices:40,explicitAcks:36,helpLifecycle:true,synthetic:true}));
+ }finally{await x.close()}
+});

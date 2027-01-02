@@ -83,3 +83,6 @@ Nhánh 08 GV: hồ sơ 40 máy thử từ Hub, tách kết nối với tình tr�
 
 ### M5.6 — Phân quyền & sao lưu thử
 Nhánh 10 đọc vai trò/phạm vi xác thực và lưu dữ liệu tổng hợp synthetic vào kho thử tách biệt; xem trước và xác nhận SHA-256, khôi phục không ghi đè Hub. Không sao lưu bài làm, bí mật hay thông tin học sinh. Xem [CHECKPOINT-M5.6.md](CHECKPOINT-M5.6.md); chạy `npm run test:m56`. Không phải backup khôi phục hệ thống thật.
+
+### M5.7 — Hướng dẫn và hỗ trợ
+Nhánh 03 gửi thẻ học liệu TXT mẫu tới máy giả đã chọn bằng package Hub, đếm xác nhận riêng của HS (khác ACK tự động của Agent). Yêu cầu hỗ trợ chủ động và vòng đời chờ/tiếp nhận/hoàn tất, không chia sẻ/thu màn hình hay điều khiển thiết bị. Xem [CHECKPOINT-M5.7.md](CHECKPOINT-M5.7.md); `npm run test:m57`.

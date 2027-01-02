@@ -112,3 +112,14 @@ html[data-palette=leaf]{--action-a:#195a35;--action-b:#1e7040}
 #settingsContent pre{white-space:pre-wrap;overflow-wrap:anywhere}
 #settingsContent .report-block{min-width:0;overflow-wrap:anywhere}
 #settingsContent .btn{margin:.25rem .25rem .25rem 0}
+/* M5.7 teaching cards and structured help; no moving screen overlays. */
+.learning-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.65rem}
+.learning-card{display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;padding:1rem;border:1px solid var(--line);color:inherit;background:var(--card);border-radius:18px;text-align:left;min-width:0;transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.learning-card[aria-pressed=true],.learning-targets button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
+.learning-card:active,.learning-targets button:active{transform:scale(.97)}
+.learning-targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(68px,100%),1fr));gap:.4rem;padding:.4rem 0}
+.learning-targets .btn{min-width:0;padding:.35rem;min-height:46px}
+.learning-ticket{display:grid;gap:.5rem;border:1px solid var(--line);border-radius:16px;padding:1rem;margin:.5rem 0;min-width:0;overflow-wrap:anywhere}
+.learning-ticket pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#learningContent .btn{margin:.25rem}
+@media(prefers-reduced-motion:reduce){.learning-card,.learning-targets button{transition:none;transform:none}}
