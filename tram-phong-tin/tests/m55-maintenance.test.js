@@ -1,0 +1,68 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const {startM52}=require("../scripts/m5-loopback"),{validateEnvelope}=require("../src/common/schema"),{sha256Hex}=require("../src/common/crypto");
+test("M5.5 actual synthetic Hub incident lifecycle, role, state, 001 read-only and report integration",async()=>{
+ const password="m55-test-only#2027",x=await startM52({password,edgeCases:true});let checks=0;
+ const eq=(a,b,msg)=>{checks++;assert.deepEqual(a,b,msg)},ck=(v,msg)=>{checks++;assert.ok(v,msg)};
+ const M="/m55/maintenance",R=x.BASE,roles=new Map(),records=[];
+ async function req(p,t=null,b=null){const h={Accept:"application/json"};if(t)h.Authorization="Bearer "+t;if(b!==null)h["Content-Type"]="application/json";const r=await fetch(x.url+p,{method:b===null?"GET":"POST",headers:h,body:b===null?undefined:JSON.stringify(b)}),data=await r.json();
+  if(data.token&&r.ok)roles.set(data.token,p.endsWith("/login")?"teacher":data.device_id);
+  const scrub=v=>Array.isArray(v)?v.map(scrub):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,/jti|token|password|device_secret|enrollment_code/i.test(k)?"[synthetic-redacted]":scrub(x)])):v;
+  if(process.env.M55_CAPTURE_REPLAY)records.push({path:p,method:b===null?"GET":"POST",role:roles.get(t)||"anonymous",status:r.status,data:scrub(data)});
+  return {status:r.status,data};
+ }
+ const good=(r,s=200)=>{eq(r.status,s,JSON.stringify(r.data));return r.data};
+ try{
+  good(await req("/api/v1/health"));const T=good(await req("/api/v1/auth/login",null,{username:"gv-thu-nghiem",password})).token,S=x.agents[0].token;
+  await new Promise(r=>setTimeout(r,3400));
+  good(await req(R+"/state",T));
+  eq((await req(M)).status,401);eq((await req(M,S)).status,403);eq((await req(M+"/create",S,{device_id:"M04",preset_id:"mouse",confirm:true})).status,403);
+  eq((await req(R+"/maintenance/power-sim",T,{action:"reboot_sim"})).status,403);
+  eq((await req(R+"/maintenance/incidents",T,{})).status,403);
+  const initial=good(await req(M,T));
+  eq(initial.devices.length,40);eq(initial.counts,{total:40,open:0,waiting:0,working:0,closed:0,with_incidents:0});
+  eq(initial.devices.find(d=>d.device_id==="M22").status,"offline");eq(initial.devices.find(d=>d.device_id==="M35").status,"revoked");eq(initial.devices.find(d=>d.device_id==="M36").status,"error");
+  eq(initial.devices.find(d=>d.device_id==="M22").open_incidents,0);eq(initial.devices.find(d=>d.device_id==="M22").eligible,true);
+  eq(initial.devices.find(d=>d.device_id==="M35").eligible,false);eq(initial.mode,"synthetic_no_device_control");
+  ck(initial.contract.schema_valid);ck(initial.contract.read_only);
+  const source=path.resolve(__dirname,"../../001-quan-li-phong-tin/index.html"),sourceSha=sha256Hex(fs.readFileSync(source));eq(initial.contract.source_sha256,sourceSha);
+  const before=good(await req(M+"/export-preview",T));eq(before.count,0);
+  const b={device_id:"M04",preset_id:"mouse",confirm:true};
+  eq((await req(M+"/create",T,{...b,confirm:false})).status,400);
+  eq((await req(M+"/create",T,{...b,description:"unapproved text"})).status,400);
+  eq((await req(M+"/create",T,{...b,preset_id:"arbitrary"})).status,400);eq((await req(M+"/create",T,{...b,device_id:"M41"})).status,400);
+  eq((await req(M+"/create",T,{...b,device_id:"M35"})).status,409);
+  const race=await Promise.all([req(M+"/create",T,b),req(M+"/create",T,b)]);eq(race.map(z=>z.status).sort(),[200,201]);
+  const rec=race.find(z=>z.status===201).data.incident,dedup=race.find(z=>z.status===200).data;ck(dedup.deduplicated);eq(dedup.incident.incident_id,rec.incident_id);
+  eq(rec.status,"cho");eq(rec.history.length,1);ck(rec.description.startsWith("MẪU:"));
+  const current=good(await req(M,T));
+  eq(current.counts.open,1);eq(current.counts.waiting,1);eq(current.devices.find(d=>d.device_id==="M04").status,"online");eq(current.devices.find(d=>d.device_id==="M04").open_incidents,1);
+  const report=good(await req("/m54/report",T,{exam_id:null}));eq(report.local.operations.open_incidents,1);eq(report.local.operations.devices_with_incidents,1);
+  eq((await req(M+"/export",T,{preview_sha256:before.preview_sha256,confirm:true})).status,409);
+  const advance={incident_id:rec.incident_id,revision:rec.revision,status:"dang",confirm:true};
+  eq((await req(M+"/advance",S,advance)).status,403);
+  eq((await req(M+"/advance",T,{...advance,confirm:false})).status,400);eq((await req(M+"/advance",T,{...advance,status:"xong"})).status,409);
+  const working=good(await req(M+"/advance",T,advance)).incident;eq(working.status,"dang");eq(working.history.length,2);ck(working.revision!==rec.revision);
+  eq((await req(M+"/advance",T,advance)).status,409);
+  const afterWork=good(await req(M,T));eq(afterWork.counts.working,1);eq(afterWork.counts.waiting,0);
+  const pre=good(await req(M+"/export-preview",T));eq(pre.count,1);eq(pre.open,1);
+  const closed=good(await req(M+"/advance",T,{...advance,revision:working.revision,status:"xong"})).incident;
+  eq(closed.status,"xong");eq(closed.history.length,3);ck(closed.done_date);eq(closed.history.map(h=>h.to_status),["cho","dang","xong"]);
+  eq((await req(M+"/advance",T,{...advance,revision:closed.revision,status:"dang"})).status,409);
+  const after=good(await req(M,T));eq(after.counts.closed,1);eq(after.counts.open,0);eq(after.devices.find(d=>d.device_id==="M04").open_incidents,0);eq(after.devices.find(d=>d.device_id==="M04").status,"online");
+  const report2=good(await req("/m54/report",T,{exam_id:null}));eq(report2.local.operations.open_incidents,0);eq(report2.local.operations.devices_with_incidents,0);
+  eq((await req(M+"/export",T,{preview_sha256:pre.preview_sha256,confirm:true})).status,409);
+  const preview=good(await req(M+"/export-preview",T));eq(preview.count,1);eq(preview.open,0);
+  eq((await req(M+"/export",T,{preview_sha256:preview.preview_sha256,confirm:false})).status,400);eq((await req(M+"/export",S,{preview_sha256:preview.preview_sha256,confirm:true})).status,403);
+  const exp=good(await req(M+"/export",T,{preview_sha256:preview.preview_sha256,confirm:true}));eq(exp.mode,"download_only_not_imported");ck(validateEnvelope(exp.envelope).valid);eq(exp.envelope.dataset_kind,"synthetic");eq(exp.envelope.payload.incidents_001[0].machineId,4);eq(exp.envelope.payload.incidents_001[0].status,"xong");eq(exp.envelope.payload.contract_001_sha256,sourceSha);
+  eq(sha256Hex(fs.readFileSync(source)),sourceSha);
+  const disk=JSON.parse(fs.readFileSync(path.join(x.root,"hub-data","maintenance","maintenance-state.json"),"utf8"));eq(disk.incidents[0].history.length,3);eq(disk.incidents[0].status,"xong");
+  ck(!JSON.stringify(exp).includes(T));ck(!JSON.stringify(current).includes(S));
+  // Distinct offline equipment observation is teacher supplied; no inference from connectivity.
+  const off=good(await req(M+"/create",T,{device_id:"M22",preset_id:"network",confirm:true}),201).incident;eq(off.device_id,"M22");
+  const last=good(await req(M,T));eq(last.devices.find(d=>d.device_id==="M22").status,"offline");eq(last.devices.find(d=>d.device_id==="M22").open_incidents,1);
+  const logs=fs.readFileSync(path.join(x.root,"audit.jsonl"),"utf8");ck(logs.includes("maintenance:incident_create"));ck(logs.includes("maintenance:incident_update"));ck(!logs.includes("maintenance:power_sim"));
+  if(process.env.M55_CAPTURE_REPLAY)fs.writeFileSync(process.env.M55_CAPTURE_REPLAY,JSON.stringify({format:"m55-synthetic-response-replay-v1",fixture_only:true,records},null,2),{mode:0o600});
+  console.log(JSON.stringify({status:"PASS",checks,synthetic:true,devices:40,incidentLifecycle:true,reportCounts:true,sourceUnchanged:true}));
+ }finally{await x.close()}
+});

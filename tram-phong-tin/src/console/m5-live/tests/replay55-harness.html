@@ -1,0 +1,48 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>M5.5 · Kiểm giao diện phát lại</title>
+<style>body{font:15px system-ui}iframe{border:1px solid #aaa;display:block}pre{white-space:pre-wrap}</style>
+<h1>Kiểm giao diện thiết bị và sự cố</h1><p>Chỉ phát lại phản hồi Hub synthetic; không điều khiển máy thật.</p><pre id="report">Running</pre><div id="host"></div>
+<script>
+const report=document.querySelector('#report'),host=document.querySelector('#host'),out={passes:0,failures:[],configs:[],status:'RUNNING'},nap=ms=>new Promise(r=>setTimeout(r,ms)),show=()=>report.textContent=JSON.stringify(out,null,2);
+const ck=(v,msg)=>{if(v)out.passes++;else out.failures.push(msg)};
+async function until(fn,label){for(let i=0;i<60;i++){if(fn())return;await nap(30)}throw Error(label)}
+function lum(s){let v=s.match(/[\d.]+/g).slice(0,3).map(Number);return v.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,b,i)=>a+b*[.2126,.7152,.0722][i],0)}
+async function run(){
+ for(const [w,h] of [[390,844],[820,1180],[1366,768]])for(const palette of ['ubuntu','fluent','leaf'])for(const theme of ['light','dark']){
+  const label=[w,h,palette,theme].join(' ');let f;try{
+   f=document.createElement('iframe');f.width=w;f.height=h;host.append(f);await new Promise(r=>{f.onload=r;f.src='/m5-live/index.html?palette='+palette+'&theme='+theme+'&perf=light'});
+   const d=f.contentDocument,win=f.contentWindow,$=s=>d.querySelector(s),a=s=>[...d.querySelectorAll(s)],find=t=>a('#maintenanceContent button').find(b=>b.textContent===t),click=t=>{const b=find(t);if(!b)throw Error('Missing '+t);b.click()};
+   const stat=(label)=>a('#maintenanceContent .report-stat').find(x=>x.querySelector('span').textContent===label)?.querySelector('strong').textContent;
+   await until(()=>$('#authStatus').textContent.startsWith('Đã xác minh'),'health');ck(d.documentElement.dataset.palette===palette&&d.documentElement.dataset.theme===theme,label+' theme');
+   $('#staffUser').value='fixture';$('#staffPassword').value='fixture-only';$('#staffForm button').click();await until(()=>$('#teacher').classList.contains('active')&&a('.device').length===40,'teacher');
+   a('.branch-toggle')[1].click();$('.module[data-module="08"]').click();await until(()=>a('.maintenance-seat').length===40,'maintenance');
+   ck($('#routeCrumb').textContent.includes('08')||$('#routeCrumb').textContent.includes('Bảo trì'),label+' breadcrumb');ck(stat('Máy thử')==='40',label+' count');
+   ck($('[data-mid="M22"]').textContent.includes('Mất LAN')&&$('[data-mid="M22"]').textContent.includes('0 phiếu mở'),label+' independent connection');
+   $('[data-mid="M35"]').click();ck(find('Lập phiếu sự cố').disabled,label+' revoked');ck($('#maintenanceContent').textContent.includes('thu hồi hoặc chưa ghép'),label+' revoked notice');
+   $('[data-mid="M04"]').click();ck($('[data-mid="M04"]').getAttribute('aria-pressed')==='true',label+' selected');
+   const sel=$('.maintenance-grid select');sel.value='mouse';sel.dispatchEvent(new win.Event('change'));
+   ck(find('Lập phiếu sự cố').disabled,label+' confirm create');$('.maintenance-grid input[type=checkbox]').click();ck(!find('Lập phiếu sự cố').disabled,label+' create enabled');sel.value='keyboard';sel.dispatchEvent(new win.Event('change'));ck(find('Lập phiếu sự cố').disabled,label+' selection resets confirmation');sel.value='mouse';sel.dispatchEvent(new win.Event('change'));$('.maintenance-grid input[type=checkbox]').click();click('Lập phiếu sự cố');
+   await until(()=>stat('Phiếu chờ')==='1'&&$('.maintenance-ticket'),'create');
+   ck($('[data-mid="M04"]').textContent.includes('Đang nối')&&$('[data-mid="M04"]').textContent.includes('1 phiếu mở'),label+' fault not network');
+   ck($('.maintenance-ticket').textContent.includes('Nhật ký 1 mốc'),label+' history create');
+   ck(find('Bắt đầu xử lý').disabled,label+' confirm start');$('.maintenance-ticket input').click();click('Bắt đầu xử lý');
+   await until(()=>stat('Đang xử lý')==='1'&&find('Đóng phiếu'),'start');
+   ck($('.maintenance-ticket').textContent.includes('Nhật ký 2 mốc'),label+' history work');
+   ck(find('Đóng phiếu').disabled,label+' confirm close');$('.maintenance-ticket input').click();click('Đóng phiếu');
+   await until(()=>stat('Đã xử lý')==='1','close');
+   ck(stat('Máy có phiếu mở')==='0',label+' counts clear');ck($('.maintenance-ticket').textContent.includes('Nhật ký 3 mốc'),label+' append history');
+   const filter=$('[aria-label="Lọc trạng thái phiếu"]');filter.value='cho';filter.dispatchEvent(new win.Event('change'));ck(!$('.maintenance-ticket'),label+' filter wait');
+   const filter2=$('[aria-label="Lọc trạng thái phiếu"]');filter2.value='xong';filter2.dispatchEvent(new win.Event('change'));ck(!!$('.maintenance-ticket'),label+' filter closed');
+   click('Xem trước gói sự cố');await until(()=>find('Tạo gói JSON 001'),'preview');
+   ck(find('Tạo gói JSON 001').disabled,label+' export confirmation');a('.maintenance-confirm input').at(-1).click();click('Tạo gói JSON 001');
+   await until(()=>find('Tải JSON mẫu'),'export');
+   ck($('#maintenanceStatus').textContent.includes('không ghi vào 001'),label+' no write');
+   ck(d.documentElement.scrollWidth<=w+1,label+' no overflow');
+   ck($('.maintenance-grid select').getBoundingClientRect().height>=46,label+' target');
+   const st=win.getComputedStyle($('.maintenance-grid select')),a1=lum(st.color),a2=lum(st.backgroundColor);ck((Math.max(a1,a2)+.05)/(Math.min(a1,a2)+.05)>=4.5,label+' contrast');
+   out.configs.push(label);
+  }catch(e){out.failures.push(label+' '+e.message)}finally{f?.remove();show()}
+ }
+ out.status=out.failures.length?'FAIL':'PASS';show();
+}
+run();
+</script>

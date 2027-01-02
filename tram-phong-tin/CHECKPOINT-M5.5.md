@@ -1,0 +1,18 @@
+# M5.5 · Hồ sơ thiết bị và vòng đời sự cố
+02/01/2027 ICT. Nền chính xác PR26 80f17c7af3cb9421250c45092eacc1de9c892457, nhánh báo cáo M5.4. Chỉ mã Trạm Phòng Tin, không merge main.
+
+## Nhánh 08 đã nối
+- GV được xác thực bởi Hub thật HTTPS nội bộ, phòng synthetic. 40 máy có tình trạng kết nối, số phiếu mở, phiên bản client thử, hàng đợi/nỗi lo chưa lưu; không suy luận hỏng từ mất LAN. Giao diện chính → Vận hành → Bảo trì → hồ sơ từng máy. Trạng thái xác định từ Hub, không hiển thị IP, dữ liệu học sinh/màn hình.
+- Sáu tình huống ghi nhận mẫu cố định (chuột, bàn phím, màn hình, tai nghe, mạng, phần mềm), cấp độ và mô tả định sẵn. Chỉ máy synthetic đã đăng ký chưa thu hồi. GV chọn một máy, chọn mẫu, xác nhận rõ; đổi mẫu làm mất xác nhận cũ. Không trường văn bản/đường dẫn tùy ý. Gửi qua API incident M4 chính gốc. Lập lặp cùng loại trên cùng máy khi đang mở không nhân đôi; ghi nhận trên máy offline được phép vì là sổ nghiệp vụ, không phải tác vụ thiết bị.
+- Chờ → Đang xử lý → Đã xử lý, không nhảy bước/quay lui; phiên bản hash lịch sử chống cập nhật cũ, mỗi mốc cần xác nhận. Đóng phiếu là GV xác nhận kết thúc tình huống mẫu, không tuyên bố sửa máy. Nhật ký 3 mốc và audit Hub được lưu thực trên đĩa thử; lọc theo máy/tất cả và trạng thái. Sau cập nhật, báo cáo 09 lấy đếm mở/đang xử lý theo trạng thái thật từ lõi.
+- Đọc cấu trúc tệp 001-quan-li-phong-tin/index.html duy nhất để xác minh hợp đồng. Xem trước bản dữ liệu synthetic; hash trạng thái, yêu cầu xác nhận, lấy envelope qua API chính gốc; kiểm checksum, scope, contract, số phiếu. Tải JSON chỉ với dữ liệu thử; không ghi 001, không nhập gói, không Google hay Internet.
+- Không lệnh OS, nguồn điện, reboot, remote shell, màn hình, mạng trường, chẩn đoán máy thật. 03/07/10 còn khóa trong giao diện M5 bench. Không claim sổ bảo trì production, chưa sửa cơ chế lưu chi phí/bảo hành thật.
+
+## Kiểm thử final
+- `npm run test:m55`: 97 khẳng định đạt; 40 máy synthetic có 2 offline, 1 thu hồi, 1 lỗi; máy online có phiếu riêng và máy offline chưa có phiếu; không tự chẩn đoán. 2 yêu cầu đồng thời tạo 1 phiếu, lỗi role, skip/stale, full history, report counts đúng mở/đóng. Read-only SHA-256 tệp 001 đầu/cuối không đổi. Gói 001 chỉ mẫu sau xác nhận. Audit không có tác vụ power. Kiểm disk state 3 mốc.
+- `npm run test:m52` 123 khẳng định ở lần chạy final, `npm run test:m53` 98 + 336, `npm run test:m54` 86; portable 71/71 đều đạt. Mốc M5.2 số lượng phụ thuộc vòng poll, không lấy tổng cộng chồng để tuyên bố công suất.
+- Chromium **replay** 432/432 điều kiện × 18 cấu hình (24 mỗi cấu hình; 390/820/1366 × 3 bảng màu × sáng/tối), chọn máy, chặn thu hồi, đúng xác nhận/reset khi đổi mẫu, chuyển trạng thái đúng, lọc, lịch sử, gói 001 không ghi, tương phản/vùng chạm/không tràn ngang. Không phải browser E2E nối Hub, không Windows/Safari/iPhone/iPad thật; chưa đo FPS.
+- Tái tạo: `M55_CAPTURE_REPLAY=/tmp/m55-replay.json npm run test:m55`; `node src/console/m5-live/tests/build-replay55.js /tmp/m55-replay.json <thu-muc-QA>`. Fixture là phản hồi API synthetic redacted. Giao diện không dùng data thật; môi trường thử xóa sau khi dừng.
+
+## Tiếp theo
+10 Cài đặt & Phân quyền: chỉ điều hành quyền thử, xem phân quyền theo role, backup/restore snapshot synthetic dưới giới hạn cô lập, xem trước & cảnh báo giữ bài, không xuất credentials, không áp dụng máy thật. Sau đó 03 trình chiếu/hỗ trợ hợp tác với học liệu mẫu (không thu màn hình/điều khiển OS), 07 policy optional mock không đổi mạng. Tiếp tục chiều sâu kiểm tra số Word/Scratch theo rubric đã duyệt và Web quản trị độc lập, chưa chạm Google/Cloud. Thầy đã duyệt tầm nhìn 10 nhánh; không merge main hay kết nối trường trước nghiệm thu.
