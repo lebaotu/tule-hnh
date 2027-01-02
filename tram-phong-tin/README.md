@@ -86,3 +86,6 @@ Nhánh 10 đọc vai trò/phạm vi xác thực và lưu dữ liệu tổng hợ
 
 ### M5.7 — Hướng dẫn và hỗ trợ
 Nhánh 03 gửi thẻ học liệu TXT mẫu tới máy giả đã chọn bằng package Hub, đếm xác nhận riêng của HS (khác ACK tự động của Agent). Yêu cầu hỗ trợ chủ động và vòng đời chờ/tiếp nhận/hoàn tất, không chia sẻ/thu màn hình hay điều khiển thiết bị. Xem [CHECKPOINT-M5.7.md](CHECKPOINT-M5.7.md); `npm run test:m57`.
+
+### M5.8 — Internet tùy chọn (mô hình)
+Nhánh 07 mô phỏng 6 tình huống học tập với 3 preset và phạm vi/thời hạn có xác nhận; không cấu hình Internet hoặc OS, không thu thập lịch sử truy cập. Hết thời hạn / đóng tiết về mô hình LAN thuần. Xem [CHECKPOINT-M5.8.md](CHECKPOINT-M5.8.md); `npm run test:m58`. Đủ 10 tuyến thử, chưa nghiệm thu triển khai tại trường.

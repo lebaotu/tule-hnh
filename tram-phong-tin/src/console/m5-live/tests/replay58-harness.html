@@ -1,0 +1,30 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>M5.8 · Kiểm giao diện phát lại</title>
+<style>body{font:15px system-ui}iframe{border:1px solid #aaa;display:block}pre{white-space:pre-wrap}</style>
+<h1>Kiểm mô hình Internet tùy chọn</h1><p>Phát lại phản hồi Hub synthetic; không kiểm mạng thật.</p><pre id="report">Running</pre><div id="host"></div>
+<script>
+const report=document.querySelector('#report'),host=document.querySelector('#host'),out={passes:0,failures:[],configs:[],status:'RUNNING'},nap=ms=>new Promise(r=>setTimeout(r,ms)),show=()=>report.textContent=JSON.stringify(out,null,2);
+const ck=(v,msg)=>{if(v)out.passes++;else out.failures.push(msg)};
+async function until(fn,label){for(let i=0;i<75;i++){if(fn())return;await nap(30)}throw Error(label)}
+async function run(){
+ for(const [w,h] of [[390,844],[820,1180],[1366,768]])for(const palette of ['ubuntu','fluent','leaf'])for(const theme of ['light','dark']){
+  const label=[w,h,palette,theme].join(' ');let f;try{
+   f=document.createElement('iframe');f.width=w;f.height=h;host.append(f);await new Promise(r=>{f.onload=r;f.src='/m5-live/index.html?palette='+palette+'&theme='+theme+'&perf=light'});
+   const d=f.contentDocument,win=f.contentWindow,$=s=>d.querySelector(s),a=s=>[...d.querySelectorAll(s)],find=t=>a('#policyContent button').find(b=>b.textContent===t),click=t=>{const b=find(t);if(!b)throw Error('Missing '+t);b.click()};
+   await until(()=>$('#authStatus').textContent.startsWith('Đã xác minh'),'health');ck(d.documentElement.dataset.palette===palette&&d.documentElement.dataset.theme===theme,label+' theme');
+   $('#staffUser').value='fixture';$('#staffPassword').value='fixture-only';$('#staffForm button').click();await until(()=>$('#teacher').classList.contains('active')&&a('.device').length===40,'teacher');
+   a('.branch-toggle')[1].click();$('.module[data-module="07"]').click();await until(()=>find('Xem trước mô hình'),'policy');
+   ck($('#routeCrumb').textContent.includes('Internet tùy chọn'),label+' breadcrumb');ck($('#policyContent').textContent.includes('Chưa có mô hình'),label+' default');ck(a('[data-profile]').length===3,label+' 3 presets');ck(a('[data-case]').length===6,label+' six cases');ck(a('[data-policy-target]').length===40,label+' 40 targets');ck($('[data-policy-target="M22"]').disabled&&$('[data-policy-target="M35"]').disabled,label+' ineligible');
+   click('Bỏ chọn');ck(find('Xem trước mô hình').disabled,label+' zero targets');$('[data-profile="allowlist_only"]').click();$('[data-policy-target="M01"]').click();$('[data-policy-target="M02"]').click();click('Xem trước mô hình');await until(()=>find('Lưu mô hình thử'),'preview');ck(find('Lưu mô hình thử').disabled,label+' confirm');ck(a('.policy-verdicts .learning-ticket').length===6,label+' examples');
+   $('[data-policy-target="M02"]').click();ck(!find('Lưu mô hình thử'),label+' scope resets');$('[data-policy-target="M02"]').click();click('Xem trước mô hình');await until(()=>find('Lưu mô hình thử'),'preview again');$('#policyContent input[type=checkbox]').click();click('Lưu mô hình thử');await until(()=>$('#policyContent').textContent.includes('Đang dùng mô hình mẫu'),'saved');ck($('#policyStatus').textContent.includes('không thay đổi Internet thật'),label+' explicit model');ck($('#policyContent').textContent.includes('Chính sách lõi M4 chỉ đọc: LAN thuần'),label+' original read-only');
+   $('[data-case="curated"]').click();click('Kiểm tình huống mẫu');await until(()=>$('.policy-result'),'evaluate');ck($('.policy-result').textContent.includes('Mô hình cho phép'),label+' teacher result');ck(d.documentElement.scrollWidth<=w+1,label+' teacher overflow');ck($('[data-policy-target="M01"]').getBoundingClientRect().height>=46,label+' touch target');
+   $('.avatar').click();ck($('#policyContent').children.length===0,label+' logout clears');
+   $('#roleStudent').click();$('#deviceId').value='M01';$('#pairCode').value='fixture';$('#studentForm button').click();await until(()=>$('#student').classList.contains('active'),'student');if($('.branch-toggle[aria-expanded="false"]')){const g=a('.branch-toggle')[1];if(g.getAttribute('aria-expanded')==='false')g.click()}$('.module[data-module="07"]').click();await until(()=>find('Kiểm tình huống mẫu'),'student policy');
+   ck(!find('Xem trước mô hình')&&!$('[data-policy-target]'),label+' student not staff');ck($('#policyContent').textContent.includes('Đang dùng mô hình mẫu'),label+' assigned profile');$('[data-case="guided"]').click();click('Kiểm tình huống mẫu');await until(()=>$('.policy-result'),'student evaluation');ck($('.policy-result').textContent.includes('Mô hình không cho phép'),label+' student deny');
+   click('Làm mới mô hình');await until(()=>$('#policyContent').textContent.includes('Mô hình đã hết hạn'),'expired');ck($('#policyContent').textContent.includes('LAN thuần'),label+' default after expiry');ck(!$('.policy-result'),label+' clear prior result');$('[data-case="lan"]').click();click('Kiểm tình huống mẫu');await until(()=>$('.policy-result'),'LAN evaluate');ck($('.policy-result').textContent.includes('Mô hình cho phép'),label+' LAN retained');ck(d.documentElement.scrollWidth<=w+1,label+' student overflow');
+   out.configs.push(label)
+  }catch(e){out.failures.push(label+' '+e.message)}finally{f?.remove();show()}
+ }
+ out.status=out.failures.length?'FAIL':'PASS';show()
+}
+run();
+</script>

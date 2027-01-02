@@ -123,3 +123,7 @@ html[data-palette=leaf]{--action-a:#195a35;--action-b:#1e7040}
 .learning-ticket pre{white-space:pre-wrap;overflow-wrap:anywhere}
 #learningContent .btn{margin:.25rem}
 @media(prefers-reduced-motion:reduce){.learning-card,.learning-targets button{transition:none;transform:none}}
+/* M5.8 model cards: semantic result stays fixed while choice changes. */
+.policy-verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:.5rem}
+.policy-result{border-inline-start:4px solid var(--accent)}
+#policyContent .btn{margin:.25rem}

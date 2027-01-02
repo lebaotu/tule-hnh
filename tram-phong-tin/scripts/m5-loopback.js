@@ -10,6 +10,7 @@ const {MockControlAdapter}=require("../src/adapters/mock-control-adapter");
 const {ensureInternalTlsMaterial}=require("../src/common/tls");
 const {StudentAgent}=require("../src/agent/student-agent");
 const {renderShell}=require("../src/console/m5-live/build");
+const {createPolicy}=require("./m58-policy");
 const {createLearning}=require("./m57-learning");
 const {createSettings}=require("./m56-settings");
 const {createMaintenance}=require("./m55-maintenance");
@@ -38,7 +39,7 @@ function routeAllowed(method,p){
  if(["/api/v1/auth/login","/api/v1/auth/enrollment-code","/api/v1/devices/register",BASE+"/commands",BASE+"/session/stage",BASE+"/exams",BASE+"/games"].includes(p))return true;
  return new RegExp("^"+BASE+"/(?:devices/M(?:0[1-9]|[1-3][0-9]|40)/heartbeat|exams/[A-Za-z0-9_-]+/(?:join|autosave|submit|review/M(?:0[1-9]|[1-3][0-9]|40))|games/[A-Za-z0-9_-]+/(?:join|answer|start|next-round|finish))$").test(p);
 }
-async function startM52({port=0,username="gv-thu-nghiem",password,seed=true,edgeCases=true,heartbeatTimeoutMs=3000}={}){
+async function startM52({port=0,username="gv-thu-nghiem",password,seed=true,edgeCases=true,heartbeatTimeoutMs=3000,policyClock=Date.now}={}){
  if(typeof password!=="string"||password.length<12)throw Error("Cần mật khẩu thử riêng (ít nhất 12 ký tự).");
  const root=fs.mkdtempSync(path.join(os.tmpdir(),"tram-m52-"));fs.chmodSync(root,0o700);
  const tls=ensureInternalTlsMaterial({tlsDir:path.join(root,"tls"),roomId:ROOM});
@@ -87,6 +88,7 @@ async function startM52({port=0,username="gv-thu-nghiem",password,seed=true,edge
   const maintenance=createMaintenance({hub,ROOM,BASE,call,send,body,validDevice});
   const settings=createSettings({hub,root,ROOM,BASE,call,send,body,validDevice,report});
   const learning=createLearning({hub,root,ROOM,BASE,call,send,body,validDevice});
+  const policy=createPolicy({hub,root,ROOM,BASE,call,send,body,validDevice,now:policyClock});
   let practiceQueue=Promise.resolve();
   gateway=http.createServer(async(req,res)=>{
    try{
@@ -99,8 +101,8 @@ async function startM52({port=0,username="gv-thu-nghiem",password,seed=true,edge
     if(method==="GET"&&(p==="/"||assets.has(p))){const [v,t]=assets.get(p==="/"?"/m5-live/index.html":p);return send(res,200,v,t)}
     if(u.search)return send(res,403,{error:"Không nhận tham số truy vấn nghiệp vụ."});
     const auth=String(req.headers.authorization||""),token=auth.startsWith("Bearer ")?auth.slice(7):null;
-    if(p.startsWith("/m53/")||p.startsWith("/m54/")||p.startsWith("/m55/")||p.startsWith("/m56/")||p.startsWith("/m57/")){
-     const handler=p.startsWith("/m57/")?learning:p.startsWith("/m56/")?settings:p.startsWith("/m55/")?maintenance:p.startsWith("/m54/")?report:practice;const job=practiceQueue.then(()=>handler(req,res,p,method,token,auth));practiceQueue=job.catch(()=>{});await job;return;
+    if(p.startsWith("/m53/")||p.startsWith("/m54/")||p.startsWith("/m55/")||p.startsWith("/m56/")||p.startsWith("/m57/")||p.startsWith("/m58/")){
+     const handler=p.startsWith("/m58/")?policy:p.startsWith("/m57/")?learning:p.startsWith("/m56/")?settings:p.startsWith("/m55/")?maintenance:p.startsWith("/m54/")?report:practice;const job=practiceQueue.then(()=>handler(req,res,p,method,token,auth));practiceQueue=job.catch(()=>{});await job;return;
     }
     // Student only: expose notices assigned to this authenticated synthetic device,
     // and let the learner explicitly acknowledge its exact command/version.
